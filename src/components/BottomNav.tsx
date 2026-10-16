@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 const items = [
-  { href: "/calendario", label: t.nav.calendar, icon: CalendarDays },
   { href: "/celebracoes", label: t.nav.celebrations, icon: Music },
+  { href: "/calendario", label: t.nav.calendar, icon: CalendarDays },
   { href: "/minhas-escalas", label: t.nav.mySchedules, icon: ClipboardList },
   { href: "/avisos", label: t.nav.announcements, icon: Bell },
 ];
