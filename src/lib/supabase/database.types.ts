@@ -1,0 +1,707 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
+  public: {
+    Tables: {
+      assignments: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          person_id: string
+          position_id: string
+          program_item_id: string | null
+          responded_at: string | null
+          status: Database["public"]["Enums"]["assignment_status"]
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          person_id: string
+          position_id: string
+          program_item_id?: string | null
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["assignment_status"]
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          person_id?: string
+          position_id?: string
+          program_item_id?: string | null
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["assignment_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_position_id_fkey"
+            columns: ["position_id"]
+            isOneToOne: false
+            referencedRelation: "positions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_program_item_id_fkey"
+            columns: ["program_item_id"]
+            isOneToOne: false
+            referencedRelation: "program_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_categories: {
+        Row: {
+          created_at: string
+          default_visibility: Database["public"]["Enums"]["visibility_level"]
+          id: string
+          is_worship: boolean
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          default_visibility?: Database["public"]["Enums"]["visibility_level"]
+          id?: string
+          is_worship?: boolean
+          name: string
+        }
+        Update: {
+          created_at?: string
+          default_visibility?: Database["public"]["Enums"]["visibility_level"]
+          id?: string
+          is_worship?: boolean
+          name?: string
+        }
+        Relationships: []
+      }
+      events: {
+        Row: {
+          cancel_reason: string | null
+          category_id: string
+          created_at: string
+          ends_at: string
+          id: string
+          location_id: string | null
+          notes: string | null
+          series_id: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["event_status"]
+          title: string
+          visibility: Database["public"]["Enums"]["visibility_level"]
+        }
+        Insert: {
+          cancel_reason?: string | null
+          category_id: string
+          created_at?: string
+          ends_at: string
+          id?: string
+          location_id?: string | null
+          notes?: string | null
+          series_id?: string | null
+          starts_at: string
+          status?: Database["public"]["Enums"]["event_status"]
+          title: string
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Update: {
+          cancel_reason?: string | null
+          category_id?: string
+          created_at?: string
+          ends_at?: string
+          id?: string
+          location_id?: string | null
+          notes?: string | null
+          series_id?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["event_status"]
+          title?: string
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "event_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      locations: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      ministries: {
+        Row: {
+          area: Database["public"]["Enums"]["ministry_area"] | null
+          created_at: string
+          full_name: string | null
+          guidelines: string | null
+          id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          area?: Database["public"]["Enums"]["ministry_area"] | null
+          created_at?: string
+          full_name?: string | null
+          guidelines?: string | null
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          area?: Database["public"]["Enums"]["ministry_area"] | null
+          created_at?: string
+          full_name?: string | null
+          guidelines?: string | null
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      ministry_members: {
+        Row: {
+          created_at: string
+          id: string
+          is_leader: boolean
+          ministry_id: string
+          person_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_leader?: boolean
+          ministry_id: string
+          person_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_leader?: boolean
+          ministry_id?: string
+          person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ministry_members_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ministry_members_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ministry_members_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      people: {
+        Row: {
+          active: boolean
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      person_positions: {
+        Row: {
+          created_at: string
+          id: string
+          person_id: string
+          position_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          person_id: string
+          position_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          person_id?: string
+          position_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "person_positions_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "person_positions_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "person_positions_position_id_fkey"
+            columns: ["position_id"]
+            isOneToOne: false
+            referencedRelation: "positions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      positions: {
+        Row: {
+          created_at: string
+          id: string
+          ministry_id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ministry_id: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ministry_id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "positions_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      program_item_songs: {
+        Row: {
+          created_at: string
+          free_title: string | null
+          id: string
+          key: string | null
+          notes: string | null
+          position: number
+          program_item_id: string
+          song_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          free_title?: string | null
+          id?: string
+          key?: string | null
+          notes?: string | null
+          position: number
+          program_item_id: string
+          song_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          free_title?: string | null
+          id?: string
+          key?: string | null
+          notes?: string | null
+          position?: number
+          program_item_id?: string
+          song_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "program_item_songs_program_item_id_fkey"
+            columns: ["program_item_id"]
+            isOneToOne: false
+            referencedRelation: "program_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "program_item_songs_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      program_item_types: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      program_items: {
+        Row: {
+          created_at: string
+          description: string | null
+          ends_at: string | null
+          event_id: string
+          id: string
+          position: number
+          starts_at: string
+          title: string
+          type_id: string | null
+          visibility: Database["public"]["Enums"]["visibility_level"]
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          event_id: string
+          id?: string
+          position: number
+          starts_at: string
+          title: string
+          type_id?: string | null
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          event_id?: string
+          id?: string
+          position?: number
+          starts_at?: string
+          title?: string
+          type_id?: string | null
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "program_items_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "program_items_type_id_fkey"
+            columns: ["type_id"]
+            isOneToOne: false
+            referencedRelation: "program_item_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      songs: {
+        Row: {
+          artist: string | null
+          created_at: string
+          default_key: string | null
+          hymnal_number: number | null
+          id: string
+          links: Json
+          notes: string | null
+          title: string
+        }
+        Insert: {
+          artist?: string | null
+          created_at?: string
+          default_key?: string | null
+          hymnal_number?: number | null
+          id?: string
+          links?: Json
+          notes?: string | null
+          title: string
+        }
+        Update: {
+          artist?: string | null
+          created_at?: string
+          default_key?: string | null
+          hymnal_number?: number | null
+          id?: string
+          links?: Json
+          notes?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      people_public: {
+        Row: {
+          id: string | null
+          name: string | null
+        }
+        Insert: {
+          id?: string | null
+          name?: string | null
+        }
+        Update: {
+          id?: string | null
+          name?: string | null
+        }
+        Relationships: []
+      }
+    }
+    Functions: {
+      can_edit_ministry: { Args: { m: string }; Returns: boolean }
+      can_view_event: { Args: { e: string }; Returns: boolean }
+      can_view_item: { Args: { i: string }; Returns: boolean }
+      current_person_id: { Args: never; Returns: string }
+      is_admin: { Args: never; Returns: boolean }
+      is_assigned_to: { Args: { e: string }; Returns: boolean }
+      is_leader: { Args: never; Returns: boolean }
+      is_leader_of: { Args: { m: string }; Returns: boolean }
+      is_member: { Args: never; Returns: boolean }
+      visibility_allows: {
+        Args: { e: string; v: Database["public"]["Enums"]["visibility_level"] }
+        Returns: boolean
+      }
+    }
+    Enums: {
+      app_role: "admin" | "member"
+      assignment_status: "pending" | "confirmed" | "declined"
+      event_status: "scheduled" | "cancelled"
+      ministry_area: "worship" | "media"
+      visibility_level: "public" | "members" | "team"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "member"],
+      assignment_status: ["pending", "confirmed", "declined"],
+      event_status: ["scheduled", "cancelled"],
+      ministry_area: ["worship", "media"],
+      visibility_level: ["public", "members", "team"],
+    },
+  },
+} as const
