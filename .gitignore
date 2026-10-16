@@ -13,3 +13,6 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 *.pem
+
+# Local notes with test passwords (never commit)
+*.local.md

@@ -377,7 +377,8 @@ Version notes (check the installed versions' docs before relying on memory):
   magic link **and**, only when `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`, email +
   password for test users created in the Supabase dashboard (Auth → Users →
   Add user, "Auto confirm"). A database trigger links a new auth user to the
-  `people` row with the same email.
+  `people` row with the same email. Test logins, passwords and what each
+  user is good for: `.claude/test-users.local.md` (gitignored, never commit).
 - **Auth in pages:** every app page (in `src/app/(app)/`) calls
   `requirePerson()` from `src/lib/auth.ts`; session reads go inside
   `<Suspense>` (`cacheComponents`). Each page renders its static title
@@ -544,3 +545,5 @@ WhatsApp text builder. No component or E2E tests.
 8. **The developer is a native Portuguese speaker learning English.** Explain the
    *why* in clear, simple English and point out English mistakes in their
    messages with a short explanation.
+9. **At the end of each slice, write `docs/STATUS.md`**: what was built,
+   differences from the SPEC, current tables and routes, open problems.
