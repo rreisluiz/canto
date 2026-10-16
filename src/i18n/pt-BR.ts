@@ -82,6 +82,7 @@ export const t = {
     // Matches historyStart's default (3 months).
     emptyPast: "Nenhuma escala nos últimos 3 meses.",
     seeProgram: "Ver cronograma",
+    answerEach: "Responder por função",
   },
   visibility: {
     public: "Público",

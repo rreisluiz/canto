@@ -17,8 +17,9 @@ import { t } from "@/i18n/pt-BR";
 /**
  * One event of "Minhas escalas": the event card with each of my positions and
  * its status. While the event takes answers (`canAnswer`), Confirmar /
- * Recusar for all of them and my ministries' Orientações; past and cancelled
- * events show the positions only. Celebrations link to their page.
+ * Recusar for all of them, "Responder por função" (one pair per position,
+ * collapsed) when there are several, and my ministries' Orientações; past and
+ * cancelled events show the positions only. Celebrations link to their page.
  */
 export function MyScheduleCard({ event, now }: { event: MyScheduleEvent; now: Date }) {
   const mine = inTeamOrder(event.mine);
@@ -46,6 +47,32 @@ export function MyScheduleCard({ event, now }: { event: MyScheduleEvent; now: Da
               describedBy={linesId}
               {...answerOptions(mine.map((a) => a.status))}
             />
+            {mine.length > 1 && (
+              <details className="text-sm leading-5">
+                <summary className="flex min-h-11 cursor-pointer items-center font-medium focus-visible:outline-2 focus-visible:outline-brass">
+                  {t.mySchedules.answerEach}
+                </summary>
+                <ul className="flex flex-col gap-4 pb-1">
+                  {mine.map((a) => (
+                    <li key={a.id} className="flex flex-col gap-2">
+                      <p className="flex items-start justify-between gap-2">
+                        <span id={`funcao-${a.id}`}>
+                          <AssignmentLine assignment={a} />
+                        </span>
+                        <AssignmentStatusBadge status={a.status} />
+                      </p>
+                      <AnswerButtons
+                        eventId={event.id}
+                        assignmentId={a.id}
+                        quiet
+                        describedBy={`funcao-${a.id}`}
+                        {...answerOptions([a.status])}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             <MinistryGuidelines
               ministries={groupTeamByMinistry(event.mine).map((group) => group.ministry)}
             />

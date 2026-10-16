@@ -17,19 +17,25 @@ const labels = {
 
 /**
  * Confirmar (primary) and Recusar (secondary) for all my assignments in an
- * event; only the answers that change something are shown. One form with two
- * submit buttons, so it also works before JavaScript loads. `describedBy`: the
- * id of what the buttons answer, for screen readers on a page with many cards.
+ * event, or only one (`assignmentId`); only the answers that change something
+ * are shown. One form with two submit buttons, so it also works before
+ * JavaScript loads. `quiet`: both secondary, so a card keeps one primary
+ * button. `describedBy`: the id of what the buttons answer, for screen readers
+ * on a page with many cards.
  */
 export function AnswerButtons({
   eventId,
+  assignmentId,
   confirm,
   decline,
+  quiet = false,
   describedBy,
 }: {
   eventId: string;
+  assignmentId?: string;
   confirm: boolean;
   decline: boolean;
+  quiet?: boolean;
   describedBy?: string;
 }) {
   const [state, action] = useActionState(answerMyAssignments, idle);
@@ -37,9 +43,10 @@ export function AnswerButtons({
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="eventId" value={eventId} />
+      {assignmentId && <input type="hidden" name="assignmentId" value={assignmentId} />}
       <div className="flex gap-2">
-        {confirm && <AnswerButton answer="confirmed" describedBy={describedBy} />}
-        {decline && <AnswerButton answer="declined" describedBy={describedBy} />}
+        {confirm && <AnswerButton answer="confirmed" primary={!quiet} describedBy={describedBy} />}
+        {decline && <AnswerButton answer="declined" primary={false} describedBy={describedBy} />}
       </div>
       {state.status === "error" && (
         <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
@@ -53,15 +60,16 @@ export function AnswerButtons({
 
 function AnswerButton({
   answer,
+  primary,
   describedBy,
 }: {
   answer: "confirmed" | "declined";
+  primary: boolean;
   describedBy?: string;
 }) {
   // `data` is the submitted form, so only the pressed button says "…ando".
   const { pending, data } = useFormStatus();
   const sending = pending && data?.get("answer") === answer;
-  const primary = answer === "confirmed";
 
   return (
     <Button
