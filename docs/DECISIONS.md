@@ -2,6 +2,33 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Minhas escalas (Step 7)
+- **Answer all, or one position** (developer's choice "Both"). The card's
+  Confirmar / Recusar answer all my positions in the event (one tap, like the
+  celebration page). With 2+ positions, a collapsed "Responder por função"
+  gives each position its own pair, both secondary, so the card keeps one
+  primary button. **One Server Action** (`answerMyAssignments`) with an
+  optional `assignmentId`: both paths run the same checks (`person_id = me`,
+  `canAnswer`), and RLS + the trigger still guard the row.
+- **An event stays in "Próximas" until it ends** (`splitUpcomingAndPast`),
+  the same rule as `canAnswer`: on Saturday at 10:00 the celebration is still
+  upcoming and can be answered until 12:25. "Anteriores" is latest first and
+  goes back 3 months (`historyStart`).
+- **Tab in the URL** (`/minhas-escalas?anteriores=1`), like "Só os meus".
+- **Day headings like /calendario**, not a date inside each card as in the
+  mockup: it reuses `EventCard` (new `children` slot) and `DaySection`, and
+  the Celebração and the Ensaio of one day sit under one heading.
+- **Each position has its own status badge**, not one combined status: this
+  is the page where you look at and change each answer.
+- **Declined events stay in "Próximas"** with "Recusado": this is where an
+  answer is changed (unlike "Só os meus").
+- **Orientações sit inside the card** (collapsed), not only behind the
+  celebration link: rehearsals have no detail page yet. Past and cancelled
+  cards show the positions and status only.
+- Not built: "Marcar indisponibilidade" (Slice 2; no disabled button) and the
+  mockup's "Chegar 09:30 · Músicas…" line (no data for it yet).
+- `answerClosed` now says "Este evento…" (it also shows for rehearsals).
+
 ## 2026-10-16 — My name is highlighted
 - Wherever names are listed, the logged-in person's name is **semibold ink
   on a quiet `paper-sunk` pill** (developer's choice among pill / underline /
