@@ -54,9 +54,9 @@ always set `search_path`.
 
 ## Policy patterns
 ```sql
--- read for any logged-in person
-create policy "read for members" on public.locations
-  for select to authenticated using (true);
+-- read for members (a login linked to a person; never `using (true)`)
+create policy "read as member" on public.locations
+  for select to authenticated using (public.is_member());
 
 -- admin-only writes
 create policy "admin writes" on public.locations
@@ -73,7 +73,8 @@ Server Action and, if needed, with `revoke update … ; grant update (status,
 responded_at) on public.assignments to authenticated;`.
 
 ## Visibility
-`can_view_event(e)`: public → everyone (also `anon`); members → logged in;
+`can_view_event(e)`: public → everyone (also `anon`); members → `is_member()`
+(logged in AND linked to a person);
 team → assigned to the event, or leader, or admin. Cancelled events stay
 readable. Program items additionally check their own visibility. People's
 contacts are never readable by `anon`.
