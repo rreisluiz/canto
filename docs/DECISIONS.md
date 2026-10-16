@@ -2,6 +2,31 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Domain rules for the program and team (Step 4)
+- **The last item ends with the event.** It has no next item, so
+  `itemEndTimes(items, eventEndsAt)` uses the event's end; without one the
+  item is only a moment. "Fim da celebração" (12:25, event ends 12:25) is
+  never "Agora", and after 12:25 both "Agora" and "A seguir" are empty, so
+  the page doesn't say "Agora: Fim da celebração" all afternoon.
+- **"Agora" includes the start and excludes the end**: at exactly 10:03 Louvor 1
+  is "Agora" and Abertura is over. When items overlap, the one that started
+  last wins. In a gap, "Agora" is empty and "A seguir" is the next item.
+- **Equipe escalada is grouped by ministry**, not split into "Vocal" and
+  "Banda" like the mockup: the schema has no "Banda". People are ordered by
+  their first position, so singers still come before players.
+- **One status per person per ministry, "least settled wins"**: any pending →
+  Pendente; else any declined → Recusado; else Confirmado. The check mark
+  means "everything answered, and yes". `combinedStatus` is reused by the
+  "Você está escalado" card.
+- **The setlist includes free-title entries** like "(Instrumental)": a guest's
+  ad hoc song must be listed, and there is no clean rule to tell a
+  placeholder from a song.
+- **Domain functions are generic**: they ask only for the fields they use
+  (`position`, `startsAt`…) and return the caller's objects, so pages keep
+  titles, links and keys without the rules knowing about them.
+- `formatDate` from the SPEC is `formatDateLong` (Step 0): a short date for
+  cards will likely come later.
+
 ## 2026-10-16 — Auth choices (Step 3)
 - **Members = logins linked to a person.** RLS helper `is_member()` (login
   has a `people` row) replaces "any logged-in user" for the `members` level,

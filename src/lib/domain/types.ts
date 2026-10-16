@@ -1,0 +1,26 @@
+// Plain domain types. The rules in src/lib/domain depend on these, not on
+// table shapes, so a schema change does not ripple into the rules.
+
+/** Answer state of an assignment (DB enum `assignment_status`). */
+export type AssignmentStatus = "pending" | "confirmed" | "declined";
+
+/** What the time rules need from a program item. Times are UTC instants. */
+export type ProgramItemTimes = {
+  /** Order inside the program. */
+  position: number;
+  startsAt: Date;
+  /** Explicit end; null = until the next item starts. */
+  endsAt: Date | null;
+};
+
+/** A program item after `itemEndTimes`: its end is always known. */
+export type TimedProgramItem = ProgramItemTimes & { effectiveEndsAt: Date };
+
+/** What the team list ("Equipe escalada") needs from an assignment. */
+export type TeamAssignment = {
+  personId: string;
+  personName: string;
+  status: AssignmentStatus;
+  position: { name: string; sortOrder: number };
+  ministry: { id: string; name: string; sortOrder: number };
+};

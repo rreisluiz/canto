@@ -20,6 +20,11 @@ export const t = {
   common: {
     loading: "Carregando…",
   },
+  assignmentStatus: {
+    pending: "Pendente",
+    confirmed: "Confirmado",
+    declined: "Recusado",
+  },
   auth: {
     title: "Entrar",
     intro: "Use o email cadastrado na comunidade. Enviamos um link de acesso, sem senha.",
