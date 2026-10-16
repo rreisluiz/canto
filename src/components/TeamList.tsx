@@ -1,3 +1,4 @@
+import { PersonName } from "@/components/PersonName";
 import { AssignmentStatusIcon } from "@/components/StatusBadge";
 import type { TeamGroup } from "@/lib/domain/assignments";
 import { assignmentStatusLabel } from "@/lib/domain/assignments";
@@ -9,7 +10,14 @@ const legend: AssignmentStatus[] = ["confirmed", "pending", "declined"];
  * "Equipe escalada": one row per ministry, its name (stone) on the left and
  * its people on the right, each with a status icon. A legend gives the words.
  */
-export function TeamList<A extends TeamAssignment>({ groups }: { groups: TeamGroup<A>[] }) {
+export function TeamList<A extends TeamAssignment>({
+  groups,
+  meId,
+}: {
+  groups: TeamGroup<A>[];
+  /** The logged-in person: their name is highlighted. */
+  meId: string;
+}) {
   return (
     <div className="flex flex-col gap-2">
       <ul className="rounded-[12px] border border-hairline bg-paper">
@@ -23,7 +31,7 @@ export function TeamList<A extends TeamAssignment>({ groups }: { groups: TeamGro
               {people.map((person) => (
                 <li key={person.personId} className="inline-flex items-center gap-1">
                   <AssignmentStatusIcon status={person.status} />
-                  {person.personName}
+                  <PersonName name={person.personName} isMe={person.personId === meId} />
                 </li>
               ))}
             </ul>

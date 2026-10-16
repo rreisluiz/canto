@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { PeopleNames } from "@/components/PersonName";
 import { VisibilityTag } from "@/components/VisibilityTag";
 import { programMoments } from "@/lib/domain/program";
 import { formatTime } from "@/lib/domain/time";
@@ -13,9 +14,33 @@ export type TimelineItem = TimedProgramItem & {
   id: string;
   title: string;
   visibility: VisibilityLevel;
-  /** Songs + keys, explicit end, people: "Tu és (G) + Águas Purificadoras (A) · Victor". */
-  detail: string;
+  /** Songs + keys: "Tu és (G) + Águas Purificadoras (A)"; "" without songs. */
+  songs: string;
+  /** "até 11:35" for an explicit end; null = until the next item. */
+  until: string | null;
+  /** Who does it, in team order (declined left out). */
+  people: { personId: string; personName: string }[];
 };
+
+/** The stone line under the title: songs · until · people, my name highlighted. */
+function DetailLine({ item, meId }: { item: TimelineItem; meId: string }) {
+  const parts = [
+    item.songs,
+    item.until,
+    item.people.length > 0 && <PeopleNames people={item.people} meId={meId} />,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return (
+    <p className="text-[13px] leading-[18px] text-stone">
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && " · "}
+          {part}
+        </Fragment>
+      ))}
+    </p>
+  );
+}
 
 const REFRESH_MS = 30_000;
 
@@ -53,12 +78,15 @@ export function ProgramTimeline({
   now: serverNow,
   live,
   highlight,
+  meId,
 }: {
   items: TimelineItem[];
   eventStartsAt: Date;
   now: Date;
   live: boolean;
   highlight: boolean;
+  /** The logged-in person: their name is highlighted. */
+  meId: string;
 }) {
   const now = useClock(serverNow, live && highlight);
   const rows = highlight
@@ -108,9 +136,7 @@ export function ProgramTimeline({
                 )}
                 {item.visibility !== "public" && <VisibilityTag level={item.visibility} />}
               </p>
-              {item.detail && (
-                <p className="text-[13px] leading-[18px] text-stone">{item.detail}</p>
-              )}
+              <DetailLine item={item} meId={meId} />
             </div>
           </li>
         );

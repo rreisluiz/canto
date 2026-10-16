@@ -23,6 +23,7 @@ export const t = {
     loadErrorHint: "Confira sua conexão e tente de novo.",
     retry: "Tentar de novo",
     opensInNewTab: "(abre em nova aba)",
+    me: "você",
   },
   calendar: {
     title: "Calendário",

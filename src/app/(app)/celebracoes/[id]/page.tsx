@@ -118,6 +118,7 @@ async function Celebration({ params, searchParams }: PageProps<"/celebracoes/[id
             now={now}
             live={!pretendNow}
             highlight={!cancelled}
+            meId={person.id}
           />
         ) : (
           <p className={emptyCard}>{t.program.empty}</p>
@@ -128,7 +129,11 @@ async function Celebration({ params, searchParams }: PageProps<"/celebracoes/[id
         <h2 id="equipe" className={sectionTitle}>
           {t.team.title}
         </h2>
-        {team.length > 0 ? <TeamList groups={team} /> : <p className={emptyCard}>{t.team.empty}</p>}
+        {team.length > 0 ? (
+          <TeamList groups={team} meId={person.id} />
+        ) : (
+          <p className={emptyCard}>{t.team.empty}</p>
+        )}
       </section>
 
       <section aria-labelledby="musicas" className="flex flex-col gap-3">

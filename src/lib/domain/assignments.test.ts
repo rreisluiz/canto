@@ -5,7 +5,7 @@ import {
   canAnswer,
   combinedStatus,
   groupTeamByMinistry,
-  servingNames,
+  servingPeople,
 } from "./assignments";
 import type { AssignmentStatus, TeamAssignment } from "./types";
 
@@ -162,11 +162,20 @@ describe("groupTeamByMinistry", () => {
   });
 });
 
-describe("servingNames", () => {
+describe("servingPeople", () => {
+  const serving = (assignments: TeamAssignment[]) =>
+    servingPeople(assignments).map((p) => p.personName);
+
+  it("keeps each person's id, so the page can highlight my name", () => {
+    expect(servingPeople([assign("Luiz", "mensagem", "Oração", 2, "pending")])).toEqual([
+      { personId: "Luiz", personName: "Luiz" },
+    ]);
+  });
+
   it("lists the people of an item in team order", () => {
     // Ambientação instrumental: Victor (Teclado) and Abimael (Violão)
     expect(
-      servingNames([
+      serving([
         assign("Abimael", "louvor", "Violão", 4, "confirmed"),
         assign("Victor", "louvor", "Teclado", 3, "confirmed"),
       ]),
@@ -175,7 +184,7 @@ describe("servingNames", () => {
 
   it("includes pending people and leaves out declined ones", () => {
     expect(
-      servingNames([
+      serving([
         assign("Pedro", "poltrona", "Condução", 1, "declined"),
         assign("Débora", "poltrona", "Condução", 1, "confirmed"),
         assign("Luiz", "mensagem", "Oração", 2, "pending"),
@@ -185,7 +194,7 @@ describe("servingNames", () => {
 
   it("names a person once, even with two positions on the item", () => {
     expect(
-      servingNames([
+      serving([
         assign("Alexandre", "dizimos", "Responsável", 1, "confirmed"),
         assign("Alexandre", "mensagem", "Oração", 2, "confirmed"),
       ]),
@@ -194,7 +203,7 @@ describe("servingNames", () => {
 
   it("keeps a person who declined one position but serves in another", () => {
     expect(
-      servingNames([
+      serving([
         assign("Alexandre", "dizimos", "Responsável", 1, "declined"),
         assign("Alexandre", "dizimos", "Oração da oferta", 2, "confirmed"),
       ]),
@@ -202,7 +211,7 @@ describe("servingNames", () => {
   });
 
   it("returns no names for an item without people", () => {
-    expect(servingNames([])).toEqual([]);
+    expect(serving([])).toEqual([]);
   });
 });
 

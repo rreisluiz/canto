@@ -82,13 +82,15 @@ export function groupTeamByMinistry<A extends TeamAssignment>(
  * team order, each once. Declined assignments are left out (that person
  * doesn't do it); "Equipe escalada" still lists them.
  */
-export function servingNames(assignments: readonly TeamAssignment[]): string[] {
+export function servingPeople(
+  assignments: readonly TeamAssignment[],
+): { personId: string; personName: string }[] {
   const serving = groupTeamByMinistry(assignments.filter((a) => a.status !== "declined"));
-  const names = new Map<string, string>();
-  for (const person of serving.flatMap((group) => group.people)) {
-    if (!names.has(person.personId)) names.set(person.personId, person.personName);
+  const people = new Map<string, { personId: string; personName: string }>();
+  for (const { personId, personName } of serving.flatMap((group) => group.people)) {
+    if (!people.has(personId)) people.set(personId, { personId, personName });
   }
-  return [...names.values()];
+  return [...people.values()];
 }
 
 /**

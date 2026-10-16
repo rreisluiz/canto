@@ -2,8 +2,7 @@ import "server-only";
 import type { EventCardData } from "@/components/EventCard";
 import type { TimelineItem } from "@/components/ProgramTimeline";
 import type { Person } from "@/lib/auth";
-import { groupTeamByMinistry, servingNames, type TeamGroup } from "@/lib/domain/assignments";
-import { joinNames } from "@/lib/domain/people";
+import { groupTeamByMinistry, servingPeople, type TeamGroup } from "@/lib/domain/assignments";
 import { deriveSetlist, itemEndTimes } from "@/lib/domain/program";
 import { parseSongLinks, songOfTheDay, songsLine } from "@/lib/domain/songs";
 import { formatTime } from "@/lib/domain/time";
@@ -134,13 +133,9 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
   const items = itemEndTimes(program, event.endsAt).map(
     ({ songs, ...item }): TimelineItem => ({
       ...item,
-      detail: [
-        songsLine(songs),
-        item.endsAt ? t.program.until(formatTime(item.endsAt)) : "",
-        joinNames(servingNames(byItem.get(item.id) ?? [])),
-      ]
-        .filter(Boolean)
-        .join(" · "),
+      songs: songsLine(songs),
+      until: item.endsAt ? t.program.until(formatTime(item.endsAt)) : null,
+      people: servingPeople(byItem.get(item.id) ?? []),
     }),
   );
 
