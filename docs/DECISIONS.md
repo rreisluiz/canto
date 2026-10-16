@@ -2,6 +2,21 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Slice 1 schema choices (Step 1)
+- Supabase CLI is a dev dependency (`supabase`), so `npx supabase` uses a
+  fixed version and does not download it on every run.
+- Names for everyone come from the view `people_public(id, name)`. RLS works
+  on whole rows, so the `people` table (phone, email) stays limited to self,
+  leaders and admin, and the view exposes only safe columns.
+- A person answering an assignment may change only `status` and
+  `responded_at`: enforced by a trigger, not column grants, because column
+  grants would also limit admins and ministry leaders.
+- One helper, `visibility_allows(level, event)`, holds the public / members /
+  team rule for both events and program items. Items default to `public`,
+  which means "no extra restriction beyond the event".
+- `is_assigned_to` counts declined assignments too, so a person who declined
+  can still open the event and change their answer.
+
 ## 2026-10-16 — Scaffold choices (Step 0)
 - `@date-fns/tz` (official, tiny) for `America/Sao_Paulo`: date-fns alone has
   no timezones. Only `src/lib/domain/time.ts` uses it.
