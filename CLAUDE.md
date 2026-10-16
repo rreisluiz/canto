@@ -488,12 +488,13 @@ design/tokens.css      # the token CSS to copy into src/app/globals.css
 .claude/skills/        # feature, migration, domain-test, canto-ui
 ```
 
-## Commands (fill in after scaffolding)
+## Commands
 
 ```
 npm run dev          # http://localhost:3000
+npm run build
 npm run lint
-npm run typecheck    # tsc --noEmit
+npm run typecheck    # next typegen && tsc --noEmit
 npm test             # vitest run (domain only)
 npx supabase db push                 # apply new migrations to the cloud dev DB
 npx supabase db push --include-seed  # same + seed.sql (first time / after reset)

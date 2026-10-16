@@ -9,3 +9,7 @@ supabase/.branches/
 *.log
 .DS_Store
 coverage/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+*.pem

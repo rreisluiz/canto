@@ -1,0 +1,46 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Bell, CalendarDays, ClipboardList, Music } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { t } from "@/i18n/pt-BR";
+
+const items = [
+  { href: "/calendario", label: t.nav.calendar, icon: CalendarDays },
+  { href: "/celebracoes", label: t.nav.celebrations, icon: Music },
+  { href: "/minhas-escalas", label: t.nav.mySchedules, icon: ClipboardList },
+  { href: "/avisos", label: t.nav.announcements, icon: Bell },
+];
+
+export function BottomNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav
+      aria-label={t.nav.label}
+      className="no-print sticky bottom-0 z-10 border-t border-hairline bg-paper"
+    >
+      <ul className="mx-auto grid max-w-[640px] grid-cols-4">
+        {items.map(({ href, label, icon: Icon }) => {
+          const active = pathname === href || pathname.startsWith(`${href}/`);
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-14 flex-col items-center justify-center gap-1 border-t-2 px-1 py-2 text-xs leading-4 font-medium",
+                  active ? "border-ink font-semibold text-ink" : "border-transparent text-stone",
+                )}
+              >
+                <Icon aria-hidden className="size-5" />
+                <span className="text-center">{label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

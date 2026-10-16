@@ -1,0 +1,31 @@
+import { describe, it, expect } from "vitest";
+import { formatDateLong, formatTime, isSaturday, toLocal } from "./time";
+
+// Louvor 1 on Saturday 17 Oct 2026: 10:03 in São Paulo = 13:03 UTC
+const louvor1 = new Date("2026-10-17T13:03:00Z");
+// 01:00 UTC on Sunday is still 22:00 on Saturday in São Paulo
+const saturdayNight = new Date("2026-10-18T01:00:00Z");
+
+describe("time (America/Sao_Paulo)", () => {
+  it("formats the time in 24h local time", () => {
+    expect(formatTime(louvor1)).toBe("10:03");
+  });
+
+  it("formats the long date in pt-BR", () => {
+    expect(formatDateLong(louvor1)).toBe("sábado, 17 de outubro");
+  });
+
+  it("keeps a late-night UTC instant on the local Saturday", () => {
+    expect(formatTime(saturdayNight)).toBe("22:00");
+    expect(formatDateLong(saturdayNight)).toBe("sábado, 17 de outubro");
+    expect(isSaturday(saturdayNight)).toBe(true);
+  });
+
+  it("is not Saturday once local Sunday starts", () => {
+    expect(isSaturday(new Date("2026-10-18T03:00:00Z"))).toBe(false);
+  });
+
+  it("toLocal reads fields in São Paulo time", () => {
+    expect(toLocal(louvor1).getHours()).toBe(10);
+  });
+});
