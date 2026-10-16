@@ -2,6 +2,44 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Celebrações (Step 6)
+- **Confirmar / Recusar answers all my assignments in the celebration**
+  (developer's choice, as in the mockup): one primary button on the page.
+  Only answers that change something are shown (`answerOptions`): pending →
+  both; all confirmed → only Recusar; all declined → only Confirmar. None
+  when the event is cancelled or over (`canAnswer`, checked again in the
+  Server Action). Answering one position only comes in Minhas escalas.
+- **"Agora / A seguir" only on the event's own day** (`programMoments`), so a
+  celebration next week doesn't show "A seguir" on its first item. Cancelled
+  celebrations show no moments.
+- **The server sends "now" to `ProgramTimeline`**, then the browser keeps
+  its own clock (every 30 s and when the screen wakes up): the first render
+  in the browser must match the server's HTML. `?agora=HH:MM` (dev only)
+  freezes the clock at that time on the event's day (`atLocalTime`).
+- **Program rows: title + one stone detail line** "Tu és (G) + Águas
+  Purificadoras (A) · até 11:35 · Pedro e Débora" (DESIGN.md), not the song
+  in the title like the mockup. People who declined are left out of the row
+  (`servingNames`) but stay in Equipe escalada with ✕.
+- **The key shown is the day's key, else the song's default key.**
+- **Song links must be http(s)** (`parseSongLinks`, zod `httpUrl`): a
+  `javascript:` link can never be rendered.
+- **One "Celebração não encontrada"** for a bad id, an event RLS hides and a
+  non-celebration: the page never tells that a private event exists.
+- **Orientações are `<details>`** (collapsible with no JavaScript). The answer
+  form has two submit buttons, so it works before JavaScript loads.
+- **Header date "17 de outubro · 09:30–12:25"** (`formatDayMonth`): the
+  Sábado badge already says the weekday.
+- **Equipe escalada shows a status icon per name** (word for screen readers)
+  and one legend line with the words, instead of a badge per name.
+- **Print** hides header, nav, buttons, the "Você está escalado" card, song
+  links and the Agora/A seguir labels; fills turn white, borders stay.
+- **Shared code:** `src/lib/queries/` (server-only loaders) and
+  `src/lib/actions/` (Server Actions reused across pages). `/calendario` and
+  `/celebracoes` share `loadUpcomingEvents` and `EventDayList`.
+- **`BottomNav` reads the path behind `<Suspense>`.** The first dynamic
+  route (`[id]`) has no known path at build time, so `usePathname()` failed
+  the build. Its fallback is the same nav with no active tab.
+
 ## 2026-10-16 — Calendário (Step 5)
 - **The window starts at 00:00 today in São Paulo** and lasts 8 weeks
   (`calendarWindow`), so this morning's events still show tonight.

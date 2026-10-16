@@ -383,7 +383,9 @@ Version notes (check the installed versions' docs before relying on memory):
   `<Suspense>` (`cacheComponents`). Each page renders its static title
   outside and its request-dependent part (session, `searchParams`/`params`,
   queries) inside **its own** `<Suspense>`: `(app)/loading.tsx` does not
-  cover navigations inside one route (Next 16 "instant" check). In RLS, "member" means `is_member()`
+  cover navigations inside one route (Next 16 "instant" check). Client
+  components that read the URL (`usePathname`, `useSearchParams`) also sit
+  behind `<Suspense>` with a fallback, or dynamic routes fail the build. In RLS, "member" means `is_member()`
   (login linked to a person), never just "logged in".
 
 ## Language rules
@@ -487,6 +489,8 @@ src/
   components/ui/       # shadcn/ui primitives
   components/          # EventCard, ProgramEditor, ProgramTimeline, SongPicker, AssignmentGrid…
   lib/supabase/        # client/server helpers
+  lib/queries/         # server-only data loaders (map rows → domain types)
+  lib/actions/         # Server Actions shared by pages
   lib/domain/          # pure business logic — the only place with unit tests
   i18n/pt-BR.ts
 supabase/migrations/   # schema source of truth (+ seed.sql)
