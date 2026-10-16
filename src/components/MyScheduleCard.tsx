@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { AnswerButtons } from "@/components/AnswerButtons";
+import { AssignmentLine } from "@/components/AssignmentLine";
 import { EventCard } from "@/components/EventCard";
 import { MinistryGuidelines } from "@/components/MinistryGuidelines";
-import { AssignmentLine } from "@/components/MyAssignmentCard";
 import { AssignmentStatusBadge } from "@/components/StatusBadge";
 import {
   answerOptions,

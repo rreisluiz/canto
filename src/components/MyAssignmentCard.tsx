@@ -1,7 +1,7 @@
+import { AssignmentLine } from "@/components/AssignmentLine";
 import { MinistryGuidelines } from "@/components/MinistryGuidelines";
 import { AssignmentStatusBadge } from "@/components/StatusBadge";
 import { combinedStatus, groupTeamByMinistry, inTeamOrder } from "@/lib/domain/assignments";
-import type { TeamAssignment } from "@/lib/domain/types";
 import type { CelebrationAssignment } from "@/lib/queries/celebration";
 import { t } from "@/i18n/pt-BR";
 
@@ -42,19 +42,5 @@ export function MyAssignmentCard({
 
       {children}
     </section>
-  );
-}
-
-/** "Mensagem · **Oração** — Oração final": ministry, position, and the item when there is one. */
-export function AssignmentLine({
-  assignment: a,
-}: {
-  assignment: TeamAssignment & { itemTitle: string | null };
-}) {
-  return (
-    <>
-      {a.ministry.name} · <strong className="font-semibold text-ink">{a.position.name}</strong>
-      {a.itemTitle && ` — ${a.itemTitle}`}
-    </>
   );
 }
