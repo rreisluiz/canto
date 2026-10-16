@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { formatDateLong, formatTime, isSaturday, toLocal } from "./time";
+import {
+  formatDateLong,
+  formatTime,
+  formatTimeRange,
+  isSaturday,
+  localDayKey,
+  startOfLocalDay,
+  toLocal,
+} from "./time";
 
 // Louvor 1 on Saturday 17 Oct 2026: 10:03 in São Paulo = 13:03 UTC
 const louvor1 = new Date("2026-10-17T13:03:00Z");
@@ -27,5 +35,21 @@ describe("time (America/Sao_Paulo)", () => {
 
   it("toLocal reads fields in São Paulo time", () => {
     expect(toLocal(louvor1).getHours()).toBe(10);
+  });
+
+  it("formats a time range with an en dash", () => {
+    expect(
+      formatTimeRange(new Date("2026-10-17T12:30:00Z"), new Date("2026-10-17T15:25:00Z")),
+    ).toBe("09:30–12:25");
+  });
+
+  it("starts the day at 00:00 São Paulo time (03:00 UTC)", () => {
+    expect(startOfLocalDay(louvor1)).toEqual(new Date("2026-10-17T03:00:00Z"));
+    expect(startOfLocalDay(saturdayNight)).toEqual(new Date("2026-10-17T03:00:00Z"));
+  });
+
+  it("keys an instant by its São Paulo date", () => {
+    expect(localDayKey(louvor1)).toBe("2026-10-17");
+    expect(localDayKey(saturdayNight)).toBe("2026-10-17");
   });
 });

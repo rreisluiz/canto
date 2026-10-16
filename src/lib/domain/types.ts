@@ -4,6 +4,12 @@
 /** Answer state of an assignment (DB enum `assignment_status`). */
 export type AssignmentStatus = "pending" | "confirmed" | "declined";
 
+/** Whether an event still happens (DB enum `event_status`). */
+export type EventStatus = "scheduled" | "cancelled";
+
+/** What "Só os meus" needs from one of my assignments. */
+export type MyAssignment = { eventId: string; status: AssignmentStatus };
+
 /** What the time rules need from a program item. Times are UTC instants. */
 export type ProgramItemTimes = {
   /** Order inside the program. */
