@@ -36,6 +36,10 @@ export const t = {
         : `${count} eventos que você recusou não aparecem aqui.`,
     showAll: "Ver todos",
   },
+  celebrations: {
+    title: "Celebrações",
+    empty: "Nenhuma celebração marcada nas próximas semanas.",
+  },
   event: {
     saturday: "Sábado",
     cancelled: "Cancelado",
