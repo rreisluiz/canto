@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type Person = {
@@ -20,6 +21,9 @@ export type CurrentUser =
  * Reads the session cookie, so call it only inside a <Suspense> boundary.
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
+  // Request time only: Supabase checks token expiry with Date.now(), which
+  // Next.js refuses while prerendering the per-session App Shell.
+  await connection();
   const supabase = await createClient();
   // getClaims() validates the token, unlike getSession().
   const { data } = await supabase.auth.getClaims();
