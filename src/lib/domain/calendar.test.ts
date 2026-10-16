@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { calendarWindow, filterMine, groupByDay } from "./calendar";
+import {
+  calendarWindow,
+  filterMine,
+  groupByDay,
+  historyStart,
+  splitUpcomingAndPast,
+} from "./calendar";
 import type { MyAssignment } from "./types";
 
 // São Paulo times, written with their -03:00 offset
@@ -104,5 +110,69 @@ describe("filterMine", () => {
   it("counts only declined events inside the list it is given", () => {
     const mine: MyAssignment[] = [{ eventId: "outside-window", status: "declined" }];
     expect(filterMine(seeded, mine)).toEqual({ events: [], hiddenDeclined: 0 });
+  });
+});
+
+describe("historyStart", () => {
+  it("goes back 3 months from 00:00 today in São Paulo", () => {
+    expect(historyStart(at("2026-10-16T15:00"))).toEqual(at("2026-07-16T00:00"));
+  });
+
+  it("uses the São Paulo day late at night (already tomorrow in UTC)", () => {
+    // 22:00 Saturday in São Paulo = 01:00 Sunday UTC
+    expect(historyStart(at("2026-10-17T22:00"))).toEqual(at("2026-07-17T00:00"));
+  });
+
+  it("accepts another number of months", () => {
+    expect(historyStart(at("2026-10-16T15:00"), 1)).toEqual(at("2026-09-16T00:00"));
+  });
+});
+
+describe("splitUpcomingAndPast", () => {
+  // The seeded events with their ends
+  const celebration17 = { ...celebracao17, endsAt: at("2026-10-17T12:25") };
+  const rehearsal = { ...ensaio, endsAt: at("2026-10-17T16:00") };
+  const meeting = { ...reuniao, endsAt: at("2026-10-21T21:00"), status: "cancelled" };
+  const celebration24 = { ...celebracao24, endsAt: at("2026-10-24T12:25") };
+  const events = [celebration24, rehearsal, meeting, celebration17];
+
+  const titles = (days: { events: { title: string }[] }[]) =>
+    days.map((d) => d.events.map((e) => e.title));
+
+  it("puts everything in Próximas before the first event", () => {
+    const { upcoming, past } = splitUpcomingAndPast(events, at("2026-10-16T15:00"));
+    expect(upcoming.map((d) => d.day)).toEqual(["2026-10-17", "2026-10-21", "2026-10-24"]);
+    expect(titles(upcoming)[0]).toEqual(["Celebração", "Ensaio do louvor"]);
+    expect(past).toEqual([]);
+  });
+
+  it("keeps an event in Próximas while it is happening", () => {
+    const { upcoming, past } = splitUpcomingAndPast(events, at("2026-10-17T10:05"));
+    expect(titles(upcoming)[0]).toEqual(["Celebração", "Ensaio do louvor"]);
+    expect(past).toEqual([]);
+  });
+
+  it("moves an event to Anteriores exactly when it ends", () => {
+    const { upcoming, past } = splitUpcomingAndPast(events, at("2026-10-17T12:25"));
+    expect(titles(upcoming)[0]).toEqual(["Ensaio do louvor"]);
+    expect(titles(past)).toEqual([["Celebração"]]);
+  });
+
+  it("lists Anteriores latest day first", () => {
+    const { upcoming, past } = splitUpcomingAndPast(events, at("2026-10-25T09:00"));
+    expect(upcoming).toEqual([]);
+    expect(past.map((d) => d.day)).toEqual(["2026-10-24", "2026-10-21", "2026-10-17"]);
+    // Inside a day, still in the day's order
+    expect(titles(past)[2]).toEqual(["Celebração", "Ensaio do louvor"]);
+  });
+
+  it("treats a cancelled event like any other (by its end)", () => {
+    const { upcoming, past } = splitUpcomingAndPast([meeting], at("2026-10-21T20:00"));
+    expect(titles(upcoming)).toEqual([["Reunião de líderes"]]);
+    expect(past).toEqual([]);
+  });
+
+  it("returns no days for no events", () => {
+    expect(splitUpcomingAndPast([], at("2026-10-16T15:00"))).toEqual({ upcoming: [], past: [] });
   });
 });

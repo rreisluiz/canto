@@ -78,6 +78,16 @@ export function groupTeamByMinistry<A extends TeamAssignment>(
 }
 
 /**
+ * Assignments as one flat list in "Equipe escalada" order: by ministry, then
+ * person, then position. For my own assignments: ministry, then position.
+ */
+export function inTeamOrder<A extends TeamAssignment>(assignments: readonly A[]): A[] {
+  return groupTeamByMinistry(assignments).flatMap(({ people }) =>
+    people.flatMap((person) => person.assignments),
+  );
+}
+
+/**
  * Who does a program item, for its detail line: the people assigned to it in
  * team order, each once. Declined assignments are left out (that person
  * doesn't do it); "Equipe escalada" still lists them.

@@ -5,6 +5,7 @@ import {
   canAnswer,
   combinedStatus,
   groupTeamByMinistry,
+  inTeamOrder,
   servingPeople,
 } from "./assignments";
 import type { AssignmentStatus, TeamAssignment } from "./types";
@@ -159,6 +160,32 @@ describe("groupTeamByMinistry", () => {
 
   it("returns no groups for an empty team", () => {
     expect(groupTeamByMinistry([])).toEqual([]);
+  });
+});
+
+describe("inTeamOrder", () => {
+  const lines = (assignments: TeamAssignment[]) =>
+    assignments.map((a) => `${a.ministry.name} · ${a.position.name}`);
+
+  it("orders my assignments by ministry, then position", () => {
+    // Alexandre on 17 Oct, in a mixed-up order
+    const alexandre = team.filter((a) => a.personId === "Alexandre");
+    expect(lines(inTeamOrder(alexandre))).toEqual([
+      "Dízimos e Ofertas · Responsável",
+      "Dízimos e Ofertas · Oração da oferta",
+      "Mensagem · Mensagem",
+      "Mensagem · Oração",
+    ]);
+  });
+
+  it("keeps the given order for the same position", () => {
+    const ambientacao = { ...assign("Victor", "louvor", "Teclado", 3, "confirmed"), item: "a" };
+    const eventWide = { ...assign("Victor", "louvor", "Teclado", 3, "pending"), item: "b" };
+    expect(inTeamOrder([ambientacao, eventWide]).map((a) => a.item)).toEqual(["a", "b"]);
+  });
+
+  it("returns nothing for no assignments", () => {
+    expect(inTeamOrder([])).toEqual([]);
   });
 });
 

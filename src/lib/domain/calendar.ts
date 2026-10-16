@@ -1,4 +1,4 @@
-import { addWeeks } from "date-fns";
+import { addWeeks, subMonths } from "date-fns";
 import { localDayKey, startOfLocalDay, toLocal } from "./time";
 import type { MyAssignment } from "./types";
 
@@ -11,6 +11,14 @@ export function calendarWindow(now: Date, weeks = 8): { from: Date; to: Date } {
   // Add weeks in São Paulo time, so the range ends at local midnight.
   const to = new Date(addWeeks(toLocal(from), weeks).getTime());
   return { from, to };
+}
+
+/**
+ * How far back "Anteriores" looks: 00:00 today in São Paulo, `months` months
+ * ago.
+ */
+export function historyStart(now: Date, months = 3): Date {
+  return new Date(subMonths(toLocal(startOfLocalDay(now)), months).getTime());
 }
 
 /** One day of the calendar: its São Paulo date and its events. */
@@ -55,5 +63,21 @@ export function filterMine<T extends { id: string }>(
   return {
     events: events.filter((e) => serving.has(e.id)),
     hiddenDeclined: events.filter((e) => assigned.has(e.id) && !serving.has(e.id)).length,
+  };
+}
+
+/**
+ * "Próximas" and "Anteriores": an event stays upcoming until it ends, so one
+ * happening now can still be answered (the same rule as `canAnswer`).
+ * Upcoming days come soonest first, past days latest first.
+ */
+export function splitUpcomingAndPast<T extends { startsAt: Date; endsAt: Date }>(
+  events: readonly T[],
+  now: Date,
+): { upcoming: DayGroup<T>[]; past: DayGroup<T>[] } {
+  const ended = (event: T) => event.endsAt.getTime() <= now.getTime();
+  return {
+    upcoming: groupByDay(events.filter((event) => !ended(event))),
+    past: groupByDay(events.filter(ended)).reverse(),
   };
 }
