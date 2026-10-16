@@ -71,7 +71,17 @@ export const t = {
     confirming: "Confirmando…",
     declining: "Recusando…",
     answerError: "Não foi possível salvar sua resposta. Tente de novo.",
-    answerClosed: "Esta celebração não recebe mais respostas.",
+    answerClosed: "Este evento não recebe mais respostas.",
+  },
+  mySchedules: {
+    title: "Minhas escalas",
+    periodLabel: "Período",
+    upcoming: "Próximas",
+    past: "Anteriores",
+    empty: "Nenhuma escala por enquanto. Quando um líder te escalar, ela aparece aqui.",
+    // Matches historyStart's default (3 months).
+    emptyPast: "Nenhuma escala nos últimos 3 meses.",
+    seeProgram: "Ver cronograma",
   },
   visibility: {
     public: "Público",

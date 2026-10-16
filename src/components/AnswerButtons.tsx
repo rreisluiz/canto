@@ -18,16 +18,19 @@ const labels = {
 /**
  * Confirmar (primary) and Recusar (secondary) for all my assignments in an
  * event; only the answers that change something are shown. One form with two
- * submit buttons, so it also works before JavaScript loads.
+ * submit buttons, so it also works before JavaScript loads. `describedBy`: the
+ * id of what the buttons answer, for screen readers on a page with many cards.
  */
 export function AnswerButtons({
   eventId,
   confirm,
   decline,
+  describedBy,
 }: {
   eventId: string;
   confirm: boolean;
   decline: boolean;
+  describedBy?: string;
 }) {
   const [state, action] = useActionState(answerMyAssignments, idle);
 
@@ -35,8 +38,8 @@ export function AnswerButtons({
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="eventId" value={eventId} />
       <div className="flex gap-2">
-        {confirm && <AnswerButton answer="confirmed" />}
-        {decline && <AnswerButton answer="declined" />}
+        {confirm && <AnswerButton answer="confirmed" describedBy={describedBy} />}
+        {decline && <AnswerButton answer="declined" describedBy={describedBy} />}
       </div>
       {state.status === "error" && (
         <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
@@ -48,7 +51,13 @@ export function AnswerButtons({
   );
 }
 
-function AnswerButton({ answer }: { answer: "confirmed" | "declined" }) {
+function AnswerButton({
+  answer,
+  describedBy,
+}: {
+  answer: "confirmed" | "declined";
+  describedBy?: string;
+}) {
   // `data` is the submitted form, so only the pressed button says "…ando".
   const { pending, data } = useFormStatus();
   const sending = pending && data?.get("answer") === answer;
@@ -60,6 +69,7 @@ function AnswerButton({ answer }: { answer: "confirmed" | "declined" }) {
       name="answer"
       value={answer}
       disabled={pending}
+      aria-describedby={describedBy}
       variant={primary ? "default" : "outline"}
       className={cn("h-11 flex-1 text-[15px]", !primary && "bg-paper shadow-none")}
     >

@@ -25,16 +25,19 @@ const positionNames = (assignments: readonly TeamAssignment[]) =>
 /**
  * One event in a list: Sábado badge + time, title, location, "Cancelado" with
  * its reason, and my part in it (`mine`: my own assignments grouped by
- * ministry). With `href`, the whole card is a link.
+ * ministry). With `href`, the whole card is a link. `children` go at the
+ * bottom; only without `href`, since the link covers the card and its buttons.
  */
 export function EventCard({
   event,
   href,
   mine = [],
+  children,
 }: {
   event: EventCardData;
   href?: string;
   mine?: TeamGroup<TeamAssignment>[];
+  children?: React.ReactNode;
 }) {
   const cancelled = event.status === "cancelled";
 
@@ -96,6 +99,8 @@ export function EventCard({
           ))}
         </ul>
       )}
+
+      {children}
 
       {href && (
         <ChevronRight

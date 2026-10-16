@@ -30,23 +30,36 @@ export function EventDayList({
   return (
     <>
       {days.map((day) => (
-        <section key={day.day} aria-labelledby={`dia-${day.day}`} className="flex flex-col gap-2">
-          <h2 id={`dia-${day.day}`} className="text-sm font-medium text-stone first-letter:uppercase">
-            {formatDateLong(day.date)}
-          </h2>
-          <ul className="flex flex-col gap-3">
-            {day.events.map((event) => (
-              <li key={event.id}>
-                <EventCard
-                  event={event}
-                  href={event.isWorship ? `/celebracoes/${event.id}` : undefined}
-                  mine={myPart.get(event.id)}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <DaySection key={day.day} day={day}>
+          {day.events.map((event) => (
+            <li key={event.id}>
+              <EventCard
+                event={event}
+                href={event.isWorship ? `/celebracoes/${event.id}` : undefined}
+                mine={myPart.get(event.id)}
+              />
+            </li>
+          ))}
+        </DaySection>
       ))}
     </>
+  );
+}
+
+/** One day of a list: its date heading ("sábado, 17 de outubro"), then its `<li>`s. */
+export function DaySection({
+  day,
+  children,
+}: {
+  day: Pick<DayGroup<unknown>, "day" | "date">;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={`dia-${day.day}`} className="flex flex-col gap-2">
+      <h2 id={`dia-${day.day}`} className="text-sm font-medium text-stone first-letter:uppercase">
+        {formatDateLong(day.date)}
+      </h2>
+      <ul className="flex flex-col gap-3">{children}</ul>
+    </section>
   );
 }
