@@ -14,8 +14,8 @@ admin email with the developer's real email before seeding.
 | --- | --- | --- | --- |
 | Luiz (the developer) | rluizreis.rodrigo@gmail.com | admin | Mensagem |
 | Alexandre | alexandre@canto.test | member | Mensagem (L), Dízimos e Ofertas (L) |
-| Beatriz | beatriz@canto.test | member | Louvor (L) · Ministração, Vocal |
-| Andréa | andrea@canto.test | member | Louvor · Ministração, Vocal |
+| Beatriz | bea@canto.test | member | Louvor (L) · Ministração, Vocal |
+| Andréa | dea@canto.test | member | Louvor · Ministração, Vocal |
 | Kadu | — | — | Louvor · Vocal; Mídia e Comunicação · Filmagem |
 | Rennan | — | — | Louvor · Vocal, Violão |
 | Victor | victor@canto.test | member | Louvor · Teclado |
@@ -27,6 +27,7 @@ admin email with the developer's real email before seeding.
 | Pedro | — | — | Vem pra Poltrona |
 | Débora | debora@canto.test | member | Vem pra Poltrona; Mídia e Comunicação (L) · Postagem nas redes |
 | Alice | — | — | Áudio (L) · Operação de som |
+| Nicolas | nic@canto.test | member | none (plain member: no ministry, no assignments) |
 
 (— = no contact yet, no login: shows that people without login work.)
 

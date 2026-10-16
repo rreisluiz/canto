@@ -27,8 +27,10 @@ escalas). Plan for about 4–6 hours. Each part says *what* to do and *why*.
 5. **Test users** (Authentication → Users → **Add user** → "Create new user",
    tick **Auto Confirm User**, set a password):
    - your real email → you will be **admin**
-   - `beatriz@canto.test` → Louvor leader
+   - `bea@canto.test` (Beatriz) → Louvor leader
+   - `dea@canto.test` (Andréa) → Louvor member
    - `juliana@canto.test` → Recepção leader
+   - `nic@canto.test` (Nicolas) → plain member with no ministry
    - `victor@canto.test` → plain member (not a leader), to test what
      non-team people see
    - *Why:* Supabase's built-in email only sends to your team and about 2
@@ -103,7 +105,7 @@ the tables, each with "RLS enabled".
 /feature 2
 ```
 **Check:** Table Editor → `program_items` has 32 rows (16 per celebration),
-`people` has 15.
+`people` has 16.
 
 ### Step 3 — Auth (≈ 40 min)
 ```
@@ -116,7 +118,7 @@ the tables, each with "RLS enabled".
   up** (invite only; "Add user" in the dashboard still works).
 
 **Check:** log in with your email + password → your first name appears; log
-out; log in as beatriz@canto.test. A dashboard user whose email isn't in
+out; log in as bea@canto.test. A dashboard user whose email isn't in
 `people` sees "Seu acesso ainda não foi liberado".
 
 ### Step 4 — Domain functions (≈ 30 min)

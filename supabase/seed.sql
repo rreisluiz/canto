@@ -20,8 +20,8 @@ select v.name, v.email, v.role::public.app_role
 from (values
   ('Luiz', 'rluizreis.rodrigo@gmail.com', 'admin'),
   ('Alexandre', 'alexandre@canto.test', 'member'),
-  ('Beatriz', 'beatriz@canto.test', 'member'),
-  ('Andréa', 'andrea@canto.test', 'member'),
+  ('Beatriz', 'bea@canto.test', 'member'),
+  ('Andréa', 'dea@canto.test', 'member'),
   ('Kadu', null, 'member'),
   ('Rennan', null, 'member'),
   ('Victor', 'victor@canto.test', 'member'),
@@ -32,7 +32,8 @@ from (values
   ('Adilza', null, 'member'),
   ('Pedro', null, 'member'),
   ('Débora', 'debora@canto.test', 'member'),
-  ('Alice', null, 'member')
+  ('Alice', null, 'member'),
+  ('Nicolas', 'nic@canto.test', 'member') -- plain member, no ministry
 ) as v (name, email, role)
 where not exists (select 1 from public.people p where p.name = v.name);
 
