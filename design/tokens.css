@@ -1,0 +1,105 @@
+/* Canto design tokens — copy into src/app/globals.css (after @import "tailwindcss").
+   Source of truth: the Canto design system (tokens.json). Light is the default;
+   dark mode is designed but switched on after the MVP via <html data-theme="dark">. */
+
+:root {
+  /* surfaces */
+  --parchment: #F6F1E7;   /* app background */
+  --paper: #FFFFFF;       /* cards, sheets, inputs */
+  --paper-sunk: #EFE8DA;  /* quiet fills, selected rows, empty slots */
+  --hairline: #E4DCCB;    /* 1px borders and dividers */
+  /* text */
+  --ink: #1E2A3F;         /* headings and body text */
+  --stone: #6B6A66;       /* secondary text */
+  /* actions and chrome */
+  --primary: #1E2A3F;     /* the ONE primary button per view */
+  --on-primary: #F6F1E7;
+  --chrome: #1E2A3F;      /* phone header bar (navy in both themes) */
+  --on-chrome: #F6F1E7;
+  /* the single accent: fill or line only, never small text */
+  --brass: #B8873A;
+  --brass-text: #7E5A1E;
+  --brass-tint: #F3E6CC;
+  /* status: always icon + word */
+  --olive: #4E6146;  --olive-tint: #E6ECDF;   /* Confirmado */
+  --amber: #8A5A12;  --amber-tint: #F6EAD2;   /* Pendente, avisos */
+  --wine: #8C3B3B;   --wine-tint: #F4E1DE;    /* Recusado, Cancelado */
+
+  --radius-sm: 6px;   /* badges */
+  --radius-md: 8px;   /* buttons, inputs */
+  --radius-lg: 12px;  /* cards */
+  --touch-min: 44px;
+}
+
+[data-theme="dark"] {
+  --parchment: #141A26;
+  --paper: #1C2433;
+  --paper-sunk: #232C3D;
+  --hairline: #2E3849;
+  --ink: #ECE6DA;
+  --stone: #A9A397;
+  --primary: #E6DCC8;
+  --on-primary: #141A26;
+  --chrome: #0E131D;
+  --on-chrome: #ECE6DA;
+  --brass: #D2A55A;
+  --brass-text: #E2BC7A;
+  --brass-tint: #3A3020;
+  --olive: #9DB58F;  --olive-tint: #24301F;
+  --amber: #E0A84A;  --amber-tint: #3A2D17;
+  --wine: #E08A80;   --wine-tint: #3A2222;
+}
+
+/* Tailwind v4: expose tokens as utilities (bg-paper, text-stone, border-hairline…) */
+@theme inline {
+  --color-parchment: var(--parchment);
+  --color-paper: var(--paper);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-hairline: var(--hairline);
+  --color-ink: var(--ink);
+  --color-stone: var(--stone);
+  --color-chrome: var(--chrome);
+  --color-on-chrome: var(--on-chrome);
+  --color-on-primary: var(--on-primary);
+  --color-brass: var(--brass);
+  --color-brass-text: var(--brass-text);
+  --color-brass-tint: var(--brass-tint);
+  --color-olive: var(--olive);
+  --color-olive-tint: var(--olive-tint);
+  --color-amber: var(--amber);
+  --color-amber-tint: var(--amber-tint);
+  --color-wine: var(--wine);
+  --color-wine-tint: var(--wine-tint);
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* shadcn/ui variables mapped to Canto tokens (keep shadcn components on-brand) */
+:root, [data-theme="dark"] {
+  --background: var(--parchment);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--paper);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-sunk);
+  --muted-foreground: var(--stone);
+  --accent: var(--paper-sunk);
+  --accent-foreground: var(--ink);
+  --destructive: var(--wine);
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--brass);
+  --radius: 0.75rem;
+}
+
+body { background: var(--parchment); color: var(--ink); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media print {
+  :root { --parchment: #FFFFFF; --paper: #FFFFFF; --brass-tint: #FFFFFF; }
+  .no-print { display: none !important; }
+}

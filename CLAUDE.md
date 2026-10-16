@@ -1,0 +1,533 @@
+# CLAUDE.md — Canto (Epopeia worship schedule and calendar app)
+
+This file gives Claude Code the context it needs to work on this repository.
+Keep it short and current: update it whenever a decision changes.
+
+## What we are building
+
+**Canto** is a web app (installable as a PWA on phones) for the **Epopeia**
+Seventh-day Adventist community. It does two jobs:
+
+1. **Community calendar** — every event in the community space (celebrations,
+   rehearsals, meetings, events by people who borrow the space), with
+   **location**, **recurrence**, **cancellation** and **visibility**, plus a
+   **public agenda** so anyone can check if a space is free.
+2. **Worship management** — the detailed program of each celebration (minute by
+   minute), the team, the **repertoire** (songs library), songs with keys,
+   assignments, ministry guidelines, files and comments.
+3. **Announcements** — notices from leaders to the general public, to all
+   members, or targeted to people by ministry, by event team, or individually.
+
+The name: an *epopeia* (epic poem) is divided into *cantos*, and *canto* also
+means "song" in Portuguese. Each celebration is one canto in the community's story.
+
+Reference: the community's earlier static app
+(https://comuniapp-celebracaoepopeia.lovable.app/) — use it for **content and
+structure only** (item names, times, teams, guidelines), never for design.
+
+## Core principle: configurable content, fixed behavior
+
+The app must be **flexible without being rigid**. Rule of thumb:
+
+- **Configurable (data in tables, edited in Settings):** event categories,
+  program templates and their items/times, program item types, ministries,
+  positions, ministry guidelines, locations, song tags, default visibility per category.
+- **Fixed (code, enums):** user roles, visibility levels, assignment status,
+  event status, recurrence options. These change behavior and permissions, so
+  they stay in code.
+- Only **one behavior flag** exists on categories: `is_worship`. Do not add new
+  behavior flags without asking the developer.
+- Pickers are **search + select, never a dead end**: if the item does not exist,
+  offer "Adicionar '…'" to quick-create it (title only, details later).
+  Free text is allowed where a library item makes no sense (e.g. "(Instrumental)").
+
+## Users and permissions
+
+At most ~10 active users. Most only **read** the calendar and schedules, and
+filter for events where they are assigned.
+
+| Role (code)        | UI (pt-BR)          | Can do                                                    |
+| ------------------ | ------------------- | --------------------------------------------------------- |
+| `admin`            | Administrador       | Everything, including Settings                            |
+| ministry leader    | Líder de ministério | Manage assignments of their ministry; Louvor leader also manages repertoire and songs in programs. Stored in `ministry_members.is_leader` (person × ministry) |
+| `member`           | Membro              | Read, "Minhas escalas", confirm/decline, unavailability, comment |
+| (no login)         | Visitante           | Public agenda and public events only                      |
+
+Any leader can create events. Global role is only `admin` | `member`; leadership is per ministry.
+
+### Ministry areas: each leadership edits only its own
+
+- Two ministries have a **dedicated area** with their own management page:
+  **Louvor** (`area = worship`) and **Mídia e Comunicação** (`area = media`).
+  `ministries.area` is a fixed enum `worship` | `media` | null (null = general
+  ministry, managed in `/gestao/escalas`). This is the second approved behavior
+  setting after `is_worship`; do not add more without asking.
+- **Edit = leaders of that ministry + admin. Nobody else.** A leader of
+  Recepção cannot change the Louvor schedule, songs or repertoire, and the
+  Louvor leader cannot change the media schedule.
+- **Other leaders get read-only views** of what they need to plan around:
+  who is scheduled, the day's songs, media coverage of an event. Read-only
+  screens show a lock icon + "Somente leitura · gerenciado pelo Louvor".
+- Event and program structure (items, times, visibility) is edited by the
+  event's organizer + admin. Inside a program, each ministry edits only its
+  part: songs and keys → Louvor; media assignments → Mídia e Comunicação;
+  general positions → that ministry's leaders.
+- Enforce in **RLS**, not only the UI: SQL helpers `is_leader_of(ministry_id)`
+  and `can_edit_ministry(ministry_id)` (leader of it or admin) guard
+  `assignments`, `program_item_songs`, `songs` and `announcements`.
+
+## Visibility (public / private)
+
+Three fixed levels, used by events, program items and attachments:
+
+| Code      | UI (pt-BR) | Who sees it                                                  |
+| --------- | ---------- | ------------------------------------------------------------ |
+| `public`  | Público    | Everyone, no login                                           |
+| `members` | Membros    | Any logged-in member                                         |
+| `team`    | Equipe     | Only people assigned to that event + leaders + admin         |
+
+- Each category has a **default visibility**; it can be changed per event.
+- **Program items** can be more restricted than their event: preparation items
+  (gates, sound check, team prayer) are `team`, so the public program starts at
+  the celebration itself.
+- **Public agenda** always shows that a location is busy. Non-public events
+  appear only as **"Reservado"** with time and location (no title, no people).
+- **People's names, phones and emails are never public** (LGPD). Phones are
+  visible only to leaders, admin and the member themself.
+- Comments are always `members`-only. Attachments default to `members`.
+- Enforce visibility with **RLS** (SQL helpers `can_view_event(event_id)`,
+  `can_view_item(item_id)`), never only in the UI.
+
+## Domain model
+
+- **Event categories** (`event_categories`) — configurable: name, `is_worship`,
+  default visibility, default program template. Seed: **Celebração**
+  (`is_worship = true`), Ensaio, Reunião, Evento extra, Uso externo.
+  The UI always says **"Celebração"** (never "Culto").
+- **Events** (`events`) — title, category, location, start/end, organizer,
+  notes, visibility, status `scheduled` | `cancelled` (+ `cancel_reason`), `series_id`.
+- **Program** (`program_items`) — optional ordered items of any event: title,
+  type, start time, optional end time (default: the next item's start),
+  description, visibility. **Required for worship events.**
+- **Program item types** (`program_item_types`) — configurable labels used to
+  tag and filter items. Seed: Preparação, Ambientação, Abertura, Louvor,
+  Ofertório, Oração, Mensagem, Momento CASA, Vem pra Poltrona, Encerramento.
+- **Songs in the program** (`program_item_songs`) — item + song (nullable) +
+  `free_title` (for ad hoc entries) + order + **key for that day** + notes for
+  that day. An item can have **several songs** (medleys, e.g. "Tu és + Águas
+  Purificadoras"). Any item type can have songs (Louvor, Ofertório, Apelo…).
+  The day's **setlist** is derived: all songs of the program, in program order.
+  No separate setlist table.
+  - **References come from the song, by link, never copied.** Selecting a
+    library song immediately shows its links, attachments, notes and default
+    key (label "Do repertório"). Fixing a song's cifra in the library fixes it
+    in every program that uses the song. Do not copy song attachments into the
+    program.
+  - **Day-specific extras:** a use of a song can have its own attachments and
+    notes (label "Só deste dia"), e.g. a new arrangement or a guide audio with
+    the key change. They are listed **before** the song's own references and
+    never change the library.
+  - **Ad hoc entries:** `song_id = null` + `free_title` (e.g. "(Instrumental)",
+    a guest's song). They take day-specific attachments and notes only, and
+    offer "Salvar no repertório", which creates the song and moves the
+    attachments to it.
+  - Editing the song itself ("Editar no repertório") from the picker is allowed
+    for the Louvor leader and admin, with the warning "Altera esta música em
+    todas as programações".
+- **Program templates** (`program_templates`, `program_template_items`) —
+  configurable. Creating an event from a category copies its template into
+  `program_items`; after that each event's program is edited freely.
+  Seed template "Sábado — Celebração" (from the reference app; confirm with the developer):
+
+  | Time  | Item                                 | Type             | Visibility |
+  | ----- | ------------------------------------ | ---------------- | ---------- |
+  | 09:30 | Abertura dos portões e passagem de som | Preparação     | team       |
+  | 09:40 | Preparação da celebração (revisão e oração da equipe às 09:45) | Preparação | team |
+  | 09:50 | Ambientação instrumental             | Ambientação      | public     |
+  | 10:00 | Abertura com oração                  | Abertura         | public     |
+  | 10:03 | Louvor 1                             | Louvor           | public     |
+  | 10:09 | Louvor 2                             | Louvor           | public     |
+  | 10:15 | Louvor 3                             | Louvor           | public     |
+  | 10:16 | Ofertório                            | Ofertório        | public     |
+  | 10:20 | Música do ofertório                  | Ofertório        | public     |
+  | 10:23 | Oração da oferta                     | Oração           | public     |
+  | 10:25 | Mensagem                             | Mensagem         | public     |
+  | 11:10 | Louvor de apelo                      | Louvor           | public     |
+  | 11:15 | Oração final                         | Oração           | public     |
+  | 11:17–11:35 | Momento CASA                   | Momento CASA     | public     |
+  | 11:36–12:20 | Vem pra Poltrona (= Escola Sabatina) | Vem pra Poltrona | public |
+  | 12:25 | Fim da celebração                    | Encerramento     | public     |
+
+- **Recurrence** — on create: none | weekly | every 2 weeks | monthly on the
+  same weekday (e.g. 1st Saturday), until an end date (max 12 months).
+  Generates **one row per date** with a shared `series_id` (no RRULE engine).
+  Edit/cancel/delete scope: **this event** | **this and following**.
+- **Cancellation** — keeps the row, shows "Cancelado" (strikethrough + reason),
+  frees the location, keeps assignments for history. Delete is admin-only.
+- **Locations** (`locations`) — configurable. Overlap in the same location →
+  **warn, do not block**. Cancelled events never conflict.
+- **People** (`people`) — **everyone**, registered or not: name (required),
+  optional phone, optional email, notes, active flag, optional `user_id`
+  (link to Supabase Auth). A person without login can be assigned, belong to
+  ministries and appear in schedules and WhatsApp texts; they just don't get
+  "Minhas escalas" or emails until they have a login. Contacts can be added
+  later; adding an email enables "Enviar convite". Global `role`
+  (`admin` | `member`) applies only to people with a login. Assignments,
+  leadership, comments and `announcements_seen_at` all reference `people.id`.
+  Never require a phone or email to create a person. Duplicate check by
+  accent-insensitive name: warn "Já existe 'Ana Lúcia'", never block.
+- **Ministries and groups** (`ministries`) — a **group** is a ministry with no
+  positions (e.g. "Liderança geral", "Pequeno grupo Norte"): it organizes
+  people and can be an announcement target, but never appears in escalas. No
+  extra flag needed. Membership: `ministry_members` (person × ministry ×
+  `is_leader`), positions a person can fill: `person_positions`.
+- **Ministries / positions** (`ministries`, `positions`) — configurable. Each
+  ministry has **guidelines** (`guidelines`, short markdown: "Orientações"),
+  shown to assigned members in Programação and "Minhas escalas". General
+  reminders for everyone live in Settings. Seed (from the reference app):
+  Recepção, Epokids, Vem pra Poltrona, Dízimos e Ofertas, Louvor (Vocal, Banda;
+  `area = worship`), Áudio, Mensagem, **Mídia e Comunicação**
+  (`area = media`; positions: Fotografia, Filmagem, Transmissão, Edição de
+  vídeo, Postagem nas redes; confirm list with the developer).
+- **Assignments** (`assignments`) — event + optional program item + position +
+  member, status `pending` | `confirmed` | `declined`. Item-linked examples:
+  Oração da oferta, Mensagem, Oração final. Event-wide examples: Recepção, Epokids.
+  Media positions (Edição, Postagem) are ordinary assignments on the event:
+  **no deadlines, deliveries or task tracking** (decided: too complex).
+- **Unavailability** — member + date range; warn when assigning.
+- **Overload warning (never block)** — when assigning someone who already has
+  another assignment on the **same day** (any ministry), show a warning in the
+  picker and in the grids, with what and where: "Kadu já está escalado em
+  Mídia · Filmagem neste dia". Two levels:
+  - **Same day, different times** → amber "Já escalado neste dia" (soft: it
+    may be fine, but alternating is better).
+  - **Overlapping times** (e.g. Vocal in Louvor 2 and Filmagem at 10:09) →
+    amber + "Horários coincidem" (stronger: one person can't do both).
+  - **Only warn.** Never suggest a substitute and never reorder or hide people
+    in the picker because of it: the leader decides. (Unavailability works the
+    same way.)
+  - Leaders must **see** other ministries' assignments to get this warning, even
+    where they can't edit them: RLS gives leaders read access to all
+    assignments (names + position + time only).
+- **Songs / repertoire** (`songs`) — title, artist/source, hymnal number
+  (Hinário Adventista), default key, tags (configurable), links (cifra, YouTube,
+  Spotify, Drive), attachments, notes. Derived: **last sung** and **times sung**.
+- **Attachments** (`attachments`) — on exactly one of: event, program item,
+  song (library reference) or program item song (day-specific): file
+  (Supabase Storage) or external link (cifra, YouTube, Spotify, Drive); a short
+  label; visibility. A CHECK constraint enforces exactly one parent.
+- **Comments** (`comments`) — flat list per event. No realtime, no replies.
+- **Announcements** (`announcements`) — title, body (short markdown), author,
+  optional linked event, `publish_at`, optional `expires_at` (default: the
+  linked event's end), optional `pinned`.
+  - **Audience** (fixed enum `audience`): `public` (everyone, no login) |
+    `members` (all logged-in) | `targeted`. Targeted announcements list their
+    targets in `announcement_targets`: a **ministry** (e.g. all of Louvor), an
+    **event team** (everyone assigned to that event, resolved when read, so
+    later assignments see it too), or a **member**. A member sees a targeted
+    announcement if they match any target.
+  - **Who can post (custom announcements):** only **Mídia e Comunicação
+    leaders + admin**, to any audience. Other leaders cannot post; they ask
+    the communication team (out of the app, for now).
+  - **`source`**: `manual` | `system`. System announcements are generated
+    automatically when events are created, changed or cancelled (e.g.
+    "Ensaio cancelado", "Horário alterado"). **Rules to be detailed later**;
+    build the column now, the generator in a later phase.
+  - **Unread:** one column `people.announcements_seen_at`; badge = count newer than it.
+  - Enforce with RLS helper `can_view_announcement(id)`.
+
+### Search
+
+Song and member pickers search **accent-insensitively** ("acao" finds "Ação")
+using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
+
+## Pages
+
+**Everyone (members):**
+- `/calendario` — month + week/day lists; filters: location, category, "só os meus"
+- `/avisos` — announcements I can see; targeted ones marked **"Para você"**
+  and listed first; pinned on top; expired hidden. Latest ones also on the home screen.
+- `/celebracoes` — dedicated worship page: upcoming celebrations. `/celebracoes/[id]`
+  shows the program (minute by minute), team grouped by ministry, songs with
+  keys. On the day, highlights **"Agora"** and **"A seguir"** (computed from the
+  clock, no realtime). Has a **print view** ("Baixar cronograma" = browser print / save as PDF).
+- `/minhas-escalas` — my upcoming assignments + my ministry's guidelines, confirm/decline
+- `/agenda` — **public**, no login: location occupancy + public announcements
+
+**Management (`/gestao`, leaders and admin):**
+- `/gestao/calendario` — **high level**, like a regular calendar: month/week
+  views of all events and locations; create, edit, move, cancel events;
+  recurrence; conflict warnings; external use. Clicking an event opens its Programação.
+- `/gestao/programacao/[eventId]` — **one event in detail**: what happens, in
+  order (program items with times, descriptions, visibility), the team assigned
+  to each item, songs with keys, attachments and comments.
+  `/gestao/programacao` lists upcoming events, flagging worship events with
+  an incomplete program, missing songs or open positions.
+- `/gestao/louvor` — **Louvor area** (edit: Louvor leaders + admin; read-only
+  for other leaders). Tabs:
+  - **Escalas** — day view (one celebration: who sings/plays which item, songs
+    and keys) and **month / year** view (Saturdays × worship positions + a
+    "Músicas" status row), with unavailability/overload warnings and "copiar
+    mês p/ WhatsApp". Rehearsals are NOT a row here: they are calendar events.
+  - **Músicas** — songs per Saturday (setlists), with the picker
+  - **Repertório** — the songs library
+  - **Equipe** — worship members and their positions/instruments
+- `/gestao/midia` — **Mídia e Comunicação area** (edit: its leaders + admin;
+  read-only for other leaders). Tabs: **Escalas** (day and month/year views:
+  one row per position — Fotografia, Filmagem, Transmissão, Edição de vídeo,
+  Postagem nas redes — and who is assigned), **Avisos** (the announcements
+  editor lives here), **Equipe** (members and their positions). Nothing else:
+  no tasks, deadlines or deliveries.
+- `/gestao/escalas` — general ministries only (Recepção, Epokids, Dízimos e
+  Ofertas, Áudio, Mensagem…): grid of dates × positions. Louvor and Mídia
+  rows appear read-only with a link to their area. Same `assignments` table
+  everywhere: several views of one source of truth.
+- `/gestao/avisos` → lives inside `/gestao/midia` (Avisos tab): create/edit announcements: audience picker (Público /
+  Membros / Direcionado → ministries, event teams, members), schedule, expiry, pin
+- `/gestao/pessoas` — **everyone the community works with**, with or without
+  login. Tabs:
+  - **Pessoas** — list (search, filter by ministry/group and access state),
+    "+ Adicionar pessoa" (name only is enough), detail panel: optional phone
+    and email (can be added later), notes, ministries/groups, "Enviar convite"
+    when there is an email.
+  - **Ministérios e grupos** — role assignment: pick a ministry or group, see
+    its leaders and members, add/remove people, set **Líder** / **Membro** and
+    positions (Vocal, Teclado…).
+  - Edit: admin (everything, including the `admin` role); ministry leaders only
+    for their own ministry (add people to it, set positions). Others: read names
+    and ministries only, never contacts.
+- `/gestao/configuracoes` — admin only: categories, program templates, item
+  types, locations, ministries/positions/guidelines (definitions), general
+  reminders, song tags, storage used
+
+## Scope, in build order
+
+### Current milestone — Slice 1: "Celebração end to end" (see `docs/SPEC.md`)
+
+The first working version, run locally against a Supabase **cloud** dev
+project: login, seeded data, `/calendario` list, `/celebracoes/[id]` with
+"Agora / A seguir", and `/minhas-escalas` with confirm/decline. It takes the
+read side of Phase 1 items 1, 2, 5, 6, 8 and 9, with **seed data instead of
+management screens**. Build exactly what `docs/SPEC.md` lists, step by step;
+everything else waits for later slices.
+
+### Phase 1 — MVP (one item at a time)
+
+1. Auth (magic link, invite only) + roles
+2. People (with/without login), ministries and groups (with guidelines), positions, leaders: `/gestao/pessoas`
+3. Settings: locations, event categories, item types, program templates (seeded)
+4. Calendário: events create/edit, recurrence, this/this-and-following, cancel, visibility, conflict warning
+5. Calendar views (members + `/gestao/calendario`) + public agenda
+6. Programação: event program (required for worship), item visibility, team per item + `/celebracoes` with "Agora / A seguir" and print view
+7. Repertoire: songs library with search and quick-create
+8. Songs in program items (with key, medleys), attachments, comments
+9. Assignments, unavailability, "Minhas escalas" with guidelines; ministry-area permissions (`can_edit_ministry`)
+10. Louvor area `/gestao/louvor` (day + month/year schedules, setlists, repertoire, team)
+11. Mídia e Comunicação area `/gestao/midia` (schedules per position, team)
+12. Announcements: `/avisos`, editor in `/gestao/midia`, audiences and targets, unread badge (`source = manual` only)
+13. Share: "copy as WhatsApp text" + per-person `wa.me` links
+
+### Phase 2 — email notifications
+Assignment email, day-before reminder, cancellation notice to assigned people,
+optional "também enviar por email" on announcements (targeted/members only).
+Runs from **one daily Vercel cron**, which also keeps Supabase from pausing.
+
+### Phase 3 — web push (only if needed)
+Standard Web Push (service worker + VAPID). iPhone needs the PWA on the home
+screen (iOS 16.4+): show an install hint.
+
+### Out of scope (do not build unless asked)
+WhatsApp Business API, Google Drive API, chat/realtime, finances, attendance,
+multi-church, automatic schedule generation, native apps, offline mode,
+outsider booking requests, custom fields/form builder, announcement
+replies/reactions/read receipts per person. (Rehearsals stay calendar events;
+an announcement can link to one.)
+
+## Costs (target: R$ 0/month)
+
+| Service                      | Plan  | Notes                                                   |
+| ---------------------------- | ----- | ------------------------------------------------------- |
+| Vercel                       | Hobby | Free, non-commercial. Free `*.vercel.app` URL           |
+| Supabase (DB, Auth, Storage) | Free  | 500 MB DB, 1 GB files. Pauses after 7 idle days → daily cron |
+| Email (SMTP)                 | Gmail app password (Resend + own domain later) | Free for ~10 users |
+
+- Uploads: max 10 MB; `pdf`, `jpg/png/webp`, `mp3/m4a`. Prefer links for long audio/video.
+- Never add a paid service without asking the developer.
+
+## Tech stack
+
+Next.js (App Router) + TypeScript strict · Tailwind CSS + shadcn/ui (Command
+component for searchable pickers) · Supabase (Postgres, Auth, Storage, RLS) ·
+Zod · date-fns + `ptBR` · Vitest (domain only) · Vercel · PWA manifest.
+
+Version notes (check the installed versions' docs before relying on memory):
+- **Next.js 16:** the old `middleware.ts` is now **`proxy.ts`** exporting
+  `proxy()`. Use it only to refresh the Supabase session cookie; check
+  authorization again inside every Server Component / Server Action.
+- **Supabase keys:** env vars `NEXT_PUBLIC_SUPABASE_URL` and
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the publishable key, not the old
+  "anon" name). Client libs: `@supabase/supabase-js` + `@supabase/ssr`.
+  **Never** put the secret/service key in client code or `NEXT_PUBLIC_*`.
+- **Database:** cloud dev project, linked with the Supabase CLI
+  (`npx supabase login`, `npx supabase link`). Apply schema with
+  `npx supabase db push`, schema + seed with `npx supabase db push --include-seed`.
+  No Docker required.
+- **Login in development:** Supabase's built-in email only sends to the
+  project's team members, about 2 emails per hour. So the login page offers
+  magic link **and**, only when `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`, email +
+  password for test users created in the Supabase dashboard (Auth → Users →
+  Add user, "Auto confirm"). A database trigger links a new auth user to the
+  `people` row with the same email.
+
+## Language rules
+
+- **Code, identifiers, commits, comments, dev docs: English.**
+- **Everything the user sees: pt-BR**, strings in `src/i18n/pt-BR.ts`.
+- Use the community's own words in the UI: **Celebração** (never "Culto"),
+  **Cronograma**, **Equipe escalada**, **Mensagem**, **Vem pra Poltrona**
+  (the community's Escola Sabatina), **Avisos**, **Áudio** (never
+  "Sonoplastia").
+- **Ministry naming pattern:** a ministry has a short name, used everywhere
+  in lists, grids, badges and menus ("Áudio", "Louvor", "Recepção"), and a full
+  name for headings and formal texts ("Ministério de Áudio", "Ministério de
+  Louvor"). Store both: `ministries.name` (short) and `ministries.full_name`
+  (optional; default "Ministério de " + name). Prefer plain, current words
+  over traditional jargon; when in doubt, ask the developer for the
+  community's own term. Code identifiers stay English (`audio`).
+- Dates: `sábado, 17 de outubro`. Times `10:03` (24h). Saturday is highlighted.
+- Timezone `America/Sao_Paulo`; store UTC, display local.
+
+## Domain glossary (pt-BR ↔ code)
+
+| pt-BR (UI)                 | Code                  |
+| -------------------------- | --------------------- |
+| Evento                     | `event`               |
+| Categoria                  | `event_category`      |
+| Celebração                 | category with `is_worship` |
+| Vem pra Poltrona           | program item type (the community's Escola Sabatina) |
+| Aviso                      | `announcement`        |
+| Público / Membros / Direcionado (aviso) | `audience`: `public` / `members` / `targeted` |
+| Para você                  | targeted announcement that matches me |
+| Programação / Cronograma   | `program_items`       |
+| Tipo de item               | `program_item_type`   |
+| Modelo de programação      | `program_template`    |
+| Músicas do dia / Setlist   | `program_item_songs` (derived setlist) |
+| Equipe escalada / Escala   | `assignments`         |
+| Orientações                | `ministries.guidelines` |
+| Agora / A seguir           | current / next program item (computed) |
+| Recorrência / Série        | `series_id`           |
+| Cancelado                  | `status = cancelled`  |
+| Local                      | `location`            |
+| Agenda pública             | `/agenda`             |
+| Público / Membros / Equipe | `public` / `members` / `team` |
+| Reservado                  | non-public event on the public agenda |
+| Minhas escalas             | `/minhas-escalas`     |
+| Ministério / Função        | `ministry` / `position` |
+| Líder de ministério        | `ministry_members.is_leader` |
+| Repertório                 | `songs` (library)     |
+| Tom                        | `key`                 |
+| Anexo                      | `attachment`          |
+| Comentário                 | `comment`             |
+| Indisponibilidade          | `unavailability`      |
+| Área do ministério         | `ministries.area` (`worship` / `media`) |
+| Mídia e Comunicação        | ministry with `area = media` |
+| Pessoa                     | `person` (may have no login) |
+| Sem acesso / Convidado / Ativo | access state: no `user_id` / invite sent / logged in |
+| Grupo                      | ministry with no positions (not in escalas) |
+| Somente leitura            | read-only view for leaders of other ministries |
+
+## Design system (summary — full spec in `docs/DESIGN.md`)
+
+Source of truth: the **Canto** design system (tokens, README, components)
+https://claude.ai/artifact/4K7zgbK7HqwNrRJPHPVZBj — and the screen mockups
+https://claude.ai/artifact/J8V8YwigwGtYiRH4gvTELc (Celebração, Minhas escalas,
+Avisos, song picker, public Agenda, Gestão: Calendário, Programação, Escalas).
+Mockups show layout and content, not final code.
+
+Reverent, warm, traditional, clear — a well-printed church bulletin.
+Extra tokens beyond the table: `paper-sunk`, `hairline`, `primary`/`on-primary`,
+`brass-text` and `brass-tint` (brass is never small text: use `brass-text`),
+and `-tint` grounds for olive/amber/wine badges. Light and dark values in the
+design system's `tokens.json`.
+
+| Token       | Hex       | Use                                         |
+| ----------- | --------- | ------------------------------------------- |
+| `ink`       | `#1E2A3F` | Primary, headings, primary buttons          |
+| `brass`     | `#B8873A` | Single accent: Sábado highlight, "Agora", focus |
+| `parchment` | `#F6F1E7` | App background                              |
+| `paper`     | `#FFFFFF` | Cards                                       |
+| `olive`     | `#5E7354` | Confirmed                                   |
+| `amber`     | `#B7791F` | Pending / location conflict                 |
+| `wine`      | `#8C3B3B` | Declined / cancelled                        |
+| `stone`     | `#6B6A66` | Secondary text                              |
+
+**Dark mode:** designed now (mockups page "Modo escuro"), built **after the
+light mode MVP**. Every color is a token with light and dark values from day
+one, so dark mode is only a `data-theme="dark"` switch (Claro / Escuro /
+Sistema) later, never a rewrite. App headers use `chrome` / `on-chrome`
+(navy in both themes), not `primary`, which turns light beige in dark mode.
+Dark: bg `#141A26`, cards `#1C2433`, text `#ECE6DA`. Fonts: Fraunces
+(headings) + Inter (UI, tabular numbers for times). Radius 12px cards / 8px
+controls. Mobile first (360px), touch targets ≥ 44px. WCAG AA; status = icon +
+text, never color alone. Visibility shown with icon + label (globe "Público",
+users "Membros", lock "Equipe"). Tokens defined once; never hardcode hex in components.
+
+## Project structure (target)
+
+```
+src/
+  app/                 # routes listed in "Pages"
+  components/ui/       # shadcn/ui primitives
+  components/          # EventCard, ProgramEditor, ProgramTimeline, SongPicker, AssignmentGrid…
+  lib/supabase/        # client/server helpers
+  lib/domain/          # pure business logic — the only place with unit tests
+  i18n/pt-BR.ts
+supabase/migrations/   # schema source of truth (+ seed.sql)
+docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md
+design/tokens.css      # the token CSS to copy into src/app/globals.css
+.claude/skills/        # feature, migration, domain-test, canto-ui
+```
+
+## Commands (fill in after scaffolding)
+
+```
+npm run dev          # http://localhost:3000
+npm run lint
+npm run typecheck    # tsc --noEmit
+npm test             # vitest run (domain only)
+npx supabase db push                 # apply new migrations to the cloud dev DB
+npx supabase db push --include-seed  # same + seed.sql (first time / after reset)
+```
+
+Dev helper: `/celebracoes/[id]?agora=10:05` overrides the clock for "Agora /
+A seguir" (only when `NODE_ENV !== 'production'`).
+
+## Testing (minimal)
+
+Vitest **only** for pure functions in `src/lib/domain/`: series generation
+(weekly / biweekly / monthly nth weekday), "this and following" selection,
+location overlap (ignoring cancelled), unavailability check, overload check
+(same day vs overlapping times, across ministries, ignoring declined and
+cancelled), visibility rules,
+template → program copy, item end time (next item's start), current/next item,
+derived setlist order, song references merge (day-specific first, then
+library; ad hoc entries), ministry edit permission (`can_edit_ministry`:
+own ministry or admin), person access state (sem acesso / convidado /
+ativo), announcement audience matching (who sees it, expiry),
+WhatsApp text builder. No component or E2E tests.
+`lint` + `typecheck` must always pass.
+
+## How to work in this repo (instructions for Claude)
+
+1. **Plan before coding** anything bigger than a small fix; list files and wait
+   for approval. For a SPEC step, follow the `feature` skill.
+2. **One feature at a time**, in phase order. Small Conventional Commits.
+3. **Schema only via new files in `supabase/migrations/`**; every table gets RLS
+   in the same migration. Public agenda reads from a view with safe columns only.
+4. **Business rules in `src/lib/domain/`** as pure, tested functions.
+5. Before saying "done", run `lint`, `typecheck`, `test` and report results.
+6. Keep it simple: no new dependency, config option or paid service without explaining why.
+7. Record decisions in `docs/DECISIONS.md` and update this file.
+8. **The developer is a native Portuguese speaker learning English.** Explain the
+   *why* in clear, simple English and point out English mistakes in their
+   messages with a short explanation.
