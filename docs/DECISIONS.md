@@ -2,6 +2,28 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Calendário (Step 5)
+- **The window starts at 00:00 today in São Paulo** and lasts 8 weeks
+  (`calendarWindow`), so this morning's events still show tonight.
+- **"Só os meus" is a URL** (`/calendario?meus=1`), not client state: no
+  client JavaScript, refresh and the back button keep the filter, and the
+  server filters.
+- **Cards show my part** (DESIGN.md's EventCard): "Você: Louvor · Vocal" +
+  status, one row per ministry, from `groupTeamByMinistry` on my own
+  assignments (so "least settled wins" applies here too).
+- **"Só os meus" hides events where I declined everything**, so the list
+  means "where I serve". They are not lost: "Todos" still shows them with
+  "Recusado", and "Só os meus" says how many are hidden, with a "Ver todos"
+  link. An event where I declined one position but serve in another stays.
+- **Only worship cards are links** (to `/celebracoes/[id]`); other events
+  have no detail page in this slice. The day heading is the card's date line.
+- **Generated DB types** (`npm run db:types` → `src/lib/supabase/database.types.ts`):
+  the clients are typed, so a wrong column or relation in a `select` fails
+  `typecheck`, not at runtime. Re-run after each migration. Domain rules keep
+  their own types in `src/lib/domain/types.ts`.
+- **`(app)/error.tsx`** catches failed queries on member pages ("Tentar de
+  novo" calls Next 16's `retry`).
+
 ## 2026-10-16 — Domain rules for the program and team (Step 4)
 - **The last item ends with the event.** It has no next item, so
   `itemEndTimes(items, eventEndsAt)` uses the event's end; without one the

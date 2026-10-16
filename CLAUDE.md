@@ -500,6 +500,7 @@ npm run build
 npm run lint
 npm run typecheck    # next typegen && tsc --noEmit
 npm test             # vitest run (domain only)
+npm run db:types     # regenerate src/lib/supabase/database.types.ts (after each migration)
 npx supabase db push                 # apply new migrations to the cloud dev DB
 npx supabase db push --include-seed  # same + seed.sql (first time / after reset)
 ```

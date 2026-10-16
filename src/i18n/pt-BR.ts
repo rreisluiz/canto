@@ -19,6 +19,27 @@ export const t = {
   },
   common: {
     loading: "Carregando…",
+    loadError: "Não foi possível carregar esta página.",
+    loadErrorHint: "Confira sua conexão e tente de novo.",
+    retry: "Tentar de novo",
+  },
+  calendar: {
+    title: "Calendário",
+    filterLabel: "Quais eventos mostrar",
+    all: "Todos",
+    mine: "Só os meus",
+    empty: "Nada marcado nas próximas semanas.",
+    emptyMine: "Você não tem escalas nas próximas semanas.",
+    hiddenDeclined: (count: number) =>
+      count === 1
+        ? "1 evento que você recusou não aparece aqui."
+        : `${count} eventos que você recusou não aparecem aqui.`,
+    showAll: "Ver todos",
+  },
+  event: {
+    saturday: "Sábado",
+    cancelled: "Cancelado",
+    you: "Você",
   },
   assignmentStatus: {
     pending: "Pendente",
