@@ -12,7 +12,7 @@ admin email with the developer's real email before seeding.
 
 | Name | Email | Role | Ministries (L = leader) · positions |
 | --- | --- | --- | --- |
-| `DEVELOPER_NAME` (the developer) | `DEVELOPER_EMAIL` | admin | Mensagem |
+| Luiz (the developer) | rluizreis.rodrigo@gmail.com | admin | Mensagem |
 | Alexandre | alexandre@canto.test | member | Mensagem (L), Dízimos e Ofertas (L) |
 | Beatriz | beatriz@canto.test | member | Louvor (L) · Ministração, Vocal |
 | Andréa | andrea@canto.test | member | Louvor · Ministração, Vocal |

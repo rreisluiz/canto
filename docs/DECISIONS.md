@@ -2,6 +2,20 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Seed choices (Step 2)
+- `supabase/seed.sql` finds rows by natural key (name, title, event +
+  position), so it reads like `docs/SEED.md` and can run twice: unique
+  constraints → `on conflict do nothing`, other tables → `where not exists`.
+- Only the 5 events have fixed ids, `00000000-0000-4000-8008-00000000000N`
+  (N = event number in SEED.md), so dev URLs survive a reset, e.g.
+  `/celebracoes/00000000-0000-4000-8008-000000000001?agora=10:05`. They are
+  valid v4 UUIDs because zod 4's `z.uuid()` checks the version digits.
+- The seed ends by linking auth users that already exist to their `people`
+  row. The trigger only runs when an auth user is created, so a user made
+  before the seed would otherwise stay unlinked.
+- Anyone assigned to a position also gets it in `person_positions`, so
+  future pickers that filter by position include them.
+
 ## 2026-10-16 — Slice 1 schema choices (Step 1)
 - Supabase CLI is a dev dependency (`supabase`), so `npx supabase` uses a
   fixed version and does not download it on every run.
