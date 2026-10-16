@@ -121,3 +121,21 @@ export function answerOptions(statuses: readonly AssignmentStatus[]): {
 export function canAnswer(event: { status: EventStatus; endsAt: Date }, now: Date): boolean {
   return event.status === "scheduled" && now.getTime() < event.endsAt.getTime();
 }
+
+/**
+ * How many events still wait for my answer: ones I can answer (`canAnswer`)
+ * with at least one pending assignment. Counts events, not positions, like
+ * the cards in Minhas escalas.
+ */
+export function eventsAwaitingAnswer(
+  events: readonly {
+    status: EventStatus;
+    endsAt: Date;
+    mine: readonly { status: AssignmentStatus }[];
+  }[],
+  now: Date,
+): number {
+  return events.filter(
+    (event) => canAnswer(event, now) && event.mine.some((a) => a.status === "pending"),
+  ).length;
+}

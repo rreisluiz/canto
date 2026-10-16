@@ -3,6 +3,7 @@ import {
   answerOptions,
   assignmentStatusLabel,
   canAnswer,
+  eventsAwaitingAnswer,
   combinedStatus,
   groupTeamByMinistry,
   inTeamOrder,
@@ -282,5 +283,37 @@ describe("canAnswer", () => {
 
   it("never allows answering for a cancelled event", () => {
     expect(canAnswer({ ...celebration, status: "cancelled" }, at("08:00"))).toBe(false);
+  });
+});
+
+describe("eventsAwaitingAnswer", () => {
+  const at = (local: string) => new Date(`${local}:00-03:00`);
+  const event = (
+    statuses: AssignmentStatus[],
+    { endsAt = at("2026-10-17T12:25"), status = "scheduled" as "scheduled" | "cancelled" } = {},
+  ) => ({ status, endsAt, mine: statuses.map((s) => ({ status: s })) });
+  const friday = at("2026-10-16T15:00");
+
+  it("counts the events with a pending answer", () => {
+    const events = [
+      event(["pending"]),
+      event(["confirmed"]),
+      event(["declined", "pending"], { endsAt: at("2026-10-24T12:25") }),
+    ];
+    expect(eventsAwaitingAnswer(events, friday)).toBe(2);
+  });
+
+  it("counts an event once, even with 2 pending positions", () => {
+    expect(eventsAwaitingAnswer([event(["pending", "pending"])], friday)).toBe(1);
+  });
+
+  it("leaves out ended and cancelled events", () => {
+    expect(eventsAwaitingAnswer([event(["pending"])], at("2026-10-17T12:25"))).toBe(0);
+    expect(eventsAwaitingAnswer([event(["pending"], { status: "cancelled" })], friday)).toBe(0);
+  });
+
+  it("is 0 when everything is answered or there is nothing", () => {
+    expect(eventsAwaitingAnswer([event(["confirmed", "declined"])], friday)).toBe(0);
+    expect(eventsAwaitingAnswer([], friday)).toBe(0);
   });
 });

@@ -4,6 +4,7 @@ import {
   currentOrNextCelebration,
   groupByDay,
   historyStart,
+  nextEvent,
   splitUpcomingAndPast,
 } from "./calendar";
 
@@ -178,5 +179,40 @@ describe("currentOrNextCelebration", () => {
   it("returns null when no celebration is coming", () => {
     expect(pick("2026-10-25T09:00")).toBeUndefined();
     expect(currentOrNextCelebration([], at("2026-10-16T15:00"))).toBeNull();
+  });
+});
+
+describe("nextEvent", () => {
+  const event = (id: string, from: string, to: string) => ({
+    id,
+    startsAt: at(from),
+    endsAt: at(to),
+    status: "scheduled" as "scheduled" | "cancelled",
+  });
+  // The seeded events, unsorted
+  const celebration17 = event("celebracao-17", "2026-10-17T09:30", "2026-10-17T12:25");
+  const rehearsal = event("ensaio", "2026-10-17T14:30", "2026-10-17T16:00");
+  const externalUse = event("uso-externo", "2026-10-18T15:00", "2026-10-18T18:00");
+  const events = [externalUse, rehearsal, celebration17];
+  const pick = (now: string, list = events) => nextEvent(list, at(now))?.id ?? null;
+
+  it("picks the first event to come, of any category", () => {
+    expect(pick("2026-10-16T15:00")).toBe("celebracao-17");
+    expect(pick("2026-10-17T13:00")).toBe("ensaio");
+  });
+
+  it("keeps an event while it is happening, until it ends", () => {
+    expect(pick("2026-10-17T10:05")).toBe("celebracao-17");
+    expect(pick("2026-10-17T12:25")).toBe("ensaio");
+  });
+
+  it("skips a cancelled event", () => {
+    const cancelled = { ...celebration17, status: "cancelled" as const };
+    expect(pick("2026-10-16T15:00", [rehearsal, cancelled])).toBe("ensaio");
+  });
+
+  it("returns null when nothing is coming", () => {
+    expect(pick("2026-10-18T18:00")).toBeNull();
+    expect(nextEvent([], at("2026-10-16T15:00"))).toBeNull();
   });
 });

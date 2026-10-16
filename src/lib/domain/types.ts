@@ -31,6 +31,15 @@ export type ItemMoment = "past" | "now" | "next";
 /** A link of a library song (cifra, YouTube, Spotify, Drive…). */
 export type SongLink = { label: string; url: string };
 
+/** A ministry or group as lists show it: short name, sort order. */
+export type MinistryRef = { id: string; name: string; sortOrder: number };
+
+/** One of my ministries or groups (`ministry_members`), and whether I lead it. */
+export type MyMembership = { ministry: MinistryRef; isLeader: boolean };
+
+/** A position I can fill (`person_positions`), with its ministry. */
+export type MyPosition = { name: string; sortOrder: number; ministry: MinistryRef };
+
 /** What the team list ("Equipe escalada") needs from an assignment. */
 export type TeamAssignment = {
   personId: string;

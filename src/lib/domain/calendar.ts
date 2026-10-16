@@ -1,5 +1,6 @@
 import { addWeeks, subMonths } from "date-fns";
 import { localDayKey, startOfLocalDay, toLocal } from "./time";
+import type { EventStatus } from "./types";
 
 /**
  * The calendar's date range: from 00:00 today in São Paulo (so this morning's
@@ -83,4 +84,19 @@ export function currentOrNextCelebration<T extends { startsAt: Date; endsAt: Dat
     (c) => c.endsAt.getTime() <= now.getTime() && localDayKey(c.startsAt) === today,
   );
   return endedToday ?? next ?? null;
+}
+
+/**
+ * The next event for Início, of any category: the first one that has not
+ * ended (one happening now counts). Cancelled ones are skipped, since they
+ * won't happen (the calendar still shows them). Null when none is coming.
+ */
+export function nextEvent<T extends { startsAt: Date; endsAt: Date; status: EventStatus }>(
+  events: readonly T[],
+  now: Date,
+): T | null {
+  const sorted = [...events].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+  return (
+    sorted.find((e) => e.status === "scheduled" && e.endsAt.getTime() > now.getTime()) ?? null
+  );
 }

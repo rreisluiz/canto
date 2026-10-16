@@ -1,5 +1,47 @@
 import { describe, it, expect } from "vitest";
-import { guidelineItems } from "./ministries";
+import { guidelineItems, myMinistries } from "./ministries";
+
+// Ministries as seeded (docs/SEED.md), plus a group
+const louvor = { id: "louvor", name: "Louvor", sortOrder: 1 };
+const midia = { id: "midia", name: "Mídia e Comunicação", sortOrder: 2 };
+const audio = { id: "audio", name: "Áudio", sortOrder: 6 };
+const lideranca = { id: "lideranca", name: "Liderança geral", sortOrder: 20 };
+
+describe("myMinistries", () => {
+  it("lists each ministry once, in order, with my positions in order", () => {
+    const result = myMinistries(
+      [
+        { ministry: midia, isLeader: false },
+        { ministry: louvor, isLeader: true },
+      ],
+      [
+        { name: "Teclado", sortOrder: 3, ministry: louvor },
+        { name: "Filmagem", sortOrder: 2, ministry: midia },
+        { name: "Vocal", sortOrder: 1, ministry: louvor },
+      ],
+    );
+    expect(result).toEqual([
+      { ministry: louvor, isLeader: true, positions: ["Vocal", "Teclado"] },
+      { ministry: midia, isLeader: false, positions: ["Filmagem"] },
+    ]);
+  });
+
+  it("lists a group (no positions) with none", () => {
+    expect(myMinistries([{ ministry: lideranca, isLeader: true }], [])).toEqual([
+      { ministry: lideranca, isLeader: true, positions: [] },
+    ]);
+  });
+
+  it("still lists a ministry where I have a position but no membership row", () => {
+    expect(myMinistries([], [{ name: "Operação de som", sortOrder: 1, ministry: audio }])).toEqual([
+      { ministry: audio, isLeader: false, positions: ["Operação de som"] },
+    ]);
+  });
+
+  it("gives nothing for a person without ministries", () => {
+    expect(myMinistries([], [])).toEqual([]);
+  });
+});
 
 describe("guidelineItems", () => {
   it("turns the Louvor guidelines into list items", () => {
