@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, CalendarDays, ClipboardList, Music } from "lucide-react";
@@ -13,9 +14,24 @@ const items = [
   { href: "/avisos", label: t.nav.announcements, icon: Bell },
 ];
 
+/**
+ * The 4-tab nav. Pages with a dynamic param (/celebracoes/[id]) have no known
+ * path at build time, so the path is read behind Suspense: the fallback is the
+ * same nav with no active tab, and the active tab streams in with the page.
+ */
 export function BottomNav() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<Nav pathname={null} />}>
+      <CurrentNav />
+    </Suspense>
+  );
+}
 
+function CurrentNav() {
+  return <Nav pathname={usePathname()} />;
+}
+
+function Nav({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label={t.nav.label}
@@ -23,7 +39,7 @@ export function BottomNav() {
     >
       <ul className="mx-auto grid max-w-[640px] grid-cols-4">
         {items.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+          const active = pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
           return (
             <li key={href}>
               <Link
