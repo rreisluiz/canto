@@ -27,16 +27,7 @@ export const t = {
   },
   calendar: {
     title: "Calendário",
-    filterLabel: "Quais eventos mostrar",
-    all: "Todos",
-    mine: "Só os meus",
     empty: "Nada marcado nas próximas semanas.",
-    emptyMine: "Você não tem escalas nas próximas semanas.",
-    hiddenDeclined: (count: number) =>
-      count === 1
-        ? "1 evento que você recusou não aparece aqui."
-        : `${count} eventos que você recusou não aparecem aqui.`,
-    showAll: "Ver todos",
   },
   celebrations: {
     title: "Celebrações",

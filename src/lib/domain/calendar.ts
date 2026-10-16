@@ -1,6 +1,5 @@
 import { addWeeks, subMonths } from "date-fns";
 import { localDayKey, startOfLocalDay, toLocal } from "./time";
-import type { MyAssignment } from "./types";
 
 /**
  * The calendar's date range: from 00:00 today in São Paulo (so this morning's
@@ -49,22 +48,6 @@ export function groupByDay<T extends { startsAt: Date }>(
   return groups;
 }
 
-/**
- * "Só os meus": the events where I serve, i.e. where at least one of my
- * assignments is not declined. Events where I declined everything are left
- * out (they stay in "Todos"); `hiddenDeclined` counts them for a hint.
- */
-export function filterMine<T extends { id: string }>(
-  events: readonly T[],
-  mine: readonly MyAssignment[],
-): { events: T[]; hiddenDeclined: number } {
-  const assigned = new Set(mine.map((a) => a.eventId));
-  const serving = new Set(mine.filter((a) => a.status !== "declined").map((a) => a.eventId));
-  return {
-    events: events.filter((e) => serving.has(e.id)),
-    hiddenDeclined: events.filter((e) => assigned.has(e.id) && !serving.has(e.id)).length,
-  };
-}
 
 /**
  * "Próximas" and "Anteriores": an event stays upcoming until it ends, so one

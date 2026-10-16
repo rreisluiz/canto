@@ -5,7 +5,7 @@ import { calendarWindow } from "@/lib/domain/calendar";
 import type { MyAssignment, TeamAssignment } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
 
-/** One of my assignments: what "Só os meus" and the card's "Você:" line need. */
+/** One of my assignments: what the card's "Você:" line needs. */
 export type MyTeamAssignment = TeamAssignment & MyAssignment;
 
 /**

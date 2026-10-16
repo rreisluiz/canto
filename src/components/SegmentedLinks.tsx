@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 type Item = { href: string; label: string; active: boolean };
 
 /**
- * Links that look like a segmented control, e.g. "Todos | Só os meus". Each
+ * Links that look like a segmented control, e.g. "Próximas | Anteriores". Each
  * option is a URL, so the server filters and refresh/back keep the choice.
  */
 export function SegmentedLinks({ label, items }: { label: string; items: Item[] }) {

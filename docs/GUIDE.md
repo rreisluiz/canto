@@ -134,7 +134,7 @@ tricky test cases in simple English".
 ```
 **Check:** http://localhost:3000/calendario lists 17 Oct (Celebração + Ensaio),
 18 Oct (Uso externo — only if you can see team events), 21 Oct (cancelled),
-24 Oct. "Só os meus" filters.
+24 Oct. Each card shows your part ("Você: …") when you are assigned.
 
 ### Step 6 — Celebração (≈ 60–90 min, the most important)
 ```

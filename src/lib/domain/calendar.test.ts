@@ -1,12 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
   calendarWindow,
-  filterMine,
   groupByDay,
   historyStart,
   splitUpcomingAndPast,
 } from "./calendar";
-import type { MyAssignment } from "./types";
 
 // São Paulo times, written with their -03:00 offset
 const at = (local: string) => new Date(`${local}-03:00`);
@@ -69,49 +67,6 @@ describe("groupByDay", () => {
   });
 });
 
-describe("filterMine", () => {
-  const ids = (r: { events: { id: string }[] }) => r.events.map((e) => e.id);
-
-  it("keeps nothing when I have no assignments", () => {
-    expect(filterMine(seeded, [])).toEqual({ events: [], hiddenDeclined: 0 });
-  });
-
-  it("keeps events with a pending or confirmed assignment, in the given order", () => {
-    const mine: MyAssignment[] = [
-      { eventId: "e4", status: "confirmed" },
-      { eventId: "e1", status: "pending" },
-    ];
-    const result = filterMine([celebracao17, celebracao24], mine);
-    expect(ids(result)).toEqual(["e1", "e4"]);
-    expect(result.hiddenDeclined).toBe(0);
-  });
-
-  it("hides an event where I declined everything, and counts it", () => {
-    const mine: MyAssignment[] = [
-      { eventId: "e1", status: "confirmed" },
-      { eventId: "e4", status: "declined" },
-    ];
-    const result = filterMine(seeded, mine);
-    expect(ids(result)).toEqual(["e1"]);
-    expect(result.hiddenDeclined).toBe(1);
-  });
-
-  it("keeps an event where I declined one position but serve in another", () => {
-    // Kadu on 17 Oct: Louvor · Vocal pending, Mídia · Filmagem declined
-    const mine: MyAssignment[] = [
-      { eventId: "e1", status: "declined" },
-      { eventId: "e1", status: "pending" },
-    ];
-    const result = filterMine(seeded, mine);
-    expect(ids(result)).toEqual(["e1"]);
-    expect(result.hiddenDeclined).toBe(0);
-  });
-
-  it("counts only declined events inside the list it is given", () => {
-    const mine: MyAssignment[] = [{ eventId: "outside-window", status: "declined" }];
-    expect(filterMine(seeded, mine)).toEqual({ events: [], hiddenDeclined: 0 });
-  });
-});
 
 describe("historyStart", () => {
   it("goes back 3 months from 00:00 today in São Paulo", () => {

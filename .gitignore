@@ -16,3 +16,6 @@ next-env.d.ts
 
 # Local notes with test passwords (never commit)
 *.local.md
+
+# Dev test passwords (never commit)
+PASSWORDS.md

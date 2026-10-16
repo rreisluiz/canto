@@ -2,6 +2,16 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — No "Só os meus" in Calendário
+- **Removed the "Todos | Só os meus" toggle** from `/calendario` (developer's
+  call after Step 7). It showed the same thing as Minhas escalas ("the events
+  where I serve"), with less: no answers, no Orientações, declined events
+  hidden, 8 weeks only. One place for my escalas is clearer. Calendar cards
+  still show my part ("Você: Louvor · Vocal" + status), so the full calendar
+  keeps that context.
+- `filterMine`, its tests and strings went with it. The Step 5 entries below
+  about "Só os meus" are history.
+
 ## 2026-10-16 — Minhas escalas (Step 7)
 - **Answer all, or one position** (developer's choice "Both"). The card's
   Confirmar / Recusar answer all my positions in the event (one tap, like the

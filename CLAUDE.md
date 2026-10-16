@@ -44,7 +44,7 @@ The app must be **flexible without being rigid**. Rule of thumb:
 ## Users and permissions
 
 At most ~10 active users. Most only **read** the calendar and schedules, and
-filter for events where they are assigned.
+check their own assignments in "Minhas escalas".
 
 | Role (code)        | UI (pt-BR)          | Can do                                                    |
 | ------------------ | ------------------- | --------------------------------------------------------- |
@@ -244,7 +244,9 @@ using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
 ## Pages
 
 **Everyone (members):**
-- `/calendario` — month + week/day lists; filters: location, category, "só os meus"
+- `/calendario` — month + week/day lists; filters: location, category. No "só
+  os meus" filter: my own assignments live in `/minhas-escalas`; calendar cards
+  show my part ("Você: Louvor · Vocal")
 - `/avisos` — announcements I can see; targeted ones marked **"Para você"**
   and listed first; pinned on top; expired hidden. Latest ones also on the home screen.
 - `/celebracoes` — dedicated worship page: upcoming celebrations. `/celebracoes/[id]`

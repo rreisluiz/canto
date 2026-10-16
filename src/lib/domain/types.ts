@@ -10,7 +10,7 @@ export type EventStatus = "scheduled" | "cancelled";
 /** Who sees an event, program item or attachment (DB enum `visibility_level`). */
 export type VisibilityLevel = "public" | "members" | "team";
 
-/** What "Só os meus" needs from one of my assignments. */
+/** One of my assignments, by event (the calendar card's "Você:" line). */
 export type MyAssignment = { eventId: string; status: AssignmentStatus };
 
 /** What the time rules need from a program item. Times are UTC instants. */

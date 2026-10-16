@@ -131,7 +131,8 @@ exactly at a start time, last item, medley of 2 songs).
 Upcoming events (from today, 8 weeks), grouped by day, as `EventCard`s:
 date line, title (Fraunces), time range, location, Sábado badge for worship
 events, "Cancelado" style for cancelled ones. Toggle "Só os meus" filters to
-events where I have an assignment. A worship card links to `/celebracoes/[id]`.
+events where I have an assignment (removed after Step 7: Minhas escalas does
+this job; see DECISIONS.md). A worship card links to `/celebracoes/[id]`.
 
 **Done when:** the seeded events show in order with correct local times;
 "Só os meus" works for the logged-in test user.
