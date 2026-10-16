@@ -2,6 +2,25 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — "Celebração" tab instead of the Celebrações list
+- **The tab shows one celebration, not a list** (developer's idea): the list
+  repeated the calendar, and on Saturday morning people want today's
+  program, their part and "Agora / A seguir" in one tap. A "só celebrações"
+  view will come with the calendar's category filter.
+- **Which one** (`currentOrNextCelebration`): today's celebration stays all
+  day, also after it ends (people look up songs and who served), until
+  midnight; on any other day, the next one as it stands now. With two today,
+  the one still to come wins once the first is over. A cancelled one is
+  still shown, with "Cancelado" and the reason. Celebrations only: other
+  events have no program yet, and a rehearsal or a leaders' meeting would
+  take over the tab for people who are not part of it.
+- **"Published"** = what RLS lets me see; there are no draft states yet
+  (open question in ROADMAP, Slice 2).
+- `/celebracoes` and `/celebracoes/[id]` share `CelebrationView`; the `[id]`
+  page's back link became "‹ Voltar" (history back, else `/calendario`; the
+  installed app on iPhone has no back button). Not-found links to the
+  calendar. `?agora=HH:MM` works on both.
+
 ## 2026-10-16 — No "Só os meus" in Calendário
 - **Removed the "Todos | Só os meus" toggle** from `/calendario` (developer's
   call after Step 7). It showed the same thing as Minhas escalas ("the events

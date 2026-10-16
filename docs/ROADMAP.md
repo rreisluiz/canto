@@ -46,6 +46,10 @@ Claude project) are refreshed at step 4.
 - Are the seed template times right? (They came from one Saturday of the old app.)
 - What happens in the **Momento CASA**? (Its name and type in the program.)
 - Who can create a **Celebração**: any leader, or only admin? (Other events: any leader.)
+- **States** for an event / celebration / schedule (developer's idea): draft,
+  published, historical…? Today everything a member may see (RLS
+  visibility) counts as published, so the "Celebração" tab can show a
+  program that is still being planned.
 - The real list of **locations** and of **event categories**, and the default
   visibility of each.
 

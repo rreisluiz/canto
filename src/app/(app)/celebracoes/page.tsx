@@ -1,40 +1,57 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { EventDayList } from "@/components/EventDayList";
+import Link from "next/link";
 import { requirePerson } from "@/lib/auth";
-import { groupByDay } from "@/lib/domain/calendar";
+import { currentOrNextCelebration } from "@/lib/domain/calendar";
+import { loadCelebration } from "@/lib/queries/celebration";
 import { loadUpcomingEvents } from "@/lib/queries/events";
 import { t } from "@/i18n/pt-BR";
+import { CelebrationView } from "./CelebrationView";
 
-export const metadata: Metadata = { title: `${t.celebrations.title} · ${t.app.name}` };
+export const metadata: Metadata = { title: `${t.celebrations.detailTitle} · ${t.app.name}` };
 
-// The title shows at once; the session and the query stream in behind this
-// page's own Suspense.
-export default function CelebrationsPage() {
+// The "Celebração" tab: today's celebration (all day), otherwise the next one,
+// as it stands now. No static title: the celebration's own title is the h1,
+// so everything streams in behind this page's Suspense.
+export default function CurrentCelebrationPage({ searchParams }: PageProps<"/celebracoes">) {
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">
-        {t.celebrations.title}
-      </h1>
+    <div className="flex flex-col gap-6 print:gap-4">
       <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
-        <UpcomingCelebrations />
+        <CurrentCelebration searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-/** Celebrations in the next 8 weeks, by day, with my part in each. */
-async function UpcomingCelebrations() {
+async function CurrentCelebration({ searchParams }: Pick<PageProps<"/celebracoes">, "searchParams">) {
   const person = await requirePerson();
-  const { events, mine } = await loadUpcomingEvents(person, new Date(), { worshipOnly: true });
-  const days = groupByDay(events);
+  // Celebrations I may see (RLS) from 00:00 today, 8 weeks ahead.
+  const now = new Date();
+  const { events } = await loadUpcomingEvents(person, now, { worshipOnly: true });
+  const shown = currentOrNextCelebration(events, now);
+  const celebration = shown && (await loadCelebration(shown.id, person));
 
-  if (days.length === 0) {
+  if (!celebration) {
     return (
-      <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
-        {t.celebrations.empty}
-      </p>
+      <div className="flex flex-col gap-2 rounded-[12px] border border-hairline bg-paper p-4">
+        <h1 className="font-display text-[22px] leading-7 font-medium">
+          {t.celebrations.detailTitle}
+        </h1>
+        <p className="text-[15px] leading-[22px] text-stone">{t.celebrations.empty}</p>
+        <Link
+          href="/calendario"
+          className="inline-flex min-h-11 items-center self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+        >
+          {t.celebrations.seeCalendar}
+        </Link>
+      </div>
     );
   }
-  return <EventDayList days={days} mine={mine} />;
+  return (
+    <CelebrationView
+      celebration={celebration}
+      person={person}
+      agora={(await searchParams).agora}
+    />
+  );
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   calendarWindow,
+  currentOrNextCelebration,
   groupByDay,
   historyStart,
   splitUpcomingAndPast,
@@ -129,5 +130,53 @@ describe("splitUpcomingAndPast", () => {
 
   it("returns no days for no events", () => {
     expect(splitUpcomingAndPast([], at("2026-10-16T15:00"))).toEqual({ upcoming: [], past: [] });
+  });
+});
+
+describe("currentOrNextCelebration", () => {
+  const celebration = (id: string, day: string, from = "09:30", to = "12:25") => ({
+    id,
+    startsAt: at(`${day}T${from}`),
+    endsAt: at(`${day}T${to}`),
+  });
+  const sat17 = celebration("17", "2026-10-17");
+  const sat24 = celebration("24", "2026-10-24");
+  const pick = (now: string, list = [sat24, sat17]) => currentOrNextCelebration(list, at(now))?.id;
+
+  it("shows the next celebration on a day without one", () => {
+    expect(pick("2026-10-16T15:00")).toBe("17"); // Friday
+    expect(pick("2026-10-20T08:00")).toBe("24"); // Tuesday
+  });
+
+  it("shows today's celebration before and while it happens", () => {
+    expect(pick("2026-10-17T07:00")).toBe("17");
+    expect(pick("2026-10-17T10:05")).toBe("17");
+  });
+
+  it("keeps today's celebration after it ends, until midnight", () => {
+    expect(pick("2026-10-17T12:25")).toBe("17");
+    expect(pick("2026-10-17T23:59")).toBe("17");
+  });
+
+  it("moves to the next one at midnight", () => {
+    expect(pick("2026-10-18T00:00")).toBe("24");
+  });
+
+  it("with two today, shows the one still to come after the first ends", () => {
+    const evening = celebration("17-noite", "2026-10-17", "19:00", "21:00");
+    const list = [evening, sat24, sat17];
+    expect(pick("2026-10-17T10:05", list)).toBe("17");
+    expect(pick("2026-10-17T13:00", list)).toBe("17-noite");
+    expect(pick("2026-10-17T22:00", list)).toBe("17-noite");
+  });
+
+  it("still shows a cancelled celebration (the page says Cancelado)", () => {
+    const cancelled = { ...sat17, status: "cancelled" };
+    expect(currentOrNextCelebration([sat24, cancelled], at("2026-10-16T15:00"))).toBe(cancelled);
+  });
+
+  it("returns null when no celebration is coming", () => {
+    expect(pick("2026-10-25T09:00")).toBeUndefined();
+    expect(currentOrNextCelebration([], at("2026-10-16T15:00"))).toBeNull();
   });
 });

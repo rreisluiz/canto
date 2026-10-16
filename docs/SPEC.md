@@ -139,7 +139,9 @@ this job; see DECISIONS.md). A worship card links to `/celebracoes/[id]`.
 
 ## Step 6 — `/celebracoes` and `/celebracoes/[id]` (the heart of the slice)
 
-- `/celebracoes`: upcoming worship events (cards).
+- `/celebracoes`: upcoming worship events (cards). (Changed after Step 7: the
+  tab is now "Celebração" and shows today's or the next celebration; see
+  DECISIONS.md.)
 - `/celebracoes/[id]` (match the mockup "Celebração (membro)"):
   1. Header: Sábado badge, date, time range, title, location; button
      "Baixar cronograma" (opens the browser print dialog). "Copiar p/

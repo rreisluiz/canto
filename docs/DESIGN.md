@@ -37,7 +37,7 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
 8. **Mobile first at 360 px.** 16 px side gutter, touch targets ≥ 44 px, no
    horizontal scroll. Member pages max 640 px wide on desktop.
 9. **Header:** phone header `bg-chrome text-on-chrome` with "Canto" in
-   Fraunces 22. Bottom nav: 4 items (Calendário, Celebrações, Minhas escalas,
+   Fraunces 22. Bottom nav: 4 items (Calendário, Celebração, Minhas escalas,
    Avisos), active item `font-semibold` with a 2 px ink bar on top.
 10. **Dark mode** comes later, but every component must already look right
     with `<html data-theme="dark">` because it only uses tokens.

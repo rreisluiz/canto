@@ -249,9 +249,11 @@ using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
   show my part ("Você: Louvor · Vocal")
 - `/avisos` — announcements I can see; targeted ones marked **"Para você"**
   and listed first; pinned on top; expired hidden. Latest ones also on the home screen.
-- `/celebracoes` — dedicated worship page: upcoming celebrations. `/celebracoes/[id]`
-  shows the program (minute by minute), team grouped by ministry, songs with
-  keys. On the day, highlights **"Agora"** and **"A seguir"** (computed from the
+- `/celebracoes` — the **Celebração** tab: today's celebration (all day,
+  until midnight), otherwise the next one, in its current state (no list: the
+  calendar lists celebrations). `/celebracoes/[id]` (opened from the calendar
+  or Minhas escalas, "‹ Voltar") shows any one. Both show the program (minute
+  by minute), team grouped by ministry, songs with keys. On the day, highlights **"Agora"** and **"A seguir"** (computed from the
   clock, no realtime). Has a **print view** ("Baixar cronograma" = browser print / save as PDF).
 - `/minhas-escalas` — my upcoming assignments + my ministry's guidelines, confirm/decline
 - `/agenda` — **public**, no login: location occupancy + public announcements

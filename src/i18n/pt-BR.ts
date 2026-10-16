@@ -7,7 +7,7 @@ export const t = {
   nav: {
     label: "Navegação principal",
     calendar: "Calendário",
-    celebrations: "Celebrações",
+    celebrations: "Celebração",
     mySchedules: "Minhas escalas",
     announcements: "Avisos",
   },
@@ -24,19 +24,19 @@ export const t = {
     retry: "Tentar de novo",
     opensInNewTab: "(abre em nova aba)",
     me: "você",
+    back: "Voltar",
   },
   calendar: {
     title: "Calendário",
     empty: "Nada marcado nas próximas semanas.",
   },
   celebrations: {
-    title: "Celebrações",
     empty: "Nenhuma celebração marcada nas próximas semanas.",
     detailTitle: "Celebração",
     print: "Baixar cronograma",
     notFoundTitle: "Celebração não encontrada",
     notFound: "Ela pode ter sido removida ou não estar disponível para você.",
-    seeAll: "Ver celebrações",
+    seeCalendar: "Ver calendário",
   },
   program: {
     title: "Cronograma",

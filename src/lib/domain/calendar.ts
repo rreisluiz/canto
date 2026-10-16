@@ -64,3 +64,23 @@ export function splitUpcomingAndPast<T extends { startsAt: Date; endsAt: Date }>
     past: groupByDay(events.filter(ended)).reverse(),
   };
 }
+
+/**
+ * The celebration for the "Celebração" tab: today's stays all day (also after
+ * it ends, until midnight in São Paulo), otherwise the next one. With two
+ * today, the one still to come wins once the first is over. Cancelled ones
+ * count, so the tab says "Cancelado". Null when none is coming.
+ */
+export function currentOrNextCelebration<T extends { startsAt: Date; endsAt: Date }>(
+  celebrations: readonly T[],
+  now: Date,
+): T | null {
+  const today = localDayKey(now);
+  const sorted = [...celebrations].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+  const next = sorted.find((c) => c.endsAt.getTime() > now.getTime());
+  if (next && localDayKey(next.startsAt) === today) return next;
+  const endedToday = sorted.findLast(
+    (c) => c.endsAt.getTime() <= now.getTime() && localDayKey(c.startsAt) === today,
+  );
+  return endedToday ?? next ?? null;
+}

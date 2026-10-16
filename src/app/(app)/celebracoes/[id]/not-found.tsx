@@ -11,10 +11,10 @@ export default function CelebrationNotFound() {
       </h1>
       <p className="text-[15px] leading-[22px] text-stone">{t.celebrations.notFound}</p>
       <Link
-        href="/celebracoes"
+        href="/calendario"
         className="inline-flex min-h-11 items-center self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
       >
-        {t.celebrations.seeAll}
+        {t.celebrations.seeCalendar}
       </Link>
     </section>
   );
