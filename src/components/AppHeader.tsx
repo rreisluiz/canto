@@ -7,7 +7,10 @@ export function AppHeader() {
   return (
     <header className="no-print sticky top-0 z-10 bg-chrome text-on-chrome">
       <div className="mx-auto flex h-14 max-w-[640px] items-center px-4">
-        <Link href="/" className="font-display text-[22px] font-medium leading-7">
+        <Link
+          href="/"
+          className="-mx-2 inline-flex min-h-11 items-center rounded-[8px] px-2 font-display text-[22px] leading-7 font-medium focus-visible:outline-2 focus-visible:outline-brass"
+        >
           {t.app.name}
         </Link>
         {/* Reads the session: streams in after the rest of the page. */}

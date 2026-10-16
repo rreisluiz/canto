@@ -18,6 +18,11 @@ export type EventCardData = {
   locationName: string | null;
 };
 
+/** Where an event's card links: a celebration opens its page; other events have none yet. */
+export function eventHref(event: Pick<EventCardData, "id" | "isWorship">): string | undefined {
+  return event.isWorship ? `/celebracoes/${event.id}` : undefined;
+}
+
 /** "Vocal, Violão": each position once, in position order. */
 const positionNames = (assignments: readonly TeamAssignment[]) =>
   [...new Set(assignments.map((a) => a.position.name))].join(", ");

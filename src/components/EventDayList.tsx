@@ -1,4 +1,4 @@
-import { EventCard, type EventCardData } from "@/components/EventCard";
+import { EventCard, eventHref, type EventCardData } from "@/components/EventCard";
 import { groupTeamByMinistry, type TeamGroup } from "@/lib/domain/assignments";
 import type { DayGroup } from "@/lib/domain/calendar";
 import { formatDateLong } from "@/lib/domain/time";
@@ -33,11 +33,7 @@ export function EventDayList({
         <DaySection key={day.day} day={day}>
           {day.events.map((event) => (
             <li key={event.id}>
-              <EventCard
-                event={event}
-                href={event.isWorship ? `/celebracoes/${event.id}` : undefined}
-                mine={myPart.get(event.id)}
-              />
+              <EventCard event={event} href={eventHref(event)} mine={myPart.get(event.id)} />
             </li>
           ))}
         </DaySection>

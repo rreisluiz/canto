@@ -3,15 +3,16 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, CalendarDays, ClipboardList, Music } from "lucide-react";
+import { CalendarDays, ClipboardList, House, Music } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
+// Avisos gets no tab until Slice 4: for now it is a section of Início.
 const items = [
+  { href: "/", label: t.nav.home, icon: House },
   { href: "/celebracoes", label: t.nav.celebrations, icon: Music },
   { href: "/calendario", label: t.nav.calendar, icon: CalendarDays },
   { href: "/minhas-escalas", label: t.nav.mySchedules, icon: ClipboardList },
-  { href: "/avisos", label: t.nav.announcements, icon: Bell },
 ];
 
 /**
@@ -39,6 +40,7 @@ function Nav({ pathname }: { pathname: string | null }) {
     >
       <ul className="mx-auto grid max-w-[640px] grid-cols-4">
         {items.map(({ href, label, icon: Icon }) => {
+          // "/" is active only on itself ("//" never starts a path).
           const active = pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
           return (
             <li key={href}>
@@ -46,7 +48,7 @@ function Nav({ pathname }: { pathname: string | null }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-1 border-t-2 px-1 py-2 text-xs leading-4 font-medium",
+                  "flex min-h-14 flex-col items-center justify-center gap-1 border-t-2 px-1 py-2 text-xs leading-4 font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brass",
                   active ? "border-ink font-semibold text-ink" : "border-transparent text-stone",
                 )}
               >

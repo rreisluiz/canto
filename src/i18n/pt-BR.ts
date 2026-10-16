@@ -6,16 +6,27 @@ export const t = {
   },
   nav: {
     label: "Navegação principal",
+    home: "Início",
     calendar: "Calendário",
     celebrations: "Celebração",
     mySchedules: "Minhas escalas",
-    announcements: "Avisos",
   },
   home: {
-    title: "Bem-vindo ao Canto",
-    intro:
-      "Aqui você vai encontrar o calendário da comunidade, o cronograma das celebrações e as suas escalas.",
-    comingSoon: "Em construção.",
+    title: "Início",
+    greeting: (name: string) => `Olá, ${name}`,
+    admin: "Administrador",
+    leader: "Líder",
+    myMinistries: "Seus ministérios",
+    awaitingAnswer: (count: number) =>
+      count === 1 ? "1 escala aguarda sua resposta" : `${count} escalas aguardam sua resposta`,
+    nextEvent: "Próximo evento",
+    announcements: "Avisos",
+    announcementsEmpty: "Nenhum aviso por enquanto. Os avisos da comunidade aparecem aqui.",
+  },
+  notFound: {
+    title: "Página não encontrada",
+    body: "O endereço pode estar errado, ou a página não existe mais.",
+    goHome: "Ir para o início",
   },
   common: {
     loading: "Carregando…",
