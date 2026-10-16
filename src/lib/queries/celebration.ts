@@ -1,0 +1,164 @@
+import "server-only";
+import type { EventCardData } from "@/components/EventCard";
+import type { TimelineItem } from "@/components/ProgramTimeline";
+import type { Person } from "@/lib/auth";
+import { groupTeamByMinistry, servingNames, type TeamGroup } from "@/lib/domain/assignments";
+import { joinNames } from "@/lib/domain/people";
+import { deriveSetlist, itemEndTimes } from "@/lib/domain/program";
+import { parseSongLinks, songOfTheDay, songsLine } from "@/lib/domain/songs";
+import { formatTime } from "@/lib/domain/time";
+import type { SongLink, TeamAssignment } from "@/lib/domain/types";
+import { createClient } from "@/lib/supabase/server";
+import { t } from "@/i18n/pt-BR";
+
+/** An assignment of the celebration, with what the page shows around it. */
+export type CelebrationAssignment = TeamAssignment & {
+  id: string;
+  programItemId: string | null;
+  /** The linked program item's title; null when event-wide or not visible to me. */
+  itemTitle: string | null;
+  ministry: TeamAssignment["ministry"] & { guidelines: string | null };
+};
+
+/** One song of "Músicas do dia". */
+export type SetlistEntry = {
+  number: number;
+  title: string;
+  key: string | null;
+  links: readonly SongLink[];
+  /** "Louvor 2 · tom sobe no fim": the item's title, then the day's notes. */
+  meta: string;
+};
+
+export type Celebration = {
+  event: EventCardData;
+  items: TimelineItem[];
+  team: TeamGroup<CelebrationAssignment>[];
+  setlist: SetlistEntry[];
+  /** My own assignments in this celebration. */
+  mine: CelebrationAssignment[];
+};
+
+/**
+ * One celebration as I may see it (RLS hides team-only items from people
+ * outside the team), or null when it doesn't exist, I can't see it, or it is
+ * not a celebration.
+ */
+export async function loadCelebration(id: string, person: Person): Promise<Celebration | null> {
+  const supabase = await createClient();
+  const [eventResult, itemsResult, assignmentsResult] = await Promise.all([
+    supabase
+      .from("events")
+      .select(
+        "id, title, starts_at, ends_at, status, cancel_reason, category:event_categories(is_worship), location:locations(name)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("program_items")
+      .select(
+        "id, position, title, starts_at, ends_at, visibility, songs:program_item_songs(position, free_title, key, notes, song:songs(title, default_key, links))",
+      )
+      .eq("event_id", id)
+      .order("position"),
+    supabase
+      .from("assignments")
+      .select(
+        "id, person_id, program_item_id, status, person:people_public(name), position:positions(name, sort_order, ministry:ministries(id, name, sort_order, guidelines))",
+      )
+      .eq("event_id", id),
+  ]);
+  if (eventResult.error) throw new Error(`Celebration: ${eventResult.error.message}`);
+  if (itemsResult.error) throw new Error(`Program: ${itemsResult.error.message}`);
+  if (assignmentsResult.error) throw new Error(`Team: ${assignmentsResult.error.message}`);
+
+  const row = eventResult.data;
+  if (!row?.category.is_worship) return null;
+
+  const event: EventCardData = {
+    id: row.id,
+    title: row.title,
+    startsAt: new Date(row.starts_at),
+    endsAt: new Date(row.ends_at),
+    status: row.status,
+    cancelReason: row.cancel_reason,
+    isWorship: true,
+    locationName: row.location?.name ?? null,
+  };
+
+  const program = itemsResult.data.map((item) => ({
+    id: item.id,
+    position: item.position,
+    title: item.title,
+    startsAt: new Date(item.starts_at),
+    endsAt: item.ends_at ? new Date(item.ends_at) : null,
+    visibility: item.visibility,
+    songs: item.songs.map((use) => ({
+      position: use.position,
+      notes: use.notes,
+      ...songOfTheDay({
+        freeTitle: use.free_title,
+        key: use.key,
+        song: use.song && {
+          title: use.song.title,
+          defaultKey: use.song.default_key,
+          links: parseSongLinks(use.song.links),
+        },
+      }),
+    })),
+  }));
+  const itemTitles = new Map(program.map((item) => [item.id, item.title]));
+
+  const assignments = assignmentsResult.data.map(
+    (a): CelebrationAssignment => ({
+      id: a.id,
+      personId: a.person_id,
+      personName: a.person?.name ?? "",
+      status: a.status,
+      programItemId: a.program_item_id,
+      itemTitle: a.program_item_id ? (itemTitles.get(a.program_item_id) ?? null) : null,
+      position: { name: a.position.name, sortOrder: a.position.sort_order },
+      ministry: {
+        id: a.position.ministry.id,
+        name: a.position.ministry.name,
+        sortOrder: a.position.ministry.sort_order,
+        guidelines: a.position.ministry.guidelines,
+      },
+    }),
+  );
+  const byItem = Map.groupBy(
+    assignments.filter((a) => a.programItemId),
+    (a) => a.programItemId,
+  );
+
+  const items = itemEndTimes(program, event.endsAt).map(
+    ({ songs, ...item }): TimelineItem => ({
+      ...item,
+      detail: [
+        songsLine(songs),
+        item.endsAt ? t.program.until(formatTime(item.endsAt)) : "",
+        joinNames(servingNames(byItem.get(item.id) ?? [])),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    }),
+  );
+
+  const setlist = deriveSetlist(program).map(
+    ({ number, item, song }): SetlistEntry => ({
+      number,
+      title: song.title,
+      key: song.key,
+      links: song.links,
+      meta: [item.title, song.notes].filter(Boolean).join(" · "),
+    }),
+  );
+
+  return {
+    event,
+    items,
+    team: groupTeamByMinistry(assignments),
+    setlist,
+    mine: assignments.filter((a) => a.personId === person.id),
+  };
+}

@@ -7,6 +7,9 @@ export type AssignmentStatus = "pending" | "confirmed" | "declined";
 /** Whether an event still happens (DB enum `event_status`). */
 export type EventStatus = "scheduled" | "cancelled";
 
+/** Who sees an event, program item or attachment (DB enum `visibility_level`). */
+export type VisibilityLevel = "public" | "members" | "team";
+
 /** What "Só os meus" needs from one of my assignments. */
 export type MyAssignment = { eventId: string; status: AssignmentStatus };
 

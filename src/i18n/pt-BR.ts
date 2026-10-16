@@ -22,6 +22,7 @@ export const t = {
     loadError: "Não foi possível carregar esta página.",
     loadErrorHint: "Confira sua conexão e tente de novo.",
     retry: "Tentar de novo",
+    opensInNewTab: "(abre em nova aba)",
   },
   calendar: {
     title: "Calendário",
@@ -39,6 +40,36 @@ export const t = {
   celebrations: {
     title: "Celebrações",
     empty: "Nenhuma celebração marcada nas próximas semanas.",
+    detailTitle: "Celebração",
+    print: "Baixar cronograma",
+    notFoundTitle: "Celebração não encontrada",
+    notFound: "Ela pode ter sido removida ou não estar disponível para você.",
+    seeAll: "Ver celebrações",
+  },
+  program: {
+    title: "Cronograma",
+    now: "Agora",
+    next: "A seguir",
+    until: (time: string) => `até ${time}`,
+    empty: "O cronograma ainda não está disponível.",
+  },
+  team: {
+    title: "Equipe escalada",
+    empty: "Ninguém escalado ainda.",
+  },
+  songs: {
+    title: "Músicas do dia",
+    key: "Tom",
+    empty: "Nenhuma música definida ainda.",
+  },
+  myAssignment: {
+    title: "Você está escalado",
+    guidelines: (ministry: string) => `Orientações · ${ministry}`,
+  },
+  visibility: {
+    public: "Público",
+    members: "Membros",
+    team: "Equipe",
   },
   event: {
     saturday: "Sábado",
