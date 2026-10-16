@@ -23,6 +23,14 @@ One short entry per decision: what, why, date. Newest first.
   their own types in `src/lib/domain/types.ts`.
 - **`(app)/error.tsx`** catches failed queries on member pages ("Tentar de
   novo" calls Next 16's `retry`).
+- **Each page has its own `<Suspense>`** around what reads the request
+  (session, `searchParams`, queries); the title stays outside and shows at
+  once. Next 16 flagged `/calendario`: `(app)/loading.tsx` covers moving
+  between pages, not a navigation inside one page like `?meus=1`. The filter
+  is a small client component (`useSearchParams`), so the active option
+  switches on the click while the events stream in. We chose this over
+  `export const instant = false`, which would hide the warning and leave the
+  toggle blocking with no feedback.
 
 ## 2026-10-16 — Domain rules for the program and team (Step 4)
 - **The last item ends with the event.** It has no next item, so

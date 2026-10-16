@@ -380,7 +380,10 @@ Version notes (check the installed versions' docs before relying on memory):
   `people` row with the same email.
 - **Auth in pages:** every app page (in `src/app/(app)/`) calls
   `requirePerson()` from `src/lib/auth.ts`; session reads go inside
-  `<Suspense>` (`cacheComponents`). In RLS, "member" means `is_member()`
+  `<Suspense>` (`cacheComponents`). Each page renders its static title
+  outside and its request-dependent part (session, `searchParams`/`params`,
+  queries) inside **its own** `<Suspense>`: `(app)/loading.tsx` does not
+  cover navigations inside one route (Next 16 "instant" check). In RLS, "member" means `is_member()`
   (login linked to a person), never just "logged in".
 
 ## Language rules
