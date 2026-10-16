@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
+  atLocalTime,
   formatDateLong,
+  formatDayMonth,
   formatTime,
   formatTimeRange,
   isSaturday,
@@ -51,5 +53,32 @@ describe("time (America/Sao_Paulo)", () => {
   it("keys an instant by its São Paulo date", () => {
     expect(localDayKey(louvor1)).toBe("2026-10-17");
     expect(localDayKey(saturdayNight)).toBe("2026-10-17");
+  });
+
+  it("formats day and month without the weekday", () => {
+    expect(formatDayMonth(louvor1)).toBe("17 de outubro");
+    expect(formatDayMonth(saturdayNight)).toBe("17 de outubro");
+  });
+});
+
+describe("atLocalTime", () => {
+  it("puts a São Paulo time on the São Paulo date of a day", () => {
+    expect(atLocalTime(louvor1, "10:05")).toEqual(new Date("2026-10-17T13:05:00Z"));
+  });
+
+  it("uses the local date even when the UTC date is the next day", () => {
+    expect(atLocalTime(saturdayNight, "09:45")).toEqual(new Date("2026-10-17T12:45:00Z"));
+  });
+
+  it("accepts midnight, the last minute and a one-digit hour", () => {
+    expect(atLocalTime(louvor1, "00:00")).toEqual(new Date("2026-10-17T03:00:00Z"));
+    expect(atLocalTime(louvor1, "23:59")).toEqual(new Date("2026-10-18T02:59:00Z"));
+    expect(atLocalTime(louvor1, "9:50")).toEqual(new Date("2026-10-17T12:50:00Z"));
+  });
+
+  it("returns null for something that is not a time", () => {
+    for (const bad of ["25:00", "24:00", "10:60", "10:5", "abc", "", "10h05", " 10:05"]) {
+      expect(atLocalTime(louvor1, bad)).toBeNull();
+    }
   });
 });

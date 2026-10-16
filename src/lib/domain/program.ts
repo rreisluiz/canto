@@ -1,4 +1,5 @@
-import type { ProgramItemTimes, TimedProgramItem } from "./types";
+import { localDayKey } from "./time";
+import type { ItemMoment, ProgramItemTimes, TimedProgramItem } from "./types";
 
 const byPosition = (a: { position: number }, b: { position: number }) =>
   a.position - b.position;
@@ -38,6 +39,31 @@ export function currentAndNext<T extends TimedProgramItem>(
     ) ?? null;
   const next = ordered.find((item) => item.startsAt.getTime() > time) ?? null;
   return { current, next };
+}
+
+/**
+ * Marks the program for the timeline. On the event's own day (São Paulo date)
+ * the running item is "now", the next one "next" and items that already ended
+ * "past"; the others have no moment. On any other day no item has a moment,
+ * so a celebration next week doesn't show "A seguir". Expects items from
+ * `itemEndTimes`; returns them in program order.
+ */
+export function programMoments<T extends TimedProgramItem>(
+  items: readonly T[],
+  now: Date,
+  eventStartsAt: Date,
+): (T & { moment: ItemMoment | null })[] {
+  const ordered = [...items].sort(byPosition);
+  if (localDayKey(now) !== localDayKey(eventStartsAt)) {
+    return ordered.map((item) => ({ ...item, moment: null }));
+  }
+  const { current, next } = currentAndNext(ordered, now);
+  const momentOf = (item: T): ItemMoment | null => {
+    if (item === current) return "now";
+    if (item === next) return "next";
+    return item.effectiveEndsAt.getTime() <= now.getTime() ? "past" : null;
+  };
+  return ordered.map((item) => ({ ...item, moment: momentOf(item) }));
 }
 
 /**

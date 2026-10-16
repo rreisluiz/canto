@@ -22,6 +22,12 @@ export type ProgramItemTimes = {
 /** A program item after `itemEndTimes`: its end is always known. */
 export type TimedProgramItem = ProgramItemTimes & { effectiveEndsAt: Date };
 
+/** Where an item stands on the event's day: ended, running ("Agora"), next ("A seguir"). */
+export type ItemMoment = "past" | "now" | "next";
+
+/** A link of a library song (cifra, YouTube, Spotify, Drive…). */
+export type SongLink = { label: string; url: string };
+
 /** What the team list ("Equipe escalada") needs from an assignment. */
 export type TeamAssignment = {
   personId: string;

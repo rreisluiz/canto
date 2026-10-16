@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { assignmentStatusLabel, combinedStatus, groupTeamByMinistry } from "./assignments";
+import {
+  answerOptions,
+  assignmentStatusLabel,
+  canAnswer,
+  combinedStatus,
+  groupTeamByMinistry,
+  servingNames,
+} from "./assignments";
 import type { AssignmentStatus, TeamAssignment } from "./types";
 
 // Ministries and position orders as seeded (docs/SEED.md, supabase/seed.sql)
@@ -152,5 +159,92 @@ describe("groupTeamByMinistry", () => {
 
   it("returns no groups for an empty team", () => {
     expect(groupTeamByMinistry([])).toEqual([]);
+  });
+});
+
+describe("servingNames", () => {
+  it("lists the people of an item in team order", () => {
+    // Ambientação instrumental: Victor (Teclado) and Abimael (Violão)
+    expect(
+      servingNames([
+        assign("Abimael", "louvor", "Violão", 4, "confirmed"),
+        assign("Victor", "louvor", "Teclado", 3, "confirmed"),
+      ]),
+    ).toEqual(["Victor", "Abimael"]);
+  });
+
+  it("includes pending people and leaves out declined ones", () => {
+    expect(
+      servingNames([
+        assign("Pedro", "poltrona", "Condução", 1, "declined"),
+        assign("Débora", "poltrona", "Condução", 1, "confirmed"),
+        assign("Luiz", "mensagem", "Oração", 2, "pending"),
+      ]),
+    ).toEqual(["Luiz", "Débora"]);
+  });
+
+  it("names a person once, even with two positions on the item", () => {
+    expect(
+      servingNames([
+        assign("Alexandre", "dizimos", "Responsável", 1, "confirmed"),
+        assign("Alexandre", "mensagem", "Oração", 2, "confirmed"),
+      ]),
+    ).toEqual(["Alexandre"]);
+  });
+
+  it("keeps a person who declined one position but serves in another", () => {
+    expect(
+      servingNames([
+        assign("Alexandre", "dizimos", "Responsável", 1, "declined"),
+        assign("Alexandre", "dizimos", "Oração da oferta", 2, "confirmed"),
+      ]),
+    ).toEqual(["Alexandre"]);
+  });
+
+  it("returns no names for an item without people", () => {
+    expect(servingNames([])).toEqual([]);
+  });
+});
+
+describe("answerOptions", () => {
+  it("offers both answers while something is pending", () => {
+    expect(answerOptions(["pending"])).toEqual({ confirm: true, decline: true });
+    expect(answerOptions(["confirmed", "pending"])).toEqual({ confirm: true, decline: true });
+  });
+
+  it("offers only Recusar when everything is confirmed", () => {
+    expect(answerOptions(["confirmed", "confirmed"])).toEqual({ confirm: false, decline: true });
+  });
+
+  it("offers only Confirmar when everything is declined", () => {
+    expect(answerOptions(["declined"])).toEqual({ confirm: true, decline: false });
+  });
+
+  it("offers both when the answers are mixed", () => {
+    expect(answerOptions(["confirmed", "declined"])).toEqual({ confirm: true, decline: true });
+  });
+
+  it("offers nothing without assignments", () => {
+    expect(answerOptions([])).toEqual({ confirm: false, decline: false });
+  });
+});
+
+describe("canAnswer", () => {
+  const at = (hhmm: string) => new Date(`2026-10-17T${hhmm}:00-03:00`);
+  const celebration = { status: "scheduled" as const, endsAt: at("12:25") };
+
+  it("allows answering before and during the event", () => {
+    expect(canAnswer(celebration, new Date("2026-10-14T19:00:00-03:00"))).toBe(true);
+    expect(canAnswer(celebration, at("10:05"))).toBe(true);
+    expect(canAnswer(celebration, at("12:24"))).toBe(true);
+  });
+
+  it("stops once the event has ended", () => {
+    expect(canAnswer(celebration, at("12:25"))).toBe(false);
+    expect(canAnswer(celebration, at("14:30"))).toBe(false);
+  });
+
+  it("never allows answering for a cancelled event", () => {
+    expect(canAnswer({ ...celebration, status: "cancelled" }, at("08:00"))).toBe(false);
   });
 });

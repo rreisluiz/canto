@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { currentAndNext, deriveSetlist, itemEndTimes } from "./program";
+import { currentAndNext, deriveSetlist, itemEndTimes, programMoments } from "./program";
 import type { ProgramItemTimes } from "./types";
 
 // Saturday 17 Oct 2026, São Paulo time (docs/SEED.md)
@@ -137,6 +137,77 @@ describe("currentAndNext", () => {
       eventEndsAt,
     );
     expect(check("11:12", overrun)).toEqual(["Louvor de apelo", "Oração final"]);
+  });
+});
+
+describe("programMoments", () => {
+  const timed = itemEndTimes(saturday, eventEndsAt);
+  const eventStartsAt = at("09:30");
+
+  /** title → moment, only for items that have one */
+  const moments = (now: Date, items = timed) =>
+    Object.fromEntries(
+      programMoments(items, now, eventStartsAt)
+        .filter((item) => item.moment !== null)
+        .map((item) => [item.title, item.moment]),
+    );
+
+  it("marks Louvor 1 now, Louvor 2 next and what already ended as past at 10:05", () => {
+    expect(moments(at("10:05"))).toEqual({
+      "Abertura dos portões e passagem de som": "past",
+      "Preparação da celebração": "past",
+      "Ambientação instrumental": "past",
+      "Abertura com oração": "past",
+      "Louvor 1": "now",
+      "Louvor 2": "next",
+    });
+  });
+
+  it("marks nothing on another day, before or after the event", () => {
+    expect(moments(new Date("2026-10-16T13:05:00Z"))).toEqual({});
+    expect(moments(new Date("2026-10-18T13:05:00Z"))).toEqual({});
+  });
+
+  it("marks only the first item as next early on the day", () => {
+    expect(moments(at("08:00"))).toEqual({ "Abertura dos portões e passagem de som": "next" });
+  });
+
+  it("has no now in a gap between items", () => {
+    const gap = moments(at("11:35"));
+    expect(gap["Momento CASA"]).toBe("past");
+    expect(gap["Vem pra Poltrona"]).toBe("next");
+    expect(Object.values(gap)).not.toContain("now");
+  });
+
+  it("makes the last item past once its moment is reached", () => {
+    expect(moments(at("12:24"))["Fim da celebração"]).toBe("next");
+    expect(moments(at("12:25"))["Fim da celebração"]).toBe("past");
+  });
+
+  it("marks every item past after the event on the same day", () => {
+    const after = programMoments(timed, at("14:30"), eventStartsAt);
+    expect(after.every((item) => item.moment === "past")).toBe(true);
+  });
+
+  it("works on the items a member can see (no team-only preparation)", () => {
+    const memberView = itemEndTimes(
+      saturday.filter((i) => i.position >= 3),
+      eventEndsAt,
+    );
+    expect(moments(at("09:45"), memberView)).toEqual({ "Ambientação instrumental": "next" });
+  });
+
+  it("returns the items in program order, keeping their fields", () => {
+    const result = programMoments([timed[5], timed[4]], at("10:05"), eventStartsAt);
+    expect(result.map((i) => [i.title, i.moment])).toEqual([
+      ["Louvor 1", "now"],
+      ["Louvor 2", "next"],
+    ]);
+    expect(result[0].effectiveEndsAt).toEqual(at("10:09"));
+  });
+
+  it("returns an empty list for an empty program", () => {
+    expect(programMoments([], at("10:05"), eventStartsAt)).toEqual([]);
   });
 });
 

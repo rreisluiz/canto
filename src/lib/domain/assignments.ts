@@ -1,5 +1,5 @@
 import { t } from "@/i18n/pt-BR";
-import type { AssignmentStatus, TeamAssignment } from "./types";
+import type { AssignmentStatus, EventStatus, TeamAssignment } from "./types";
 
 /** pt-BR label of an assignment status: "Pendente", "Confirmado" or "Recusado". */
 export function assignmentStatusLabel(status: AssignmentStatus): string {
@@ -75,4 +75,37 @@ export function groupTeamByMinistry<A extends TeamAssignment>(
       (a, b) =>
         a.ministry.sortOrder - b.ministry.sortOrder || byName(a.ministry.name, b.ministry.name),
     );
+}
+
+/**
+ * Who does a program item, for its detail line: the people assigned to it in
+ * team order, each once. Declined assignments are left out (that person
+ * doesn't do it); "Equipe escalada" still lists them.
+ */
+export function servingNames(assignments: readonly TeamAssignment[]): string[] {
+  const serving = groupTeamByMinistry(assignments.filter((a) => a.status !== "declined"));
+  const names = new Map<string, string>();
+  for (const person of serving.flatMap((group) => group.people)) {
+    if (!names.has(person.personId)) names.set(person.personId, person.personName);
+  }
+  return [...names.values()];
+}
+
+/**
+ * Which answers would change something for my assignments in an event:
+ * Confirmar while any is not confirmed, Recusar while any is not declined.
+ */
+export function answerOptions(statuses: readonly AssignmentStatus[]): {
+  confirm: boolean;
+  decline: boolean;
+} {
+  return {
+    confirm: statuses.some((status) => status !== "confirmed"),
+    decline: statuses.some((status) => status !== "declined"),
+  };
+}
+
+/** Assignments can still be answered while their event is scheduled and has not ended. */
+export function canAnswer(event: { status: EventStatus; endsAt: Date }, now: Date): boolean {
+  return event.status === "scheduled" && now.getTime() < event.endsAt.getTime();
 }
