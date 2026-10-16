@@ -1,6 +1,9 @@
+import { requirePerson } from "@/lib/auth";
 import { t } from "@/i18n/pt-BR";
 
-export default function Home() {
+export default async function Home() {
+  await requirePerson();
+
   return (
     <section className="rounded-lg border border-hairline bg-paper p-4">
       <h1 className="font-display text-[22px] font-medium leading-7">{t.home.title}</h1>

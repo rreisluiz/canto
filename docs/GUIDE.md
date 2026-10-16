@@ -109,8 +109,15 @@ the tables, each with "RLS enabled".
 ```
 /feature 3
 ```
+**Before checking (Supabase dashboard, once):**
+- Authentication → **URL Configuration**: Site URL `http://localhost:3000`;
+  Redirect URLs: add `http://localhost:3000/auth/callback`.
+- Authentication → **Sign In / Providers**: turn off **Allow new users to sign
+  up** (invite only; "Add user" in the dashboard still works).
+
 **Check:** log in with your email + password → your first name appears; log
-out; log in as beatriz@canto.test.
+out; log in as beatriz@canto.test. A dashboard user whose email isn't in
+`people` sees "Seu acesso ainda não foi liberado".
 
 ### Step 4 — Domain functions (≈ 30 min)
 ```

@@ -2,6 +2,27 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Auth choices (Step 3)
+- **Members = logins linked to a person.** RLS helper `is_member()` (login
+  has a `people` row) replaces "any logged-in user" for the `members` level,
+  the reference tables, assignments and `people_public`. Supabase allows
+  sign-ups by default and the publishable key is public, so before this a
+  self-made login could read member data. Sign-ups are also turned off in the
+  dashboard, but RLS is the real lock.
+- **Login check in each page, not in `proxy.ts`:** app pages call
+  `requirePerson()` (`src/lib/auth.ts`), which sends signed-out users to
+  `/entrar` and unlinked logins to `/sem-acesso`. Layouts don't run again on
+  client navigation, so a layout check would be skipped.
+- **Session reads sit inside `<Suspense>`** (`cacheComponents`): the header
+  name streams in, and `(app)/loading.tsx` is the boundary for pages.
+- **`(app)` route group** holds member pages with the bottom nav; `/entrar`
+  and `/sem-acesso` have no nav.
+- **Magic link is invite only** (`shouldCreateUser: false`) and answers
+  "link sent" even for unknown emails, so nobody can test which emails are
+  registered (LGPD). The link works only in the browser that asked for it
+  (PKCE code exchange in `/auth/callback`).
+- **"Sair" signs out this device only** (`scope: "local"`), not the phone too.
+
 ## 2026-10-16 — Seed choices (Step 2)
 - `supabase/seed.sql` finds rows by natural key (name, title, event +
   position), so it reads like `docs/SEED.md` and can run twice: unique

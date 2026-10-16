@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { AppHeader } from "@/components/AppHeader";
-import { BottomNav } from "@/components/BottomNav";
 import { t } from "@/i18n/pt-BR";
 import "./globals.css";
 
@@ -20,13 +19,13 @@ export const metadata: Metadata = {
   description: t.app.description,
 };
 
+// The bottom nav lives in (app)/layout.tsx: /entrar and /sem-acesso don't show it.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${fraunces.variable} ${inter.variable} h-full`}>
       <body className="flex min-h-full flex-col">
         <AppHeader />
-        <main className="mx-auto w-full max-w-[640px] flex-1 px-4 py-6">{children}</main>
-        <BottomNav />
+        {children}
       </body>
     </html>
   );

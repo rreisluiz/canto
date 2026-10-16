@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { UserMenu } from "@/components/UserMenu";
 import { t } from "@/i18n/pt-BR";
 
 export function AppHeader() {
@@ -8,6 +10,10 @@ export function AppHeader() {
         <Link href="/" className="font-display text-[22px] font-medium leading-7">
           {t.app.name}
         </Link>
+        {/* Reads the session: streams in after the rest of the page. */}
+        <Suspense fallback={null}>
+          <UserMenu />
+        </Suspense>
       </div>
     </header>
   );

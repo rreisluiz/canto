@@ -378,6 +378,10 @@ Version notes (check the installed versions' docs before relying on memory):
   password for test users created in the Supabase dashboard (Auth → Users →
   Add user, "Auto confirm"). A database trigger links a new auth user to the
   `people` row with the same email.
+- **Auth in pages:** every app page (in `src/app/(app)/`) calls
+  `requirePerson()` from `src/lib/auth.ts`; session reads go inside
+  `<Suspense>` (`cacheComponents`). In RLS, "member" means `is_member()`
+  (login linked to a person), never just "logged in".
 
 ## Language rules
 
