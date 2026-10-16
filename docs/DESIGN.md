@@ -41,6 +41,12 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
    Avisos), active item `font-semibold` with a 2 px ink bar on top.
 10. **Dark mode** comes later, but every component must already look right
     with `<html data-theme="dark">` because it only uses tokens.
+11. **My name stands out.** Wherever people's names are listed (team lists,
+    program rows, schedule grids, pickers), the logged-in person's name uses
+    `PersonName` / `PeopleNames`: semibold `text-ink` on a quiet
+    `bg-paper-sunk` pill (`rounded-[6px] px-1`), read as "Luiz (você)" by
+    screen readers. Never brass (rule 2). The header's own name is not
+    highlighted: there it is always me.
 
 ## Components for Slice 1
 
@@ -52,6 +58,7 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
 | `VisibilityTag` | Público / Membros / Equipe | design system |
 | `ProgramTimeline` | 52 px time column (tabular), item name (label), detail line (stone: songs + keys, people); `now` = brass-tint + 3 px inner brass bar + "Agora" in brass-text; `next` = "A seguir" in stone; past = stone | Celebração (membro) |
 | `TeamList` | Ministry name (stone) left, names right, one row per ministry | Celebração (membro) |
+| `PersonName` | A name; mine highlighted (rule 11). `PeopleNames` joins several ("Pedro e Débora") | — |
 | `SongRow` | Number, title, meta (stone), link chips, key in a bordered box on the right | Celebração (membro), Seletor de música |
 | `MyAssignmentCard` | "Você está escalado", positions, status, collapsible Orientações, Confirmar (primary) + Recusar (secondary) | Celebração (membro) |
 

@@ -2,6 +2,23 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — My name is highlighted
+- Wherever names are listed, the logged-in person's name is **semibold ink
+  on a quiet `paper-sunk` pill** (developer's choice among pill / underline /
+  brass). Not brass: brass is the one accent, and on the brass "Agora" row a
+  brass pill would disappear. Not an underline: it looks like a link.
+  Screen readers hear "Luiz (você)". In print the pill turns white and the
+  bold stays.
+- One component, `PersonName` / `PeopleNames` (`joinNameParts` splits
+  "Pedro e Débora" so each name can be styled). Used now in Equipe escalada
+  and the Cronograma rows; every future list or grid of names uses it too.
+- `servingNames` became `servingPeople`: it keeps the person id, because
+  two people can share a name and only the id says which one is me.
+- The header's first name is not highlighted: there it is always me.
+- Test logins are in `.claude/test-users.local.md` (ignored by git). Pages
+  can be checked logged in without a browser by posting the `/entrar`
+  password form like a no-JavaScript browser.
+
 ## 2026-10-16 — Celebrações (Step 6)
 - **Confirmar / Recusar answers all my assignments in the celebration**
   (developer's choice, as in the mockup): one primary button on the page.

@@ -16,6 +16,8 @@ reference (layout and content), not code to paste.
       `text-wine bg-wine-tint`. No hex, no Tailwind palette colors (`gray-500`).
 - [ ] At most ONE brass accent and ONE primary button in the view.
 - [ ] Status and visibility shown with icon + word.
+- [ ] People's names go through `PersonName` / `PeopleNames` with `meId`, so
+      the logged-in person's name is highlighted (DESIGN.md rule 11).
 - [ ] Headings `font-display font-medium`; times `tabular`.
 - [ ] Mobile at 360 px: `px-4`, targets `min-h-11` (44 px), no horizontal scroll.
 - [ ] Real elements: `<button>`, `<a>`, `<label>` + `<input>`; icon-only

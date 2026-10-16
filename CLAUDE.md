@@ -480,7 +480,9 @@ Dark: bg `#141A26`, cards `#1C2433`, text `#ECE6DA`. Fonts: Fraunces
 (headings) + Inter (UI, tabular numbers for times). Radius 12px cards / 8px
 controls. Mobile first (360px), touch targets ≥ 44px. WCAG AA; status = icon +
 text, never color alone. Visibility shown with icon + label (globe "Público",
-users "Membros", lock "Equipe"). Tokens defined once; never hardcode hex in components.
+users "Membros", lock "Equipe"). Wherever names are listed, the logged-in
+person's own name is highlighted (`PersonName`, DESIGN.md rule 11). Tokens
+defined once; never hardcode hex in components.
 
 ## Project structure (target)
 
