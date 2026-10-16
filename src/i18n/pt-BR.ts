@@ -65,6 +65,12 @@ export const t = {
   myAssignment: {
     title: "Você está escalado",
     guidelines: (ministry: string) => `Orientações · ${ministry}`,
+    confirm: "Confirmar",
+    decline: "Recusar",
+    confirming: "Confirmando…",
+    declining: "Recusando…",
+    answerError: "Não foi possível salvar sua resposta. Tente de novo.",
+    answerClosed: "Esta celebração não recebe mais respostas.",
   },
   visibility: {
     public: "Público",

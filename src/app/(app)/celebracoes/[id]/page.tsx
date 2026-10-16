@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, MapPin } from "lucide-react";
 import { z } from "zod";
+import { AnswerButtons } from "@/components/AnswerButtons";
 import { MyAssignmentCard } from "@/components/MyAssignmentCard";
 import { PrintButton } from "@/components/PrintButton";
 import { ProgramTimeline } from "@/components/ProgramTimeline";
@@ -11,6 +12,7 @@ import { SongRow } from "@/components/SongRow";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TeamList } from "@/components/TeamList";
 import { requirePerson } from "@/lib/auth";
+import { answerOptions, canAnswer } from "@/lib/domain/assignments";
 import { atLocalTime, formatDayMonth, formatTimeRange } from "@/lib/domain/time";
 import { loadCelebration } from "@/lib/queries/celebration";
 import { cn } from "@/lib/utils";
@@ -94,7 +96,14 @@ async function Celebration({ params, searchParams }: PageProps<"/celebracoes/[id
         </div>
       </header>
 
-      {mine.length > 0 && <MyAssignmentCard mine={mine} />}
+      {mine.length > 0 && (
+        <MyAssignmentCard mine={mine}>
+          {/* The real time, not ?agora: answering closes when the event ends. */}
+          {canAnswer(event, new Date()) && (
+            <AnswerButtons eventId={event.id} {...answerOptions(mine.map((a) => a.status))} />
+          )}
+        </MyAssignmentCard>
+      )}
 
       <section aria-labelledby="cronograma" className="flex flex-col gap-3">
         <h2 id="cronograma" className={sectionTitle}>
