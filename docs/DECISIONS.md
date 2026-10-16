@@ -2,6 +2,32 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Início instead of the Avisos tab (Step 8)
+- **`/` is Início, the first tab** (developer's choice). It replaces the "Em
+  construção" placeholder, and the **Avisos tab is hidden** until Slice 4: it
+  led to Next's English 404. Nav: Início, Celebração, Calendário, Minhas
+  escalas. Login still lands on `/`.
+- **Início shows:** "Olá, Nome" (+ "Administrador"); a card with my
+  ministries and positions ("Louvor · Vocal, Teclado" + "Líder",
+  `myMinistries`) and "N escalas aguardam sua resposta" → Minhas escalas; the
+  **next event** of any category; then **Avisos**, an empty state until the
+  announcements table exists (Slice 4, developer's choice: no table now).
+- **Next event** (`nextEvent`): the first one not ended (one happening now
+  counts). **Cancelled events are skipped**, since they won't happen; the
+  calendar still shows them.
+- **"Aguardam sua resposta" counts events, not positions**
+  (`eventsAwaitingAnswer`), like the cards in Minhas escalas, where one tap
+  answers all my positions in an event.
+- Role tags are neutral chips (`paper-sunk`), not brass: the Sábado badge on
+  the event card is the view's one accent.
+- `src/app/not-found.tsx`: unknown addresses get a pt-BR page instead of
+  Next's English 404.
+- Step 8 audit: the nav tabs and the "Canto" logo had no brass focus ring,
+  and the logo was a 28 px tap target; both fixed. Everything else already
+  met the checklist (44 px targets, icon + word status, pt-BR empty states).
+- **Open for Slice 4:** does Avisos get its own tab back (5 tabs, or replacing
+  one), or stay on Início with a "Ver todos" link to `/avisos`?
+
 ## 2026-10-16 — "Celebração" tab instead of the Celebrações list
 - **The tab shows one celebration, not a list** (developer's idea): the list
   repeated the calendar, and on Saturday morning people want today's

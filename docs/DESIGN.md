@@ -37,8 +37,9 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
 8. **Mobile first at 360 px.** 16 px side gutter, touch targets ≥ 44 px, no
    horizontal scroll. Member pages max 640 px wide on desktop.
 9. **Header:** phone header `bg-chrome text-on-chrome` with "Canto" in
-   Fraunces 22. Bottom nav: 4 items (Celebração, Calendário, Minhas escalas,
-   Avisos), active item `font-semibold` with a 2 px ink bar on top.
+   Fraunces 22. Bottom nav: 4 items (Início, Celebração, Calendário, Minhas
+   escalas; Avisos is a section of Início until Slice 4), active item
+   `font-semibold` with a 2 px ink bar on top.
 10. **Dark mode** comes later, but every component must already look right
     with `<html data-theme="dark">` because it only uses tokens.
 11. **My name stands out.** Wherever people's names are listed (team lists,
@@ -60,6 +61,7 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
 | `TeamList` | Ministry name (stone) left, names right, one row per ministry | Celebração (membro) |
 | `PersonName` | A name; mine highlighted (rule 11). `PeopleNames` joins several ("Pedro e Débora") | — |
 | `SongRow` | Number, title, meta (stone), link chips, key in a bordered box on the right | Celebração (membro), Seletor de música |
+| `Welcome` | Início's top: "Olá, Nome" (page title) + "Administrador"; card with my ministries and positions + "Líder" (neutral chips, never brass) and "N escalas aguardam sua resposta" → Minhas escalas | — |
 | `MyAssignmentCard` | "Você está escalado", positions, status, collapsible Orientações, Confirmar (primary) + Recusar (secondary) | Celebração (membro) |
 
 ## Copy (pt-BR)

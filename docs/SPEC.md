@@ -182,3 +182,8 @@ assignment through the API fails (RLS).
 
 **Done when:** all four commands pass and the 3 pages work on a phone-sized
 window.
+
+(Changed in Step 8: `/` became **Início** — welcome with my ministries and
+escalas waiting for my answer, the next event, and an Avisos empty state —
+and the Avisos tab is hidden until Slice 4, because it led to a 404. Nav:
+Início, Celebração, Calendário, Minhas escalas. See DECISIONS.md.)

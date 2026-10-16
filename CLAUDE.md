@@ -244,11 +244,16 @@ using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
 ## Pages
 
 **Everyone (members):**
+- `/` — **Início**, the first tab: "Olá, Nome" (+ Administrador), my
+  ministries and positions (+ Líder), escalas waiting for my answer, the next
+  event (any category), then the latest Avisos (an empty state until Slice 4).
+  Bottom nav: Início, Celebração, Calendário, Minhas escalas; the Avisos tab
+  is hidden until Slice 4.
 - `/calendario` — month + week/day lists; filters: location, category. No "só
   os meus" filter: my own assignments live in `/minhas-escalas`; calendar cards
   show my part ("Você: Louvor · Vocal")
 - `/avisos` — announcements I can see; targeted ones marked **"Para você"**
-  and listed first; pinned on top; expired hidden. Latest ones also on the home screen.
+  and listed first; pinned on top; expired hidden. Latest ones also on Início.
 - `/celebracoes` — the **Celebração** tab: today's celebration (all day,
   until midnight), otherwise the next one, in its current state (no list: the
   calendar lists celebrations). `/celebracoes/[id]` (opened from the calendar
@@ -313,7 +318,8 @@ project: login, seeded data, `/calendario` list, `/celebracoes/[id]` with
 "Agora / A seguir", and `/minhas-escalas` with confirm/decline. It takes the
 read side of Phase 1 items 1, 2, 5, 6, 8 and 9, with **seed data instead of
 management screens**. Build exactly what `docs/SPEC.md` lists, step by step;
-everything else waits for later slices.
+everything else waits for later slices. **Steps 0–8 are done**; what exists
+now and what differs from the SPEC: `docs/STATUS.md`.
 
 ### Phase 1 — MVP (one item at a time)
 
@@ -519,8 +525,8 @@ npx supabase db push                 # apply new migrations to the cloud dev DB
 npx supabase db push --include-seed  # same + seed.sql (first time / after reset)
 ```
 
-Dev helper: `/celebracoes/[id]?agora=10:05` overrides the clock for "Agora /
-A seguir" (only when `NODE_ENV !== 'production'`).
+Dev helper: `?agora=10:05` on `/celebracoes` or `/celebracoes/[id]` overrides
+the clock for "Agora / A seguir" (only when `NODE_ENV !== 'production'`).
 
 ## Testing (minimal)
 
