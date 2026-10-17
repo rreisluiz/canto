@@ -311,15 +311,15 @@ using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
 
 ## Scope, in build order
 
-### Current milestone — Slice 1: "Celebração end to end" (see `docs/SPEC.md`)
+### Current milestone — Slice 1.5: "Online" (see `docs/SPEC-1.5.md`)
 
-The first working version, run locally against a Supabase **cloud** dev
-project: login, seeded data, `/calendario` list, `/celebracoes/[id]` with
-"Agora / A seguir", and `/minhas-escalas` with confirm/decline. It takes the
-read side of Phase 1 items 1, 2, 5, 6, 8 and 9, with **seed data instead of
-management screens**. Build exactly what `docs/SPEC.md` lists, step by step;
-everything else waits for later slices. **Steps 0–8 are done**; what exists
-now and what differs from the SPEC: `docs/STATUS.md`.
+Slice 1 ("Celebração end to end", `docs/SPEC.md`) is done; what exists and
+what differs from its SPEC: `docs/STATUS.md`. Slice 1.5 puts it online:
+reference data split from demo data (a migration, rows found by name),
+production safety in code (password login off in production, invite links,
+`/api/health` daily cron), a small PWA manifest, then a production Supabase
+project, Gmail SMTP and Vercel. Build exactly what `docs/SPEC-1.5.md` lists,
+step by step (`/feature 1.5.N`); everything else waits for later slices.
 
 ### Phase 1 — MVP (one item at a time)
 
@@ -340,7 +340,8 @@ now and what differs from the SPEC: `docs/STATUS.md`.
 ### Phase 2 — email notifications
 Assignment email, day-before reminder, cancellation notice to assigned people,
 optional "também enviar por email" on announcements (targeted/members only).
-Runs from **one daily Vercel cron**, which also keeps Supabase from pausing.
+Runs from **one daily Vercel cron** (the Slice 1.5 `/api/health` job,
+extended), which also keeps Supabase from pausing.
 
 ### Phase 3 — web push (only if needed)
 Standard Web Push (service worker + VAPID). iPhone needs the PWA on the home

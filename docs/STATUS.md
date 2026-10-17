@@ -15,7 +15,7 @@ cloud dev project, with seeded data (no management screens yet).
 | --- | --- |
 | 0 Scaffold | Next.js 16.4 (App Router, `cacheComponents`), TypeScript strict, Tailwind v4 with the design tokens (light + dark values), shadcn/ui, Fraunces + Inter, Vitest, Supabase clients, `proxy.ts` session refresh |
 | 1 Schema | One core migration with RLS on every table, plus a second one that makes "member" mean "login linked to a person" (`is_member()`) |
-| 2 Seed | `supabase/seed.sql` from `docs/SEED.md`: 16 people (8 with an email, so they can log in; the others show people without a login), 8 ministries + 1 group, 5 events (celebrations on 17 and 24 Oct), the 16-item program, 6 songs, assignments. Can run twice. |
+| 2 Seed | `supabase/seed.sql` from `docs/SEED.md`: 16 people (7 with test logins), 8 ministries + 1 group, 5 events (celebrations on 17 and 24 Oct), the 16-item program, 6 songs, assignments. Can run twice. |
 | 3 Auth | `/entrar` (magic link, invite only; email + password only when `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`), `/auth/callback`, `/sem-acesso`, "Sair" |
 | 4 Domain | Pure functions in `src/lib/domain/` with 136 Vitest tests (times, Agora/A seguir, setlist, team grouping, answers, calendar windows, Início rules) |
 | 5 Calendário | `/calendario`: 8 weeks from today, by day, my part on each card |
