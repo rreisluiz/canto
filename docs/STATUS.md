@@ -12,7 +12,7 @@ Refs only: never keys, passwords or connection strings. Setup and rules:
 | | Supabase project | Ref | App |
 | --- | --- | --- | --- |
 | Dev | `canto-dev` (linked to the CLI) | `mqaycsscnkhzbvhbthtv` | `http://localhost:3000` |
-| Prod | `canto-prod` (`--db-url` only) | _to fill in Step 1.5.4_ | `https://canto-epopeia.vercel.app` |
+| Prod | `canto-prod` (`--db-url` only) | `brlnwxubbtzvcvmiacbm` | `https://canto-epopeia.vercel.app` |
 
 ## What was built
 
