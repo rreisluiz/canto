@@ -517,6 +517,7 @@ docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md  PRODUCTION.md
 design/tokens.css      # the token CSS to copy into src/app/globals.css
 scripts/make-icons.mjs # writes the app icons (public/icons/, src/app/apple-icon.png, favicon.ico)
 .claude/skills/        # feature, migration, domain-test, canto-ui
+.claude/hooks/gh-guard.mjs  # Claude Code may use gh only on rreisluiz/canto (DECISIONS)
 ```
 
 ## Commands

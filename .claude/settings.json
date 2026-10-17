@@ -16,5 +16,20 @@
       "Read(./.env.local)",
       "Bash(npx supabase db reset:*)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/gh-guard.mjs\"",
+            "timeout": 10,
+            "statusMessage": "Checking gh repo scope"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -2,6 +2,24 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-17 — Claude Code may use `gh` only on this repo
+- **A PreToolUse hook** (`.claude/hooks/gh-guard.mjs`, registered in
+  `.claude/settings.json`) reads every shell command before it runs and
+  denies a `gh` call that names another repo (`-R`, `--repo`, a github.com
+  URL, a `gh api repos/…` path, a `gh repo <verb> owner/repo` argument), runs
+  outside this folder without naming a repo (gh would use that folder's
+  remote), sets `GH_REPO`/`GH_HOST`/`GIT_DIR`, or uses a command that isn't
+  about one repo (gist, org, search, extension, `auth token`…). Developer's
+  request after installing `gh`.
+- **A hook, not permission rules:** a rule like `Bash(gh pr *)` can't tell
+  which repo gh will use, since that comes from the folder's git remote or a
+  flag anywhere in the command.
+- It is a guard against mistakes, not a sandbox: gh started from inside a
+  script file or another program isn't seen. Actions on this repo (even
+  `gh repo delete`) still go through the normal permission prompts.
+- The developer can run any `gh` command in their own terminal; the hook
+  only applies to Claude Code.
+
 ## 2026-10-17 — Creating production (Step 1.5.4)
 - **The checklist lives in `docs/PRODUCTION.md`**: Part A is the one-time
   setup, Part B the everyday rules (a push to `main` deploys; migrations go
