@@ -1,9 +1,17 @@
 # Seed data — Slice 1
 
 Fictional contacts, real structure (from the community's earlier app).
-Times are `America/Sao_Paulo`. Write `supabase/seed.sql` from this file;
-make it **idempotent** (fixed UUIDs or `on conflict do nothing`) so it can
-run twice without duplicates.
+Times are `America/Sao_Paulo`. The data lives in two places (Step 1.5.0):
+
+- **Reference data** ("Ministries and positions", the group and
+  "Settings") → the migration `20261017020111_reference_data.sql`, which runs
+  on every database, dev and prod.
+- **Demo data** (people, songs, events, program, assignments) →
+  `supabase/seed.sql`, dev only.
+
+Both are **idempotent**: rows are found by natural key (name, title,
+event + position) with `on conflict do nothing` or `where not exists`, so
+they can run twice without duplicates. Only the 5 events have fixed ids.
 
 ## People
 

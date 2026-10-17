@@ -523,7 +523,8 @@ npm run typecheck    # next typegen && tsc --noEmit
 npm test             # vitest run (domain only)
 npm run db:types     # regenerate src/lib/supabase/database.types.ts (after each migration)
 npx supabase db push                 # apply new migrations to the cloud dev DB
-npx supabase db push --include-seed  # same + seed.sql (first time / after reset)
+npx supabase db push --include-seed  # same + seed.sql (first time only; a changed seed is not re-run)
+npx supabase db query --linked -f supabase/seed.sql  # re-run a changed seed on dev (idempotent)
 ```
 
 Dev helper: `?agora=10:05` on `/celebracoes` or `/celebracoes/[id]` overrides

@@ -2,6 +2,24 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Reference data in a migration (Step 1.5.0)
+- **Ministries (with the "Liderança geral" group), positions, locations,
+  event categories and program item types** live in the migration
+  `20261017020111_reference_data.sql`, so production gets them with
+  `db push` and never gets the fake people. `seed.sql` keeps only demo data
+  (dev only).
+- **Found by name, not by fixed UUIDs.** Dev already had these rows with
+  random ids. New fixed ids would have failed on `ministries_area_key` (one
+  Louvor, one Mídia) and duplicated the other rows, whose names are not
+  unique. By name, the migration changed nothing on dev (same counts before
+  and after) and inserts every row on a new database. Code and SQL scripts
+  (e.g. `supabase/prod/people.sql`) find these rows by name, never by id.
+- **Changing them later** (the real locations, categories…) means a new
+  migration, until the Settings screens exist (Slice 6).
+- `db push --include-seed` does **not** re-run a seed file that changed. It
+  only saves the new hash. To test a changed seed on dev, run
+  `npx supabase db query --linked -f supabase/seed.sql`.
+
 ## 2026-10-16 — Início instead of the Avisos tab (Step 8)
 - **`/` is Início, the first tab** (developer's choice). It replaces the "Em
   construção" placeholder, and the **Avisos tab is hidden** until Slice 4: it

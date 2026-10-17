@@ -80,5 +80,10 @@ readable. Program items additionally check their own visibility. People's
 contacts are never readable by `anon`.
 
 ## After writing
-- `npx supabase db push` (add `--include-seed` when seed changed).
+- `npx supabase db push`. If `seed.sql` changed, `--include-seed` only
+  saves its new hash (it does not run it again): run it with
+  `npx supabase db query --linked -f supabase/seed.sql`.
+- Reference rows (ministries, positions, categories…) go in a migration and
+  are found by name (`where not exists`), never by fixed ids; demo rows go
+  in `seed.sql` (DECISIONS, Step 1.5.0).
 - Explain each policy to the developer in one line of simple English.
