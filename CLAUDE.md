@@ -382,7 +382,9 @@ Version notes (check the installed versions' docs before relying on memory):
 - **Database:** cloud dev project, linked with the Supabase CLI
   (`npx supabase login`, `npx supabase link`). Apply schema with
   `npx supabase db push`, schema + seed with `npx supabase db push --include-seed`.
-  No Docker required.
+  No Docker required. **Production** (`canto-prod`) is never linked: a
+  migration reaches it only with `--db-url`, after dev, run by the developer
+  (`docs/PRODUCTION.md`). Never `--include-seed` or `config push` there.
 - **Login in development:** Supabase's built-in email only sends to the
   project's team members, about 2 emails per hour. So the login page offers
   magic link **and**, only when `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`, email +
@@ -510,7 +512,8 @@ src/
   i18n/pt-BR.ts
 supabase/migrations/   # schema source of truth (+ seed.sql)
 supabase/prod/         # *.example.sql only; filled copies are git-ignored (real people)
-docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md
+supabase/templates/    # prod auth emails (magic link, invite), pasted by hand in the dashboard
+docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md  PRODUCTION.md
 design/tokens.css      # the token CSS to copy into src/app/globals.css
 scripts/make-icons.mjs # writes the app icons (public/icons/, src/app/apple-icon.png, favicon.ico)
 .claude/skills/        # feature, migration, domain-test, canto-ui
@@ -528,6 +531,7 @@ npm run db:types     # regenerate src/lib/supabase/database.types.ts (after each
 npx supabase db push                 # apply new migrations to the cloud dev DB
 npx supabase db push --include-seed  # same + seed.sql (first time only; a changed seed is not re-run)
 npx supabase db query --linked -f supabase/seed.sql  # re-run a changed seed on dev (idempotent)
+npx supabase db push --db-url $env:PROD_DB_URL --dry-run  # production, after dev; the developer runs it (docs/PRODUCTION.md)
 node scripts/make-icons.mjs  # regenerate the app icons (needs internet: downloads the Fraunces "C")
 ```
 

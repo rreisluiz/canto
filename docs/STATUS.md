@@ -4,6 +4,16 @@ Date: 2026-10-16. Spec: `docs/SPEC.md` (Steps 0–8). Decisions and their
 reasons: `docs/DECISIONS.md`. This file is the starting point for the next
 SPEC (see `docs/ROADMAP.md`, "Between slices").
 
+## Environments
+
+Refs only: never keys, passwords or connection strings. Setup and rules:
+`docs/PRODUCTION.md`.
+
+| | Supabase project | Ref | App |
+| --- | --- | --- | --- |
+| Dev | `canto-dev` (linked to the CLI) | `mqaycsscnkhzbvhbthtv` | `http://localhost:3000` |
+| Prod | `canto-prod` (`--db-url` only) | _to fill in Step 1.5.4_ | `https://canto-epopeia.vercel.app` |
+
 ## What was built
 
 A member logs in, opens **Início**, sees today's or the next **Celebração**

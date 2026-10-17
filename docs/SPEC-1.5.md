@@ -124,10 +124,16 @@ shows no real data.
 **Done when:** Chrome DevTools → Application → Manifest shows no errors.
 
 ## Step 1.5.4 — Create production (you, with a checklist from Claude Code)
+The click-by-click checklist is `docs/PRODUCTION.md` (Part A). Changed from
+the first draft of this step: Vercel comes **before** any invite (an invite
+link goes to the site and expires), and only you are invited here; the
+leaders in Step 1.5.5.
+
 1. **GitHub:** the local branch is `master` and there is no remote yet:
    `git branch -m master main`, then create a private repo **under your
    personal GitHub account** (Vercel Hobby cannot import private repos owned
-   by an organization) and push `main`.
+   by an organization) and push `main`. With the GitHub CLI: `gh auth login`,
+   then `gh repo create canto --private --source . --remote origin --push`.
 2. **Supabase `canto-prod`** (São Paulo region). Then
    `npx supabase db push --db-url "<prod connection string>"` (**no**
    `--include-seed`; Project Settings → Database → **Session pooler**
@@ -155,12 +161,11 @@ shows no real data.
    accounts. (`require_linked_person` already blocks them, but closed is
    cleaner.)
 7. **SQL editor:** run your filled-in `supabase/prod/people.sql`.
-8. **Auth → Email templates → Invite user:** first translate it to pt-BR
-   ("Você foi convidado para o Canto"), linking to
+8. **Auth → Email templates → Invite user:** translate it to pt-BR (subject
+   "Seu convite para o Canto": neutral, it needs no "convidado/convidada"),
+   linking to
    `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite`
-   (HTML in `supabase/templates/invite.html`). Then **Auth → Users → Invite
-   user**, once per person in `people` with an email. The invite creates
-   their login (the trigger links it to the person) and emails them a link.
+   (HTML in `supabase/templates/invite.html`). Don't invite anyone yet.
    Never give a prod user a password: the code hides the password form, but
    Supabase's API still accepts a password for any user who has one.
    Invited users have none.
@@ -171,14 +176,22 @@ shows no real data.
    build fails without them. **Do not set**
    `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN`. Project name `canto-epopeia`. Then set
    the Supabase Site URL (item 3) to the final Vercel address if it differs.
+10. **Invite yourself:** Auth → Users → Invite user. Sign-ups are off, so a
+    magic link to an email with no login sends nothing: you need an invite
+    too. It tests SMTP, the template, the `token_hash` link and the trigger
+    before any leader sees them. The invite creates the login (the trigger
+    links it to the person) and emails the link.
 
-**Done when:** the Vercel deployment is green and `/entrar` opens on the
-public address.
+**Done when:** the Vercel deployment is green, `/entrar` opens on the
+public address, and your own invite logs you in on Início.
 
 ## Step 1.5.5 — Smoke test on a phone
 - Magic link to your email arrives (check spam), opens the app logged in.
-- An invited leader accepts the invite and lands on Início; later logins
-  with a magic link work. An email that was never invited gets no access.
+- Invite the leaders (Auth → Users → Invite user, once per person in
+  `people` with an email), after a WhatsApp message so they open it before
+  it expires; an expired invite is sent again. An invited leader accepts
+  the invite and lands on Início; later logins with a magic link work. An
+  email that was never invited gets no access.
 - Início, Celebração, Calendário, Minhas escalas load (empty states are fine:
   no events in prod yet — add next Saturday's celebration by SQL, e.g. with
   `supabase/prod/celebration.example.sql`, or wait for Slice 2).

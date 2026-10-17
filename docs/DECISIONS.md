@@ -2,6 +2,37 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-17 — Creating production (Step 1.5.4)
+- **The checklist lives in `docs/PRODUCTION.md`**: Part A is the one-time
+  setup, Part B the everyday rules (a push to `main` deploys; migrations go
+  to dev, then prod).
+- **Prod is never linked to the CLI.** Migrations reach it only with
+  `npx supabase db push --db-url`, `--dry-run` first, run by the developer:
+  the connection string holds the database password. The CLI stays linked to
+  dev, so `--include-seed` and `npm run db:types` can't reach prod by mistake.
+  The string goes into `$env:PROD_DB_URL` with `Read-Host`, so it is not
+  saved in the PowerShell history.
+- **The prod project keeps Supabase's default grants** (new tables exposed
+  to the Data API): our migrations have no `GRANT`s, like dev. The checklist
+  checks it with `has_table_privilege`.
+- **Vercel before any invite, and the developer invites themself first.** An
+  invite link goes to the site and expires; with sign-ups off, a magic link
+  to an email with no login sends nothing, so the developer needs an invite
+  too. It tests SMTP, the template, `token_hash` and the trigger before a
+  leader sees them. The leaders are invited in Step 1.5.5, after a WhatsApp
+  message. An expired invite is sent again (it works until accepted).
+- **Email templates** (`supabase/templates/`): table layout and inline
+  styles with hex copies of the tokens (email clients can't read CSS
+  variables), light only, no images or web fonts (Georgia stands in for
+  Fraunces). Navy header with a brass line, like the app header; one navy
+  button; a copy-this-address fallback. Pasted by hand, never `config push`.
+- **Invite subject "Seu convite para o Canto"** (developer's choice):
+  neutral, while "Você foi convidado" is masculine and several leaders are
+  women. The magic-link email says "vale por 1 hora", so the OTP expiration
+  stays at 3600 s; the invite email promises no duration.
+- **The GitHub repo is created with `gh`** (installed on the developer's
+  computer, not a project dependency).
+
 ## 2026-10-16 — PWA manifest and icons (Step 1.5.3)
 - **Icons are static files made by a one-off script**
   (`node scripts/make-icons.mjs`), not `src/app/icon.tsx`. Nothing runs in

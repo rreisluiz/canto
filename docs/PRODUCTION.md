@@ -1,0 +1,164 @@
+# Production — setup checklist and everyday rules
+
+Production is the community's real app: `https://canto-epopeia.vercel.app`,
+the Supabase project `canto-prod`, and login emails from the community Gmail.
+Dev (`canto-dev`, `localhost:3000`) stays as it is.
+
+- **Part A** is done once (Step 1.5.4 of `docs/SPEC-1.5.md`), in this order.
+- **Part B** applies to every change after that.
+
+Never write passwords, keys, the `CRON_SECRET` or the database connection
+string in this file, in git or in a chat. Project refs are fine: they are part
+of the public URL.
+
+Dashboards change names from time to time. If a screen looks different from
+what is written here, ask Claude Code before guessing.
+
+---
+
+## Part A — One-time setup
+
+### 1. GitHub repository
+- [ ] Install the GitHub CLI: `winget install --id GitHub.cli -e`, then open
+      a **new** terminal.
+- [ ] `gh auth login` → GitHub.com → HTTPS → "Login with a web browser".
+- [ ] Rename the branch: `git branch -m master main`.
+- [ ] `gh repo create canto --private --source . --remote origin --push`.
+      Private, under your **personal** account: Vercel Hobby cannot import a
+      private repo owned by an organization.
+- **Check:** `git status` says "Your branch is up to date with 'origin/main'".
+
+### 2. Supabase project `canto-prod`
+- [ ] supabase.com → New project → name `canto-prod`, region **South America
+      (São Paulo)**.
+- [ ] Database password: use **letters and digits only** (no `@`, `#`, `/`…),
+      so it never needs URL-encoding. Save it in your password manager.
+- [ ] Security options: **keep the defaults** (Data API on, public schema,
+      new tables exposed automatically). Our migrations rely on Supabase's
+      default grants, like dev. Without them every query fails with
+      "permission denied".
+- Free plan: 2 active projects. Dev + prod uses both.
+- [ ] Copy the connection string: **Connect** (top of the project) →
+      Connection string → **Session pooler** (works on IPv4). Replace
+      `[YOUR-PASSWORD]` with the password.
+- [ ] Apply the migrations, in PowerShell, in the repo folder:
+      ```powershell
+      $env:PROD_DB_URL = Read-Host "Prod DB URL"   # paste the string; it is not saved in history
+      npx supabase db push --db-url $env:PROD_DB_URL --dry-run   # lists the 3 migrations, changes nothing
+      npx supabase db push --db-url $env:PROD_DB_URL
+      ```
+      **Never** add `--include-seed` here: the seed has fake people. The CLI
+      stays linked to dev, so `npx supabase db push` without `--db-url`,
+      `--include-seed` and `npm run db:types` always go to dev.
+- **Check** (SQL editor of `canto-prod`):
+  ```sql
+  select
+    (select count(*) from public.ministries)         as ministries,  -- 9
+    (select count(*) from public.positions)          as positions,   -- 18
+    (select count(*) from public.event_categories)   as categories,  -- 5
+    (select count(*) from public.program_item_types) as item_types,  -- 10
+    (select count(*) from public.locations)          as locations,   -- 2
+    (select count(*) from public.people)             as people,      -- 0
+    (select count(*) from public.events)             as events,      -- 0
+    has_table_privilege('authenticated', 'public.events', 'select') as api_grants;  -- true
+  ```
+- [ ] Tell Claude Code the prod **project ref** (the `xxxx` in
+      `https://xxxx.supabase.co`) for `docs/STATUS.md`.
+
+### 3. Auth → URL Configuration
+- [ ] Site URL: `https://canto-epopeia.vercel.app`
+- [ ] Redirect URLs: `https://canto-epopeia.vercel.app/**` only (localhost
+      uses the dev project).
+
+### 4. Auth → Emails → SMTP Settings
+Before: the community Gmail needs 2-Step Verification on; then Google
+Account → Security → 2-Step Verification → **App passwords** → create one
+named "Canto".
+- [ ] Enable custom SMTP.
+- [ ] Sender email: **the community Gmail address** (Gmail rewrites any other
+      sender). Sender name: `Canto · Epopeia`.
+- [ ] Host `smtp.gmail.com`, port `465`, username = the Gmail address,
+      password = the app password (16 letters, without spaces).
+
+### 5. Auth → Emails → Templates → Magic link
+- [ ] Subject: `Seu link de acesso ao Canto`
+- [ ] Body: paste all of `supabase/templates/magic-link.html`.
+- [ ] Leave the email OTP expiration at **3600** seconds (Auth → Sign In /
+      Providers → Email). The email says "O link vale por 1 hora".
+
+Never run `npx supabase config push`: `supabase/config.toml` holds local
+values (`site_url = 127.0.0.1`, `enable_signup = true`) that would overwrite
+prod and reopen sign-ups. Templates are pasted by hand.
+
+### 6. Auth → Sign In / Providers
+- [ ] Turn off **Allow new users to sign up**. Only invited users can log in
+      (`require_linked_person` already blocks strangers; closed is cleaner).
+
+### 7. SQL editor → people
+- [ ] Run your filled-in `supabase/prod/people.sql` (copy of
+      `people.example.sql`, git-ignored), with **you as `admin`**. It must run
+      before any invite: the `on_auth_user_created` trigger links a new login
+      to the person with the same email.
+- **Check:** the script's last query lists everyone with their ministries.
+
+### 8. Auth → Emails → Templates → Invite user
+- [ ] Subject: `Seu convite para o Canto`
+- [ ] Body: paste all of `supabase/templates/invite.html`.
+- Don't invite anyone yet: the link goes to the site, which comes next.
+
+### 9. Vercel
+- [ ] vercel.com → Add New → Project → import the `canto` repo. Project name
+      `canto-epopeia`. Framework: Next.js (detected). Root directory: `./`.
+- [ ] **Before the first build**, Environment Variables:
+  - `NEXT_PUBLIC_SUPABASE_URL` = `https://<prod ref>.supabase.co`
+  - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = prod Project Settings → API
+    Keys → publishable key (`sb_publishable_…`)
+  - `CRON_SECRET` = a long random string:
+    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+  - **Do not set** `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN`.
+  `NEXT_PUBLIC_*` values are baked in at build time: after changing one,
+  redeploy.
+- [ ] Deploy.
+- [ ] If the address is not `canto-epopeia.vercel.app` (name taken), change
+      the Site URL and the Redirect URL (item 3) to the real address.
+- **Check:** the deployment is green; `https://canto-epopeia.vercel.app/entrar`
+  opens, with no password field. Claude Code can check the public pages
+  from the terminal.
+
+### 10. Invite yourself
+- [ ] Auth → Users → **Invite user** → your email.
+- [ ] Open the email on your phone (check spam) → "Aceitar convite" → you
+      land on **Início** as Administrador.
+- This tests SMTP, the template, the `token_hash` link and the trigger
+  before anyone else sees them. The leaders are invited in Step 1.5.5.
+
+---
+
+## Part B — Everyday in production
+
+- **`git push` to `main` is a production deploy.** Vercel builds every push.
+  Run `lint`, `typecheck`, `test` and `build` first.
+- **New migration:** dev first (`npx supabase db push`), check the app, then
+  prod:
+  ```powershell
+  $env:PROD_DB_URL = Read-Host "Prod DB URL"
+  npx supabase db push --db-url $env:PROD_DB_URL --dry-run
+  npx supabase db push --db-url $env:PROD_DB_URL
+  ```
+  Push the migration to prod **before** pushing code that needs it.
+  Never `--include-seed` on prod.
+- **New person** (until the Pessoas screens, Slice 3): add a row to
+  `supabase/prod/people.sql` and run it in the prod SQL editor (rows that
+  exist are skipped), then **Invite user** if they have an email.
+- **Invites:** send one only when the person can open it soon (tell them by
+  WhatsApp first): the link expires. Expired → **Invite user** again (it works
+  until the invite is accepted). While an invite is not accepted, the magic
+  link on `/entrar` sends nothing (sign-ups are off). If Supabase answers
+  "already registered", they already accepted: they use the magic link.
+- **Never give a prod user a password.** The code hides the password form,
+  but Supabase's API still accepts a password for any user who has one.
+  Invited users have none.
+- **Email templates** are changed in the files here first, then pasted by
+  hand into the prod dashboard. Never `npx supabase config push`.
+- **Daily cron:** Vercel → Settings → Cron Jobs → `/api/health` once a day
+  (keeps the free Supabase project from pausing after 7 idle days).

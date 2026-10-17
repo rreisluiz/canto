@@ -83,6 +83,10 @@ contacts are never readable by `anon`.
 - `npx supabase db push`. If `seed.sql` changed, `--include-seed` only
   saves its new hash (it does not run it again): run it with
   `npx supabase db query --linked -f supabase/seed.sql`.
+- Once it works on dev, ask the developer to push it to **production**
+  (`--db-url`, `--dry-run` first; `docs/PRODUCTION.md` Part B) **before**
+  the code that needs it is pushed to `main`. Never run it yourself: the
+  connection string holds the prod password.
 - Reference rows (ministries, positions, categories…) go in a migration and
   are found by name (`where not exists`), never by fixed ids; demo rows go
   in `seed.sql` (DECISIONS, Step 1.5.0).
