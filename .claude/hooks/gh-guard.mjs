@@ -32,6 +32,12 @@ const REPO_VERBS = new Set([
   "rename", "set-default", "deploy-key", "autolink", "create", "gitignore", "license",
 ]);
 const VERBS_WITH_REPO_ARG = new Set(["view", "clone", "edit", "delete", "archive", "unarchive", "sync", "set-default"]);
+// Flags of `gh repo <verb>` that take a value (so the value is not the repo).
+const REPO_VALUE_FLAGS = new Set([
+  "--json", "-q", "--jq", "-t", "--template", "-b", "--branch", "-u", "--upstream-remote-name",
+  "-d", "--description", "-h", "--homepage", "--add-topic", "--remove-topic",
+  "--default-branch", "--visibility", "--source", "--remote", "-c", "--clone",
+]);
 // Flags of `gh api` that take a value (so the value is not the endpoint).
 const API_VALUE_FLAGS = new Set([
   "-X", "--method", "-H", "--header", "-f", "--raw-field", "-F", "--field",
@@ -102,6 +108,20 @@ function segments(text) {
         i += 1 + m[0].length;
       } else {
         i++;
+      }
+    } else if (c === ">" || c === "<") {
+      // A redirection (2>&1, > file, < file, <<< word) is not an argument.
+      if (/^\d*$/.test(cur)) { cur = ""; has = false; } else endToken();
+      let j = i + 1;
+      while (text[j] === ">" || text[j] === "<" || text[j] === "|") j++;
+      if (text[j] === "&") {
+        j++;
+        while (/[\d-]/.test(text[j] ?? "")) j++;
+        i = j - 1;
+      } else {
+        while (text[j] === " " || text[j] === "\t") j++;
+        const m = text.slice(j).match(/^(?:'[^']*'|"(?:\\.|[^"\\])*"|[^\s;&|()<>]+)/);
+        i = j + (m ? m[0].length : 0) - 1;
       }
     } else if (c === "'") {
       const j = text.indexOf("'", i + 1);
@@ -206,7 +226,11 @@ function checkGh(args, dir) {
     if (!REPO_VERBS.has(sub)) deny(`"gh repo ${sub ?? ""}" is not allowed`);
     if (sub === "gitignore" || sub === "license") return; // templates, no repo
     const after = rest.slice(rest.indexOf(sub) + 1);
-    const first = after.find((a) => !a.startsWith("-"));
+    let first;
+    for (let i = 0; i < after.length; i++) {
+      if (REPO_VALUE_FLAGS.has(after[i])) { i++; continue; }
+      if (!after[i].startsWith("-")) { first = after[i]; break; }
+    }
     if (sub === "create") {
       if (first === undefined || !(first.toLowerCase() === REPO_NAME || isThisRepo(first))) {
         deny(`"gh repo create" may only create ${REPO}`);
