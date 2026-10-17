@@ -509,6 +509,7 @@ src/
   lib/domain/          # pure business logic — the only place with unit tests
   i18n/pt-BR.ts
 supabase/migrations/   # schema source of truth (+ seed.sql)
+supabase/prod/         # *.example.sql only; filled copies are git-ignored (real people)
 docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md
 design/tokens.css      # the token CSS to copy into src/app/globals.css
 .claude/skills/        # feature, migration, domain-test, canto-ui

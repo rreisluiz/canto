@@ -2,6 +2,26 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Production people script (Step 1.5.2)
+- **Real people go in by a git-ignored script.** `supabase/prod/*.sql` is
+  ignored and only `*.example.sql` is committed: real names and emails are
+  personal data (LGPD). The admin copies `people.example.sql` to
+  `people.sql`, fills it in and runs it in the prod SQL editor **before** the
+  invites, so the `on_auth_user_created` trigger links each login. It stays
+  this way until the Pessoas screens exist (Slice 3).
+- **Names must be unique inside the script.** Ministry memberships and
+  positions find people by name, like `seed.sql`; a name already in the
+  table is skipped. A final check query lists everyone with their
+  ministries, because a misspelled name makes a join skip a row silently.
+- **The script also fills `person_positions`** (beyond the SPEC text):
+  Início shows "Louvor · Vocal", not only "Louvor".
+- **`celebration.example.sql` uses the category's `default_visibility`**
+  instead of a hard-coded value, and inserts nothing if a Celebração already
+  exists that day. It holds no personal data, so it is run as is (change the
+  date in the SQL editor).
+- Both scripts were checked on dev by running them twice in one transaction
+  that was rolled back: no errors, no duplicates, nothing left behind.
+
 ## 2026-10-16 — Production safety in code (Step 1.5.1)
 - **Password login needs two conditions:** `NODE_ENV !== "production"` and
   `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN === "true"`, in one constant
