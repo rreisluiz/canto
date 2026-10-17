@@ -512,6 +512,7 @@ supabase/migrations/   # schema source of truth (+ seed.sql)
 supabase/prod/         # *.example.sql only; filled copies are git-ignored (real people)
 docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md
 design/tokens.css      # the token CSS to copy into src/app/globals.css
+scripts/make-icons.mjs # writes the app icons (public/icons/, src/app/apple-icon.png, favicon.ico)
 .claude/skills/        # feature, migration, domain-test, canto-ui
 ```
 
@@ -527,6 +528,7 @@ npm run db:types     # regenerate src/lib/supabase/database.types.ts (after each
 npx supabase db push                 # apply new migrations to the cloud dev DB
 npx supabase db push --include-seed  # same + seed.sql (first time only; a changed seed is not re-run)
 npx supabase db query --linked -f supabase/seed.sql  # re-run a changed seed on dev (idempotent)
+node scripts/make-icons.mjs  # regenerate the app icons (needs internet: downloads the Fraunces "C")
 ```
 
 Dev helper: `?agora=10:05` on `/celebracoes` or `/celebracoes/[id]` overrides

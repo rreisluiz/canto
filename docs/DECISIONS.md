@@ -2,6 +2,29 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — PWA manifest and icons (Step 1.5.3)
+- **Icons are static files made by a one-off script**
+  (`node scripts/make-icons.mjs`), not `src/app/icon.tsx`. Nothing runs in
+  production for icons (Vercel serves plain files, the proxy skips `.png`),
+  the manifest gets simple URLs (`/icons/icon-192.png`), and a maskable icon
+  never becomes a `<link rel="icon">`. Cost: five small binaries in git; run
+  the script again if the design changes.
+- **No font file in git.** The script downloads only the letter "C" of
+  Fraunces (opsz 144, weight 600) from Google Fonts each time it runs
+  (`ImageResponse` needs ttf/otf/woff; `next/font` only has woff2). It uses
+  `next/og`, so no new dependency.
+- **Files:** `public/icons/icon-192.png`, `icon-512.png`,
+  `icon-maskable-512.png` (smaller letter, inside the 80% safe circle) for the
+  manifest; `src/app/apple-icon.png` (180) and `src/app/favicon.ico` (32, a PNG
+  inside an ICO header), which Next links by file convention. The favicon
+  replaces the scaffold's Next.js logo.
+- **Manifest colors and `viewport.themeColor` come from
+  `src/lib/brand-colors.ts`**: hex copies of the tokens for places that can't
+  read CSS variables. One theme color (`chrome`, navy): dark mode isn't built,
+  and `chrome` is navy in both themes.
+- **Manifest `id: "/"`** so the installed app's identity doesn't depend on
+  `start_url`. **The proxy skips `.webmanifest`**: it needs no session refresh.
+
 ## 2026-10-16 — Production people script (Step 1.5.2)
 - **Real people go in by a git-ignored script.** `supabase/prod/*.sql` is
   ignored and only `*.example.sql` is committed: real names and emails are
