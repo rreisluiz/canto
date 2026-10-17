@@ -2,6 +2,29 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-16 — Production safety in code (Step 1.5.1)
+- **Password login needs two conditions:** `NODE_ENV !== "production"` and
+  `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN === "true"`, in one constant
+  (`src/app/entrar/password-login.ts`) used by the page and by
+  `signInWithPassword`. `next build` sets `NODE_ENV` to `"production"`, so no
+  production build (local `npm start` or Vercel) can show or accept it,
+  whatever the flag says.
+- **`/auth/callback` also accepts `?token_hash=…&type=email|invite`**
+  (`verifyOtp`). The production email templates (Step 1.5.4) use it, so an
+  invite works (a dashboard invite is not PKCE: the default template puts
+  the tokens after `#`, which the server never sees) and a link works in
+  any browser. `?code=` stays for dev, which keeps the default templates.
+- **`GET /api/health`** answers 401 unless `Authorization: Bearer
+  ${CRON_SECRET}` matches, and also when `CRON_SECRET` is not set (otherwise
+  `Bearer undefined` would pass). It reads the request before anything
+  else: with `cacheComponents`, a GET handler that never touches the request
+  is prerendered at build time, and a saved 401 would be served forever.
+  Its query is a 1-row select on `locations` with a cookie-less client
+  (anon gets 0 rows; only an error fails the check).
+- **One Vercel cron a day** (`vercel.json`, 10:00 UTC = 07:00 in São Paulo)
+  keeps the free Supabase project from pausing. Slice 5's email job extends
+  it.
+
 ## 2026-10-16 — Reference data in a migration (Step 1.5.0)
 - **Ministries (with the "Liderança geral" group), positions, locations,
   event categories and program item types** live in the migration

@@ -387,7 +387,8 @@ Version notes (check the installed versions' docs before relying on memory):
   project's team members, about 2 emails per hour. So the login page offers
   magic link **and**, only when `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`, email +
   password for test users created in the Supabase dashboard (Auth → Users →
-  Add user, "Auto confirm"). A database trigger links a new auth user to the
+  Add user, "Auto confirm"). Never in a production build, whatever the flag
+  says (`passwordLoginAllowed` also checks `NODE_ENV`). A database trigger links a new auth user to the
   `people` row with the same email. Test logins, passwords and what each
   user is good for: `.claude/test-users.local.md` (gitignored, never commit).
 - **Auth in pages:** every app page (in `src/app/(app)/`) calls
