@@ -2,10 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { t } from "@/i18n/pt-BR";
 import { LinkExpiredNotice, MagicLinkForm, PasswordForm } from "./LoginForms";
+import { passwordLoginAllowed } from "./password-login";
 
 export const metadata: Metadata = { title: `${t.auth.title} · ${t.app.name}` };
-
-const allowPassword = process.env.NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN === "true";
 
 export default function LoginPage() {
   return (
@@ -20,7 +19,7 @@ export default function LoginPage() {
           <LinkExpiredNotice />
         </Suspense>
         <MagicLinkForm />
-        {allowPassword && <PasswordForm />}
+        {passwordLoginAllowed && <PasswordForm />}
       </section>
     </main>
   );

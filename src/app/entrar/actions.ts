@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { AuthError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { passwordLoginAllowed } from "./password-login";
 
 export type LoginState = {
   status: "idle" | "sent" | "error";
@@ -60,7 +61,8 @@ export async function signInWithPassword(
   _prev: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  if (process.env.NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN !== "true") {
+  // Checked again here: the hidden form alone doesn't stop a direct call.
+  if (!passwordLoginAllowed) {
     return { status: "error", message: t.auth.genericError };
   }
 

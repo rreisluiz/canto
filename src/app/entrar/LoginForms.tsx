@@ -72,7 +72,7 @@ export function MagicLinkForm() {
   );
 }
 
-/** Development only (NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true). */
+/** Development only: shown when `passwordLoginAllowed` (never in production builds). */
 export function PasswordForm() {
   const [state, action, pending] = useActionState(signInWithPassword, idle);
   const id = useId();
