@@ -6,6 +6,10 @@ out/
 !.env.example
 supabase/.temp/
 supabase/.branches/
+
+# Production scripts with real names and emails (LGPD): only examples are committed
+supabase/prod/*.sql
+!supabase/prod/*.example.sql
 *.log
 .DS_Store
 coverage/
