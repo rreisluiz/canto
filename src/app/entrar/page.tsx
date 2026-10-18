@@ -1,7 +1,6 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { t } from "@/i18n/pt-BR";
-import { LinkExpiredNotice, MagicLinkForm, PasswordForm } from "./LoginForms";
+import { CodeLoginForm, PasswordForm } from "./LoginForms";
 import { passwordLoginAllowed } from "./password-login";
 
 export const metadata: Metadata = { title: `${t.auth.title} · ${t.app.name}` };
@@ -14,11 +13,7 @@ export default function LoginPage() {
           <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.auth.title}</h1>
           <p className="mt-2 text-[15px] leading-[22px] text-stone">{t.auth.intro}</p>
         </div>
-        {/* Reads ?erro=, which is only known at request time. */}
-        <Suspense fallback={null}>
-          <LinkExpiredNotice />
-        </Suspense>
-        <MagicLinkForm />
+        <CodeLoginForm />
         {passwordLoginAllowed && <PasswordForm />}
       </section>
     </main>
