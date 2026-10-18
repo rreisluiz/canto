@@ -35,6 +35,20 @@ const control =
   "flex min-h-11 items-center gap-3 rounded-[8px] focus-visible:outline-2 focus-visible:outline-brass";
 const iconButton = cn(control, "size-11 justify-center hover:bg-paper-sunk");
 
+// The drawer slides in from the left and back out, and the dimmed area
+// fades: @starting-style gives the first frame, and allow-discrete
+// (transition-discrete) keeps the dialog on screen while it leaves. Older
+// browsers just open and close it at once; "reduce motion" turns it off.
+// A plain string, not cn(): tailwind-merge could drop transition-discrete
+// as a clash with transition-[…].
+const drawerMotion = [
+  "-translate-x-full open:translate-x-0 starting:open:-translate-x-full",
+  "transition-[translate,display,overlay] transition-discrete duration-200 ease-out",
+  "backdrop:bg-chrome/50 backdrop:opacity-0 open:backdrop:opacity-100 starting:open:backdrop:opacity-0",
+  "backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200",
+  "motion-reduce:transition-none motion-reduce:backdrop:transition-none",
+].join(" ");
+
 /**
  * Gestão's navbar on the left. Desktop: ☰ switches between icons + names
  * and icons only, remembered in a cookie (the layout reads it, so a reload
@@ -78,7 +92,7 @@ export function GestaoNav({
         aria-label={t.gestao.menuLabel}
         // A tap on the dimmed area outside the drawer lands on the dialog itself.
         onClick={(e) => e.target === e.currentTarget && closeDrawer()}
-        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[280px] max-w-[85vw] border-r border-hairline bg-paper p-3 text-ink backdrop:bg-chrome/50"
+        className={`fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[280px] max-w-[85vw] border-r border-hairline bg-paper p-3 text-ink ${drawerMotion}`}
       >
         <div className="flex items-center justify-between pb-2 pl-3">
           <Link
