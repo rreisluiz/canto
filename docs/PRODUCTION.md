@@ -19,29 +19,29 @@ what is written here, ask Claude Code before guessing.
 ## Part A — One-time setup
 
 ### 1. GitHub repository
-- [ ] Install the GitHub CLI: `winget install --id GitHub.cli -e`, then open
+- [x] Install the GitHub CLI: `winget install --id GitHub.cli -e`, then open
       a **new** terminal.
-- [ ] `gh auth login` → GitHub.com → HTTPS → "Login with a web browser".
-- [ ] Rename the branch: `git branch -m master main`.
-- [ ] `gh repo create canto --private --source . --remote origin --push`.
+- [x] `gh auth login` → GitHub.com → HTTPS → "Login with a web browser".
+- [x] Rename the branch: `git branch -m master main`.
+- [x] `gh repo create canto --private --source . --remote origin --push`.
       Private, under your **personal** account: Vercel Hobby cannot import a
       private repo owned by an organization.
 - **Check:** `git status` says "Your branch is up to date with 'origin/main'".
 
 ### 2. Supabase project `canto-prod`
-- [ ] supabase.com → New project → name `canto-prod`, region **South America
+- [x] supabase.com → New project → name `canto-prod`, region **South America
       (São Paulo)**.
-- [ ] Database password: use **letters and digits only** (no `@`, `#`, `/`…),
+- [x] Database password: use **letters and digits only** (no `@`, `#`, `/`…),
       so it never needs URL-encoding. Save it in your password manager.
-- [ ] Security options: **keep the defaults** (Data API on, public schema,
+- [x] Security options: **keep the defaults** (Data API on, public schema,
       new tables exposed automatically). Our migrations rely on Supabase's
       default grants, like dev. Without them every query fails with
       "permission denied".
 - Free plan: 2 active projects. Dev + prod uses both.
-- [ ] Copy the connection string: **Connect** (top of the project) →
+- [x] Copy the connection string: **Connect** (top of the project) →
       Connection string → **Session pooler** (works on IPv4). Replace
       `[YOUR-PASSWORD]` with the password.
-- [ ] Apply the migrations, in PowerShell, in the repo folder:
+- [x] Apply the migrations, in PowerShell, in the repo folder:
       ```powershell
       $env:PROD_DB_URL = Read-Host "Prod DB URL"   # paste the string; it is not saved in history
       npx supabase db push --db-url $env:PROD_DB_URL --dry-run   # lists the 3 migrations, changes nothing
@@ -62,28 +62,34 @@ what is written here, ask Claude Code before guessing.
     (select count(*) from public.events)             as events,      -- 0
     has_table_privilege('authenticated', 'public.events', 'select') as api_grants;  -- true
   ```
-- [ ] Tell Claude Code the prod **project ref** (the `xxxx` in
+- [x] Tell Claude Code the prod **project ref** (the `xxxx` in
       `https://xxxx.supabase.co`) for `docs/STATUS.md`.
 
 ### 3. Auth → URL Configuration
-- [ ] Site URL: `https://canto-epopeia.vercel.app`
-- [ ] Redirect URLs: `https://canto-epopeia.vercel.app/**` only (localhost
+- [x] Site URL: `https://canto-epopeia.vercel.app`
+- [x] Redirect URLs: `https://canto-epopeia.vercel.app/**` only (localhost
       uses the dev project).
 
 ### 4. Auth → Emails → SMTP Settings
 Before: the community Gmail needs 2-Step Verification on; then Google
 Account → Security → 2-Step Verification → **App passwords** → create one
 named "Canto".
-- [ ] Enable custom SMTP.
-- [ ] Sender email: **the community Gmail address** (Gmail rewrites any other
+- [x] Enable custom SMTP.
+- [x] Sender email: **the community Gmail address** (Gmail rewrites any other
       sender). Sender name: `Canto · Epopeia`.
-- [ ] Host `smtp.gmail.com`, port `465`, username = the Gmail address,
+- [x] Host `smtp.gmail.com`, port `465`, username = the Gmail address,
       password = the app password (16 letters, without spaces).
+- **If an email fails** ("Error sending invite email"): Logs & Analytics →
+  **Auth** (not "API Gateway") has the real error. `535 5.7.8 Username and
+  Password not accepted` means Gmail refused the login: make a new app
+  password while logged in to the **community** account (a private window
+  helps), paste it with no spaces, and check that the username is that same
+  full address (it happened on 2026-10-17).
 
 ### 5. Auth → Emails → Templates → Magic link
-- [ ] Subject: `Seu link de acesso ao Canto`
-- [ ] Body: paste all of `supabase/templates/magic-link.html`.
-- [ ] Leave the email OTP expiration at **3600** seconds (Auth → Sign In /
+- [x] Subject: `Seu link de acesso ao Canto`
+- [x] Body: paste all of `supabase/templates/magic-link.html`.
+- [x] Leave the email OTP expiration at **3600** seconds (Auth → Sign In /
       Providers → Email). The email says "O link vale por 1 hora".
 
 Never run `npx supabase config push`: `supabase/config.toml` holds local
@@ -91,25 +97,31 @@ values (`site_url = 127.0.0.1`, `enable_signup = true`) that would overwrite
 prod and reopen sign-ups. Templates are pasted by hand.
 
 ### 6. Auth → Sign In / Providers
-- [ ] Turn off **Allow new users to sign up**. Only invited users can log in
+- [x] Turn off **Allow new users to sign up**. Only invited users can log in
       (`require_linked_person` already blocks strangers; closed is cleaner).
 
 ### 7. SQL editor → people
-- [ ] Run your filled-in `supabase/prod/people.sql` (copy of
+- [x] Run your filled-in `supabase/prod/people.sql` (copy of
       `people.example.sql`, git-ignored), with **you as `admin`**. It must run
       before any invite: the `on_auth_user_created` trigger links a new login
       to the person with the same email.
 - **Check:** the script's last query lists everyone with their ministries.
+- **Never run `people.example.sql` itself**: it inserts three fake people
+  (Ana, Bruno and Carla Exemplo, Ana as `admin`). `people.sql` doesn't exist
+  until you copy the example. If the example ran by mistake, delete its rows
+  by name **and** email in one transaction (on 2026-10-17 a one-off
+  `fix-example-run.sql` did it; ministries and positions go with the person,
+  `on delete cascade`).
 
 ### 8. Auth → Emails → Templates → Invite user
-- [ ] Subject: `Seu convite para o Canto`
-- [ ] Body: paste all of `supabase/templates/invite.html`.
+- [x] Subject: `Seu convite para o Canto`
+- [x] Body: paste all of `supabase/templates/invite.html`.
 - Don't invite anyone yet: the link goes to the site, which comes next.
 
 ### 9. Vercel
-- [ ] vercel.com → Add New → Project → import the `canto` repo. Project name
+- [x] vercel.com → Add New → Project → import the `canto` repo. Project name
       `canto-epopeia`. Framework: Next.js (detected). Root directory: `./`.
-- [ ] **Before the first build**, Environment Variables:
+- [x] **Before the first build**, Environment Variables:
   - `NEXT_PUBLIC_SUPABASE_URL` = `https://<prod ref>.supabase.co`
   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = prod Project Settings → API
     Keys → publishable key (`sb_publishable_…`)
@@ -118,16 +130,16 @@ prod and reopen sign-ups. Templates are pasted by hand.
   - **Do not set** `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN`.
   `NEXT_PUBLIC_*` values are baked in at build time: after changing one,
   redeploy.
-- [ ] Deploy.
-- [ ] If the address is not `canto-epopeia.vercel.app` (name taken), change
+- [x] Deploy.
+- [x] If the address is not `canto-epopeia.vercel.app` (name taken), change
       the Site URL and the Redirect URL (item 3) to the real address.
 - **Check:** the deployment is green; `https://canto-epopeia.vercel.app/entrar`
   opens, with no password field. Claude Code can check the public pages
   from the terminal.
 
 ### 10. Invite yourself
-- [ ] Auth → Users → **Invite user** → your email.
-- [ ] Open the email on your phone (check spam) → "Aceitar convite" → you
+- [x] Auth → Users → **Invite user** → your email.
+- [x] Open the email on your phone (check spam) → "Aceitar convite" → you
       land on **Início** as Administrador.
 - This tests SMTP, the template, the `token_hash` link and the trigger
   before anyone else sees them. The leaders are invited in Step 1.5.5.
