@@ -609,6 +609,14 @@ node --env-file=.env.local scripts/check-rls.mts  # RLS check on dev, run after 
 Dev helper: `?agora=10:05` on `/celebracoes` or `/celebracoes/[id]` overrides
 the clock for "Agora / A seguir" (only when `NODE_ENV !== 'production'`).
 
+Testing on a phone (dev): open `http://<PC's IP>:3000` on the same Wi-Fi.
+`allowedDevOrigins: ["192.168.*.*"]` in `next.config.ts` lets the phone load
+Next's dev files (without it the page never becomes interactive); restart
+`npm run dev` after changing it. Installing the app (PWA) needs HTTPS or
+`localhost`, so over the IP Chrome offers only "Create shortcut": test
+installing on prod, or connect the phone by USB and run
+`adb reverse tcp:3000 tcp:3000`, then open `http://localhost:3000` on it.
+
 ## Testing (minimal)
 
 Vitest **only** for pure functions in `src/lib/domain/`: series generation

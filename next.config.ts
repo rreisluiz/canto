@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Dev only: lets a phone on the home network open the dev server at
+  // http://<PC's IP>:3000. Next blocks its dev files for other origins, so
+  // without this the page shows but never becomes interactive (no ☰, no
+  // buttons). Ignored by `next build` / production.
+  allowedDevOrigins: ["192.168.*.*"],
   partialPrefetching: true,
   experimental: {
     // Keep pages already visited in the browser's memory for 5 minutes, so

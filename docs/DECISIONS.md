@@ -2,6 +2,14 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Dev server open to phones on the home network
+`allowedDevOrigins: ["192.168.*.*"]` in `next.config.ts`. Next 16 refuses
+its dev files (403) to any origin but `localhost`, so a phone opening
+`http://<PC's IP>:3000` saw the page but nothing interactive worked (☰,
+buttons). The wildcard covers only home-network addresses and only
+`next dev`; production is not affected. Installing the PWA still needs
+HTTPS (prod) or `localhost` (USB + `adb reverse`), see CLAUDE.md.
+
 ## 2026-10-18 — One calendar for everyone; private events show as "Reservado"
 - **What (developer):** no separate `/gestao/calendario`: `/calendario` is
   the only calendar, and leaders and admin create, edit, move and cancel
