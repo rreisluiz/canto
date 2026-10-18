@@ -2,6 +2,15 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Overload: the same position on the same event is one job
+`checkOverload` never warns about another assignment in the **same
+position on the same event**: Victor as Teclado for the whole event and
+also on "Ambientação", or Alexandre's Oração at the opening and at the end.
+That is one job, so "Horários coincidem" would be a false alarm on almost
+every celebration. Other positions (Kadu: Vocal and Filmagem) and other
+events the same day (the afternoon Ensaio) still warn. Declined
+assignments and cancelled events never count. Approved with the Step 2.1 plan.
+
 ## 2026-10-18 — A series is cut at 12 months, never refused
 `generateSeries` stops 12 months after the first date, also when the "até"
 date is later or missing; the first date is always created. The new-event

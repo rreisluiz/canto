@@ -58,7 +58,7 @@ export type LocalDate = string;
 /** How an event repeats when created: Não repete, Semanal, Quinzenal, Mensal. */
 export type RecurrenceRule = "none" | "weekly" | "biweekly" | "monthly_nth_weekday";
 
-/** Which events of a series an edit or cancel reaches: "Só este evento" or "Este e os seguintes". */
+/** Which events of a series an edit reaches: "Só este evento" / "Este e os seguintes". */
 export type EditScope = "this" | "following";
 
 /** One item of a program template (`program_template_items`). */
@@ -92,8 +92,6 @@ export type NewProgramItem = {
 
 /** Where and when someone serves: the overload rule's view of an assignment. */
 export type BusyAssignment = {
-  /** Null for an assignment not saved yet. */
-  id: string | null;
   personId: string;
   eventId: string;
   positionId: string;
@@ -103,3 +101,6 @@ export type BusyAssignment = {
   startsAt: Date;
   endsAt: Date;
 };
+
+/** Days a person can't serve ("Marcar indisponibilidade"), both days included. */
+export type Unavailability = { personId: string; startsOn: LocalDate; endsOn: LocalDate };

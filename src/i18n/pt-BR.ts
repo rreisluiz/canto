@@ -101,6 +101,12 @@ export const t = {
     confirmed: "Confirmado",
     declined: "Recusado",
   },
+  readiness: {
+    missingSong: (item: string) => `${item} sem música`,
+    openPosition: (item: string) => `${item} sem responsável`,
+    pendingAnswer: (name: string) => `${name} ainda não confirmou`,
+    unpublished: "Programação ainda não publicada",
+  },
   auth: {
     title: "Entrar",
     intro: "Use o email cadastrado na comunidade. Enviamos um código de acesso, sem senha.",
