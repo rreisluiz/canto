@@ -10,7 +10,7 @@ import { t } from "@/i18n/pt-BR";
 export const metadata: Metadata = { title: `${t.gestao.title} · ${t.app.name}` };
 
 // Gestão's home, for leaders and admin. On phones it lists the sections; on
-// desktop the sidebar already does, so one line points to it.
+// desktop the navbar on the left already does, so one line points to it.
 export default function GestaoPage() {
   return (
     <>

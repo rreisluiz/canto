@@ -1,8 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
 import { getAccess } from "@/lib/auth";
 import { findSection } from "@/lib/gestao";
@@ -37,16 +35,6 @@ async function ComingSoon({ params }: Pick<PageProps<"/gestao/[...slug]">, "para
   // A fragment: its parts are items of the layout's flex column.
   return (
     <>
-      {access.canManage && (
-        // Phones only: on desktop the sidebar is there.
-        <Link
-          href="/gestao"
-          className="-my-3 inline-flex min-h-11 items-center gap-1 self-start text-sm text-stone hover:text-ink focus-visible:outline-2 focus-visible:outline-brass lg:hidden"
-        >
-          <ChevronLeft aria-hidden className="size-4" />
-          {t.gestao.title}
-        </Link>
-      )}
       <h1 className="font-display text-[32px] leading-[38px] font-medium">{section.label}</h1>
       {restricted ? (
         <RestrictedNotice title={restricted} />

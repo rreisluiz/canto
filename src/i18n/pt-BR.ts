@@ -27,6 +27,10 @@ export const t = {
     title: "Gestão",
     homeCardHint: "Calendário, programação e escalas",
     menuLabel: "Menu da gestão",
+    menu: "Menu",
+    closeMenu: "Fechar menu",
+    collapseMenu: "Recolher menu",
+    expandMenu: "Expandir menu",
     chooseSection: "Escolha uma seção no menu.",
     groups: {
       areas: "Áreas",

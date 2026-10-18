@@ -4,8 +4,13 @@ One short entry per decision: what, why, date. Newest first.
 
 ## 2026-10-18 — Gestão shell: same header and nav, wider page, "Em breve" catch-all
 - **What:** `/gestao` lives in `(app)` and keeps the app header and the
-  bottom nav; on desktop it adds a sidebar (the mockups' sections) and the
-  page widens to 1200 px; on phones `/gestao` is a stacked list. Sections
+  bottom nav, plus an **expandable navbar on the left** (developer's
+  choice over the mockups' fixed sidebar). Desktop: ☰ switches between
+  icons + names and icons only, remembered in the `gestao-nav` cookie (read
+  by the layout, so a reload doesn't flash); the page widens to 1200 px.
+  Phones: "☰ Menu" opens the same links in a drawer (a native `<dialog>`:
+  focus, Esc and the dimmed area come with it), and `/gestao` is also a
+  stacked list. Sections
   not built yet open one catch-all page, `gestao/[...slug]` ("Em breve").
   Leaders and admin get in; others see "Área restrita às lideranças".
 - **Why:** inside `(app)` it gets the login check, loading and error pages

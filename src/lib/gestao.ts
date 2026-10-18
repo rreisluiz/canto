@@ -1,7 +1,10 @@
 import type { Access } from "@/lib/domain/access";
 import { t } from "@/i18n/pt-BR";
 
-/** A section of /gestao (sidebar on desktop, stacked list on phones). */
+/** Cookie that remembers the desktop navbar collapsed to icons ("collapsed"). */
+export const NAV_COOKIE = "gestao-nav";
+
+/** A section of /gestao (navbar on the left, stacked list on phones). */
 export type GestaoSection = { slug: string; href: string; label: string };
 
 /** Sections under one heading ("Áreas", "Admin"); the first group has none. */
