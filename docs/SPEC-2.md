@@ -29,6 +29,7 @@ Build with `/feature 2.N`. Checked against the code on 2026-10-18 (ROADMAP,
 | Navigation (developer, 2026-10-18) | **One navbar on the left of every page**, filtered by access; no separate Gestão menu (Step 2.3). |
 | Calendar for leaders (developer, 2026-10-18) | **One `/calendario` for everyone**; leaders and admin create and manage events there. No `/gestao/calendario`. |
 | Private events (developer, 2026-10-18) | Event levels: **Público**, **Membros**, **Liderança** (today's `team`: all leaders + admin) and the new **Ministério** (one ministry's members and leaders + admin). At both private levels, the people **assigned** to the event and its **guests** ("Convidados", e.g. someone called to one leadership meeting) see it too. The organizer and admin always see their events. Members who can't see an event still see **"Reservado"** with its time and place. Seeing an event never gives management rights: those stay with leaders (create) and organizer + admin (edit, cancel). |
+| Mensagem and Louvor on the card (developer, 2026-10-18) | Cards and the celebration header show **"Mensagem com {pregador} — {tema}"** and **"Louvor com {grupo} · {formato}"** (Step 2.8). The preacher is read from the sermon assignment (`positions.is_sermon`), never typed twice; groups (e.g. Ministério EON, the invited Vocal Livre) and formats (Acústico, Banda) are configurable lists. Identification only: assignments by position stay as they are. On public events these may be public, the preacher's name included. |
 | Team in the WhatsApp text (developer, 2026-10-18) | **By position**, one line each, in ministry then position order: `Louvor · Vocal: Andréa, Kadu, Rennan`; just `Recepção: Juliana` when the position has the ministry's name. Declined people are left out. |
 
 ## Out of this slice
@@ -106,7 +107,7 @@ In `src/lib/domain/` (`domain-test` skill):
   música"), needed position not filled ("Oração da oferta sem
   responsável"), pending answers ("Rennan ainda não confirmou"), not
   published.
-- `buildWhatsAppText(…)` — format in Step 2.8.
+- `buildWhatsAppText(…)` — format in Step 2.9.
 - `buildWaMeUrl(phone, text)` — digits only, adds 55 to Brazilian numbers
   without a country code; null for a phone that can't be used.
 
@@ -298,12 +299,76 @@ Músicas do dia.
 "Horários coincidem" and still saves; Juliana cannot pick a Louvor position;
 an unavailability marked by Victor shows as a warning to Beatriz.
 
-## Step 2.8 — Share on WhatsApp
+## Step 2.8 — "Mensagem com …" and "Louvor com …" on the card
+(Developer, 2026-10-18.) **Identification only**: it never replaces the
+assignments by position.
+
+```
+sábado, 31 de outubro
+Celebração                                      [Sábado]
+09:30–12:25 · Salão principal
+Mensagem com Alexandre — A graça que sustenta
+Louvor com Ministério EON · Acústico
+```
+
+- **Mensagem com …:** the preacher is **read from the event's assignments**
+  (not declined) in the **sermon position**, never typed twice. Which
+  position that is: `positions.is_sermon` (at most one; seed: Mensagem ·
+  Mensagem). A guest preacher is a person with just a name, assigned like
+  anyone. The theme: `events.message_theme` (text, optional on any event).
+- **Louvor com …:** `events.worship_group_id` → `worship_groups` ("Grupos
+  de louvor": name, sort order, active; the picker quick-creates
+  "Adicionar '…'", e.g. an invited group like Vocal Livre) and
+  `events.worship_format_id` → `worship_formats` ("Formato"; the migration
+  seeds Acústico and Banda). Configurable lists; their Settings screen comes
+  with the others in Slice 6.
+- **Who edits:** the organizer and admin, as for any event column; also the
+  sermon ministry's leaders for the theme, and Louvor leaders for the group
+  and format. RLS lets those leaders update the event, and a guard trigger
+  (like `assignments_guard_update`) lets them change only their own columns.
+- **Public (developer):** on public events, the preacher's name, the theme
+  and the group may be shown to visitors, to draw people (e.g. a well-known
+  guest preacher): the only exception to "names are never public". The
+  public pages come in Slice 4 (with a safe view then); in Slice 2 every
+  page is for members.
+
+Migration: `positions.is_sermon` (+ partial unique index), Mensagem ·
+Mensagem marked; `events.message_theme`, `worship_group_id`,
+`worship_format_id`; `worship_groups` and `worship_formats` (RLS: members
+read, `can_edit_worship()` writes) + Acústico and Banda; the events update
+policy + guard trigger. `seed.sql` (dev only): the groups Ministério de
+Louvor Epopeia, Ministério EON and Vocal Livre, and a theme and group on 31
+Oct. Extend `check-rls.mts`: Beatriz can set the group but not the theme;
+Juliana can set neither.
+
+Domain: `eventHighlights(event, assignments)` → the card lines. Cases:
+"Mensagem com Alexandre — A graça que sustenta"; two preachers ("Mensagem
+com Pedro e Débora"); no theme ("Mensagem com Alexandre"); a theme with
+nobody assigned yet ("Mensagem — A graça que sustenta"); a declined
+preacher left out; "Louvor com Ministério EON · Acústico"; only the group;
+only the format ("Louvor · Acústico"); nothing set → no lines.
+
+UI: the program editor's header gets "Tema da mensagem" (text), the
+preacher read-only from the escala (or "Escalar" → the sermon item), and
+"Grupo de louvor" + "Formato" pickers. `EventCard` (Calendário, Início,
+Minhas escalas) and the `/celebracoes` header show the lines; the preacher
+goes through `PersonName` (my own name highlighted). "Reservado" entries
+show none of it.
+
+**Done when:** on 31 Oct Beatriz sets "Ministério EON · Acústico" and the
+admin writes the theme; Victor sees both lines on the calendar card and on
+the celebration page; Juliana can change neither (RLS); a guest preacher
+added as a person with just a name and assigned to Mensagem · Mensagem
+shows as "Mensagem com …".
+
+## Step 2.9 — Share on WhatsApp
 "Copiar p/ WhatsApp" on the editor and, for leaders, on `/celebracoes/[id]`:
 
 ```
 *Celebração · sábado, 31 de outubro*
 Salão principal · 09:50–12:25
+Mensagem com Alexandre — A graça que sustenta
+Louvor com Ministério EON · Acústico
 
 *Cronograma*
 10:00 Abertura com oração — Alexandre
@@ -321,7 +386,9 @@ Epokids · Responsável: Adilza
 
 Confirme no app: https://canto-epopeia.vercel.app/minhas-escalas
 ```
-WhatsApp shows `*text*` as bold. Only public items (no preparation items);
+WhatsApp shows `*text*` as bold. The "Mensagem com …" and "Louvor com …"
+lines (Step 2.8) appear only when set: `buildWhatsAppText` (Step 2.1) and
+its tests get them. Only public items (no preparation items);
 the time range runs from the first public item to the event's end. Team by
 position (see the decisions table), declined people left out. Links use the
 request's host (localhost in dev), so no new env var.
@@ -332,10 +399,10 @@ with: "Oi, {nome}! Você está escalado(a) em {função} na Celebração de
 **Done when:** the pasted text looks right in a WhatsApp chat with yourself,
 and the `wa.me` link opens a chat with the message filled in.
 
-## Step 2.9 — Polish, check, status
+## Step 2.10 — Polish, check, status
 Phone width (the editor table may scroll inside its own box, never the
 page), pt-BR empty states, `lint` / `typecheck` / `test` / `build`,
-`scripts/check-rls.ts` all ✓. Update `CLAUDE.md`, `docs/DECISIONS.md`,
+`scripts/check-rls.mts` all ✓. Update `CLAUDE.md`, `docs/DECISIONS.md`,
 `docs/ROADMAP.md` (Slice 2 ✔), and write the Slice 2 section of
 `docs/STATUS.md`. Check that `docs/deploy/SPEC-2-DEPLOY.md` lists every
 migration and setting of the slice; the developer runs it (migrations on

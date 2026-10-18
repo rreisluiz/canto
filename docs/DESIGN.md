@@ -60,7 +60,7 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
 | Component | What it shows | Mockup |
 | --- | --- | --- |
 | `AppHeader`, `BottomNav` | Header bar and 4-tab nav | Celebração (membro) |
-| `EventCard` | Date line (stone), title (display), time, location (map-pin), Sábado badge, my role + status; cancelled = strikethrough + "Cancelado — motivo" | Minhas escalas |
+| `EventCard` | Date line (stone), title (display), time, location (map-pin), Sábado badge, "Mensagem com … — tema" and "Louvor com … · formato" when set (Step 2.8; the preacher via `PersonName`), my role + status; cancelled = strikethrough + "Cancelado — motivo" | Minhas escalas |
 | `StatusBadge` | ok / pending / no + Sábado variant | design system |
 | `VisibilityTag` | Público / Membros / Equipe | design system |
 | `ProgramTimeline` | 52 px time column (tabular), item name (label), detail line (stone: songs + keys, people); `now` = brass-tint + 3 px inner brass bar + "Agora" in brass-text; `next` = "A seguir" in stone; past = stone | Celebração (membro) |

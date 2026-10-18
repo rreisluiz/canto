@@ -2,6 +2,26 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — "Mensagem com …" and "Louvor com …" on the event card
+- **What (developer):** cards and the celebration header show who brings
+  the sermon and its theme, "Mensagem com Alexandre — {tema}", and who leads
+  the worship and how, "Louvor com Ministério EON · Acústico" (Slice 2, Step
+  2.8). Identification only: assignments by position stay as they are.
+- **Preacher read from the assignment (developer):** never typed twice, so
+  the card, Equipe, Minhas escalas and the WhatsApp text can't disagree. To
+  know which assignment is the sermon, one setting: `positions.is_sermon`
+  (seed: Mensagem · Mensagem); code never depends on a position's name. A
+  guest preacher is a person with just a name. *Pending the developer's OK
+  as a new behavior setting.*
+- **Groups and formats** are configurable lists (`worship_groups`,
+  `worship_formats`), not ministries: an invited group like Vocal Livre has
+  no members in the app and must not appear in escalas or as an avisos
+  target.
+- **Public (developer):** on public events the preacher's name, the theme
+  and the group may be shown to visitors, to draw people to a well-known
+  guest: the one exception to "names are never public", through a view with
+  only those columns (Slice 4).
+
 ## 2026-10-18 — Dev server open to phones on the home network
 `allowedDevOrigins: ["192.168.*.*"]` in `next.config.ts`. Next 16 refuses
 its dev files (403) to any origin but `localhost`, so a phone opening

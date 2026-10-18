@@ -31,12 +31,16 @@ The app must be **flexible without being rigid**. Rule of thumb:
 
 - **Configurable (data in tables, edited in Settings):** event categories,
   program templates and their items/times, program item types, ministries,
-  positions, ministry guidelines, locations, song tags, default visibility per category.
+  positions, ministry guidelines, locations, song tags, default visibility per
+  category, worship groups and formats ("Grupos de louvor", "Formato").
 - **Fixed (code, enums):** user roles, visibility levels, assignment status,
   event status, recurrence options. These change behavior and permissions, so
   they stay in code.
 - Only **one behavior flag** exists on categories: `is_worship`. Do not add new
-  behavior flags without asking the developer.
+  behavior flags without asking the developer. Approved settings elsewhere:
+  `ministries.area`, `program_items.needed_position_id` / `needs_song`, and
+  `positions.is_sermon` (the position whose assignee is "Mensagem com …",
+  Step 2.8; pending the developer's OK, 2026-10-18).
 - Pickers are **search + select, never a dead end**: if the item does not exist,
   offer "Adicionar '…'" to quick-create it (title only, details later).
   Free text is allowed where a library item makes no sense (e.g. "(Instrumental)").
@@ -107,6 +111,11 @@ an event's organizer always sees it:
   location; no title, category or people), from the `event_slots` view
   (scheduled events only). The public agenda does the same for every
   non-public event. Cancelled events free the place and are not shown.
+- **One exception (developer, 2026-10-18):** on a **public** event, the
+  preacher's name ("Mensagem com …"), the theme and the worship group may be
+  shown to visitors, to draw people (e.g. a well-known guest preacher). Only
+  through a view with exactly those columns, built with the public pages
+  (Slice 4).
 - **People's names, phones and emails are never public** (LGPD). Phones are
   visible only to leaders, admin and the member themself.
 - Comments are always `members`-only. Attachments default to `members`.
@@ -122,6 +131,18 @@ an event's organizer always sees it:
 - **Events** (`events`) — title, category, location, start/end, organizer,
   notes, visibility (+ `visibility_ministry_id` for `ministry`), status
   `scheduled` | `cancelled` (+ `cancel_reason`), `series_id`.
+- **"Mensagem com …" and "Louvor com …"** (Step 2.8) — identification lines
+  on the event card and the celebration header, never a replacement for
+  assignments: "Mensagem com Alexandre — {tema}" and "Louvor com Ministério
+  EON · Acústico". The preacher is **read from the assignments** (not
+  declined) in the sermon position (`positions.is_sermon`); a guest
+  preacher is a person with just a name. The theme is
+  `events.message_theme`; the group and format are `events.worship_group_id`
+  → `worship_groups` (e.g. Ministério de Louvor Epopeia, Ministério EON, the
+  invited Vocal Livre) and `events.worship_format_id` → `worship_formats`
+  (Acústico, Banda). Edit: organizer + admin; the theme also by the sermon
+  ministry's leaders, group and format also by Louvor leaders (guard
+  trigger: each changes only their own columns).
 - **Program** (`program_items`) — optional ordered items of any event: title,
   type, start time, optional end time (default: the next item's start),
   description, visibility. **Required for worship events.** Two optional
@@ -346,7 +367,7 @@ Avisos tab is hidden until Slice 4.
     and ministries only, never contacts.
 - `/gestao/configuracoes` — admin only: categories, program templates, item
   types, locations, ministries/positions/guidelines (definitions), general
-  reminders, song tags, storage used
+  reminders, song tags, worship groups and formats, storage used
 
 ## Scope, in build order
 
@@ -522,6 +543,8 @@ Version notes (check the installed versions' docs before relying on memory):
 | Agenda pública             | `/agenda`             |
 | Público / Membros / Liderança (events) or Equipe (items) / Ministério | `public` / `members` / `team` / `ministry` |
 | Convidado(a)               | `event_guests` (sees one private event, no job) |
+| Mensagem com … — {tema}    | sermon assignment (`positions.is_sermon`) + `events.message_theme` |
+| Grupo de louvor / Formato  | `worship_groups` / `worship_formats` (Louvor com …) |
 | Reservado                  | non-public event on the public agenda |
 | Minhas escalas             | `/minhas-escalas`     |
 | Ministério / Função        | `ministry` / `position` |
