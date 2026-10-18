@@ -26,6 +26,9 @@ Build with `/feature 2.N`. Checked against the code on 2026-10-18 (ROADMAP,
 | What "Falta para sábado" checks (developer, 2026-10-18) | Each template item can name the **position it needs** (`needed_position_id`, e.g. Oração da oferta → Dízimos e Ofertas · Oração da oferta) and whether it **needs a song** (`needs_song`). Both are copied into `program_items` and editable per event. A needed position is filled by someone not declined in it, on the item or event-wide. A new per-item setting, approved by the developer. |
 | Which events start as rascunho | Only events created **from a template** (today: Celebração). Other events are created published: they have no program to plan. |
 | A draft, seen from outside the team | Header + "Programação em preparação"; Cronograma, Equipe and Músicas hidden. RLS hides items and songs; assignments stay readable by members (overload warnings need them). |
+| Navigation (developer, 2026-10-18) | **One navbar on the left of every page**, filtered by access; no separate Gestão menu (Step 2.3). |
+| Calendar for leaders (developer, 2026-10-18) | **One `/calendario` for everyone**; leaders and admin create and manage events there. No `/gestao/calendario`. |
+| Private events (developer, 2026-10-18) | Event levels: **Público**, **Membros**, **Equipe e liderança** (today's `team`: all leaders + admin + assigned people) and the new **Ministério** (one ministry's members and leaders + admin + assigned people). The organizer and admin always see their events. Members who can't see an event still see **"Reservado"** with its time and place. Seeing an event never gives management rights: those stay with leaders (create) and organizer + admin (edit, cancel). |
 | Team in the WhatsApp text (developer, 2026-10-18) | **By position**, one line each, in ministry then position order: `Louvor · Vocal: Andréa, Kadu, Rennan`; just `Recepção: Juliana` when the position has the ministry's name. Declined people are left out. |
 
 ## Out of this slice
@@ -149,33 +152,83 @@ instead of a separate Gestão menu; see DECISIONS 2026-10-18.)
 opens them; Victor sees only the members' pages, and the restricted message
 on a `/gestao/…` URL.
 
-## Step 2.4 — Managing events on `/calendario`
-**To update before building** (developer, 2026-10-18): there is no
-`/gestao/calendario`; leaders and admin manage events on the members'
-`/calendario`, and events can be private to the leadership or to one
-ministry ("Reservado" for the others; a migration + RLS). Settle the open
-points in DECISIONS ("One calendar for everyone") and rewrite this step
-first. The text below is the original plan.
+## Step 2.4 — Events on `/calendario`, private events
+(Rewritten by the developer's decisions of 2026-10-18: one calendar for
+everyone, and private events. See the decisions table.)
 
-Mockup "Gestão · Calendário". Week view (default) and a simple list of the
-next 8 weeks.
-- **+ Novo evento:** title, category (fills visibility and template),
-  location, date, start and end, visibility, recurrence (Não repete /
-  Semanal / Quinzenal / Mensal no mesmo dia da semana, até [data]). Shows a
-  location **conflict warning** (amber, never blocks) before saving.
+**Who sees an event** (`visibility_allows`, RLS; admin always sees all):
+
+| Level (code) | UI | Sees the details |
+| --- | --- | --- |
+| `public` | Público | everyone, no login |
+| `members` | Membros | any member |
+| `team` | Equipe e liderança (chip: lock "Equipe") | leaders of any ministry + admin + people assigned to the event + its organizer |
+| `ministry` *(new)* | Ministério (chip: lock + the ministry's short name, e.g. "Louvor") | that ministry's members and leaders + admin + people assigned + the organizer |
+
+"Members of a ministry" = a `ministry_members` row **or** a position in it
+(`person_positions`), the same rule as "Seus ministérios" on Início.
+Seeing an event gives **no** management rights: create = leaders + admin;
+edit, move, cancel = organizer + admin; delete = admin (as today).
+
+Migrations (`migration` skill):
+1. **Enum value alone:** `alter type visibility_level add value 'ministry'`.
+   Its own file, because Postgres can't use a new enum value in the same
+   transaction that adds it.
+2. **Event privacy + creation:**
+   - `events.visibility_ministry_id` (→ ministries), with a CHECK: set
+     exactly when `visibility = 'ministry'`. `ministry` is refused (CHECK)
+     on `program_items`, `program_template_items` and
+     `event_categories.default_visibility`: an item can't name a ministry,
+     and is already capped by its event.
+   - Helpers `belongs_to_ministry(m)` and an updated `visibility_allows`
+     (organizer added to `team`; the new `ministry` branch).
+   - View **`event_slots`** (owner's rights, so it shows rows RLS hides):
+     `id, starts_at, ends_at, location_id` of **scheduled** events only,
+     for members (`is_member()`). It is how members see "Reservado" and how
+     conflict warnings see private events. Cancelled events free the place,
+     so they are not slots.
+   - `create_events` SQL function (security invoker, so RLS still applies):
+     events + copied template items in **one transaction**, so a series
+     never ends up half created.
+   - Extend `scripts/check-rls.mts`: Victor (not in Louvor) can't read a
+     Louvor-only event but reads its slot; a Louvor member reads it; the
+     admin reads it; a slot has no title.
+
+Domain (`domain-test` skill):
+- `canSeeEvent(viewer, event)`: the table above, as a pure function the UI
+  uses to explain things (the real filter is RLS). Cases: each level, the
+  organizer, admin, assigned person, a position without membership.
+- `calendarEntries(visibleEvents, slots)`: visible events plus "Reservado"
+  entries for slots I can't see (no duplicates, in time order).
+- `findLocationConflicts` (Step 2.1) gets the slots, so a private event also
+  warns.
+
+`/calendario` (one page for everyone):
+- Members: what they can see, plus **"Reservado"** blocks (time + location;
+  no title, category or people). The current list (next 8 weeks) and the
+  mockup's week view ("Gestão · Calendário") as a toggle.
+- Leaders and admin also get **+ Novo evento**: title, category (fills
+  visibility and template), location, date, start and end, visibility
+  (Público / Membros / Equipe e liderança / Ministério → ministry picker),
+  recurrence (Não repete / Semanal / Quinzenal / Mensal no mesmo dia da
+  semana, até [data]). Location **conflict warning** (amber, never blocks)
+  before saving, also against "Reservado" slots.
 - A Celebração created here copies the template into `program_items`, as a
-  rascunho. Events and their items are created in **one transaction** (a
-  small migration with a `create_events` SQL function, security invoker so
-  RLS still applies): a series never ends up half created.
+  rascunho.
 - Moving an event moves its program items by the same amount.
-- Click an event → Abrir programação · Editar · Cancelar.
+- Click an event → Abrir programação · and, for its organizer and admin,
+  Editar · Cancelar.
 - Edit / cancel on a series asks **"Só este evento"** or **"Este e os
   seguintes"**. Cancel asks for a reason; cancelled events stay visible,
   struck through.
 
 **Done when:** you create a weekly Celebração from Sat 31 Oct until mid
 December; 7 events appear, each with 16 items; cancelling 7 Nov "Este e os
-seguintes" asks a reason and strikes them through on `/calendario` too.
+seguintes" asks a reason and strikes them through on `/calendario`.
+Beatriz creates an Ensaio private to Louvor: a Louvor member sees its
+title, Victor sees "Reservado" with its time and place, the admin sees it,
+and an event in the same place and time warns about the conflict.
+`check-rls.mts` all ✓.
 
 ## Step 2.5 — `/gestao/programacao` and the program editor
 Mockup "Gestão · Programação do evento".

@@ -78,27 +78,31 @@ Any leader can create events. Global role is only `admin` | `member`; leadership
 
 ## Visibility (public / private)
 
-Three fixed levels, used by events, program items and attachments:
+Fixed levels (enum `visibility_level`). Admin always sees everything, and
+an event's organizer always sees it:
 
-| Code      | UI (pt-BR) | Who sees it                                                  |
-| --------- | ---------- | ------------------------------------------------------------ |
-| `public`  | Público    | Everyone, no login                                           |
-| `members` | Membros    | Any logged-in member                                         |
-| `team`    | Equipe     | Only people assigned to that event + leaders + admin         |
+| Code       | UI (pt-BR)          | Who sees it                                                | Used by |
+| ---------- | ------------------- | ---------------------------------------------------------- | ------- |
+| `public`   | Público             | Everyone, no login                                         | events, items, attachments |
+| `members`  | Membros             | Any logged-in member                                       | events, items, attachments |
+| `team`     | Equipe e liderança (chip "Equipe") | Leaders of any ministry + admin + people assigned to that event | events, items, attachments |
+| `ministry` | Ministério (chip: the ministry's name) | That ministry's members and leaders + admin + people assigned (`events.visibility_ministry_id`) | **events only**, from Step 2.4 |
 
+- Members normally see every event; the organizer makes one private when
+  needed (developer, 2026-10-18). "Members of a ministry" = `ministry_members`
+  or a position in it (`person_positions`).
+- **Seeing is not managing:** being on the team or in the ministry only lets
+  you see the event. Creating stays with leaders + admin; editing, moving
+  and cancelling with the organizer + admin.
 - Each category has a **default visibility**; it can be changed per event.
 - **Program items** can be more restricted than their event: preparation items
   (gates, sound check, team prayer) are `team`, so the public program starts at
   the celebration itself.
-- **Public agenda** always shows that a location is busy. Non-public events
-  appear only as **"Reservado"** with time and location (no title, no people).
-- **To detail before Step 2.4 (developer, 2026-10-18):** members may
-  normally see every event, but the organizer can make one **private to the
-  leadership or to one ministry**. Members outside it still see in the
-  calendar that the time and place are taken, as **"Reservado"** (no
-  details). This needs a new visibility level and RLS: settle the details
-  (who exactly sees it, how it maps to `team`) and update `docs/SPEC-2.md`
-  before building Step 2.4.
+- **"Reservado":** a location is always shown as busy. Members see the
+  events they can't see as **"Reservado"** in `/calendario` (time and
+  location; no title, category or people), from the `event_slots` view
+  (scheduled events only). The public agenda does the same for every
+  non-public event. Cancelled events free the place and are not shown.
 - **People's names, phones and emails are never public** (LGPD). Phones are
   visible only to leaders, admin and the member themself.
 - Comments are always `members`-only. Attachments default to `members`.
@@ -112,7 +116,8 @@ Three fixed levels, used by events, program items and attachments:
   (`is_worship = true`), Ensaio, Reunião, Evento extra, Uso externo.
   The UI always says **"Celebração"** (never "Culto").
 - **Events** (`events`) — title, category, location, start/end, organizer,
-  notes, visibility, status `scheduled` | `cancelled` (+ `cancel_reason`), `series_id`.
+  notes, visibility (+ `visibility_ministry_id` for `ministry`), status
+  `scheduled` | `cancelled` (+ `cancel_reason`), `series_id`.
 - **Program** (`program_items`) — optional ordered items of any event: title,
   type, start time, optional end time (default: the next item's start),
   description, visibility. **Required for worship events.** Two optional
@@ -511,7 +516,7 @@ Version notes (check the installed versions' docs before relying on memory):
 | Cancelado                  | `status = cancelled`  |
 | Local                      | `location`            |
 | Agenda pública             | `/agenda`             |
-| Público / Membros / Equipe | `public` / `members` / `team` |
+| Público / Membros / Equipe e liderança / Ministério | `public` / `members` / `team` / `ministry` |
 | Reservado                  | non-public event on the public agenda |
 | Minhas escalas             | `/minhas-escalas`     |
 | Ministério / Função        | `ministry` / `position` |

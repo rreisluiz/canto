@@ -14,15 +14,22 @@ HTTPS (prod) or `localhost` (USB + `adb reverse`), see CLAUDE.md.
 - **What (developer):** no separate `/gestao/calendario`: `/calendario` is
   the only calendar, and leaders and admin create, edit, move and cancel
   events there (Step 2.4). Members may normally see every event; the
-  organizer can make one **private to the leadership or to one ministry**,
-  and members outside it see only that the time and place are taken
-  ("Reservado", no details).
+  organizer can make one private, and members outside it see only that the
+  time and place are taken ("Reservado", no details).
+- **Levels:** "private to the leadership" turned out to be exactly today's
+  `team` (all leaders + admin + people assigned), so it stays one level,
+  shown as **"Equipe e liderança"**. One new level, **`ministry`**
+  (events only): that ministry's members and leaders + admin + people
+  assigned. Admin and the event's organizer always see it. "Invited" =
+  assigned: the app has no separate invitations.
+- **Seeing is not managing:** being on the team or in the ministry only
+  lets you see the event; management stays with leaders (create) and the
+  organizer + admin (edit, cancel).
 - **Why:** management is not a separate world: everyone looks at the same
   calendar, and what each person can do or see depends on their access.
-  Knowing that a room is taken matters even when the event is private.
-- **Open:** the new visibility level needs a migration and RLS; who exactly
-  sees a private event (assigned people? its ministry's members?) and how
-  it relates to `team` are settled, and SPEC-2 updated, before Step 2.4.
+  Knowing that a room is taken matters even when the event is private, so
+  the `event_slots` view gives members time and place, never details. Two
+  levels with the same people would only confuse whoever picks one.
 
 ## 2026-10-18 — One navbar for every page, filtered by access
 - **What (developer):** no separate Gestão menu, hub or header link. Every
