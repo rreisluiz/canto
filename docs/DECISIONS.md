@@ -11,8 +11,8 @@ One short entry per decision: what, why, date. Newest first.
   the card, Equipe, Minhas escalas and the WhatsApp text can't disagree. To
   know which assignment is the sermon, one setting: `positions.is_sermon`
   (seed: Mensagem · Mensagem); code never depends on a position's name. A
-  guest preacher is a person with just a name. *Pending the developer's OK
-  as a new behavior setting.*
+  guest preacher is a person with just a name. A new behavior setting,
+  approved by the developer.
 - **Groups and formats** are configurable lists (`worship_groups`,
   `worship_formats`), not ministries: an invited group like Vocal Livre has
   no members in the app and must not appear in escalas or as an avisos

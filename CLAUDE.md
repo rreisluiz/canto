@@ -40,7 +40,7 @@ The app must be **flexible without being rigid**. Rule of thumb:
   behavior flags without asking the developer. Approved settings elsewhere:
   `ministries.area`, `program_items.needed_position_id` / `needs_song`, and
   `positions.is_sermon` (the position whose assignee is "Mensagem com …",
-  Step 2.8; pending the developer's OK, 2026-10-18).
+  Step 2.8; approved by the developer, 2026-10-18).
 - Pickers are **search + select, never a dead end**: if the item does not exist,
   offer "Adicionar '…'" to quick-create it (title only, details later).
   Free text is allowed where a library item makes no sense (e.g. "(Instrumental)").
