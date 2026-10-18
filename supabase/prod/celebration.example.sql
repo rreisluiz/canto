@@ -14,11 +14,13 @@ with day as (
   select date '2026-10-24' as d -- the Saturday: change this date
 ),
 new_event as (
-  insert into public.events (title, category_id, location_id, starts_at, ends_at, visibility)
+  -- program_published_at: published right away (since Slice 2, null = rascunho).
+  insert into public.events (title, category_id, location_id, starts_at, ends_at, visibility,
+                             program_published_at)
   select 'Celebração', c.id, l.id,
          (day.d + time '09:30') at time zone 'America/Sao_Paulo',
          (day.d + time '12:25') at time zone 'America/Sao_Paulo',
-         c.default_visibility
+         c.default_visibility, now()
   from day
   join public.event_categories c on c.name = 'Celebração'
   join public.locations l on l.name = 'Salão principal'

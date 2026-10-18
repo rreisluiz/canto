@@ -66,10 +66,11 @@ editor, month view in management, drag and drop.
     program structure (`program_items`): its organizer or admin
     (`can_edit_event`). Delete stays admin-only.
   - New helper `can_view_program(event_id)`: published, or admin, leader or
-    assigned. `can_view_item` uses it, and the `program_items` read policy
-    becomes `can_view_item(id)` (today it repeats the check instead), so
-    **program items** of an unpublished event are hidden from people who
-    are not on the team, not leaders and not admin.
+    assigned. Both `can_view_item` and the `program_items` read policy use
+    it, so **program items** of an unpublished event are hidden from people
+    who are not on the team, not leaders and not admin. (The policy keeps
+    checking the row's own columns: a function that looks the item up again
+    can't see a new row inside its own `INSERT … RETURNING`.)
   - `songs` (insert/update) and `program_item_songs` write:
     `can_edit_ministry(Louvor)` (`can_edit_worship()`).
   - `assignments` insert/delete by `can_edit_ministry(position's ministry)`:
