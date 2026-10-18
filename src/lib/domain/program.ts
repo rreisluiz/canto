@@ -1,6 +1,7 @@
-import { localDayKey } from "./time";
+import { atLocalDateTime, localDayKey } from "./time";
 import type {
   ItemMoment,
+  LocalTime,
   NewProgramItem,
   ProgramItemTimes,
   TemplateItem,
@@ -114,4 +115,66 @@ export function instantiateTemplate(
       needsSong: item.needsSong,
     };
   });
+}
+
+/**
+ * An item's times from the editor's "Início" and optional "Fim" ("10:20",
+ * 24h), on the São Paulo day of its event. Null when a time is not valid or
+ * the end is not after the start.
+ */
+export function itemTimesOnDay(
+  eventStartsAt: Date,
+  start: LocalTime,
+  end: LocalTime | null,
+): { startsAt: Date; endsAt: Date | null } | null {
+  const day = localDayKey(eventStartsAt);
+  const startsAt = atLocalDateTime(day, start);
+  const endsAt = end === null ? null : atLocalDateTime(day, end);
+  if (!startsAt || (end !== null && (!endsAt || endsAt <= startsAt))) return null;
+  return { startsAt, endsAt };
+}
+
+/**
+ * Where a new item goes in the program (0 = first): right after the last
+ * item, in program order, that starts at or before it. An item at the same
+ * time as another goes after it.
+ */
+export function insertionIndex(
+  items: readonly { position: number; startsAt: Date }[],
+  startsAt: Date,
+): number {
+  const ordered = [...items].sort(byPosition);
+  return ordered.findLastIndex((item) => item.startsAt <= startsAt) + 1;
+}
+
+/**
+ * The program's order after ↑ (`up`) or ↓ (`down`) on one item: it swaps
+ * places with its neighbour; times don't change. Null when it is already
+ * first (up) or last (down), or not in the list.
+ */
+export function moveInOrder(
+  ids: readonly string[],
+  id: string,
+  direction: "up" | "down",
+): string[] | null {
+  const from = ids.indexOf(id);
+  const to = direction === "up" ? from - 1 : from + 1;
+  if (from === -1 || to < 0 || to >= ids.length) return null;
+  const order = [...ids];
+  [order[from], order[to]] = [order[to], order[from]];
+  return order;
+}
+
+/**
+ * Items that start before the item above them, in program order: after ↑ ↓
+ * or a new time the order and the times can disagree, and the editor says
+ * so ("Horário antes do item anterior"). The same time is fine.
+ */
+export function timesOutOfOrder<T extends { id: string; position: number; startsAt: Date }>(
+  items: readonly T[],
+): Set<string> {
+  const ordered = [...items].sort(byPosition);
+  return new Set(
+    ordered.filter((item, i) => i > 0 && item.startsAt < ordered[i - 1].startsAt).map((item) => item.id),
+  );
 }

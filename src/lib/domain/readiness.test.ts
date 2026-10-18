@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   programReadiness,
+  readinessBadges,
   readinessLabel,
   type ReadinessAssignment,
   type ReadinessItem,
@@ -150,5 +151,25 @@ describe("programReadiness", () => {
   it("only asks to publish an empty draft", () => {
     expect(labels(published, [], [], [])).toEqual([]);
     expect(labels(draft, [], [], [])).toEqual(["Programação ainda não publicada"]);
+  });
+});
+
+describe("readinessBadges", () => {
+  it("gives a draft with missing songs and an open position all three badges, once each", () => {
+    expect(readinessBadges(programReadiness(draft, items, [], []))).toEqual([
+      "draft",
+      "missing_song",
+      "open_position",
+    ]);
+  });
+
+  it("gives no badge for pending answers alone", () => {
+    expect(
+      readinessBadges([{ kind: "pending_answer", personId: "rennan", personName: "Rennan" }]),
+    ).toEqual([]);
+  });
+
+  it("gives no badge when nothing is missing", () => {
+    expect(readinessBadges([])).toEqual([]);
   });
 });

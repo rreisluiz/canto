@@ -89,3 +89,20 @@ export function readinessLabel(issue: ReadinessIssue): string {
       return t.readiness.unpublished;
   }
 }
+
+/** A badge of the Programação list. */
+export type ReadinessBadge = "draft" | "missing_song" | "open_position";
+
+/**
+ * The Programação list's badges for an event's readiness issues, each once,
+ * in this order: Rascunho, Falta música, Vaga aberta. Pending answers have
+ * no badge there (they show in the editor).
+ */
+export function readinessBadges(issues: readonly ReadinessIssue[]): ReadinessBadge[] {
+  const kinds = new Set(issues.map((issue) => issue.kind));
+  const badges: ReadinessBadge[] = [];
+  if (kinds.has("unpublished")) badges.push("draft");
+  if (kinds.has("missing_song")) badges.push("missing_song");
+  if (kinds.has("open_position")) badges.push("open_position");
+  return badges;
+}

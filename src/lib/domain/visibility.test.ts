@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canSeeEvent, type EventAudience, type Viewer } from "./visibility";
+import { canSeeEvent, canViewProgram, type EventAudience, type Viewer } from "./visibility";
 
 // Test people as seeded (docs/SEED.md)
 const person = (personId: string, details: Partial<Viewer> = {}): Viewer => ({
@@ -85,5 +85,23 @@ describe("canSeeEvent", () => {
   it("hides a Ministério event without a ministry from non-admins", () => {
     expect(canSeeEvent(victor, event("ministry", { ministryId: null }))).toBe(false);
     expect(canSeeEvent(luiz, event("ministry", { ministryId: null }))).toBe(true);
+  });
+});
+
+describe("canViewProgram", () => {
+  const member = { isAdmin: false, isLeader: false, isAssigned: false };
+
+  it("shows a published program to whoever sees the event", () => {
+    expect(canViewProgram({ ...member, published: true })).toBe(true);
+  });
+
+  it("hides a rascunho from a member outside the team", () => {
+    expect(canViewProgram({ ...member, published: false })).toBe(false);
+  });
+
+  it("shows a rascunho to admin, leaders and the people assigned", () => {
+    expect(canViewProgram({ ...member, published: false, isAdmin: true })).toBe(true);
+    expect(canViewProgram({ ...member, published: false, isLeader: true })).toBe(true);
+    expect(canViewProgram({ ...member, published: false, isAssigned: true })).toBe(true);
   });
 });

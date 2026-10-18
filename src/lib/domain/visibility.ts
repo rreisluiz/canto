@@ -51,3 +51,18 @@ export function canSeeEvent(viewer: Viewer | null, event: EventAudience): boolea
     (viewer.memberOf.includes(event.ministryId) || viewer.servesIn.includes(event.ministryId))
   );
 }
+
+/**
+ * Whether someone sees an event's program, the same rule as RLS
+ * (`can_view_program`): once published, whoever sees the event; while it is
+ * a rascunho, only admin, leaders and the people assigned to it (any answer).
+ * The others see "Programação em preparação".
+ */
+export function canViewProgram(viewer: {
+  published: boolean;
+  isAdmin: boolean;
+  isLeader: boolean;
+  isAssigned: boolean;
+}): boolean {
+  return viewer.published || viewer.isAdmin || viewer.isLeader || viewer.isAssigned;
+}
