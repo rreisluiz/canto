@@ -1,20 +1,27 @@
-import { EventCard, eventHref, type EventCardData } from "@/components/EventCard";
+import { EventCard, eventHref, type EventCardActions } from "@/components/EventCard";
+import { ReservedCard } from "@/components/ReservedCard";
 import { groupTeamByMinistry, type TeamGroup } from "@/lib/domain/assignments";
 import type { DayGroup } from "@/lib/domain/calendar";
 import { formatDateLong } from "@/lib/domain/time";
 import type { TeamAssignment } from "@/lib/domain/types";
-import type { MyTeamAssignment } from "@/lib/queries/events";
+import type { CalendarEvent, CalendarLine, MyTeamAssignment } from "@/lib/queries/events";
 
 /**
- * Events grouped by day: a date heading, then one `EventCard` per event with
- * my part in it. Celebration cards link to `/celebracoes/[id]`.
+ * The calendar's lines grouped by day: a date heading, then one `EventCard`
+ * per event I see (my part in it, "Convidado(a)", Editar · Cancelar from
+ * `actionsFor`) or a `ReservedCard` for a place taken by one I can't see.
+ * Celebration cards link to `/celebracoes/[id]`.
  */
 export function EventDayList({
   days,
   mine,
+  guestOf,
+  actionsFor,
 }: {
-  days: DayGroup<EventCardData>[];
+  days: DayGroup<CalendarLine>[];
   mine: MyTeamAssignment[];
+  guestOf: Set<string>;
+  actionsFor: (event: CalendarEvent) => EventCardActions | undefined;
 }) {
   // event id → my part in it, one group per ministry
   const myPart = new Map(
@@ -31,9 +38,23 @@ export function EventDayList({
     <>
       {days.map((day) => (
         <DaySection key={day.day} day={day}>
-          {day.events.map((event) => (
-            <li key={event.id}>
-              <EventCard event={event} href={eventHref(event)} mine={myPart.get(event.id)} />
+          {day.events.map((line) => (
+            <li key={`${line.kind}-${line.id}`}>
+              {line.kind === "event" ? (
+                <EventCard
+                  event={line.event}
+                  href={eventHref(line.event)}
+                  mine={myPart.get(line.id)}
+                  guest={guestOf.has(line.id)}
+                  actions={actionsFor(line.event)}
+                />
+              ) : (
+                <ReservedCard
+                  startsAt={line.startsAt}
+                  endsAt={line.endsAt}
+                  locationName={line.locationName}
+                />
+              )}
             </li>
           ))}
         </DaySection>

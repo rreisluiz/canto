@@ -5,6 +5,7 @@ import {
   atLocalTime,
   formatDateLong,
   formatDayMonth,
+  formatLocalDate,
   formatTime,
   formatTimeRange,
   formatWeekRange,
@@ -129,6 +130,10 @@ describe("weekday names", () => {
     expect(weekdayAndDay("2026-10-17")).toEqual({ weekday: "sáb", day: "17" });
     expect(weekdayAndDay("2026-10-11")).toEqual({ weekday: "dom", day: "11" });
     expect(weekdayAndDay("2026-10-13")).toEqual({ weekday: "ter", day: "13" });
+  });
+
+  it("writes a date with its year", () => {
+    expect(formatLocalDate("2027-10-31")).toBe("31 de outubro de 2027");
   });
 
   it("gives the full weekday", () => {

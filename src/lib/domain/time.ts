@@ -101,6 +101,12 @@ export function weekdayAndDay(day: LocalDate): { weekday: string; day: string } 
   };
 }
 
+/** A São Paulo date with its year, e.g. "31 de outubro de 2027". */
+export function formatLocalDate(day: LocalDate): string {
+  const noon = atLocalDateTime(day, "12:00") ?? new Date(Number.NaN);
+  return format(noon, "d 'de' MMMM 'de' yyyy", { locale: ptBR, in: inApp });
+}
+
 /** The weekday of a São Paulo date, e.g. "sábado". */
 export function weekdayName(day: LocalDate): string {
   const noon = atLocalDateTime(day, "12:00") ?? new Date(Number.NaN);
