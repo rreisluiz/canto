@@ -2,6 +2,36 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Program editor (Step 2.5)
+Approved with the Step 2.5 plan.
+- **↑ ↓ change the order, never the times.** Swapping times would go wrong
+  for items with a fixed end (Momento CASA 11:17–11:35). When the order and
+  the times disagree, the row says "Horário antes do item anterior" in
+  amber (`timesOutOfOrder`), and the leader fixes the time.
+- **A new item goes in at its time** (`insertionIndex`: after the last item
+  starting at or before it). Editing an item's time keeps it in its place:
+  positions change only when someone asks (↑ ↓ or add), so nothing jumps
+  while you edit.
+- **`set_program_order(e, ids)`** (SQL, caller's rights): renumbers an
+  event's items in one statement. Supabase's client can't write `position =
+  position + 1`, and one update per item could stop halfway. It fails if RLS
+  keeps even one row from changing.
+- **Each row saves on its own** (Editar opens the item's form in the row;
+  one open at a time), so there is no page-wide "Salvar". "Publicar
+  programação" is the page's one primary button; the form's buttons are
+  secondary. Remover asks first: the item's songs and linked assignments
+  go with it (the database cascades).
+- **Read-only for other leaders:** the same page with a lock, "Somente
+  leitura · organizado por Beatriz". A cancelled event's program stays as
+  it was (no editing, no "Falta para…").
+- **Draft on the celebration page:** people who may see a rascunho
+  (`canViewProgram`: admin, leaders, assigned) get a "Rascunho" banner; the
+  others get "Programação em preparação" instead of Cronograma, Equipe and
+  Músicas (assignments stay readable by RLS for overload warnings, so the
+  page hides Equipe itself).
+- **"Programação" on calendar cards** for leaders and admin; in the week
+  grid an event that is not a celebration opens its Programação.
+
 ## 2026-10-18 — Events on `/calendario` (Step 2.4)
 Approved with the Step 2.4 plan.
 - **Forms are pages:** `/calendario/novo`, `/calendario/[id]/editar`,
