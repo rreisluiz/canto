@@ -7,7 +7,7 @@
 // Node 22 runs TypeScript itself (it strips the types), so no tsx. Needs in
 // .env.local (never commit): RLS_TEST_ADMIN_EMAIL and RLS_TEST_ADMIN_PASSWORD
 // (your dev admin login), RLS_TEST_PASSWORD (the dashboard logins of Beatriz,
-// Victor, Juliana and Débora, emails from seed.sql). Dev only: prod has no
+// Victor, Juliana, Débora and Nicolas, emails from seed.sql). Dev only: prod has no
 // test users, so sign-in fails there before anything is written.
 //
 // Everything it writes is marked "[check-rls]", dated 2099, and deleted at
@@ -142,11 +142,22 @@ async function cleanUp(admin: Client) {
 }
 
 async function lookUp(admin: Client) {
-  const [ministries, positions, categories] = await Promise.all([
+  const [ministries, positions, categories, locations] = await Promise.all([
     admin.from("ministries").select("id, name"),
     admin.from("positions").select("id, name, ministry_id"),
     admin.from("event_categories").select("id, name"),
+    admin.from("locations").select("id, name"),
   ]);
+  const ministry = (name: string) => {
+    const m = ministries.data?.find((row) => row.name === name);
+    if (!m) throw new Error(`Setup failed: ministry ${name} not found`);
+    return m.id;
+  };
+  const location = (name: string) => {
+    const l = locations.data?.find((row) => row.name === name);
+    if (!l) throw new Error(`Setup failed: location ${name} not found`);
+    return l.id;
+  };
   const position = (ministry: string, name: string) => {
     const m = ministries.data?.find((row) => row.name === ministry);
     const p = positions.data?.find((row) => row.ministry_id === m?.id && row.name === name);
@@ -164,6 +175,9 @@ async function lookUp(admin: Client) {
     fotografia: position("Mídia e Comunicação", "Fotografia"),
     celebracao: category("Celebração"),
     ensaio: category("Ensaio"),
+    reuniao: category("Reunião"),
+    louvor: ministry("Louvor"),
+    sala2: location("Sala 2"),
   };
 }
 
@@ -179,6 +193,7 @@ async function main() {
   const victor = await signIn("Victor", "victor@canto.test", password);
   const juliana = await signIn("Juliana", "jul@canto.test", password);
   const debora = await signIn("Débora", "deb@canto.test", password);
+  const nicolas = await signIn("Nicolas", "nic@canto.test", password);
 
   const ids = await lookUp(admin.client);
   const draft = {
@@ -424,6 +439,149 @@ async function main() {
       someRows(
         await victor.client.from("program_items").select("id").eq("event_id", draft.eventId),
       ),
+    );
+
+    // Step 2.4: private events. Beatriz creates an Ensaio private to Louvor
+    // (Victor is in Louvor, Juliana leads Recepção, Nicolas is in no
+    // ministry), and the admin a Liderança meeting.
+    const privateEvent = (title: string, day: string, extra: Record<string, unknown>) => ({
+      title: `${MARK} ${title}`,
+      location_id: ids.sala2,
+      starts_at: `2099-01-${day}T22:00:00Z`,
+      ends_at: `2099-01-${day}T23:30:00Z`,
+      visibility_ministry_id: null,
+      draft: false,
+      items: [],
+      ...extra,
+    });
+    let ensaioId = "";
+    // The full row update_events expects, for the Ensaio.
+    const ensaioRow =(title: string, startsAt: string, endsAt: string) => ({
+      id: ensaioId,
+      title: `${MARK} ${title}`,
+      category_id: ids.ensaio,
+      location_id: ids.sala2,
+      starts_at: startsAt,
+      ends_at: endsAt,
+      visibility: "ministry",
+      visibility_ministry_id: ids.louvor,
+      status: "scheduled",
+      cancel_reason: null,
+    });
+
+    console.log("\nPrivate events (Step 2.4)");
+    await check("Beatriz creates a Louvor-only Ensaio through create_events", async () => {
+      const { data, error } = await beatriz.client.rpc("create_events", {
+        new_events: [
+          privateEvent("Ensaio só do Louvor", "05", {
+            category_id: ids.ensaio,
+            visibility: "ministry",
+            visibility_ministry_id: ids.louvor,
+          }),
+        ],
+      });
+      if (error) return describe(error);
+      ensaioId = data[0];
+      return null;
+    });
+    const created = await admin.client.rpc("create_events", {
+      new_events: [
+        privateEvent("Reunião de liderança", "06", {
+          category_id: ids.reuniao,
+          visibility: "team",
+        }),
+      ],
+    });
+    if (created.error) throw new Error(`Setup failed (meeting): ${created.error.message}`);
+    const meetingId = created.data[0];
+
+    await check("Victor cannot call create_events (not a leader)", async () =>
+      refused(
+        await victor.client.rpc("create_events", {
+          new_events: [
+            privateEvent("Evento do Victor", "07", { category_id: ids.ensaio, visibility: "members" }),
+          ],
+        }),
+      ),
+    );
+    await check("Victor (in Louvor) and the admin read the Louvor-only Ensaio", async () =>
+      someRows(await victor.client.from("events").select("id").eq("id", ensaioId)) ??
+      someRows(await admin.client.from("events").select("id").eq("id", ensaioId)),
+    );
+    await check("Nicolas (no ministry) cannot read the Ensaio, but reads its slot", async () =>
+      noRows(await nicolas.client.from("events").select("id").eq("id", ensaioId)) ??
+      someRows(await nicolas.client.from("event_slots").select("id").eq("id", ensaioId)),
+    );
+    await check(
+      "Juliana (leader of another ministry) cannot read the Ensaio, but reads its slot",
+      async () =>
+        noRows(await juliana.client.from("events").select("id").eq("id", ensaioId)) ??
+        someRows(await juliana.client.from("event_slots").select("id").eq("id", ensaioId)),
+    );
+    await check("a slot has no title", async () => {
+      // The cast only quiets the types: the view really has no such column.
+      const { error } = await nicolas.client
+        .from("event_slots")
+        .select("title" as "id")
+        .limit(1);
+      if (!error) return "selecting the title worked";
+      return error.code === "42703" ? null : describe(error); // undefined_column
+    });
+    await check("anonymous cannot read slots", async () =>
+      noRows(await anon.from("event_slots").select("id").limit(1)),
+    );
+    await check("Juliana cannot edit Beatriz's Ensaio through update_events", async () =>
+      refused(
+        await juliana.client.rpc("update_events", {
+          changes: [
+            ensaioRow("Ensaio (editado pela Juliana)", "2099-01-05T22:00:00Z", "2099-01-05T23:30:00Z"),
+          ],
+        }),
+      ),
+    );
+    await check("Beatriz moves her Ensaio through update_events", async () =>
+      allowed(
+        await beatriz.client.rpc("update_events", {
+          changes: [ensaioRow("Ensaio só do Louvor", "2099-01-05T22:30:00Z", "2099-01-06T00:00:00Z")],
+        }),
+      ),
+    );
+
+    await check("Victor and Nicolas cannot read the Liderança meeting; Juliana can", async () =>
+      noRows(await victor.client.from("events").select("id").eq("id", meetingId)) ??
+      noRows(await nicolas.client.from("events").select("id").eq("id", meetingId)) ??
+      someRows(await juliana.client.from("events").select("id").eq("id", meetingId)),
+    );
+    await must(
+      admin.client.rpc("update_events", {
+        changes: [],
+        guest_event_ids: [meetingId],
+        guest_ids: [victor.personId],
+      }),
+      "add Victor as a guest",
+    );
+    await check("Victor, added as a guest, reads the Liderança meeting and its guests", async () =>
+      someRows(await victor.client.from("events").select("id").eq("id", meetingId)) ??
+      someRows(
+        await victor.client.from("event_guests").select("person_id").eq("event_id", meetingId),
+      ),
+    );
+    await check("Victor cannot add guests himself", async () =>
+      refused(
+        await victor.client
+          .from("event_guests")
+          .insert({ event_id: meetingId, person_id: nicolas.personId }),
+      ) ??
+      refused(
+        await victor.client.rpc("update_events", {
+          changes: [],
+          guest_event_ids: [meetingId],
+          guest_ids: [victor.personId, nicolas.personId],
+        }),
+      ),
+    );
+    await check("Nicolas, not a guest, still cannot read the meeting", async () =>
+      noRows(await nicolas.client.from("events").select("id").eq("id", meetingId)),
     );
   } finally {
     await cleanUp(admin.client);
