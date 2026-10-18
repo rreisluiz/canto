@@ -22,6 +22,10 @@ Refs only: never keys, passwords or connection strings.
   members only, about 2 per hour), so test users log in with a password.
 - **Daily cron:** Vercel calls `/api/health` at 10:00 UTC, which keeps the free
   Supabase project from pausing.
+- **Who uses prod:** the app is **not announced to the community yet**. Only
+  the developer and two leaders follow the development (one invited, the
+  other when their details arrive). The rest of the community comes later, by
+  the developer's decision.
 
 ## What was built
 
@@ -125,9 +129,9 @@ Migrations: `20261016180255_slice1_core.sql`,
 - **Triggers:**
   - `assignments_guard_update`: a person answering may change only `status` and `responded_at`.
   - `on_auth_user_created`: links a new login to the `people` row with the same email.
-- **Prod data:** reference rows, the developer (admin), and whatever the
-  leaders' `people.sql` run adds. No events unless `celebration.example.sql`
-  was run.
+- **Prod data:** reference rows, the developer (admin) and the leaders in
+  `people.sql` (git-ignored). No events unless `celebration.example.sql` was
+  run.
 
 ## Current routes
 
@@ -162,12 +166,11 @@ Data loaders (`src/lib/queries/`): `loadUpcomingEvents`, `loadCelebration`,
 - **The code form against dev** (posted like a browser without JavaScript):
   an unknown email gets the same "sent" answer; letters in the code, a wrong
   code and a bad email each get their pt-BR message.
-- **Still to check (Step 1.5.5, not reported yet):**
-  - the first **leader invite**: the invite's code under "Já tenho um código".
-    The action tries `type: "email"`, then `"invite"`; which one Supabase uses
-    is not confirmed yet;
-  - an email that was never invited gets no email;
-  - Vercel → Cron Jobs → `/api/health` → Run → 200.
+- **Step 1.5.5, by the developer (2026-10-18):** the first leader was invited;
+  an email that was never invited received nothing; Vercel → Cron Jobs →
+  `/api/health` → Run worked. (The action tries the invite code as `type:
+  "email"`, then `"invite"`; which of the two Supabase accepts wasn't checked,
+  since both are tried.)
 - Still to check from Slice 1: the logged-in pages at **360 px** (DevTools),
   and Início with real data (ministries and Líder tags, "N escalas aguardam
   sua resposta" dropping after an answer, the "Administrador" tag).

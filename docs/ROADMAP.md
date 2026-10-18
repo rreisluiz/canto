@@ -42,7 +42,8 @@ with the community before real use:
 - the template times (from one Saturday of the old app);
 - the real list of **locations** and **event categories**, and the default
   visibility of each (today they are the seed values);
-- the first 3–5 real users.
+- the first 3–5 real users. (Answered 2026-10-18: during development only the
+  developer and two leaders; names in the git-ignored `people.sql`.)
 
 **Slice 3 — Ministry areas**
 - Final **Louvor positions** (Ministração, Vocal, Teclado, Violão, Baixo?, Bateria?).
