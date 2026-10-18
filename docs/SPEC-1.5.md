@@ -18,7 +18,7 @@ prepares and checks them. Build with `/feature 1.5.N`.
 | First users | The developer + 3–5 leaders (names and emails filled in Step 1.5.2, never committed). |
 | Reference data in production | Ministries, positions, categories, item types and locations go in a **migration** (same rows in dev and prod). Fake people, events and songs stay in `seed.sql` (dev only). |
 | Ids of the reference rows | Inserted **by name** (`where not exists`), like `seed.sql`; no fixed UUIDs. Dev already has these rows with random ids, so new fixed ids would break `db push` (see Step 1.5.0). Prod gets random ids; everything finds these rows by name. |
-| Login links in production | The prod email templates link to `/auth/callback?token_hash=…`, so **invites** work and a link works in whichever browser opens it (see Step 1.5.1). Dev keeps the default templates (`?code=`). |
+| Login links in production | ~~The prod email templates link to `/auth/callback?token_hash=…`~~ **Changed in Step 1.5.5 (2026-10-18): login by email code only, no links** (the iPhone home-screen app never got the session from a link). Same templates in dev and prod. See DECISIONS. |
 
 ## Out of this slice
 Custom domain, management screens, email notifications (only login emails
@@ -202,7 +202,9 @@ public address, and your own invite logs you in on Início.
   opened from the email may log in Safari but not the app. If that happens,
   add a 6-digit code to the magic-link email (`{{ .Token }}`) and a "Digite
   o código" field on `/entrar` (`verifyOtp({ email, token, type: "email" })`)
-  before real use.
+  before real use. **It happened (2026-10-18):** the login became **code
+  only** (links removed, invites carry a code too); then test again: from the
+  home-screen icon, "Enviar código", type the code → Início, in the app.
 - Vercel → Cron Jobs shows the daily job; run it once by hand → 200.
 - Update `docs/STATUS.md` (Slice 1.5 section) and `docs/ROADMAP.md` (✔);
   record the slice's decisions in `docs/DECISIONS.md` (`token_hash` links

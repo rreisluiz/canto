@@ -2,6 +2,35 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Login by email code only (no links)
+- **Why:** on the iPhone the home-screen app keeps its own cookies, apart
+  from Safari. A login link always opens in Safari, so Safari logged in and
+  the installed app never did (found in the Step 1.5.5 phone test). A code is
+  typed **inside** whatever opened `/entrar`, so that browser or app gets the
+  session. The developer chose **code only**, not link + code: one way to log
+  in, no "which browser did it open in?".
+- **How:** `/entrar` → email → "Enviar código" (`signInWithOtp`, still
+  `shouldCreateUser: false`) → code field → `verifyOtp({ email, token })`.
+  One Server Action, `loginWithCode`; the pressed button (`intent`) says the
+  step. The code field accepts 6–10 digits and drops spaces. A wrong or
+  expired code says so in pt-BR; an unknown email still gets "if this email
+  is registered…" (LGPD).
+- **Invites carry a code too.** The invite email says: open the site, "Já
+  tenho um código", type email + code. The action tries `type: "email"` and
+  then `"invite"`, because a code from an invite may be checked as either
+  (the docs list both; we couldn't confirm which one the server uses).
+- **"Já tenho um código"** (a closed section) is always on `/entrar`, for
+  invites and for when iOS reloads the app while the person reads the email.
+  Enter in the code field always checks the code (it never sends a new one).
+- **Removed:** `/auth/callback` (the `?code=` and `?token_hash=` links), the
+  "link expirou" notice and `emailRedirectTo`. The Step 1.5.1 and 1.5.4
+  entries below about links are history.
+- **Dev and prod use the same two templates** (`supabase/templates/`), pasted
+  by hand in both dashboards, so dev also logs in by code. The dev-only
+  password form stays for test users.
+- **Not by phone (yet):** SMS needs a paid provider (Twilio, about US$ 0.06
+  per SMS to Brazil). Email only for now; noted in ROADMAP (Slice 5).
+
 ## 2026-10-17 — Claude Code may use `gh` only on this repo
 - **A PreToolUse hook** (`.claude/hooks/gh-guard.mjs`, registered in
   `.claude/settings.json`) reads every shell command before it runs and

@@ -87,8 +87,12 @@ named "Canto".
   full address (it happened on 2026-10-17).
 
 ### 5. Auth → Emails → Templates → Magic link
-- [x] Subject: `Seu link de acesso ao Canto`
+Since 2026-10-18 this email carries the **login code**, not a link. Paste it
+again in **both** projects (canto-prod and canto-dev) after a template change.
+- [x] Subject: `Seu código de acesso ao Canto`
 - [x] Body: paste all of `supabase/templates/magic-link.html`.
+- Leave "Email OTP Length" at **6** (Auth → Sign In / Providers → Email); the
+  code field accepts 6 to 10 digits.
 - [x] Leave the email OTP expiration at **3600** seconds (Auth → Sign In /
       Providers → Email). The email says "O link vale por 1 hora".
 
@@ -114,6 +118,8 @@ prod and reopen sign-ups. Templates are pasted by hand.
   `on delete cascade`).
 
 ### 8. Auth → Emails → Templates → Invite user
+The invite also carries a code (open the site → "Já tenho um código"). Paste
+it in both projects too.
 - [x] Subject: `Seu convite para o Canto`
 - [x] Body: paste all of `supabase/templates/invite.html`.
 - Don't invite anyone yet: the link goes to the site, which comes next.
@@ -163,10 +169,11 @@ prod and reopen sign-ups. Templates are pasted by hand.
   `supabase/prod/people.sql` and run it in the prod SQL editor (rows that
   exist are skipped), then **Invite user** if they have an email.
 - **Invites:** send one only when the person can open it soon (tell them by
-  WhatsApp first): the link expires. Expired → **Invite user** again (it works
-  until the invite is accepted). While an invite is not accepted, the magic
-  link on `/entrar` sends nothing (sign-ups are off). If Supabase answers
-  "already registered", they already accepted: they use the magic link.
+  WhatsApp first): the code expires. Expired → **Invite user** again (it works
+  until the invite is accepted). While an invite is not accepted, "Enviar
+  código" on `/entrar` sends nothing (sign-ups are off): they use the invite's
+  code under "Já tenho um código". If Supabase answers "already registered",
+  they already accepted: they ask for a code on `/entrar`.
 - **Never give a prod user a password.** The code hides the password form,
   but Supabase's API still accepts a password for any user who has one.
   Invited users have none.

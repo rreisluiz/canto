@@ -81,11 +81,11 @@ Migrations: `20261016180255_slice1_core.sql`, `20261016183206_require_linked_per
 | `/celebracoes/[id]` | One celebration, "‹ Voltar"; one not-found message for bad, hidden or non-worship ids |
 | `/calendario` | Upcoming events by day |
 | `/minhas-escalas` | My escalas; `?anteriores=1` for the last 3 months |
-| `/entrar`, `/auth/callback`, `/sem-acesso` | Login, magic-link exchange, login without a person |
+| `/entrar`, `/sem-acesso` | Login by email code (since 2026-10-18; `/auth/callback` removed), login without a person |
 | any other address | pt-BR "Página não encontrada" |
 
 Server Actions: `answerMyAssignments` (`src/lib/actions/assignments.ts`),
-`sendMagicLink` and `signInWithPassword` (`src/app/entrar/actions.ts`), `signOut`.
+`loginWithCode` and `signInWithPassword` (`src/app/entrar/actions.ts`), `signOut`.
 Data loaders (`src/lib/queries/`): `loadUpcomingEvents`, `loadCelebration`,
 `loadMySchedule`, `loadMyMinistries`.
 

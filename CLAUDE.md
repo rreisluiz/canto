@@ -387,7 +387,8 @@ Version notes (check the installed versions' docs before relying on memory):
   (`docs/PRODUCTION.md`). Never `--include-seed` or `config push` there.
 - **Login in development:** Supabase's built-in email only sends to the
   project's team members, about 2 emails per hour. So the login page offers
-  magic link **and**, only when `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`, email +
+  the **email code** (the only login in production: no links, see DECISIONS
+  2026-10-18) **and**, only when `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`, email +
   password for test users created in the Supabase dashboard (Auth → Users →
   Add user, "Auto confirm"). Never in a production build, whatever the flag
   says (`passwordLoginAllowed` also checks `NODE_ENV`). A database trigger links a new auth user to the
@@ -512,7 +513,7 @@ src/
   i18n/pt-BR.ts
 supabase/migrations/   # schema source of truth (+ seed.sql)
 supabase/prod/         # *.example.sql only; filled copies are git-ignored (real people)
-supabase/templates/    # prod auth emails (magic link, invite), pasted by hand in the dashboard
+supabase/templates/    # auth emails with the login/invite code, pasted by hand in the dashboards
 docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md  PRODUCTION.md
 design/tokens.css      # the token CSS to copy into src/app/globals.css
 scripts/make-icons.mjs # writes the app icons (public/icons/, src/app/apple-icon.png, favicon.ico)
