@@ -574,6 +574,7 @@ npx supabase db push --include-seed  # same + seed.sql (first time only; a chang
 npx supabase db query --linked -f supabase/seed.sql  # re-run a changed seed on dev (idempotent)
 npx supabase db push --db-url $env:PROD_DB_URL --dry-run  # production, at the end of the slice; the developer runs it (docs/deploy/)
 node scripts/make-icons.mjs  # regenerate the app icons (needs internet: downloads the Fraunces "C")
+node --env-file=.env.local scripts/check-rls.mts  # RLS check on dev, run after any policy change (RLS_TEST_* in .env.local)
 ```
 
 Dev helper: `?agora=10:05` on `/celebracoes` or `/celebracoes/[id]` overrides
@@ -593,6 +594,8 @@ own ministry or admin), person access state (sem acesso / convidado /
 ativo), announcement audience matching (who sees it, expiry),
 WhatsApp text builder. No component or E2E tests.
 `lint` + `typecheck` must always pass.
+One exception: `scripts/check-rls.mts` signs in as the dev test users and
+checks the policies (✓/✗). It runs by hand on dev, never in `npm test`.
 
 ## How to work in this repo (instructions for Claude)
 

@@ -2,6 +2,24 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — RLS is checked by a script, by hand, on dev
+- **What:** `scripts/check-rls.mts` (Step 2.2) signs in as the admin and
+  the dev test users (Beatriz, Victor, Juliana, Débora) and prints ✓/✗ for
+  about 20 statements: who can create and edit events, assign each
+  ministry, change songs, see a draft program, read unavailability notes,
+  and what anonymous visitors cannot read. Run it after any policy change:
+  `node --env-file=.env.local scripts/check-rls.mts`.
+- **Why:** Slice 2 adds the first writes by leaders, and RLS is the real
+  guard, so a policy mistake would let a leader edit another ministry. It
+  is an exception to "Vitest only for domain functions": it needs a real
+  database and real logins, so it is not part of `npm test`.
+- **How:** Node 22 runs TypeScript itself (no `tsx`, no new dependency).
+  Passwords come from `RLS_TEST_*` in `.env.local`, never committed. A
+  "cannot" line passes only on the RLS error (42501) or 0 rows, so a typo
+  shows ✗, not a false ✓. Everything it writes is marked `[check-rls]`,
+  dated 2099 and deleted at the end. Prod has no test users, so it stops at
+  sign-in there.
+
 ## 2026-10-18 — WhatsApp text: everyone serving is in the team
 "Equipe escalada" in the WhatsApp text lists **every** assignment not
 declined, item-linked ones too (Mensagem: Alexandre), like the team list in
