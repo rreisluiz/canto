@@ -107,6 +107,12 @@ export const t = {
     pendingAnswer: (name: string) => `${name} ainda não confirmou`,
     unpublished: "Programação ainda não publicada",
   },
+  whatsapp: {
+    confirmInApp: (url: string) => `Confirme no app: ${url}`,
+    assignmentMessage: (name: string, roles: string, event: string, date: string, url: string) =>
+      `Oi, ${name}! Você está escalado(a) em ${roles} na ${event} de ${date}. ` +
+      `Confirme no app: ${url}`,
+  },
   auth: {
     title: "Entrar",
     intro: "Use o email cadastrado na comunidade. Enviamos um código de acesso, sem senha.",

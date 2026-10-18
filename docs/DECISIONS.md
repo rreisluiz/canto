@@ -2,6 +2,14 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — WhatsApp text: everyone serving is in the team
+"Equipe escalada" in the WhatsApp text lists **every** assignment not
+declined, item-linked ones too (Mensagem: Alexandre), like the team list in
+the app. Otherwise a person on a team-only item (Alice, gates and sound
+check) would appear nowhere, since the Cronograma shows public items only.
+Phones for `wa.me`: digits only; DDD + number gets 55; a number with "+",
+or 55 + DDD + number, is kept; a number without DDD gets no link.
+
 ## 2026-10-18 — Overload: the same position on the same event is one job
 `checkOverload` never warns about another assignment in the **same
 position on the same event**: Victor as Teclado for the whole event and
