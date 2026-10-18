@@ -583,6 +583,62 @@ async function main() {
     await check("Nicolas, not a guest, still cannot read the meeting", async () =>
       noRows(await nicolas.client.from("events").select("id").eq("id", meetingId)),
     );
+
+    // Step 2.5: the program editor. The draft celebration is the admin's
+    // (its organizer); the Ensaio is Beatriz's.
+    console.log("\nProgram editor (Step 2.5)");
+    await check("Juliana cannot add an item to a celebration she does not organize", async () =>
+      refused(
+        await juliana.client.from("program_items").insert({
+          event_id: draft.eventId,
+          position: 3,
+          title: `${MARK} Item da Juliana`,
+          starts_at: "2099-01-03T14:00:00Z",
+        }),
+      ),
+    );
+    await check("Juliana cannot reorder it through set_program_order", async () =>
+      refused(
+        await juliana.client.rpc("set_program_order", {
+          e: draft.eventId,
+          ids: [draft.itemIds[1], draft.itemIds[0]],
+        }),
+      ),
+    );
+    await check("Beatriz adds an item to her own Ensaio", async () =>
+      allowed(
+        await beatriz.client.from("program_items").insert({
+          event_id: ensaioId,
+          position: 1,
+          title: `${MARK} Aquecimento`,
+          starts_at: "2099-01-05T22:00:00Z",
+        }),
+      ),
+    );
+    await check("set_program_order refuses an item of another event", async () =>
+      refused(
+        await admin.client.rpc("set_program_order", {
+          e: ensaioId,
+          ids: [draft.itemIds[0]],
+        }),
+      ),
+    );
+    await check("the admin reorders the celebration through set_program_order", async () => {
+      const problem = allowed(
+        await admin.client.rpc("set_program_order", {
+          e: draft.eventId,
+          ids: [draft.itemIds[1], draft.itemIds[0]],
+        }),
+      );
+      if (problem) return problem;
+      const { data } = await admin.client
+        .from("program_items")
+        .select("id")
+        .eq("event_id", draft.eventId)
+        .order("position");
+      const order = data?.map((row) => row.id).join();
+      return order === [draft.itemIds[1], draft.itemIds[0]].join() ? null : "order did not change";
+    });
   } finally {
     await cleanUp(admin.client);
   }

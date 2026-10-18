@@ -33,6 +33,7 @@ Apply them in this order. The table grows as steps add migrations.
 | `20261018174708_slice2_planning.sql` | Step 2.0 | Program templates + the "Sábado — Celebração" template (linked to Celebração); `events.organizer_id`, `created_by`, `program_published_at` (existing events stay published); `program_items.needed_position_id`, `needs_song`; `unavailability` + `unavailability_dates`; `unaccent` + `search_songs`; the new RLS helpers and policies |
 | `20261018214723_visibility_ministry.sql` | Step 2.4 | Adds the value `ministry` to `visibility_level` (alone: Postgres can't use a new enum value in the transaction that adds it) |
 | `20261018214727_private_events.sql` | Step 2.4 | `events.visibility_ministry_id` (+ CHECKs: `ministry` on events only); `event_guests` + RLS; helpers `belongs_to_ministry`, `is_guest_of`, `event_visible` (new `visibility_allows`, `can_view_event` and events read policy); view `event_slots` ("Reservado"); functions `create_events` and `update_events`. Changes no rows |
+| `20261018231100_program_order.sql` | Step 2.5 | Function `set_program_order` (the program editor's ↑ ↓ and "Adicionar item": an event's items renumbered in one statement, with the caller's rights). Changes no rows |
 
 In PowerShell, in the repo folder:
 ```powershell
@@ -65,6 +66,11 @@ Never `--include-seed` on prod (the seed has fake people).
       where proname in ('create_events', 'update_events', 'event_visible')) as functions,  -- 3
     (select count(*) from pg_views where viewname = 'event_slots')         as slots_view,   -- 1
     (select relrowsecurity from pg_class where relname = 'event_guests')   as guests_rls;   -- true
+  ```
+- **Check** (Step 2.5, same SQL editor):
+  ```sql
+  select count(*) as program_order  -- 1
+  from pg_proc where proname = 'set_program_order';
   ```
 
 ## 3. Code

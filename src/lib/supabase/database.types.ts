@@ -930,6 +930,10 @@ export type Database = {
           title: string
         }[]
       }
+      set_program_order: {
+        Args: { e: string; ids: string[] }
+        Returns: undefined
+      }
       update_events: {
         Args: {
           changes: Json
