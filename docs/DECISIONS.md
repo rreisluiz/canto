@@ -17,11 +17,16 @@ HTTPS (prod) or `localhost` (USB + `adb reverse`), see CLAUDE.md.
   organizer can make one private, and members outside it see only that the
   time and place are taken ("Reservado", no details).
 - **Levels:** "private to the leadership" turned out to be exactly today's
-  `team` (all leaders + admin + people assigned), so it stays one level,
-  shown as **"Equipe e liderança"**. One new level, **`ministry`**
-  (events only): that ministry's members and leaders + admin + people
-  assigned. Admin and the event's organizer always see it. "Invited" =
-  assigned: the app has no separate invitations.
+  `team` (all leaders + admin + people assigned), so it stays one code,
+  shown as **"Liderança"** on events and still "Equipe" on program items
+  (there the assigned team is what matters: gates, sound check). One new
+  level, **`ministry`** (events only): that ministry's members and
+  leaders + admin. Admin and the event's organizer always see it.
+- **Guests (developer):** at both private levels, besides the people
+  assigned (who have a job), the organizer can add **guests**
+  ("Convidados", table `event_guests`): someone called to one ministry or
+  leadership meeting as an exception. Kept small: guests only gain sight of
+  the event; no confirm/decline, no notification, not in Minhas escalas.
 - **Seeing is not managing:** being on the team or in the ministry only
   lets you see the event; management stays with leaders (create) and the
   organizer + admin (edit, cancel).

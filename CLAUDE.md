@@ -85,12 +85,16 @@ an event's organizer always sees it:
 | ---------- | ------------------- | ---------------------------------------------------------- | ------- |
 | `public`   | Público             | Everyone, no login                                         | events, items, attachments |
 | `members`  | Membros             | Any logged-in member                                       | events, items, attachments |
-| `team`     | Equipe e liderança (chip "Equipe") | Leaders of any ministry + admin + people assigned to that event | events, items, attachments |
-| `ministry` | Ministério (chip: the ministry's name) | That ministry's members and leaders + admin + people assigned (`events.visibility_ministry_id`) | **events only**, from Step 2.4 |
+| `team`     | **Liderança** on events, **Equipe** on items and attachments | Leaders of any ministry + admin + people assigned to that event + its guests | events, items, attachments |
+| `ministry` | Ministério (chip: the ministry's name) | That ministry's members and leaders + admin + people assigned + guests (`events.visibility_ministry_id`) | **events only**, from Step 2.4 |
 
 - Members normally see every event; the organizer makes one private when
   needed (developer, 2026-10-18). "Members of a ministry" = `ministry_members`
   or a position in it (`person_positions`).
+- **Assigned vs guests:** assigned people have a job on the event
+  (`assignments`); **guests** ("Convidados", `event_guests`, from Step 2.4)
+  are people called to one private event only, e.g. a leadership meeting:
+  no position, no job, no confirm/decline, just allowed to see it.
 - **Seeing is not managing:** being on the team or in the ministry only lets
   you see the event. Creating stays with leaders + admin; editing, moving
   and cancelling with the organizer + admin.
@@ -516,7 +520,8 @@ Version notes (check the installed versions' docs before relying on memory):
 | Cancelado                  | `status = cancelled`  |
 | Local                      | `location`            |
 | Agenda pública             | `/agenda`             |
-| Público / Membros / Equipe e liderança / Ministério | `public` / `members` / `team` / `ministry` |
+| Público / Membros / Liderança (events) or Equipe (items) / Ministério | `public` / `members` / `team` / `ministry` |
+| Convidado(a)               | `event_guests` (sees one private event, no job) |
 | Reservado                  | non-public event on the public agenda |
 | Minhas escalas             | `/minhas-escalas`     |
 | Ministério / Função        | `ministry` / `position` |
