@@ -1,0 +1,184 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CircleCheck, FilePen, Lock, MapPin } from "lucide-react";
+import { z } from "zod";
+import { BackLink } from "@/components/BackLink";
+import { ProgramEditor } from "@/components/ProgramEditor";
+import { PublishProgramButton } from "@/components/PublishProgramButton";
+import { ReadinessPanel } from "@/components/ReadinessPanel";
+import { RestrictedNotice } from "@/components/RestrictedNotice";
+import { StatusBadge } from "@/components/StatusBadge";
+import { TeamList } from "@/components/TeamList";
+import { VisibilityTag } from "@/components/VisibilityTag";
+import { buttonVariants } from "@/components/ui/button";
+import { getAccess, requirePerson } from "@/lib/auth";
+import { canEditEvent } from "@/lib/domain/access";
+import {
+  formatDateLong,
+  formatTime,
+  formatTimeRange,
+  localDayKey,
+  weekdayName,
+} from "@/lib/domain/time";
+import { loadProgramEditor } from "@/lib/queries/programacao";
+import { cn } from "@/lib/utils";
+import { t } from "@/i18n/pt-BR";
+
+export const metadata: Metadata = { title: `${t.nav.program} · ${t.app.name}` };
+
+const secondaryLink = cn(
+  buttonVariants({ variant: "outline" }),
+  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk",
+);
+const sectionTitle = "font-display text-lg leading-6 font-medium";
+
+// One event's program in detail (mockup "Gestão · Programação do evento").
+// The back link shows at once; the session, the URL and the queries stream
+// in behind this page's own Suspense. Leaders and admin see it; only the
+// organizer and admin change it, the others read it.
+export default function ProgramEditorPage({ params }: PageProps<"/gestao/programacao/[eventId]">) {
+  return (
+    <>
+      <BackLink fallbackHref="/gestao/programacao" />
+      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+        <Editor params={params} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]">, "params">) {
+  const [person, access, { eventId }] = await Promise.all([requirePerson(), getAccess(), params]);
+  if (!access.canManage) return <RestrictedNotice title={t.gestao.restrictedLeaders} />;
+  if (!z.uuid().safeParse(eventId).success) notFound();
+  const data = await loadProgramEditor(eventId);
+  if (!data) notFound();
+
+  const { event, items, team, issues, types, positions } = data;
+  const cancelled = event.status === "cancelled";
+  const canEdit = canEditEvent(access, event.organizerId);
+  const editable = canEdit && !cancelled;
+
+  return (
+    <>
+      <header className="flex flex-col gap-1.5">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {event.isWorship && <StatusBadge variant="sabado">{t.event.saturday}</StatusBadge>}
+          <span className="text-[13px] leading-[18px] text-stone first-letter:uppercase">
+            {formatDateLong(event.startsAt)} ·{" "}
+            <span className="tabular">{formatTimeRange(event.startsAt, event.endsAt)}</span>
+            {event.seriesId && ` · ${t.programEditor.series}`}
+          </span>
+        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1
+            className={cn(
+              "font-display text-[32px] leading-[38px] font-medium",
+              cancelled && "text-stone line-through",
+            )}
+          >
+            {event.title}
+          </h1>
+          <VisibilityTag level={event.visibility} on="event" ministryName={event.ministryName} />
+        </div>
+        {event.locationName && (
+          <p className="flex items-center gap-1 text-sm text-stone">
+            <MapPin aria-hidden className="size-4 shrink-0" />
+            {event.locationName}
+          </p>
+        )}
+        {cancelled && (
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone">
+            <StatusBadge variant="no">{t.event.cancelled}</StatusBadge>
+            {event.cancelReason}
+          </p>
+        )}
+        <div className="mt-2 flex flex-wrap gap-2">
+          {event.isWorship && (
+            <Link href={`/celebracoes/${event.id}`} className={secondaryLink}>
+              {t.programEditor.seeCelebration}
+            </Link>
+          )}
+          {canEdit && (
+            <Link href={`/calendario/${event.id}/editar`} className={secondaryLink}>
+              {t.programEditor.editEvent}
+            </Link>
+          )}
+          {canEdit && !cancelled && (
+            <Link href={`/calendario/${event.id}/cancelar`} className={secondaryLink}>
+              {t.programEditor.cancelEvent}
+            </Link>
+          )}
+        </div>
+      </header>
+
+      {!canEdit && (
+        <p className="flex items-center gap-2 text-sm leading-5 text-stone">
+          <Lock aria-hidden className="size-4 shrink-0" />
+          {t.programEditor.readOnly} ·{" "}
+          {event.organizerName
+            ? t.programEditor.readOnlyBy(event.organizerName)
+            : t.programEditor.readOnlyAdmin}
+        </p>
+      )}
+      {canEdit && cancelled && (
+        <p className="text-sm leading-5 text-stone">{t.programEditor.cancelled}</p>
+      )}
+
+      {event.publishedAt === null ? (
+        <section className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4 sm:flex-row sm:items-center">
+          <div className="flex grow flex-col gap-0.5">
+            <p className="flex items-center gap-2 text-[15px] leading-[22px] font-semibold">
+              <FilePen aria-hidden className="size-4 shrink-0" />
+              {t.programEditor.draft}
+            </p>
+            <p className="text-sm leading-5 text-stone">{t.programEditor.draftHint}</p>
+          </div>
+          {editable && <PublishProgramButton eventId={event.id} />}
+        </section>
+      ) : (
+        <p className="flex items-center gap-2 text-sm leading-5 text-olive">
+          <CircleCheck aria-hidden className="size-4 shrink-0" />
+          {t.programEditor.publishedAt(formatDateLong(event.publishedAt), formatTime(event.publishedAt))}
+        </p>
+      )}
+
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+        <section aria-labelledby="cronograma" className="flex min-w-0 grow flex-col gap-3">
+          <h2 id="cronograma" className={sectionTitle}>
+            {t.program.title}
+          </h2>
+          <ProgramEditor
+            eventId={event.id}
+            eventStartsAt={event.startsAt}
+            items={items}
+            editable={editable}
+            types={types}
+            positions={positions}
+            meId={person.id}
+          />
+        </section>
+
+        <aside className="flex w-full shrink-0 flex-col gap-5 lg:w-[300px]">
+          {!cancelled && (
+            <ReadinessPanel issues={issues} weekday={weekdayName(localDayKey(event.startsAt))} />
+          )}
+          <section aria-labelledby="equipe" className="flex flex-col gap-3">
+            <h2 id="equipe" className={sectionTitle}>
+              {t.programEditor.teamTitle}
+            </h2>
+            {team.length > 0 ? (
+              <TeamList groups={team} meId={person.id} />
+            ) : (
+              <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+                {t.programEditor.teamEmpty}
+              </p>
+            )}
+          </section>
+        </aside>
+      </div>
+    </>
+  );
+}

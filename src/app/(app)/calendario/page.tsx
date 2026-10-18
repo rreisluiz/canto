@@ -59,13 +59,20 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
     week ? weekRange(sunday) : calendarWindow(now),
   );
 
+  // Leaders and admin open any event's Programação; its organizer and admin
+  // also edit and cancel it.
   const canEdit = (event: CalendarEvent) => canEditEvent(access, event.organizerId);
+  const programHref = (event: CalendarEvent) => `/gestao/programacao/${event.id}`;
   const editHref = (event: CalendarEvent) => `/calendario/${event.id}/editar`;
   const actionsFor = (event: CalendarEvent): EventCardActions | undefined =>
-    canEdit(event)
+    access.canManage || canEdit(event)
       ? {
-          editHref: editHref(event),
-          cancelHref: event.status === "scheduled" ? `/calendario/${event.id}/cancelar` : null,
+          programHref: access.canManage ? programHref(event) : null,
+          editHref: canEdit(event) ? editHref(event) : null,
+          cancelHref:
+            canEdit(event) && event.status === "scheduled"
+              ? `/calendario/${event.id}/cancelar`
+              : null,
         }
       : undefined;
 
@@ -131,7 +138,10 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
             days={days}
             lines={lines}
             today={today}
-            hrefFor={(event) => eventHref(event) ?? (canEdit(event) ? editHref(event) : undefined)}
+            hrefFor={(event) =>
+              eventHref(event) ??
+              (access.canManage ? programHref(event) : canEdit(event) ? editHref(event) : undefined)
+            }
           />
         </section>
       ) : lines.length === 0 ? (

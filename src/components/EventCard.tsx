@@ -23,8 +23,15 @@ export type EventCardData = {
   ministryName?: string | null;
 };
 
-/** Editar · Cancelar on the card, for the event's organizer and admin. */
-export type EventCardActions = { editHref: string; cancelHref: string | null };
+/**
+ * Links on the card: Programação (leaders and admin), Editar · Cancelar (the
+ * event's organizer and admin).
+ */
+export type EventCardActions = {
+  programHref: string | null;
+  editHref: string | null;
+  cancelHref: string | null;
+};
 
 /** Where an event's card links: a celebration opens its page; other events have none yet. */
 export function eventHref(event: Pick<EventCardData, "id" | "isWorship">): string | undefined {
@@ -39,8 +46,9 @@ const positionNames = (assignments: readonly TeamAssignment[]) =>
  * One event in a list: Sábado badge + time, a lock chip when it is private,
  * title, location, "Cancelado" with its reason, and my part in it (`mine`: my
  * own assignments grouped by ministry; `guest`: "Você: Convidado(a)"). With
- * `href`, the whole card is a link. `actions` (Editar · Cancelar) sit above
- * that link. `children` go at the bottom; only without `href`, since the link
+ * `href`, the whole card is a link. `actions` (Programação, Editar ·
+ * Cancelar) sit above that link. `badges` (e.g. "Rascunho") go under the
+ * location. `children` go at the bottom; only without `href`, since the link
  * covers the card and its buttons.
  */
 export function EventCard({
@@ -49,6 +57,7 @@ export function EventCard({
   mine = [],
   guest = false,
   actions,
+  badges,
   children,
 }: {
   event: EventCardData;
@@ -56,6 +65,7 @@ export function EventCard({
   mine?: TeamGroup<TeamAssignment>[];
   guest?: boolean;
   actions?: EventCardActions;
+  badges?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   const cancelled = event.status === "cancelled";
@@ -109,6 +119,8 @@ export function EventCard({
         </p>
       )}
 
+      {badges && <p className="mt-1 flex flex-wrap gap-1.5">{badges}</p>}
+
       {(mine.length > 0 || guest) && (
         <ul className="mt-2 flex flex-col gap-2 border-t border-hairline pt-3">
           {mine.map(({ ministry, people: [me] }) => (
@@ -131,9 +143,16 @@ export function EventCard({
       {actions && (
         // relative z-10: above the card's link, so each action keeps its own target.
         <p className="relative z-10 mt-1 flex gap-1 self-start">
-          <ActionLink href={actions.editHref} label={t.calendar.editEvent(event.title)}>
-            {t.calendar.edit}
-          </ActionLink>
+          {actions.programHref && (
+            <ActionLink href={actions.programHref} label={t.calendar.programOf(event.title)}>
+              {t.calendar.program}
+            </ActionLink>
+          )}
+          {actions.editHref && (
+            <ActionLink href={actions.editHref} label={t.calendar.editEvent(event.title)}>
+              {t.calendar.edit}
+            </ActionLink>
+          )}
           {actions.cancelHref && (
             <ActionLink href={actions.cancelHref} label={t.calendar.cancelEvent(event.title)}>
               {t.calendar.cancel}

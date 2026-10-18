@@ -1,0 +1,264 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { ArrowDown, ArrowUp, CircleAlert, Music, Pencil, Plus, TriangleAlert, UserRoundX } from "lucide-react";
+import { PeopleNames } from "@/components/PersonName";
+import { ProgramItemForm, type ProgramItemValues } from "@/components/ProgramItemForm";
+import { VisibilityTag } from "@/components/VisibilityTag";
+import { Button } from "@/components/ui/button";
+import { moveProgramItem, type ProgramActionResult } from "@/lib/actions/program";
+import { timesOutOfOrder } from "@/lib/domain/program";
+import { formatTime } from "@/lib/domain/time";
+import type { EditorItem, PositionGroup } from "@/lib/queries/programacao";
+import { cn } from "@/lib/utils";
+import { t } from "@/i18n/pt-BR";
+
+// Desktop columns: Início, Item e músicas, Tipo, Visível, Responsável, actions.
+const columns = "md:grid-cols-[56px_minmax(0,1fr)_120px_96px_160px_148px]";
+const iconButton =
+  "size-11 text-ink hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
+const amberChip =
+  "inline-flex shrink-0 items-center gap-1 rounded-[6px] bg-amber-tint px-2 py-0.5 text-xs leading-4 font-medium text-amber";
+
+const valuesOf = (item: EditorItem): ProgramItemValues => ({
+  start: formatTime(item.startsAt),
+  end: item.endsAt ? formatTime(item.endsAt) : "",
+  title: item.title,
+  description: item.description ?? "",
+  typeId: item.typeId,
+  visibility: item.visibility === "ministry" ? "team" : item.visibility,
+  neededPositionId: item.neededPositionId,
+  needsSong: item.needsSong,
+});
+
+/**
+ * The program as a table: time, title + description + songs, type,
+ * visibility, who does it (or "Vaga aberta"). With `editable` (organizer and
+ * admin), ↑ ↓ change the order (not the times; an item now earlier than the
+ * one above says so), Editar opens the item's form in its row, and "Adicionar
+ * item" adds one at its time. One form open at a time.
+ */
+export function ProgramEditor({
+  eventId,
+  eventStartsAt,
+  items,
+  editable,
+  types,
+  positions,
+  meId,
+}: {
+  eventId: string;
+  eventStartsAt: Date;
+  items: EditorItem[];
+  editable: boolean;
+  types: { id: string; name: string }[];
+  positions: PositionGroup[];
+  meId: string;
+}) {
+  // An item's id, "new" for "Adicionar item", or null: no form open.
+  const [open, setOpen] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const outOfOrder = timesOutOfOrder(items);
+
+  const move = (item: EditorItem, direction: "up" | "down") =>
+    startTransition(async () => {
+      setError(null);
+      const answer: ProgramActionResult = await moveProgramItem({
+        eventId,
+        itemId: item.id,
+        direction,
+      });
+      if (answer.status === "error") setError(answer.message);
+    });
+
+  const last = items.at(-1);
+  const newItem: ProgramItemValues = {
+    start: formatTime(last?.startsAt ?? eventStartsAt),
+    end: "",
+    title: "",
+    description: "",
+    typeId: null,
+    visibility: "public",
+    neededPositionId: null,
+    needsSong: false,
+  };
+
+  return (
+    <section className="rounded-[12px] border border-hairline bg-paper">
+      {error && (
+        <p role="alert" className="flex items-start gap-1.5 px-4 pt-3 text-sm text-wine">
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {error}
+        </p>
+      )}
+
+      <div
+        aria-hidden
+        className={cn(
+          "hidden gap-3 border-b border-hairline px-4 py-2.5 text-xs leading-4 font-semibold text-stone md:grid",
+          columns,
+        )}
+      >
+        <span>{t.programEditor.columns.start}</span>
+        <span>{t.programEditor.columns.item}</span>
+        <span>{t.programEditor.columns.type}</span>
+        <span>{t.programEditor.columns.visibility}</span>
+        <span>{t.programEditor.columns.people}</span>
+      </div>
+
+      {items.length === 0 && (
+        <p className="px-4 py-3 text-[15px] leading-[22px] text-stone">{t.programEditor.empty}</p>
+      )}
+
+      <ol>
+        {items.map((item, i) => (
+          <li key={item.id} className="border-t border-hairline first:border-t-0">
+            {open === item.id ? (
+              <ProgramItemForm
+                eventId={eventId}
+                itemId={item.id}
+                itemTitle={item.title}
+                initial={valuesOf(item)}
+                types={types}
+                positions={positions}
+                onDone={() => setOpen(null)}
+              />
+            ) : (
+              <div
+                className={cn(
+                  "grid grid-cols-[52px_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-4 py-3 md:items-center",
+                  columns,
+                )}
+              >
+                <span className="tabular text-[15px] leading-5 font-medium">
+                  {formatTime(item.startsAt)}
+                </span>
+
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="text-sm leading-5 font-medium">{item.title}</span>
+                  {(item.description || item.endsAt) && (
+                    <span className="text-[13px] leading-[18px] text-stone">
+                      {[item.description, item.endsAt && t.program.until(formatTime(item.endsAt))]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  )}
+                  {(item.songs.length > 0 || item.missingSong) && (
+                    <span className="flex flex-wrap gap-1.5">
+                      {item.songs.map((song, n) => (
+                        <span
+                          key={n}
+                          className="rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium text-ink"
+                        >
+                          {song.key ? `${song.title} · ${song.key}` : song.title}
+                        </span>
+                      ))}
+                      {item.missingSong && (
+                        <span className={amberChip}>
+                          <Music aria-hidden className="size-3.5" />
+                          {t.programEditor.noSong}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                  {outOfOrder.has(item.id) && (
+                    <span className="flex items-center gap-1 text-[13px] leading-[18px] text-amber">
+                      <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
+                      {t.programEditor.outOfOrder}
+                    </span>
+                  )}
+                </div>
+
+                <span className="col-start-2 text-sm leading-5 text-stone md:col-start-auto">
+                  {item.typeName}
+                </span>
+
+                <span className="col-start-2 md:col-start-auto">
+                  <VisibilityTag level={item.visibility} />
+                </span>
+
+                <div className="col-start-2 flex flex-col items-start gap-1 text-sm leading-5 md:col-start-auto">
+                  {item.people.length > 0 && <PeopleNames people={item.people} meId={meId} />}
+                  {item.openPosition !== null && (
+                    <>
+                      <span className={amberChip}>
+                        <UserRoundX aria-hidden className="size-3.5" />
+                        {t.programEditor.openPosition}
+                      </span>
+                      <span className="text-xs leading-4 text-stone">{item.openPosition}</span>
+                    </>
+                  )}
+                </div>
+
+                {editable && (
+                  <div className="col-span-2 -mb-1.5 flex items-center justify-end gap-1 md:col-span-1 md:-my-1.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={pending}
+                      onClick={() => move(item, "up")}
+                      aria-label={t.programEditor.moveUp(item.title)}
+                      className={cn(iconButton, i === 0 && "invisible")}
+                    >
+                      <ArrowUp aria-hidden />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={pending}
+                      onClick={() => move(item, "down")}
+                      aria-label={t.programEditor.moveDown(item.title)}
+                      className={cn(iconButton, i === items.length - 1 && "invisible")}
+                    >
+                      <ArrowDown aria-hidden />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setOpen(item.id)}
+                      aria-label={t.programEditor.editItem(item.title)}
+                      className="h-11 px-2 text-sm font-medium text-ink underline underline-offset-4 hover:bg-paper-sunk"
+                    >
+                      <Pencil aria-hidden />
+                      {t.programEditor.edit}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      {editable && (
+        <div className="border-t border-hairline">
+          {open === "new" ? (
+            <ProgramItemForm
+              eventId={eventId}
+              itemId={null}
+              initial={newItem}
+              types={types}
+              positions={positions}
+              onDone={() => setOpen(null)}
+            />
+          ) : (
+            <div className="px-2 py-1.5">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setOpen("new")}
+                className="h-11 text-[15px] font-medium text-ink hover:bg-paper-sunk"
+              >
+                <Plus aria-hidden />
+                {t.programEditor.addItem}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

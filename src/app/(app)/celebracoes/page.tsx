@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditProgram } from "@/lib/domain/access";
+import { canViewProgram } from "@/lib/domain/visibility";
 import { currentOrNextCelebration } from "@/lib/domain/calendar";
 import { loadCelebration } from "@/lib/queries/celebration";
 import { loadUpcomingEvents } from "@/lib/queries/events";
@@ -57,6 +58,12 @@ async function CurrentCelebration({ searchParams }: Pick<PageProps<"/celebracoes
       person={person}
       agora={(await searchParams).agora}
       canEdit={canEditProgram(access, celebration.organizerId)}
+      programVisible={canViewProgram({
+        published: celebration.programPublishedAt !== null,
+        isAdmin: access.isAdmin,
+        isLeader: access.leads.length > 0,
+        isAssigned: celebration.mine.length > 0,
+      })}
     />
   );
 }

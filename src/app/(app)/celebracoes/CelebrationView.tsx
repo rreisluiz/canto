@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Pencil } from "lucide-react";
+import { FilePen, MapPin, Pencil } from "lucide-react";
 import { AnswerButtons } from "@/components/AnswerButtons";
 import { MyAssignmentCard } from "@/components/MyAssignmentCard";
 import { PrintButton } from "@/components/PrintButton";
@@ -23,21 +23,27 @@ const sectionTitle = "font-display text-lg leading-6 font-medium break-after-avo
  * One celebration: header, "Você está escalado", Cronograma with Agora / A
  * seguir, Equipe escalada and Músicas do dia. Shared by the "Celebração" tab
  * (/celebracoes) and /celebracoes/[id]. `agora` is the dev-only `?agora=HH:MM`;
- * `canEdit` shows "Editar programação" (`canEditProgram`).
+ * `canEdit` shows "Editar programação" (`canEditProgram`). While the program
+ * is a rascunho, people who may see it (`canViewProgram`, `programVisible`)
+ * get a "Rascunho" banner; the others see "Programação em preparação"
+ * instead of Cronograma, Equipe and Músicas.
  */
 export function CelebrationView({
   celebration,
   person,
   agora,
   canEdit,
+  programVisible,
 }: {
   celebration: Celebration;
   person: Person;
   agora: string | string[] | undefined;
   canEdit: boolean;
+  programVisible: boolean;
 }) {
-  const { event, items, team, setlist, mine } = celebration;
+  const { event, mine } = celebration;
   const cancelled = event.status === "cancelled";
+  const draft = celebration.programPublishedAt === null;
 
   // Dev only: ?agora=10:05 pretends it is 10:05 on the celebration's day.
   const pretendNow =
@@ -77,7 +83,7 @@ export function CelebrationView({
           </p>
         )}
         <div className="mt-2 flex flex-wrap gap-2">
-          <PrintButton />
+          {programVisible && <PrintButton />}
           {canEdit && (
             <Link
               href={`/gestao/programacao/${event.id}`}
@@ -102,6 +108,46 @@ export function CelebrationView({
         </MyAssignmentCard>
       )}
 
+      {draft && !programVisible && (
+        <section className="flex flex-col gap-1 rounded-[12px] border border-hairline bg-paper p-4">
+          <h2 className="font-display text-lg leading-6 font-medium">
+            {t.celebrations.inPreparation}
+          </h2>
+          <p className="text-[15px] leading-[22px] text-stone">{t.celebrations.inPreparationHint}</p>
+        </section>
+      )}
+      {draft && programVisible && (
+        <p className="no-print flex items-start gap-2 rounded-[12px] border border-hairline bg-paper-sunk p-4 text-sm leading-5">
+          <FilePen aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <strong className="font-semibold">{t.celebrations.draft}</strong> ·{" "}
+            {t.celebrations.draftHint}
+          </span>
+        </p>
+      )}
+
+      {programVisible && (
+        <ProgramSections celebration={celebration} person={person} pretendNow={pretendNow} now={now} />
+      )}
+    </>
+  );
+}
+
+/** Cronograma, Equipe escalada and Músicas do dia. */
+function ProgramSections({
+  celebration: { event, items, team, setlist },
+  person,
+  pretendNow,
+  now,
+}: {
+  celebration: Celebration;
+  person: Person;
+  pretendNow: Date | null;
+  now: Date;
+}) {
+  const cancelled = event.status === "cancelled";
+  return (
+    <>
       <section aria-labelledby="cronograma" className="flex flex-col gap-3">
         <h2 id="cronograma" className={sectionTitle}>
           {t.program.title}

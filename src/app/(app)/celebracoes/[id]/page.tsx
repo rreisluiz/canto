@@ -5,6 +5,7 @@ import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditProgram } from "@/lib/domain/access";
+import { canViewProgram } from "@/lib/domain/visibility";
 import { loadCelebration } from "@/lib/queries/celebration";
 import { t } from "@/i18n/pt-BR";
 import { CelebrationView } from "../CelebrationView";
@@ -38,6 +39,12 @@ async function Celebration({ params, searchParams }: PageProps<"/celebracoes/[id
       person={person}
       agora={(await searchParams).agora}
       canEdit={canEditProgram(access, celebration.organizerId)}
+      programVisible={canViewProgram({
+        published: celebration.programPublishedAt !== null,
+        isAdmin: access.isAdmin,
+        isLeader: access.leads.length > 0,
+        isAssigned: celebration.mine.length > 0,
+      })}
     />
   );
 }
