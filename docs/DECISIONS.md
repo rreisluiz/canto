@@ -2,6 +2,48 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Events on `/calendario` (Step 2.4)
+Approved with the Step 2.4 plan.
+- **Forms are pages:** `/calendario/novo`, `/calendario/[id]/editar`,
+  `/calendario/[id]/cancelar`. They work well on phones, the back button
+  works, and there is room for the scope choice. The organizer and admin
+  get **Editar · Cancelar** on the calendar card; a celebration card still
+  opens `/celebracoes/[id]` for everyone (members are most users).
+- **Location conflicts are checked on save:** the form shows the amber list
+  ("… · Reservado (15:00–17:00)") and "Salvar mesmo assim"; any change hides
+  it again. The check uses exactly what will be saved, a series may cover 12
+  months, and it costs one server call, not one per key press.
+- **"Este e os seguintes" changes only the fields you changed**
+  (`applyEventEdit`), so a date moved by hand or another place on one date
+  stays. A new time goes onto each event's own day; the date changes only
+  with "Só este evento". An event ends on the day it starts.
+- **All or nothing:** `create_events` and `update_events` (SQL, caller's
+  rights, so RLS decides) write a whole series in one transaction;
+  `update_events` also moves each event's program items by the same amount
+  and fails if RLS blocks even one row. Cancel uses it too.
+- **`event_visible(level, ministry, organizer, event)`** holds the whole
+  visibility rule and reads the row's own columns, so the events policy
+  works inside `INSERT … RETURNING`; `visibility_allows` and
+  `can_view_event` call it.
+- **`event_slots` only for events with a location:** "Reservado" means a
+  place is taken; an event without a place reserves nothing.
+- **People search in the browser:** the picker loads the active people once
+  (tens of rows) and filters with `matchesSearch` (accents and case
+  ignored), instead of a Postgres search per key press. It uses shadcn
+  **Command** (`cmdk`, new dependency, named in the stack): keyboard and
+  screen-reader support, reused by the song picker (Step 2.6). It notes
+  "já vê o evento" (`canSeeEvent`) without hiding anyone.
+- **Week view:** Sunday to Saturday, the page widens (`data-wide`) and the
+  grid scrolls inside its own box on phones. Overlapping events sit side by
+  side (`layoutDay`).
+- **Test people corrected:** the SPEC had Victor as "not in Louvor" and
+  Débora as a plain member; in the seed Victor is in Louvor and Débora leads
+  Mídia. Nicolas (no ministry) and Juliana (a leader of another ministry)
+  check "Reservado" instead.
+- **Not built (later, if asked):** month view, location and category
+  filters, conflict borders in the week grid, "Reativar" a cancelled event,
+  an Observações field.
+
 ## 2026-10-18 — "Mensagem com …" and "Louvor com …" on the event card
 - **What (developer):** cards and the celebration header show who brings
   the sermon and its theme, "Mensagem com Alexandre — {tema}", and who leads

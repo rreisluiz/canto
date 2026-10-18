@@ -88,8 +88,13 @@ git branch -d slice-2   # the merge commit keeps the slice's history
 Log in with the email code as yourself (admin).
 - [ ] Início opens and shows "Administrador".
 - [ ] `/celebracoes` and `/calendario` open (empty states are fine).
-- Later steps add their checks here (e.g. `/gestao`, creating and deleting a
-  test event).
+- [ ] `/calendario` → **+ Novo evento**: create "Teste" (Reunião, a place,
+      tomorrow, Liderança). The week view opens on its week and shows it;
+      in **Lista** its card has the lock chip "Liderança". Then delete it
+      in the SQL editor (no
+      delete button by design; cascade removes its guests):
+      `delete from public.events where title = 'Teste';` → `DELETE 1`.
+- Later steps add their checks here (e.g. `/gestao`).
 
 ## 6. After the deploy
 - [ ] Tell Claude Code it is done, so `docs/STATUS.md` records the date and

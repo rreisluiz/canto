@@ -198,10 +198,12 @@ Migrations (`migration` skill):
    - `create_events` SQL function (security invoker, so RLS still applies):
      events + copied template items + guests in **one transaction**, so a
      series never ends up half created.
-   - Extend `scripts/check-rls.mts`: Victor (not in Louvor) can't read a
-     Louvor-only event but reads its slot; a Louvor member reads it; the
-     admin reads it; a slot has no title; Victor, added as a guest to a
-     Liderança meeting, reads it, and can't add guests himself.
+   - Extend `scripts/check-rls.mts`: Nicolas (in no ministry) and Juliana
+     (a leader of another ministry) can't read a Louvor-only event but read
+     its slot; Victor (a Louvor member) reads it; the admin reads it; a slot
+     has no title; Victor, added as a guest to a Liderança meeting, reads
+     it, and can't add guests himself. (Corrected during the step: the
+     seed has Victor in Louvor.)
 
 Domain (`domain-test` skill):
 - `canSeeEvent(viewer, event)`: the table above, as a pure function the UI
@@ -240,12 +242,13 @@ Domain (`domain-test` skill):
 **Done when:** you create a weekly Celebração from Sat 31 Oct until mid
 December; 7 events appear, each with 16 items; cancelling 7 Nov "Este e os
 seguintes" asks a reason and strikes them through on `/calendario`.
-Beatriz creates an Ensaio private to Louvor: a Louvor member sees its
-title, Victor sees "Reservado" with its time and place, the admin sees it,
-and an event in the same place and time warns about the conflict. A
-Liderança meeting with Victor as a guest: Victor sees it ("Você:
-Convidado(a)"), Débora (a member, not a guest) sees "Reservado".
-`check-rls.mts` all ✓.
+Beatriz creates an Ensaio private to Louvor: Victor (a Louvor member) sees
+its title, Nicolas sees "Reservado" with its time and place, the admin
+sees it, and an event in the same place and time warns about the conflict.
+A Liderança meeting with Victor as a guest: Victor sees it ("Você:
+Convidado(a)"), Nicolas (a member, not a guest) sees "Reservado". (People
+corrected during the step: in the seed Victor is in Louvor and Débora is a
+leader.) `check-rls.mts` all ✓.
 
 ## Step 2.5 — `/gestao/programacao` and the program editor
 Mockup "Gestão · Programação do evento".

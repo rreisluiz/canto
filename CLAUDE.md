@@ -287,8 +287,11 @@ an event's organizer always sees it:
 
 ### Search
 
-Song and member pickers search **accent-insensitively** ("acao" finds "Ação")
-using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
+Song and member pickers search **accent-insensitively** ("acao" finds "Ação").
+Songs: Postgres `unaccent` + `ILIKE` (`search_songs`), also by hymnal number
+and tags. People: the list is small (tens), so the picker loads it once and
+filters in the browser (`matchesSearch` in `src/lib/domain/people.ts`).
+Pickers use shadcn **Command** (`cmdk`), filtering off, so our search decides.
 
 ## Pages
 
@@ -308,10 +311,16 @@ Avisos tab is hidden until Slice 4.
   ministries and positions (+ Líder), escalas waiting for my answer, the next
   event (any category), then the latest Avisos (an empty state until Slice 4).
 - `/calendario` — **one calendar for everyone** (developer, 2026-10-18):
-  month + week/day lists; filters: location, category. Leaders and admin
-  also create, edit, move and cancel events here (Step 2.4); there is no
-  `/gestao/calendario`. No "só os meus" filter: my own assignments live in
-  `/minhas-escalas`; calendar cards show my part ("Você: Louvor · Vocal")
+  **Lista** (next 8 weeks) | **Semana** (`?vista=semana&semana=…`, Sunday to
+  Saturday, wide); month view and filters (location, category) later.
+  Events I can't see show as **"Reservado"** (time + place). Leaders and
+  admin also create events here (**+ Novo evento** → `/calendario/novo`);
+  the organizer and admin get **Editar · Cancelar** on the card
+  (`/calendario/[id]/editar`, `/calendario/[id]/cancelar`; "Só este
+  evento" / "Este e os seguintes"). There is no `/gestao/calendario`. No
+  "só os meus" filter: my own assignments live in `/minhas-escalas`;
+  calendar cards show my part ("Você: Louvor · Vocal", "Você:
+  Convidado(a)")
 - `/avisos` — announcements I can see; targeted ones marked **"Para você"**
   and listed first; pinned on top; expired hidden. Latest ones also on Início.
 - `/celebracoes` — the **Celebração** tab: today's celebration (all day,
@@ -653,8 +662,10 @@ installing on prod, or connect the phone by USB and run
 ## Testing (minimal)
 
 Vitest **only** for pure functions in `src/lib/domain/`: series generation
-(weekly / biweekly / monthly nth weekday), "this and following" selection,
-location overlap (ignoring cancelled), unavailability check, overload check
+(weekly / biweekly / monthly nth weekday), "this and following" selection
+and edits (only the changed fields), location overlap (ignoring cancelled;
+"Reservado" slots too), calendar entries and the week grid layout,
+unavailability check, overload check
 (same day vs overlapping times, across ministries, ignoring declined and
 cancelled), visibility rules,
 template → program copy, item end time (next item's start), current/next item,
