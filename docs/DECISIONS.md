@@ -2,6 +2,14 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — One git branch per slice, merged when the slice is complete
+Each slice is built on `slice-N`, created from `main` when the slice starts.
+Its deploy guide merges it into `main` (`git merge --no-ff`, one merge commit
+per slice) after the prod migrations, then pushes. So `main` always equals
+what runs in prod, and a half-built slice can never be deployed by accident.
+Developer's rule. Slice 2's first three commits were moved from local `main`
+to `slice-2` the same day (nothing had been pushed).
+
 ## 2026-10-18 — Dev for testing; prod deployed once per slice, real data after the roadmap
 - **What:** all testing happens in dev. Prod is deployed only at the **end of
   each slice**, by the developer, following `docs/deploy/SPEC-N-DEPLOY.md`

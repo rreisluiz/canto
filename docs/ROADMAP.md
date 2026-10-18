@@ -18,13 +18,13 @@ detail: real use changes the plan.
 ## Between slices (the routine)
 
 1. **Finish:** all "Done when" checks pass on dev; `lint`, `typecheck`,
-   `test`, `build` green; committed (locally: nothing is pushed during a
-   slice).
+   `test`, `build` green; everything committed on the slice's branch
+   `slice-N` (nothing is pushed during a slice).
 2. **Status:** in Claude Code: *"Write docs/STATUS.md: what was built, what
    differs from the SPEC, current tables and routes, open problems."*
 3. **Deploy:** run `docs/deploy/SPEC-N-DEPLOY.md` (migrations on prod, then
-   `git push`, then the smoke test). Prod stays empty of real data until the
-   last slice.
+   merge `slice-N` into `main` and push, then the smoke test). Prod stays
+   empty of real data until the last slice.
 4. **Use it in dev:** plan a test Saturday with the test users, in their
    roles (leader, member, admin). Write down what felt wrong. Real use, with
    real people in prod, starts when the whole roadmap is done.
@@ -33,8 +33,9 @@ detail: real use changes the plan.
    new `docs/SPEC-N.md` is written from what really exists.
 6. **Check the SPEC against the code (in Claude Code, plan mode):** *"Read
    docs/SPEC-N.md and check it against the code; list anything that doesn't
-   fit before we start."* Fix the SPEC, update "Current milestone" in
-   `CLAUDE.md`, then `/feature N.0`.
+   fit before we start."* Create the slice's branch from `main` (`git
+   checkout main`, `git pull`, `git checkout -b slice-N`), fix the SPEC
+   there, update "Current milestone" in `CLAUDE.md`, then `/feature N.0`.
 
 The repository is the **single source of truth**. Copies elsewhere (the
 Claude project) are refreshed at step 4.

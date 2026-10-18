@@ -19,8 +19,10 @@ and ask Claude Code before going on. In particular, never push the code
 - [ ] Every "Done when" check of `docs/SPEC-2.md` passes on dev.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
 - [ ] `node --env-file=.env.local scripts/check-rls.mts` prints only ✓ (dev).
-- [ ] `git status` is clean, and says "ahead of 'origin/main'" by the
-      slice's commits (nothing was pushed during the slice).
+- [ ] You are on the branch `slice-2` and `git status` is clean.
+- [ ] `git log --oneline main..slice-2` lists the slice's commits, and
+      `main` matches GitHub (`git status` on `main` says "up to date with
+      'origin/main'").
 
 ## 2. Database migrations (prod)
 
@@ -54,9 +56,16 @@ Never `--include-seed` on prod (the seed has fake people).
   `reference_data.sql` in prod: ask Claude Code.
 
 ## 3. Code
-- [ ] Only after item 2: `git push`. Vercel builds `main`; the deployment
-      must turn green (Vercel → Deployments). The new code reads the new
-      columns, so it must never reach prod before the migrations.
+Only after item 2: the new code reads the new columns, so it must never
+reach prod before the migrations.
+```powershell
+git checkout main
+git merge --no-ff slice-2 -m "Merge Slice 2: planning a celebration"
+git push
+git branch -d slice-2   # the merge commit keeps the slice's history
+```
+- [ ] Vercel builds `main`; the deployment must turn green (Vercel →
+      Deployments).
 
 ## 4. Dashboards and environment variables
 - Nothing new so far in Slice 2.

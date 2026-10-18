@@ -33,7 +33,9 @@ simple English (the developer is learning English and wants the reasons).
 2. Pure domain functions + Vitest tests (use the `domain-test` skill).
 3. Data access in Server Components / Server Actions with the server
    Supabase client. Re-check permission in every Server Action, even though
-   RLS also protects the data.
+   RLS also protects the data. Every Server Action that writes ends with
+   `refresh()` (from `next/cache`, like `answerMyAssignments`): it clears the
+   browser's page cache, so nobody sees old data after saving.
 4. UI with tokens and shadcn components (use the `canto-ui` skill). All
    visible text from `src/i18n/pt-BR.ts`.
 
@@ -55,6 +57,8 @@ developer exactly what to open and click to check it.
   dashboard setting, an email template to paste)? Add it to
   `docs/deploy/SPEC-N-DEPLOY.md` (create it from the previous slice's guide
   if it doesn't exist yet). Prod is deployed only at the end of the slice.
-- Small Conventional Commits, e.g. `feat(celebracoes): program timeline with agora/a seguir`.
-  Commit, but **never push** during a slice: a push to `main` is a prod deploy.
+- Small Conventional Commits, e.g. `feat(celebracoes): program timeline with agora/a seguir`,
+  on the slice's branch `slice-N` (check with `git branch --show-current`;
+  never commit to `main`). **Never push** during a slice: a push to `main`
+  is a prod deploy, and the slice is merged by its deploy guide.
 - End with a 3–5 line summary: what was built, how to test, what's next.

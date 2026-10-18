@@ -161,9 +161,11 @@ it in both projects too.
 - **No real data in prod until the whole roadmap is done.** All testing
   happens in dev with the test users. The rows from Slice 1.5 (you and the
   leaders in `people.sql`) stay; add no new people, invites or events.
-- **`git push` to `main` is a production deploy.** Vercel builds every push,
-  so during a slice commits stay local. Run `lint`, `typecheck`, `test` and
-  `build` first.
+- **`git push` to `main` is a production deploy.** Vercel builds every push.
+  Each slice is built on its own branch (`slice-N`); `main` changes only when
+  the deploy guide merges the finished slice. Run `lint`, `typecheck`, `test`
+  and `build` first. A pushed branch also gets a Vercel preview build, so
+  branches stay on your computer unless you decide otherwise.
 - **New migration:** dev first (`npx supabase db push`), check the app; it
   goes into the slice's deploy guide, which runs it on prod:
   ```powershell

@@ -342,8 +342,14 @@ what it lists, step by step (`/feature 2.N`).
   following `docs/deploy/SPEC-N-DEPLOY.md`. Whenever a step needs anything
   in prod (a migration, an env var, a dashboard setting, a template to
   paste), add it to that slice's guide in the same commit.
-- A push to `main` is a prod deploy, so during a slice commits stay
-  **local**. Never push before the guide's migrations have run on prod.
+- **One branch per slice** (developer, 2026-10-18): a slice starts with
+  `git checkout -b slice-N` from `main`, and every commit of the slice goes
+  there. When the slice is complete, its deploy guide merges it into `main`
+  (`git merge --no-ff slice-N`) and pushes. So `main` is always what runs in
+  prod. Never commit to `main` directly.
+- A push to `main` is a prod deploy, and a pushed branch gets a Vercel
+  preview build, so nothing is pushed during a slice unless the developer
+  asks. Never push `main` before the guide's migrations have run on prod.
 
 ### Phase 1 — MVP (one item at a time)
 
@@ -587,7 +593,8 @@ WhatsApp text builder. No component or E2E tests.
 
 1. **Plan before coding** anything bigger than a small fix; list files and wait
    for approval. For a SPEC step, follow the `feature` skill.
-2. **One feature at a time**, in phase order. Small Conventional Commits.
+2. **One feature at a time**, in phase order. Small Conventional Commits, on
+   the slice's branch (`slice-N`), never on `main`.
 3. **Schema only via new files in `supabase/migrations/`**; every table gets RLS
    in the same migration. Public agenda reads from a view with safe columns only.
 4. **Business rules in `src/lib/domain/`** as pure, tested functions.
