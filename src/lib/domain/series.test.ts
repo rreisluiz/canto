@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateSeries, selectScope } from "./series";
+import { generateSeries, nthWeekdayOf, selectScope, seriesEndLimit } from "./series";
 import { formatTimeRange, localDayKey } from "./time";
 
 // São Paulo times, written with their -03:00 offset
@@ -145,5 +145,32 @@ describe("selectScope", () => {
   it("reaches nothing for an unknown event or an empty list", () => {
     expect(selectScope(events, "missing", "following")).toEqual([]);
     expect(selectScope([], "nov07", "this")).toEqual([]);
+  });
+});
+
+describe("seriesEndLimit", () => {
+  it("is the same day 12 months later", () => {
+    expect(seriesEndLimit(start)).toBe("2027-10-31");
+  });
+
+  it("uses the São Paulo date of a late-night start", () => {
+    // 22:00 on 31 Oct in São Paulo is already 1 Nov in UTC
+    expect(seriesEndLimit(at("2026-10-31T22:00"))).toBe("2027-10-31");
+  });
+});
+
+describe("nthWeekdayOf", () => {
+  it("finds the 5th Saturday (31 Oct) and the 1st (3 Oct)", () => {
+    expect(nthWeekdayOf("2026-10-31")).toEqual({ n: 5, weekday: 6 });
+    expect(nthWeekdayOf("2026-10-03")).toEqual({ n: 1, weekday: 6 });
+  });
+
+  it("counts 7 as the 1st and 8 as the 2nd", () => {
+    expect(nthWeekdayOf("2026-10-07").n).toBe(1);
+    expect(nthWeekdayOf("2026-10-08").n).toBe(2);
+  });
+
+  it("gives the weekday of a Monday", () => {
+    expect(nthWeekdayOf("2026-10-26")).toEqual({ n: 4, weekday: 1 });
   });
 });

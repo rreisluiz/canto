@@ -6,6 +6,24 @@ import type { EditScope, LocalDate, RecurrenceRule } from "./types";
 /** A series never runs longer than this after its first date. */
 export const MAX_SERIES_MONTHS = 12;
 
+/**
+ * The last São Paulo date a series starting at `startsAt` may reach: the same
+ * day `MAX_SERIES_MONTHS` later (the form's "até" can't go past it).
+ */
+export function seriesEndLimit(startsAt: Date): LocalDate {
+  return localDayKey(addMonths(toLocal(startsAt), MAX_SERIES_MONTHS));
+}
+
+/**
+ * Which weekday of its month a São Paulo date is, for "Mensal (5º sábado)":
+ * `n` 1–5 and `weekday` 0 (Sunday) to 6 (Saturday).
+ */
+export function nthWeekdayOf(day: LocalDate): { n: number; weekday: number } {
+  const [year, month, date] = day.split("-").map(Number);
+  const local = new TZDate(year, month - 1, date, 12, 0, APP_TIMEZONE);
+  return { n: Math.ceil(date / 7), weekday: local.getDay() };
+}
+
 /** One date of a series: start and end as UTC instants. */
 export type SeriesDate = { startsAt: Date; endsAt: Date };
 
@@ -48,7 +66,7 @@ export function generateSeries(
   if (rule === "none") return [at(startsAt)];
 
   const first = toLocal(startsAt);
-  const limit = localDayKey(addMonths(first, MAX_SERIES_MONTHS));
+  const limit = seriesEndLimit(startsAt);
   const last = until !== null && until < limit ? until : limit;
 
   const dates = [at(startsAt)];

@@ -1,14 +1,20 @@
 import { describe, it, expect } from "vitest";
 import {
+  addLocalDays,
+  atLocalDateTime,
   atLocalTime,
   formatDateLong,
   formatDayMonth,
   formatTime,
   formatTimeRange,
+  formatWeekRange,
+  isLocalDate,
   isSaturday,
   localDayKey,
   startOfLocalDay,
   toLocal,
+  weekdayAndDay,
+  weekdayName,
 } from "./time";
 
 // Louvor 1 on Saturday 17 Oct 2026: 10:03 in São Paulo = 13:03 UTC
@@ -80,5 +86,70 @@ describe("atLocalTime", () => {
     for (const bad of ["25:00", "24:00", "10:60", "10:5", "abc", "", "10h05", " 10:05"]) {
       expect(atLocalTime(louvor1, bad)).toBeNull();
     }
+  });
+});
+
+describe("atLocalDateTime", () => {
+  it("puts a São Paulo time on a São Paulo date (31 Oct, 09:30 = 12:30 UTC)", () => {
+    expect(atLocalDateTime("2026-10-31", "09:30")).toEqual(new Date("2026-10-31T12:30:00Z"));
+  });
+
+  it("goes to the next UTC day late at night", () => {
+    expect(atLocalDateTime("2026-10-31", "22:00")).toEqual(new Date("2026-11-01T01:00:00Z"));
+  });
+
+  it("returns null for a date that doesn't exist or isn't a date", () => {
+    for (const bad of ["2026-11-31", "2026-02-29", "2026-13-01", "31/10/2026", "2026-1-5", ""]) {
+      expect(atLocalDateTime(bad, "09:30")).toBeNull();
+    }
+    expect(atLocalDateTime("2028-02-29", "09:30")).not.toBeNull(); // a leap year
+  });
+
+  it("returns null for a bad time", () => {
+    expect(atLocalDateTime("2026-10-31", "9h30")).toBeNull();
+  });
+});
+
+describe("isLocalDate and addLocalDays", () => {
+  it("accepts real dates only", () => {
+    expect(isLocalDate("2026-10-31")).toBe(true);
+    expect(isLocalDate("2026-11-31")).toBe(false);
+  });
+
+  it("adds and subtracts days across months and years", () => {
+    expect(addLocalDays("2026-10-31", 1)).toBe("2026-11-01");
+    expect(addLocalDays("2026-10-25", 6)).toBe("2026-10-31");
+    expect(addLocalDays("2027-01-02", -7)).toBe("2026-12-26");
+    expect(addLocalDays("2026-10-31", 0)).toBe("2026-10-31");
+  });
+});
+
+describe("weekday names", () => {
+  it("gives the short weekday with its accent and the day", () => {
+    expect(weekdayAndDay("2026-10-17")).toEqual({ weekday: "sáb", day: "17" });
+    expect(weekdayAndDay("2026-10-11")).toEqual({ weekday: "dom", day: "11" });
+    expect(weekdayAndDay("2026-10-13")).toEqual({ weekday: "ter", day: "13" });
+  });
+
+  it("gives the full weekday", () => {
+    expect(weekdayName("2026-10-31")).toBe("sábado");
+    expect(weekdayName("2026-10-26")).toBe("segunda-feira");
+  });
+});
+
+describe("formatWeekRange", () => {
+  it("names the month once inside one month", () => {
+    expect(formatWeekRange("2026-10-11", "2026-10-17")).toBe("11 – 17 de outubro");
+  });
+
+  it("names both months across a month", () => {
+    expect(formatWeekRange("2026-10-25", "2026-10-31")).toBe("25 – 31 de outubro");
+    expect(formatWeekRange("2026-11-29", "2026-12-05")).toBe("29 de novembro – 5 de dezembro");
+  });
+
+  it("adds the years across a year", () => {
+    expect(formatWeekRange("2026-12-27", "2027-01-02")).toBe(
+      "27 de dezembro de 2026 – 2 de janeiro de 2027",
+    );
   });
 });

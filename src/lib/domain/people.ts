@@ -27,3 +27,27 @@ export function joinNameParts(
         : { text: part.value, nameIndex: null },
     );
 }
+
+/** Text for search: lower case, without accents or outer spaces ("Débora " → "debora"). */
+export function searchKey(text: string): string {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+}
+
+/**
+ * True when every word typed is somewhere in the name, ignoring accents and
+ * case: "debora" finds "Débora", "ana luc" finds "Ana Lúcia". A blank search
+ * matches everyone.
+ */
+export function matchesSearch(name: string, query: string): boolean {
+  const key = searchKey(name);
+  return searchKey(query)
+    .split(/\s+/)
+    .every((word) => key.includes(word));
+}
+
+/** The people whose name matches the search, in alphabetical order (pt-BR). */
+export function searchPeople<T extends { name: string }>(people: readonly T[], query: string): T[] {
+  return people
+    .filter((p) => matchesSearch(p.name, query))
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+}

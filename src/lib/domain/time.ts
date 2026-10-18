@@ -1,6 +1,7 @@
 import { format, isSaturday as isSaturdayIn, startOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { tz, TZDate } from "@date-fns/tz";
+import type { LocalDate, LocalTime } from "./types";
 
 /** The community's timezone: we store UTC and display in this zone. */
 export const APP_TIMEZONE = "America/Sao_Paulo";
@@ -53,16 +54,72 @@ export function localDayKey(utc: Date): string {
  * `hhmm` is not a valid time.
  */
 export function atLocalTime(day: Date, hhmm: string): Date | null {
-  const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(hhmm);
-  if (!match) return null;
-  const local = toLocal(day);
+  return atLocalDateTime(localDayKey(day), hhmm);
+}
+
+/**
+ * The instant at `hhmm` ("09:30", 24h) São Paulo time on the São Paulo date
+ * `day` ("2026-10-31"), as the date and time inputs give them. Null when
+ * either is not valid (also a date that doesn't exist, like 31 November).
+ */
+export function atLocalDateTime(day: LocalDate, hhmm: LocalTime): Date | null {
+  const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  const time = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(hhmm);
+  if (!date || !time) return null;
   const at = new TZDate(
-    local.getFullYear(),
-    local.getMonth(),
-    local.getDate(),
-    Number(match[1]),
-    Number(match[2]),
+    Number(date[1]),
+    Number(date[2]) - 1,
+    Number(date[3]),
+    Number(time[1]),
+    Number(time[2]),
     APP_TIMEZONE,
   );
+  // new TZDate rolls 31 November over to 1 December: refuse it.
+  if (localDayKey(at) !== day) return null;
   return new Date(at.getTime());
+}
+
+/** True for a São Paulo date that exists, written "2026-10-31". */
+export function isLocalDate(text: string): text is LocalDate {
+  return atLocalDateTime(text, "12:00") !== null;
+}
+
+/** The São Paulo date `days` days after `day` (negative goes back). */
+export function addLocalDays(day: LocalDate, days: number): LocalDate {
+  const [year, month, date] = day.split("-").map(Number);
+  // Noon, so no change of offset can push it to another day.
+  return localDayKey(new TZDate(year, month - 1, date + days, 12, 0, APP_TIMEZONE));
+}
+
+/** Short weekday and day of a São Paulo date, e.g. "sáb" and "17" (week grid). */
+export function weekdayAndDay(day: LocalDate): { weekday: string; day: string } {
+  const noon = atLocalDateTime(day, "12:00") ?? new Date(Number.NaN);
+  // date-fns's short pt-BR names drop the accent ("sab"): cut the full name.
+  return {
+    weekday: format(noon, "EEEE", { locale: ptBR, in: inApp }).slice(0, 3),
+    day: format(noon, "d", { in: inApp }),
+  };
+}
+
+/** The weekday of a São Paulo date, e.g. "sábado". */
+export function weekdayName(day: LocalDate): string {
+  const noon = atLocalDateTime(day, "12:00") ?? new Date(Number.NaN);
+  return format(noon, "EEEE", { locale: ptBR, in: inApp });
+}
+
+/**
+ * A week's heading from its first to its last São Paulo date:
+ * "11 – 17 de outubro", "25 de outubro – 1 de novembro", and with the years
+ * when they differ ("27 de dezembro de 2026 – 2 de janeiro de 2027").
+ */
+export function formatWeekRange(first: LocalDate, last: LocalDate): string {
+  const [from, to] = [first, last].map((day) => atLocalDateTime(day, "12:00") ?? new Date(Number.NaN));
+  const fmt = (date: Date, pattern: string) => format(date, pattern, { locale: ptBR, in: inApp });
+  if (first.slice(0, 4) !== last.slice(0, 4)) {
+    return `${fmt(from, "d 'de' MMMM 'de' yyyy")} – ${fmt(to, "d 'de' MMMM 'de' yyyy")}`;
+  }
+  if (first.slice(0, 7) !== last.slice(0, 7)) {
+    return `${fmt(from, "d 'de' MMMM")} – ${fmt(to, "d 'de' MMMM")}`;
+  }
+  return `${fmt(from, "d")} – ${fmt(to, "d 'de' MMMM")}`;
 }

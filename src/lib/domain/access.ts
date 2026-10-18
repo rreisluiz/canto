@@ -38,6 +38,17 @@ export function accessOf(
 }
 
 /**
+ * Whether I edit, move and cancel an event (Editar · Cancelar): its organizer
+ * and admin, like `can_edit_event`. Seeing an event never gives this.
+ */
+export function canEditEvent(
+  access: Pick<Access, "personId" | "isAdmin">,
+  organizerId: string | null,
+): boolean {
+  return access.isAdmin || (organizerId !== null && organizerId === access.personId);
+}
+
+/**
  * Whether I can change something in an event's program, so I see "Editar
  * programação": its organizer and admin (structure), Louvor leaders (songs).
  */

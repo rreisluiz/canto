@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { accessOf, canEditProgram } from "./access";
+import { accessOf, canEditEvent, canEditProgram } from "./access";
 
 // Test people and ministries as seeded (docs/SEED.md)
 const victor = { id: "victor", role: "member" as const };
@@ -81,5 +81,25 @@ describe("canEditProgram", () => {
 
   it("refuses a member when the event has no organizer", () => {
     expect(canEditProgram(accessOf(victor, []), null)).toBe(false);
+  });
+});
+
+describe("canEditEvent", () => {
+  it("allows the organizer", () => {
+    expect(canEditEvent(accessOf(beatriz, [louvor]), "beatriz")).toBe(true);
+  });
+
+  it("allows the admin on anyone's event, and on one without organizer", () => {
+    expect(canEditEvent(accessOf(luiz, []), "beatriz")).toBe(true);
+    expect(canEditEvent(accessOf(luiz, []), null)).toBe(true);
+  });
+
+  it("refuses a leader who doesn't organize it (a Louvor leader too)", () => {
+    expect(canEditEvent(accessOf(beatriz, [louvor]), "juliana")).toBe(false);
+  });
+
+  it("refuses everyone but admin when the event has no organizer", () => {
+    expect(canEditEvent(accessOf(beatriz, [louvor]), null)).toBe(false);
+    expect(canEditEvent(accessOf(victor, []), null)).toBe(false);
   });
 });
