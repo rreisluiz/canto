@@ -1,0 +1,46 @@
+import type { MinistryArea } from "./types";
+
+/** A ministry or group I lead (`ministry_members.is_leader`), with its area. */
+export type Leadership = { ministryId: string; area: MinistryArea | null };
+
+/** What I may manage, mirroring the SQL helpers (`is_leader`, `can_edit_ministry`). */
+export type Access = {
+  personId: string;
+  isAdmin: boolean;
+  /** Ids of the ministries and groups I lead. */
+  leads: string[];
+  /** Reaches /gestao: admin or a leader of anything (`is_leader()`). */
+  canManage: boolean;
+  /** Edits the Louvor area (schedule, songs, repertoire): its leaders + admin. */
+  editsWorship: boolean;
+  /** Edits the Mídia e Comunicação area (schedule, avisos): its leaders + admin. */
+  editsMedia: boolean;
+};
+
+/**
+ * My access from my global role and the ministries I lead. An admin edits
+ * every area; a leader edits only the area of the ministry they lead.
+ */
+export function accessOf(
+  person: { id: string; role: "admin" | "member" },
+  leaderships: readonly Leadership[],
+): Access {
+  const isAdmin = person.role === "admin";
+  const leadsArea = (area: MinistryArea) => leaderships.some((l) => l.area === area);
+  return {
+    personId: person.id,
+    isAdmin,
+    leads: leaderships.map((l) => l.ministryId),
+    canManage: isAdmin || leaderships.length > 0,
+    editsWorship: isAdmin || leadsArea("worship"),
+    editsMedia: isAdmin || leadsArea("media"),
+  };
+}
+
+/**
+ * Whether I can change something in an event's program, so I see "Editar
+ * programação": its organizer and admin (structure), Louvor leaders (songs).
+ */
+export function canEditProgram(access: Access, organizerId: string | null): boolean {
+  return access.isAdmin || access.editsWorship || organizerId === access.personId;
+}

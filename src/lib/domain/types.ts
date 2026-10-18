@@ -34,6 +34,9 @@ export type SongLink = { label: string; url: string };
 /** A ministry or group as lists show it: short name, sort order. */
 export type MinistryRef = { id: string; name: string; sortOrder: number };
 
+/** A ministry with its own management area (DB enum `ministry_area`): Louvor, Mídia. */
+export type MinistryArea = "worship" | "media";
+
 /** One of my ministries or groups (`ministry_members`), and whether I lead it. */
 export type MyMembership = { ministry: MinistryRef; isLeader: boolean };
 
