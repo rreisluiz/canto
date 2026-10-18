@@ -8,7 +8,7 @@ detail: real use changes the plan.
 | Slice | Goal | Who it serves | Size |
 | --- | --- | --- | --- |
 | **1 — Celebração end to end** | Login, calendar list, celebration with Agora/A seguir, Minhas escalas | Members (read + confirm) | 1 day ✔ |
-| **1.5 — Online** (`docs/SPEC-1.5.md`) | Deploy to Vercel + production Supabase + Gmail SMTP for login codes + daily health cron + home-screen icon | Everyone can open it on the phone | 1–2 h |
+| **1.5 — Online** (`docs/SPEC-1.5.md`) | Deploy to Vercel + production Supabase + Gmail SMTP for login codes + daily health cron + home-screen icon | Everyone can open it on the phone | 1–2 h ✔ |
 | **2 — Planning a celebration** (`docs/SPEC-2.md`) | Create events (with recurrence), edit the program, pick songs, assign people with warnings, copy for WhatsApp | Leaders, weekly | 1–2 days |
 | **3 — Ministry areas** | Louvor area (month/year grid, repertoire, team), Escalas gerais grid, Pessoas + Ministérios e grupos | Louvor and other leaders, admin | 2 days |
 | **4 — Communication** | Mídia e Comunicação area, Avisos (targeted), public Agenda with "Reservado" | Comms team, visitors | 1–2 days |

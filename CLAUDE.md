@@ -311,19 +311,21 @@ using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
 
 ## Scope, in build order
 
-### Current milestone — Slice 1.5: "Online" (see `docs/SPEC-1.5.md`)
+### Current milestone — Slice 2: "Planning a celebration" (see `docs/SPEC-2.md`)
 
-Slice 1 ("Celebração end to end", `docs/SPEC.md`) is done; what exists and
-what differs from its SPEC: `docs/STATUS.md`. Slice 1.5 puts it online:
-reference data split from demo data (a migration, rows found by name),
-production safety in code (password login off in production, invite links,
-`/api/health` daily cron), a small PWA manifest, then a production Supabase
-project, Gmail SMTP and Vercel. Build exactly what `docs/SPEC-1.5.md` lists,
-step by step (`/feature 1.5.N`); everything else waits for later slices.
+Slices 1 ("Celebração end to end") and 1.5 ("Online") are done; what exists,
+what differs from their SPECs and what is still to check: `docs/STATUS.md`.
+The app is live (`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by
+email code). Slice 2 lets a leader plan next Saturday inside the app: create
+the event (or a weekly series), the program from the template, songs with
+keys, assignments with warnings, rascunho / publicada, WhatsApp text. Before
+Step 2.0, check `docs/SPEC-2.md` against the code (ROADMAP, "Between slices",
+step 5). Then build exactly what it lists, step by step (`/feature 2.N`).
+Every new migration also goes to prod (`docs/PRODUCTION.md`, Part B).
 
 ### Phase 1 — MVP (one item at a time)
 
-1. Auth (magic link, invite only) + roles
+1. Auth (email code, invite only) + roles
 2. People (with/without login), ministries and groups (with guidelines), positions, leaders: `/gestao/pessoas`
 3. Settings: locations, event categories, item types, program templates (seeded)
 4. Calendário: events create/edit, recurrence, this/this-and-following, cancel, visibility, conflict warning
