@@ -7,8 +7,11 @@ export type AssignmentStatus = "pending" | "confirmed" | "declined";
 /** Whether an event still happens (DB enum `event_status`). */
 export type EventStatus = "scheduled" | "cancelled";
 
-/** Who sees an event, program item or attachment (DB enum `visibility_level`). */
-export type VisibilityLevel = "public" | "members" | "team";
+/**
+ * Who sees an event, program item or attachment (DB enum `visibility_level`).
+ * "ministry" is for events only (a CHECK refuses it on items).
+ */
+export type VisibilityLevel = "public" | "members" | "team" | "ministry";
 
 /** One of my assignments, by event (the calendar card's "Você:" line). */
 export type MyAssignment = { eventId: string; status: AssignmentStatus };
@@ -104,6 +107,12 @@ export type BusyAssignment = {
   startsAt: Date;
   endsAt: Date;
 };
+
+/** A time of day in São Paulo, 24h, e.g. "09:30" (the format of `<input type="time">`). */
+export type LocalTime = string;
+
+/** When and where an event happens, as the `event_slots` view gives it ("Reservado"). */
+export type Slot = { id: string; startsAt: Date; endsAt: Date; locationId: string | null };
 
 /** Days a person can't serve ("Marcar indisponibilidade"), both days included. */
 export type Unavailability = { personId: string; startsOn: LocalDate; endsOn: LocalDate };

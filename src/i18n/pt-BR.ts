@@ -107,10 +107,18 @@ export const t = {
     seeProgram: "Ver cronograma",
     answerEach: "Responder por função",
   },
+  // On program items: "team" is the people serving on that event.
   visibility: {
     public: "Público",
     members: "Membros",
     team: "Equipe",
+  },
+  // On events: "team" is every leader ("ministry" shows the ministry's name).
+  eventVisibility: {
+    public: "Público",
+    members: "Membros",
+    team: "Liderança",
+    ministry: "Ministério",
   },
   event: {
     saturday: "Sábado",

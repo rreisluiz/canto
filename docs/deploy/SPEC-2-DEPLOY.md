@@ -31,6 +31,8 @@ Apply them in this order. The table grows as steps add migrations.
 | Migration | Added in | What it does on prod |
 | --- | --- | --- |
 | `20261018174708_slice2_planning.sql` | Step 2.0 | Program templates + the "Sábado — Celebração" template (linked to Celebração); `events.organizer_id`, `created_by`, `program_published_at` (existing events stay published); `program_items.needed_position_id`, `needs_song`; `unavailability` + `unavailability_dates`; `unaccent` + `search_songs`; the new RLS helpers and policies |
+| `20261018214723_visibility_ministry.sql` | Step 2.4 | Adds the value `ministry` to `visibility_level` (alone: Postgres can't use a new enum value in the transaction that adds it) |
+| `20261018214727_private_events.sql` | Step 2.4 | `events.visibility_ministry_id` (+ CHECKs: `ministry` on events only); `event_guests` + RLS; helpers `belongs_to_ministry`, `is_guest_of`, `event_visible` (new `visibility_allows`, `can_view_event` and events read policy); view `event_slots` ("Reservado"); functions `create_events` and `update_events`. Changes no rows |
 
 In PowerShell, in the repo folder:
 ```powershell
@@ -54,6 +56,16 @@ Never `--include-seed` on prod (the seed has fake people).
   ```
   `with_position` below 7 means a ministry or position name differs from
   `reference_data.sql` in prod: ask Claude Code.
+- **Check** (Step 2.4, same SQL editor):
+  ```sql
+  select
+    (select count(*) from pg_enum e join pg_type t on t.oid = e.enumtypid
+      where t.typname = 'visibility_level' and e.enumlabel = 'ministry') as ministry_level, -- 1
+    (select count(*) from pg_proc
+      where proname in ('create_events', 'update_events', 'event_visible')) as functions,  -- 3
+    (select count(*) from pg_views where viewname = 'event_slots')         as slots_view,   -- 1
+    (select relrowsecurity from pg_class where relname = 'event_guests')   as guests_rls;   -- true
+  ```
 
 ## 3. Code
 Only after item 2: the new code reads the new columns, so it must never
