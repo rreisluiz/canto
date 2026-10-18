@@ -14,7 +14,7 @@ export default function NotFound() {
           href="/"
           className="inline-flex min-h-11 items-center self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
         >
-          {t.notFound.goHome}
+          {t.common.goHome}
         </Link>
       </section>
     </main>

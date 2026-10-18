@@ -5,6 +5,10 @@
 /* Dark mode is switched with <html data-theme="dark"> (not shadcn's .dark class) */
 @custom-variant dark (&:is([data-theme="dark"] *));
 
+/* Wide pages (Gestão, with its sidebar): a page marks itself with data-wide,
+   and `wide:` widens the header and <main> beyond the members' 640 px. */
+@custom-variant wide (&:where(body:has([data-wide]) *));
+
 /* ===== design/tokens.css (pasted as is — edit the design system first, then copy here) ===== */
 
 /* Canto design tokens — copy into src/app/globals.css (after @import "tailwindcss").

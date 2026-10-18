@@ -1,4 +1,5 @@
-import { MapPin } from "lucide-react";
+import Link from "next/link";
+import { MapPin, Pencil } from "lucide-react";
 import { AnswerButtons } from "@/components/AnswerButtons";
 import { MyAssignmentCard } from "@/components/MyAssignmentCard";
 import { PrintButton } from "@/components/PrintButton";
@@ -6,6 +7,7 @@ import { ProgramTimeline } from "@/components/ProgramTimeline";
 import { SongRow } from "@/components/SongRow";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TeamList } from "@/components/TeamList";
+import { buttonVariants } from "@/components/ui/button";
 import type { Person } from "@/lib/auth";
 import { answerOptions, canAnswer } from "@/lib/domain/assignments";
 import { atLocalTime, formatDayMonth, formatTimeRange } from "@/lib/domain/time";
@@ -20,16 +22,19 @@ const sectionTitle = "font-display text-lg leading-6 font-medium break-after-avo
 /**
  * One celebration: header, "Você está escalado", Cronograma with Agora / A
  * seguir, Equipe escalada and Músicas do dia. Shared by the "Celebração" tab
- * (/celebracoes) and /celebracoes/[id]. `agora` is the dev-only `?agora=HH:MM`.
+ * (/celebracoes) and /celebracoes/[id]. `agora` is the dev-only `?agora=HH:MM`;
+ * `canEdit` shows "Editar programação" (`canEditProgram`).
  */
 export function CelebrationView({
   celebration,
   person,
   agora,
+  canEdit,
 }: {
   celebration: Celebration;
   person: Person;
   agora: string | string[] | undefined;
+  canEdit: boolean;
 }) {
   const { event, items, team, setlist, mine } = celebration;
   const cancelled = event.status === "cancelled";
@@ -71,8 +76,20 @@ export function CelebrationView({
             {event.cancelReason}
           </p>
         )}
-        <div className="mt-2 flex">
+        <div className="mt-2 flex flex-wrap gap-2">
           <PrintButton />
+          {canEdit && (
+            <Link
+              href={`/gestao/programacao/${event.id}`}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "no-print h-11 bg-paper text-[15px] shadow-none",
+              )}
+            >
+              <Pencil aria-hidden />
+              {t.gestao.editProgram}
+            </Link>
+          )}
         </div>
       </header>
 

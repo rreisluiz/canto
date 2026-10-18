@@ -31,6 +31,8 @@ export type SetlistEntry = {
 
 export type Celebration = {
   event: EventCardData;
+  /** Who organizes it (edits its program with the admin); null for older events. */
+  organizerId: string | null;
   items: TimelineItem[];
   team: TeamGroup<CelebrationAssignment>[];
   setlist: SetlistEntry[];
@@ -49,7 +51,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     supabase
       .from("events")
       .select(
-        "id, title, starts_at, ends_at, status, cancel_reason, category:event_categories(is_worship), location:locations(name)",
+        "id, title, starts_at, ends_at, status, cancel_reason, organizer_id, category:event_categories(is_worship), location:locations(name)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -151,6 +153,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
 
   return {
     event,
+    organizerId: row.organizer_id,
     items,
     team: groupTeamByMinistry(assignments),
     setlist,

@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
-import { requirePerson } from "@/lib/auth";
+import { getAccess, requirePerson } from "@/lib/auth";
+import { canEditProgram } from "@/lib/domain/access";
 import { loadCelebration } from "@/lib/queries/celebration";
 import { t } from "@/i18n/pt-BR";
 import { CelebrationView } from "../CelebrationView";
@@ -29,13 +30,14 @@ async function Celebration({ params, searchParams }: PageProps<"/celebracoes/[id
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const celebration = await loadCelebration(id, person);
+  const [celebration, access] = await Promise.all([loadCelebration(id, person), getAccess()]);
   if (!celebration) notFound();
   return (
     <CelebrationView
       celebration={celebration}
       person={person}
       agora={(await searchParams).agora}
+      canEdit={canEditProgram(access, celebration.organizerId)}
     />
   );
 }

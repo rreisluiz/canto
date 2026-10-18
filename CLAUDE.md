@@ -441,6 +441,15 @@ Version notes (check the installed versions' docs before relying on memory):
   components that read the URL (`usePathname`, `useSearchParams`) also sit
   behind `<Suspense>` with a fallback, or dynamic routes fail the build. In RLS, "member" means `is_member()`
   (login linked to a person), never just "logged in".
+- **Access in pages:** `getAccess()` (next to `requirePerson()`, cached
+  per request) says what I may manage: `isAdmin`, `leads`, `canManage`
+  (reaches `/gestao`), `editsWorship`, `editsMedia`; the rules are in
+  `src/lib/domain/access.ts`. Gestão pages (`src/app/(app)/gestao/`) check
+  it themselves and show "Área restrita às lideranças", never a redirect.
+  Sections not built yet fall to the catch-all `gestao/[...slug]` ("Em
+  breve"); a real page takes over its URL as soon as its folder exists.
+  Gestão is a **wide** page: its layout carries `data-wide`, and the
+  `wide:` variant (`globals.css`) widens the header and `<main>` to 1200 px.
 
 ## Language rules
 

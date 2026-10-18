@@ -2,6 +2,20 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Gestão shell: same header and nav, wider page, "Em breve" catch-all
+- **What:** `/gestao` lives in `(app)` and keeps the app header and the
+  bottom nav; on desktop it adds a sidebar (the mockups' sections) and the
+  page widens to 1200 px; on phones `/gestao` is a stacked list. Sections
+  not built yet open one catch-all page, `gestao/[...slug]` ("Em breve").
+  Leaders and admin get in; others see "Área restrita às lideranças".
+- **Why:** inside `(app)` it gets the login check, loading and error pages
+  for free, and "Sair" and Início stay where people know them (the
+  mockups show layout, not final code). The width changes with CSS only
+  (`data-wide` + the `wide:` variant, `:has()`): no JavaScript, no jump
+  while loading. The catch-all means no link is ever broken (also
+  "Editar programação" before Step 2.5), and a real page replaces it on its
+  own, because Next.js prefers the more specific route.
+
 ## 2026-10-18 — RLS is checked by a script, by hand, on dev
 - **What:** `scripts/check-rls.mts` (Step 2.2) signs in as the admin and
   the dev test users (Beatriz, Victor, Juliana, Débora) and prints ✓/✗ for

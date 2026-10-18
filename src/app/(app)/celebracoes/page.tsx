@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requirePerson } from "@/lib/auth";
+import { getAccess, requirePerson } from "@/lib/auth";
+import { canEditProgram } from "@/lib/domain/access";
 import { currentOrNextCelebration } from "@/lib/domain/calendar";
 import { loadCelebration } from "@/lib/queries/celebration";
 import { loadUpcomingEvents } from "@/lib/queries/events";
@@ -27,7 +28,10 @@ async function CurrentCelebration({ searchParams }: Pick<PageProps<"/celebracoes
   const person = await requirePerson();
   // Celebrations I may see (RLS) from 00:00 today, 8 weeks ahead.
   const now = new Date();
-  const { events } = await loadUpcomingEvents(person, now, { worshipOnly: true });
+  const [{ events }, access] = await Promise.all([
+    loadUpcomingEvents(person, now, { worshipOnly: true }),
+    getAccess(),
+  ]);
   const shown = currentOrNextCelebration(events, now);
   const celebration = shown && (await loadCelebration(shown.id, person));
 
@@ -52,6 +56,7 @@ async function CurrentCelebration({ searchParams }: Pick<PageProps<"/celebracoes
       celebration={celebration}
       person={person}
       agora={(await searchParams).agora}
+      canEdit={canEditProgram(access, celebration.organizerId)}
     />
   );
 }

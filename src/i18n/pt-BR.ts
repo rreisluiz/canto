@@ -23,10 +23,34 @@ export const t = {
     announcements: "Avisos",
     announcementsEmpty: "Nenhum aviso por enquanto. Os avisos da comunidade aparecem aqui.",
   },
+  gestao: {
+    title: "Gestão",
+    homeCardHint: "Calendário, programação e escalas",
+    menuLabel: "Menu da gestão",
+    chooseSection: "Escolha uma seção no menu.",
+    groups: {
+      areas: "Áreas",
+      admin: "Admin",
+    },
+    sections: {
+      calendar: "Calendário",
+      program: "Programação",
+      schedules: "Escalas gerais",
+      people: "Pessoas",
+      worship: "Louvor",
+      media: "Mídia e Comunicação",
+      settings: "Configurações",
+    },
+    comingSoon: "Em breve",
+    comingSoonBody: "Esta parte da gestão ainda está sendo construída.",
+    restrictedLeaders: "Área restrita às lideranças",
+    restrictedAdmin: "Área restrita à administração",
+    restrictedHint: "Se você precisa deste acesso, fale com a liderança.",
+    editProgram: "Editar programação",
+  },
   notFound: {
     title: "Página não encontrada",
     body: "O endereço pode estar errado, ou a página não existe mais.",
-    goHome: "Ir para o início",
   },
   common: {
     loading: "Carregando…",
@@ -36,6 +60,7 @@ export const t = {
     opensInNewTab: "(abre em nova aba)",
     me: "você",
     back: "Voltar",
+    goHome: "Ir para o início",
   },
   calendar: {
     title: "Calendário",
