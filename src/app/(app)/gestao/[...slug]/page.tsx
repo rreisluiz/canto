@@ -3,15 +3,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
 import { getAccess } from "@/lib/auth";
-import { findSection } from "@/lib/gestao";
+import { findGestaoSection } from "@/lib/domain/navigation";
 import { t } from "@/i18n/pt-BR";
 
-export const metadata: Metadata = { title: `${t.gestao.title} · ${t.app.name}` };
+export const metadata: Metadata = { title: `${t.nav.groups.management} · ${t.app.name}` };
 
-// "Em breve" for every Gestão section not built yet, so no link is ever
+// "Em breve" for every Gestão page not built yet, so no navbar link is ever
 // broken (also /gestao/programacao/<id> from "Editar programação"). A real
-// page such as calendario/page.tsx is more specific than this catch-all, so
-// it takes over its URLs as soon as it exists: nothing here to delete.
+// page such as programacao/page.tsx is more specific than this catch-all,
+// so it takes over its URLs as soon as it exists: nothing here to delete.
 export default function ComingSoonPage({ params }: PageProps<"/gestao/[...slug]">) {
   return (
     <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
@@ -22,7 +22,7 @@ export default function ComingSoonPage({ params }: PageProps<"/gestao/[...slug]"
 
 async function ComingSoon({ params }: Pick<PageProps<"/gestao/[...slug]">, "params">) {
   const { slug } = await params;
-  const section = findSection(slug[0]);
+  const section = findGestaoSection(slug[0]);
   if (!section) notFound();
 
   const access = await getAccess();

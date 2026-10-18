@@ -1,10 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight, LayoutDashboard } from "lucide-react";
 import { EventCard, eventHref } from "@/components/EventCard";
 import { Welcome } from "@/components/Welcome";
-import { getAccess, requirePerson } from "@/lib/auth";
+import { requirePerson } from "@/lib/auth";
 import { eventsAwaitingAnswer, groupTeamByMinistry } from "@/lib/domain/assignments";
 import { nextEvent } from "@/lib/domain/calendar";
 import { formatDateLong } from "@/lib/domain/time";
@@ -40,11 +38,10 @@ export default function HomePage() {
 async function WelcomeAndNextEvent() {
   const person = await requirePerson();
   const now = new Date();
-  const [{ events, mine }, schedule, ministries, access] = await Promise.all([
+  const [{ events, mine }, schedule, ministries] = await Promise.all([
     loadUpcomingEvents(person, now),
     loadMySchedule(person, now),
     loadMyMinistries(person),
-    getAccess(),
   ]);
   const next = nextEvent(events, now);
   const awaiting = eventsAwaitingAnswer(
@@ -56,7 +53,6 @@ async function WelcomeAndNextEvent() {
   return (
     <>
       <Welcome person={person} ministries={ministries} awaiting={awaiting} />
-      {access.canManage && <GestaoCard />}
       <section aria-labelledby="proximo-evento" className="flex flex-col gap-2">
         <h2 id="proximo-evento" className="font-display text-lg leading-6 font-medium">
           {t.home.nextEvent}
@@ -79,22 +75,5 @@ async function WelcomeAndNextEvent() {
         )}
       </section>
     </>
-  );
-}
-
-/** The way into Gestão, for leaders and admin. */
-function GestaoCard() {
-  return (
-    <Link
-      href="/gestao"
-      className="flex min-h-11 items-center gap-3 rounded-[12px] border border-hairline bg-paper p-4 hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass"
-    >
-      <LayoutDashboard aria-hidden className="size-5 shrink-0 text-stone" />
-      <span className="flex flex-col">
-        <span className="font-display text-lg leading-6 font-medium">{t.gestao.title}</span>
-        <span className="text-sm text-stone">{t.gestao.homeCardHint}</span>
-      </span>
-      <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-stone" />
-    </Link>
   );
 }

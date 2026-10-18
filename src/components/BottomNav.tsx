@@ -3,21 +3,16 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, ClipboardList, House, Music } from "lucide-react";
+import { navIcons } from "@/components/navIcons";
+import { memberItems } from "@/lib/domain/navigation";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
-// Avisos gets no tab until Slice 4: for now it is a section of Início.
-const items = [
-  { href: "/", label: t.nav.home, icon: House },
-  { href: "/celebracoes", label: t.nav.celebrations, icon: Music },
-  { href: "/calendario", label: t.nav.calendar, icon: CalendarDays },
-  { href: "/minhas-escalas", label: t.nav.mySchedules, icon: ClipboardList },
-];
-
 /**
- * The 4-tab nav. Pages with a dynamic param (/celebracoes/[id]) have no known
- * path at build time, so the path is read behind Suspense: the fallback is the
+ * The 4-tab nav, phones only (on desktop the navbar on the left lists the
+ * same pages). Avisos gets no tab until Slice 4: for now it is a section of
+ * Início. Pages with a dynamic param (/celebracoes/[id]) have no known path
+ * at build time, so the path is read behind Suspense: the fallback is the
  * same nav with no active tab, and the active tab streams in with the page.
  */
 export function BottomNav() {
@@ -36,14 +31,15 @@ function Nav({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label={t.nav.label}
-      className="no-print sticky bottom-0 z-10 border-t border-hairline bg-paper"
+      className="no-print sticky bottom-0 z-10 border-t border-hairline bg-paper lg:hidden"
     >
       <ul className="mx-auto grid max-w-[640px] grid-cols-4">
-        {items.map(({ href, label, icon: Icon }) => {
+        {memberItems.map(({ key, href, label }) => {
+          const Icon = navIcons[key];
           // "/" is active only on itself ("//" never starts a path).
           const active = pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
           return (
-            <li key={href}>
+            <li key={key}>
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}

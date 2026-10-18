@@ -128,23 +128,35 @@ signs in as each user and prints ✓/✗ for about 12 statements, e.g.:
 **Done when:** all lines print ✓ on dev, and the script is listed in
 `CLAUDE.md` → Commands ("run after any policy change").
 
-## Step 2.3 — Management shell `/gestao`
-- Layout from the mockups: desktop sidebar (Calendário, Programação,
-  Escalas gerais, Pessoas · ÁREAS: Louvor, Mídia e Comunicação · ADMIN:
-  Configurações); on phones a simple stacked list. Items not built yet show
-  an "Em breve" page, never a broken link.
-- Entry point: a **"Gestão"** card on Início and a link in the header menu,
-  only for leaders and admin. Who leads what comes from one cached
-  `getAccess()` in `src/lib/auth.ts` (admin, ministries I lead, edits Louvor
-  / Mídia), next to `requirePerson()`.
-- Others opening `/gestao` see "Área restrita às lideranças".
+## Step 2.3 — Navigation: one navbar, filtered by access
+(Changed by the developer during the step: one navbar for every page
+instead of a separate Gestão menu; see DECISIONS 2026-10-18.)
+- A **navbar on the left of every app page**: Início, Celebração,
+  Calendário, Minhas escalas for everyone; GESTÃO: Programação, Escalas
+  gerais, Pessoas · ÁREAS: Louvor, Mídia e Comunicação for leaders and
+  admin · ADMIN: Configurações for admins. ☰ in the header: desktop =
+  icons + names ↔ icons only (remembered); phones = a drawer from the left,
+  next to the bottom nav. Items not built yet show an "Em breve" page,
+  never a broken link. No Gestão card, header link or `/gestao` home page.
+- Who leads what comes from one cached `getAccess()` in `src/lib/auth.ts`
+  (admin, ministries I lead, edits Louvor / Mídia), next to
+  `requirePerson()`.
+- Others opening a `/gestao/…` page see "Área restrita às lideranças".
 - On `/celebracoes/[id]`, editors (organizer, admin, Louvor leaders for
   songs) see **"Editar programação"** → the editor of Step 2.5.
 
-**Done when:** Beatriz reaches `/gestao` from Início; Victor sees the
-restricted message.
+**Done when:** Beatriz sees the Gestão and Áreas items in the navbar and
+opens them; Victor sees only the members' pages, and the restricted message
+on a `/gestao/…` URL.
 
-## Step 2.4 — `/gestao/calendario`
+## Step 2.4 — Managing events on `/calendario`
+**To update before building** (developer, 2026-10-18): there is no
+`/gestao/calendario`; leaders and admin manage events on the members'
+`/calendario`, and events can be private to the leadership or to one
+ministry ("Reservado" for the others; a migration + RLS). Settle the open
+points in DECISIONS ("One calendar for everyone") and rewrite this step
+first. The text below is the original plan.
+
 Mockup "Gestão · Calendário". Week view (default) and a simple list of the
 next 8 weeks.
 - **+ Novo evento:** title, category (fills visibility and template),

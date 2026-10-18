@@ -2,22 +2,38 @@
 
 One short entry per decision: what, why, date. Newest first.
 
-## 2026-10-18 — Gestão shell: same header and nav, wider page, "Em breve" catch-all
-- **What:** `/gestao` lives in `(app)` and keeps the app header and the
-  bottom nav, plus an **expandable navbar on the left** (developer's
-  choice over the mockups' fixed sidebar). Desktop: ☰ switches between
-  icons + names and icons only, remembered in the `gestao-nav` cookie (read
-  by the layout, so a reload doesn't flash); the page widens to 1200 px.
-  Phones: "☰ Menu" opens the same links in a drawer (a native `<dialog>`:
-  focus, Esc and the dimmed area come with it), and `/gestao` is also a
-  stacked list. Sections
-  not built yet open one catch-all page, `gestao/[...slug]` ("Em breve").
-  Leaders and admin get in; others see "Área restrita às lideranças".
-- **Why:** inside `(app)` it gets the login check, loading and error pages
-  for free, and "Sair" and Início stay where people know them (the
-  mockups show layout, not final code). The width changes with CSS only
-  (`data-wide` + the `wide:` variant, `:has()`): no JavaScript, no jump
-  while loading. The catch-all means no link is ever broken (also
+## 2026-10-18 — One calendar for everyone; private events show as "Reservado"
+- **What (developer):** no separate `/gestao/calendario`: `/calendario` is
+  the only calendar, and leaders and admin create, edit, move and cancel
+  events there (Step 2.4). Members may normally see every event; the
+  organizer can make one **private to the leadership or to one ministry**,
+  and members outside it see only that the time and place are taken
+  ("Reservado", no details).
+- **Why:** management is not a separate world: everyone looks at the same
+  calendar, and what each person can do or see depends on their access.
+  Knowing that a room is taken matters even when the event is private.
+- **Open:** the new visibility level needs a migration and RLS; who exactly
+  sees a private event (assigned people? its ministry's members?) and how
+  it relates to `team` are settled, and SPEC-2 updated, before Step 2.4.
+
+## 2026-10-18 — One navbar for every page, filtered by access
+- **What (developer):** no separate Gestão menu, hub or header link. Every
+  app page has the same **navbar on the left**: the members' pages for
+  everyone, plus "Gestão" (Programação, Escalas gerais, Pessoas), "Áreas"
+  (Louvor, Mídia e Comunicação) for leaders and admin, and "Admin"
+  (Configurações) for admins (`navGroups`, tested). ☰ in the header:
+  desktop = icons + names ↔ icons only, remembered in the `nav` cookie
+  (read by the layout); phones = a drawer from the left (native `<dialog>`,
+  slides in with CSS `@starting-style`). Phones keep the bottom nav: most
+  people are members who only read, and one tap is easier with one hand.
+  Navbar items not built yet open one catch-all page, `gestao/[...slug]`
+  ("Em breve"); a member who opens a Gestão URL sees "Área restrita às
+  lideranças".
+- **Why:** one place to find everything, and each person sees only what
+  their access allows (RLS still guards the data). The header moved from
+  the root layout into `(app)/layout.tsx`, so only app pages get ☰.
+  Gestão pages widen to 1200 px with CSS only (`data-wide` + the `wide:`
+  variant, `:has()`). The catch-all means no link is ever broken (also
   "Editar programação" before Step 2.5), and a real page replaces it on its
   own, because Next.js prefers the more specific route.
 

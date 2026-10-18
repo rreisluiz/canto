@@ -92,6 +92,13 @@ Three fixed levels, used by events, program items and attachments:
   the celebration itself.
 - **Public agenda** always shows that a location is busy. Non-public events
   appear only as **"Reservado"** with time and location (no title, no people).
+- **To detail before Step 2.4 (developer, 2026-10-18):** members may
+  normally see every event, but the organizer can make one **private to the
+  leadership or to one ministry**. Members outside it still see in the
+  calendar that the time and place are taken, as **"Reservado"** (no
+  details). This needs a new visibility level and RLS: settle the details
+  (who exactly sees it, how it maps to `team`) and update `docs/SPEC-2.md`
+  before building Step 2.4.
 - **People's names, phones and emails are never public** (LGPD). Phones are
   visible only to leaders, admin and the member themself.
 - Comments are always `members`-only. Attachments default to `members`.
@@ -255,15 +262,26 @@ using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
 
 ## Pages
 
+**Navigation (developer, 2026-10-18):** one **navbar on the left of every
+app page**, filtered by access (`navGroups` in `src/lib/domain/navigation.ts`):
+everyone gets Início, Celebração, Calendário, Minhas escalas; leaders and
+admin also **Gestão** (Programação, Escalas gerais, Pessoas) and **Áreas**
+(Louvor, Mídia e Comunicação); admin also **Admin** (Configurações). Gestão
+is not a separate menu or hub: no `/gestao` home page, no Gestão link in
+the header. ☰ in the header: on desktop it switches the navbar between
+icons + names and icons only (cookie `nav`); on phones it opens the navbar
+as a drawer. Phones keep the **bottom nav** (the 4 members' pages); the
+Avisos tab is hidden until Slice 4.
+
 **Everyone (members):**
 - `/` — **Início**, the first tab: "Olá, Nome" (+ Administrador), my
   ministries and positions (+ Líder), escalas waiting for my answer, the next
   event (any category), then the latest Avisos (an empty state until Slice 4).
-  Bottom nav: Início, Celebração, Calendário, Minhas escalas; the Avisos tab
-  is hidden until Slice 4.
-- `/calendario` — month + week/day lists; filters: location, category. No "só
-  os meus" filter: my own assignments live in `/minhas-escalas`; calendar cards
-  show my part ("Você: Louvor · Vocal")
+- `/calendario` — **one calendar for everyone** (developer, 2026-10-18):
+  month + week/day lists; filters: location, category. Leaders and admin
+  also create, edit, move and cancel events here (Step 2.4); there is no
+  `/gestao/calendario`. No "só os meus" filter: my own assignments live in
+  `/minhas-escalas`; calendar cards show my part ("Você: Louvor · Vocal")
 - `/avisos` — announcements I can see; targeted ones marked **"Para você"**
   and listed first; pinned on top; expired hidden. Latest ones also on Início.
 - `/celebracoes` — the **Celebração** tab: today's celebration (all day,
@@ -275,10 +293,10 @@ using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
 - `/minhas-escalas` — my upcoming assignments + my ministry's guidelines, confirm/decline
 - `/agenda` — **public**, no login: location occupancy + public announcements
 
-**Management (`/gestao`, leaders and admin):**
-- `/gestao/calendario` — **high level**, like a regular calendar: month/week
-  views of all events and locations; create, edit, move, cancel events;
-  recurrence; conflict warnings; external use. Clicking an event opens its Programação.
+**Management (`/gestao/…`, leaders and admin; items of the same navbar):**
+- Events (create, edit, move, cancel; recurrence; conflict warnings;
+  external use) are managed on `/calendario` itself, see above. Clicking an
+  event opens its Programação.
 - `/gestao/programacao/[eventId]` — **one event in detail**: what happens, in
   order (program items with times, descriptions, visibility), the team assigned
   to each item, songs with keys, attachments and comments.
@@ -357,7 +375,7 @@ what it lists, step by step (`/feature 2.N`).
 2. People (with/without login), ministries and groups (with guidelines), positions, leaders: `/gestao/pessoas`
 3. Settings: locations, event categories, item types, program templates (seeded)
 4. Calendário: events create/edit, recurrence, this/this-and-following, cancel, visibility, conflict warning
-5. Calendar views (members + `/gestao/calendario`) + public agenda
+5. Calendar view (one `/calendario`, management actions for leaders) + public agenda
 6. Programação: event program (required for worship), item visibility, team per item + `/celebracoes` with "Agora / A seguir" and print view
 7. Repertoire: songs library with search and quick-create
 8. Songs in program items (with key, medleys), attachments, comments
@@ -443,13 +461,15 @@ Version notes (check the installed versions' docs before relying on memory):
   (login linked to a person), never just "logged in".
 - **Access in pages:** `getAccess()` (next to `requirePerson()`, cached
   per request) says what I may manage: `isAdmin`, `leads`, `canManage`
-  (reaches `/gestao`), `editsWorship`, `editsMedia`; the rules are in
+  (sees the Gestão items), `editsWorship`, `editsMedia`; the rules are in
   `src/lib/domain/access.ts`. Gestão pages (`src/app/(app)/gestao/`) check
   it themselves and show "Área restrita às lideranças", never a redirect.
-  Sections not built yet fall to the catch-all `gestao/[...slug]` ("Em
+  Navbar items not built yet fall to the catch-all `gestao/[...slug]` ("Em
   breve"); a real page takes over its URL as soon as its folder exists.
-  Gestão is a **wide** page: its layout carries `data-wide`, and the
-  `wide:` variant (`globals.css`) widens the header and `<main>` to 1200 px.
+  Gestão pages are **wide**: their layout carries `data-wide`, and the
+  `wide:` variant (`globals.css`) widens `<main>` to 1200 px. The app
+  header comes from `(app)/layout.tsx` (with ☰) or from the page itself
+  (`/entrar`, `/sem-acesso`, 404: plain), not from the root layout.
 
 ## Language rules
 

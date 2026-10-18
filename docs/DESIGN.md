@@ -36,8 +36,14 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
    Times always `tabular` (tabular numbers).
 8. **Mobile first at 360 px.** 16 px side gutter, touch targets ≥ 44 px, no
    horizontal scroll. Member pages max 640 px wide on desktop.
-9. **Header:** phone header `bg-chrome text-on-chrome` with "Canto" in
-   Fraunces 22. Bottom nav: 4 items (Início, Celebração, Calendário, Minhas
+9. **Header and navigation:** header `bg-chrome text-on-chrome` with ☰ and
+   "Canto" in Fraunces 22. On every app page, a **navbar on the left**
+   (`bg-paper`, hairline right border) lists the pages my access allows:
+   the 4 members' pages, then "Gestão", "Áreas" and "Admin" groups (caption
+   headings, stone, uppercase); active item `bg-paper-sunk font-semibold`.
+   Desktop: ☰ switches it between icons + names and icons only. Phones: ☰
+   opens it as a drawer from the left (slides in, dimmed background), and
+   the bottom nav stays: 4 items (Início, Celebração, Calendário, Minhas
    escalas; Avisos is a section of Início until Slice 4), active item
    `font-semibold` with a 2 px ink bar on top.
 10. **Dark mode** comes later, but every component must already look right
