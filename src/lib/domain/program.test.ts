@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { currentAndNext, deriveSetlist, itemEndTimes, programMoments } from "./program";
-import type { ProgramItemTimes } from "./types";
+import {
+  currentAndNext,
+  deriveSetlist,
+  instantiateTemplate,
+  itemEndTimes,
+  programMoments,
+} from "./program";
+import { formatTime } from "./time";
+import type { ProgramItemTimes, TemplateItem, VisibilityLevel } from "./types";
 
 // Saturday 17 Oct 2026, São Paulo time (docs/SEED.md)
 const at = (hhmm: string) => new Date(`2026-10-17T${hhmm}:00-03:00`);
@@ -271,5 +278,102 @@ describe("deriveSetlist", () => {
   it("returns an empty setlist for an empty program or a program without songs", () => {
     expect(deriveSetlist([])).toEqual([]);
     expect(deriveSetlist([{ position: 1, title: "Mensagem", songs: [] }])).toEqual([]);
+  });
+});
+
+describe("instantiateTemplate", () => {
+  // "Sábado — Celebração" as in the Slice 2 migration: minutes from 09:30
+  const row = (
+    position: number,
+    offsetMinutes: number,
+    durationMinutes: number | null,
+    title: string,
+    visibility: VisibilityLevel = "public",
+    neededPositionId: string | null = null,
+    needsSong = false,
+  ): TemplateItem => ({
+    position,
+    offsetMinutes,
+    durationMinutes,
+    title,
+    typeId: `type-${position}`,
+    visibility,
+    description: null,
+    neededPositionId,
+    needsSong,
+  });
+  const template: TemplateItem[] = [
+    row(1, 0, null, "Abertura dos portões e passagem de som", "team", "audio-som"),
+    row(2, 10, null, "Preparação da celebração", "team"),
+    row(3, 20, null, "Ambientação instrumental"),
+    row(4, 30, null, "Abertura com oração", "public", "mensagem-oracao"),
+    row(5, 33, null, "Louvor 1", "public", null, true),
+    row(6, 39, null, "Louvor 2", "public", null, true),
+    row(7, 45, null, "Louvor 3", "public", null, true),
+    row(8, 46, null, "Ofertório", "public", "dizimos-responsavel"),
+    row(9, 50, null, "Música do ofertório", "public", null, true),
+    row(10, 53, null, "Oração da oferta", "public", "dizimos-oracao"),
+    row(11, 55, null, "Mensagem", "public", "mensagem-mensagem"),
+    row(12, 100, null, "Louvor de apelo", "public", null, true),
+    row(13, 105, null, "Oração final", "public", "mensagem-oracao"),
+    row(14, 107, 18, "Momento CASA"),
+    row(15, 126, 44, "Vem pra Poltrona", "public", "poltrona-conducao"),
+    row(16, 175, null, "Fim da celebração"),
+  ];
+
+  const oct31 = (hhmm: string) => new Date(`2026-10-31T${hhmm}:00-03:00`);
+  const program = instantiateTemplate(template, oct31("09:30"));
+  const find = (title: string) => program.find((i) => i.title === title)!;
+
+  it("places the 16 items of a Saturday at their real times", () => {
+    expect(program).toHaveLength(16);
+    expect(program.map((i) => formatTime(i.startsAt))).toEqual([
+      "09:30", "09:40", "09:50", "10:00", "10:03", "10:09", "10:15", "10:16",
+      "10:20", "10:23", "10:25", "11:10", "11:15", "11:17", "11:36", "12:25",
+    ]);
+    expect(find("Louvor 1").startsAt).toEqual(oct31("10:03"));
+  });
+
+  it("gives an end only to items with a duration", () => {
+    expect(find("Momento CASA").endsAt).toEqual(oct31("11:35"));
+    expect(find("Vem pra Poltrona").endsAt).toEqual(oct31("12:20"));
+    expect(find("Louvor 1").endsAt).toBeNull();
+  });
+
+  it("copies what each item needs, its type and its visibility", () => {
+    expect(find("Oração da oferta")).toMatchObject({
+      neededPositionId: "dizimos-oracao",
+      needsSong: false,
+      typeId: "type-10",
+      visibility: "public",
+      description: null,
+    });
+    expect(find("Louvor 3")).toMatchObject({ neededPositionId: null, needsSong: true });
+    expect(find("Abertura dos portões e passagem de som").visibility).toBe("team");
+  });
+
+  it("follows the event's start: an evening event moves every item", () => {
+    const evening = instantiateTemplate(template, oct31("19:00"));
+    expect(formatTime(evening[0].startsAt)).toBe("19:00");
+    expect(formatTime(evening[4].startsAt)).toBe("19:33");
+    expect(evening.find((i) => i.title === "Momento CASA")?.endsAt).toEqual(oct31("21:05"));
+  });
+
+  it("numbers positions 1…n in template order, whatever the order received", () => {
+    const gaps = [
+      row(30, 33, null, "Louvor 1"),
+      row(10, 0, null, "Abertura"),
+      row(20, 20, null, "Ambientação"),
+    ];
+    expect(instantiateTemplate(gaps, oct31("09:30")).map((i) => [i.position, i.title])).toEqual([
+      [1, "Abertura"],
+      [2, "Ambientação"],
+      [3, "Louvor 1"],
+    ]);
+    expect(gaps.map((i) => i.position)).toEqual([30, 10, 20]);
+  });
+
+  it("gives an empty program for an empty template", () => {
+    expect(instantiateTemplate([], oct31("09:30"))).toEqual([]);
   });
 });

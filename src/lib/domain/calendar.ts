@@ -1,4 +1,4 @@
-import { addWeeks, subMonths } from "date-fns";
+import { addWeeks, areIntervalsOverlapping, subMonths } from "date-fns";
 import { localDayKey, startOfLocalDay, toLocal } from "./time";
 import type { EventStatus } from "./types";
 
@@ -99,4 +99,39 @@ export function nextEvent<T extends { startsAt: Date; endsAt: Date; status: Even
   return (
     sorted.find((e) => e.status === "scheduled" && e.endsAt.getTime() > now.getTime()) ?? null
   );
+}
+
+/** What the location rule needs from an event. */
+export type LocationSlot = {
+  /** Null for an event not saved yet. */
+  id: string | null;
+  locationId: string | null;
+  startsAt: Date;
+  endsAt: Date;
+  status: EventStatus;
+};
+
+/**
+ * The other events that use the same location at overlapping times, by start
+ * (a warning, never a block). Touching times (12:00–14:00 and 14:00–16:00)
+ * don't conflict; cancelled events never do, and a cancelled event frees its
+ * location. The event itself, when it is in `others` (editing), is skipped.
+ */
+export function findLocationConflicts<T extends LocationSlot>(
+  event: LocationSlot,
+  others: readonly T[],
+): T[] {
+  if (event.locationId === null || event.status === "cancelled") return [];
+  return others
+    .filter(
+      (other) =>
+        (event.id === null || other.id !== event.id) &&
+        other.locationId === event.locationId &&
+        other.status === "scheduled" &&
+        areIntervalsOverlapping(
+          { start: event.startsAt, end: event.endsAt },
+          { start: other.startsAt, end: other.endsAt },
+        ),
+    )
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 }

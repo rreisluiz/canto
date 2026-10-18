@@ -48,3 +48,58 @@ export type TeamAssignment = {
   position: { name: string; sortOrder: number };
   ministry: { id: string; name: string; sortOrder: number };
 };
+
+/**
+ * A day without a time, in São Paulo, e.g. "2026-10-31": the format of
+ * `localDayKey` and of Postgres `date` columns, so days compare as strings.
+ */
+export type LocalDate = string;
+
+/** How an event repeats when created: Não repete, Semanal, Quinzenal, Mensal. */
+export type RecurrenceRule = "none" | "weekly" | "biweekly" | "monthly_nth_weekday";
+
+/** Which events of a series an edit or cancel reaches: "Só este evento" or "Este e os seguintes". */
+export type EditScope = "this" | "following";
+
+/** One item of a program template (`program_template_items`). */
+export type TemplateItem = {
+  /** Order inside the program. */
+  position: number;
+  /** Minutes from the event start. */
+  offsetMinutes: number;
+  /** Null = until the next item starts. */
+  durationMinutes: number | null;
+  title: string;
+  typeId: string | null;
+  visibility: VisibilityLevel;
+  description: string | null;
+  neededPositionId: string | null;
+  needsSong: boolean;
+};
+
+/** A program item made from a template item, ready to insert into `program_items`. */
+export type NewProgramItem = {
+  position: number;
+  startsAt: Date;
+  endsAt: Date | null;
+  title: string;
+  typeId: string | null;
+  visibility: VisibilityLevel;
+  description: string | null;
+  neededPositionId: string | null;
+  needsSong: boolean;
+};
+
+/** Where and when someone serves: the overload rule's view of an assignment. */
+export type BusyAssignment = {
+  /** Null for an assignment not saved yet. */
+  id: string | null;
+  personId: string;
+  eventId: string;
+  positionId: string;
+  status: AssignmentStatus;
+  eventStatus: EventStatus;
+  /** When the person is busy: the item's times, or the whole event for an event-wide assignment. */
+  startsAt: Date;
+  endsAt: Date;
+};

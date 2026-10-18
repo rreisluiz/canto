@@ -1,5 +1,11 @@
 import { localDayKey } from "./time";
-import type { ItemMoment, ProgramItemTimes, TimedProgramItem } from "./types";
+import type {
+  ItemMoment,
+  NewProgramItem,
+  ProgramItemTimes,
+  TemplateItem,
+  TimedProgramItem,
+} from "./types";
 
 const byPosition = (a: { position: number }, b: { position: number }) =>
   a.position - b.position;
@@ -77,4 +83,35 @@ export function deriveSetlist<
     .sort(byPosition)
     .flatMap((item) => [...item.songs].sort(byPosition).map((song) => ({ item, song })))
     .map((entry, i) => ({ number: i + 1, ...entry }));
+}
+
+const MINUTE = 60_000;
+
+/**
+ * A new event's program from its template: each item starts its offset
+ * after the event start and ends after its duration (none = until the next
+ * item). Positions become 1…n in template order; title, type, visibility,
+ * description, needed position and needs-song are copied.
+ */
+export function instantiateTemplate(
+  templateItems: readonly TemplateItem[],
+  eventStartsAt: Date,
+): NewProgramItem[] {
+  return [...templateItems].sort(byPosition).map((item, i) => {
+    const startsAt = new Date(eventStartsAt.getTime() + item.offsetMinutes * MINUTE);
+    return {
+      position: i + 1,
+      startsAt,
+      endsAt:
+        item.durationMinutes === null
+          ? null
+          : new Date(startsAt.getTime() + item.durationMinutes * MINUTE),
+      title: item.title,
+      typeId: item.typeId,
+      visibility: item.visibility,
+      description: item.description,
+      neededPositionId: item.neededPositionId,
+      needsSong: item.needsSong,
+    };
+  });
 }

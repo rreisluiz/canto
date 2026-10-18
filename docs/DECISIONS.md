@@ -2,6 +2,13 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — A series is cut at 12 months, never refused
+`generateSeries` stops 12 months after the first date, also when the "até"
+date is later or missing; the first date is always created. The new-event
+form (Step 2.4) still checks the date and explains the limit: the cut in
+the domain is only a safety net, so a wrong date never creates years of
+events. Dates are computed in São Paulo time, so every date keeps 09:30.
+
 ## 2026-10-18 — Visited pages stay in the browser for 5 minutes
 - **What:** `experimental.staleTimes.dynamic = 300` in `next.config.ts`.
   Every page reads the session, so Next.js treats it as dynamic, and by

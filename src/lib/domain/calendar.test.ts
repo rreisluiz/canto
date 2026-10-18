@@ -1,11 +1,13 @@
 import { describe, it, expect } from "vitest";
 import {
   calendarWindow,
+  findLocationConflicts,
   currentOrNextCelebration,
   groupByDay,
   historyStart,
   nextEvent,
   splitUpcomingAndPast,
+  type LocationSlot,
 } from "./calendar";
 
 // São Paulo times, written with their -03:00 offset
@@ -214,5 +216,70 @@ describe("nextEvent", () => {
   it("returns null when nothing is coming", () => {
     expect(pick("2026-10-18T18:00")).toBeNull();
     expect(nextEvent([], at("2026-10-16T15:00"))).toBeNull();
+  });
+});
+
+describe("findLocationConflicts", () => {
+  const slot = (
+    id: string | null,
+    from: string,
+    to: string,
+    locationId: string | null = "salao",
+    status: LocationSlot["status"] = "scheduled",
+  ): LocationSlot => ({
+    id,
+    locationId,
+    startsAt: at(`2026-10-17T${from}`),
+    endsAt: at(`2026-10-17T${to}`),
+    status,
+  });
+
+  // Saturday 17 Oct in the Salão principal (mockup "Gestão · Calendário")
+  const celebracao = slot("celebracao", "09:30", "12:25");
+  const ensaio = slot("ensaio", "14:30", "16:00");
+  const ids = (list: LocationSlot[]) => list.map((e) => e.id);
+
+  it("finds an event in the same place at overlapping times", () => {
+    const aniversario = slot(null, "15:00", "17:00");
+    expect(ids(findLocationConflicts(aniversario, [celebracao, ensaio]))).toEqual(["ensaio"]);
+  });
+
+  it("finds an event inside another one, and lists conflicts by start", () => {
+    const allDay = slot(null, "08:00", "18:00");
+    expect(ids(findLocationConflicts(allDay, [ensaio, celebracao]))).toEqual([
+      "celebracao",
+      "ensaio",
+    ]);
+  });
+
+  it("lets events touch: one ends when the next starts", () => {
+    expect(findLocationConflicts(slot(null, "12:00", "14:30"), [ensaio])).toEqual([]);
+    expect(findLocationConflicts(slot(null, "16:00", "18:00"), [ensaio])).toEqual([]);
+    // one minute more overlaps
+    expect(ids(findLocationConflicts(slot(null, "12:00", "14:31"), [ensaio]))).toEqual(["ensaio"]);
+  });
+
+  it("ignores events in another place or without a place", () => {
+    const sala2 = slot("sala2", "15:00", "16:00", "sala-2");
+    const nowhere = slot("nowhere", "15:00", "16:00", null);
+    expect(findLocationConflicts(slot(null, "14:00", "17:00"), [sala2, nowhere])).toEqual([]);
+    const noPlace = slot(null, "14:00", "17:00", null);
+    expect(findLocationConflicts(noPlace, [nowhere, ensaio])).toEqual([]);
+  });
+
+  it("never conflicts with a cancelled event, and a cancelled event frees the place", () => {
+    const cancelled = slot("cancelled", "14:30", "16:00", "salao", "cancelled");
+    expect(findLocationConflicts(slot(null, "15:00", "17:00"), [cancelled])).toEqual([]);
+    const cancelledEvent = slot("x", "15:00", "17:00", "salao", "cancelled");
+    expect(findLocationConflicts(cancelledEvent, [ensaio])).toEqual([]);
+  });
+
+  it("skips the event itself when editing it", () => {
+    const moved = { ...ensaio, startsAt: at("2026-10-17T15:00") };
+    expect(findLocationConflicts(moved, [celebracao, ensaio])).toEqual([]);
+  });
+
+  it("finds nothing when there are no other events", () => {
+    expect(findLocationConflicts(celebracao, [])).toEqual([]);
   });
 });
