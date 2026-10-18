@@ -2,6 +2,26 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Visited pages stay in the browser for 5 minutes
+- **What:** `experimental.staleTimes.dynamic = 300` in `next.config.ts`.
+  Every page reads the session, so Next.js treats it as dynamic, and by
+  default (0 s) each tap on a tab asked the server again, even for a page
+  seen a second before. Now a page visited in the last 5 minutes opens
+  instantly from the browser's memory.
+- **Trade-off (accepted by the developer):** a save clears that memory at
+  once (every Server Action that writes ends with `refresh()`), so you
+  always see your own change. A change made by **someone else** shows up
+  within 5 minutes, or on a reload. The memory is lost when the app closes.
+- **Not now: realtime and offline mode.** Both are **add-ons** on top of
+  this design, not rewrites, so they cost about the same after the roadmap
+  as now. Realtime = a small client component that listens to Supabase
+  Realtime (RLS applies) and calls `router.refresh()` (about 1–2 days for
+  the main screens). Read-only offline = a service worker that keeps the
+  last pages seen (about 2–4 days, with care for logout and old schedules).
+  Offline **editing** is much more work and not planned. What keeps them
+  cheap later: server-rendered pages, writes only through Server Actions,
+  no app data in `localStorage`.
+
 ## 2026-10-18 — One git branch per slice, merged when the slice is complete
 Each slice is built on `slice-N`, created from `main` when the slice starts.
 Its deploy guide merges it into `main` (`git merge --no-ff`, one merge commit

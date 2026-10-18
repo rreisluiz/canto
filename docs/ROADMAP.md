@@ -79,6 +79,12 @@ with the community before real use:
 - Default theme for new users: Claro, or follow the phone (Sistema)?
 - Is 1 GB of file storage enough, or should audio always be a link?
 
+**After the roadmap (only if real use asks for it)**
+- **Realtime refresh** (others' changes appear without waiting up to 5
+  minutes) and **read-only offline** (last pages seen, without signal). Both
+  are add-ons on top of the current design; estimates in DECISIONS
+  2026-10-18. Offline editing is not planned.
+
 ## Why this order
 - **1.5 before 2:** the app is only useful when people can open it on their
   phones. Going online early also catches deploy problems while the app is

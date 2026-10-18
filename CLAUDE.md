@@ -405,6 +405,11 @@ Version notes (check the installed versions' docs before relying on memory):
 - **Next.js 16:** the old `middleware.ts` is now **`proxy.ts`** exporting
   `proxy()`. Use it only to refresh the Supabase session cookie; check
   authorization again inside every Server Component / Server Action.
+- **Browser page cache:** `experimental.staleTimes.dynamic = 300` in
+  `next.config.ts` keeps visited pages in memory for 5 minutes. So **every
+  Server Action that writes ends with `refresh()`** (it clears that cache);
+  other people's changes show within 5 minutes. Realtime and offline mode
+  stay out of scope (DECISIONS 2026-10-18).
 - **Supabase keys:** env vars `NEXT_PUBLIC_SUPABASE_URL` and
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the publishable key, not the old
   "anon" name). Client libs: `@supabase/supabase-js` + `@supabase/ssr`.
