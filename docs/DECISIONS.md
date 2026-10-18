@@ -15,6 +15,12 @@ One short entry per decision: what, why, date. Newest first.
   step. The code field accepts 6–10 digits and drops spaces. A wrong or
   expired code says so in pt-BR; an unknown email still gets "if this email
   is registered…" (LGPD).
+- **Considered and rejected the same day:** a red "Este email não está
+  cadastrado" for unknown emails. It would let anyone test whether a person
+  uses the app, and membership in a religious community is **sensitive
+  personal data** under LGPD (art. 5, II). The developer chose to comply, even
+  for a small app: every email gets the same neutral answer. Don't offer this
+  again; a hint shown to everyone (one that reveals nothing) is fine.
 - **Invites carry a code too.** The invite email says: open the site, "Já
   tenho um código", type email + code. The action tries `type: "email"` and
   then `"invite"`, because a code from an invite may be checked as either
