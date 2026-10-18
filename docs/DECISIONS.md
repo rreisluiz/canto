@@ -2,6 +2,39 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Program items say what they need (`needed_position_id`, `needs_song`)
+- **What:** template items and program items get an optional needed
+  position and a "needs a song" flag, copied from the template and editable
+  per event. "Falta para sábado" and the "Vaga aberta" / "Falta música"
+  badges read them. A needed position is filled by someone not declined in
+  that position, on the item or event-wide (Louvor items are usually covered
+  by the event-wide team).
+- **Why:** the SPEC asked for "item with an empty position", but nothing in
+  the schema said an item needs a person. Rules in code (e.g. "type Louvor
+  needs a song", found by name) would break when a type is renamed in
+  Settings, and could not see "Oração da oferta sem responsável" when nobody
+  was ever assigned. A new per-item setting, so the developer chose it
+  (CLAUDE.md asks before new behavior settings).
+
+## 2026-10-18 — WhatsApp team text grouped by position
+One line per position, in ministry then position order (`Louvor · Vocal:
+Andréa, Kadu, Rennan`; just `Recepção: Juliana` when the position has the
+ministry's name). The SPEC's "Banda" line matched no ministry or position;
+the developer chose positions so people see their exact role.
+
+## 2026-10-18 — RLS check script, outside `npm test`
+Slice 2 brings the first writes by leaders, so `scripts/check-rls.mts`
+signs in as test users on the **dev** project and prints ✓/✗ per rule. An
+exception to "Vitest only for domain functions": RLS lives in Postgres and
+can only be checked against a real database. Run by hand after any policy
+change, never in `npm test` or CI (it needs `.env.local` passwords).
+
+## 2026-10-18 — TypeScript scripts run on Node itself, not `tsx`
+Node 22.18+ strips TypeScript types on its own, so `node
+--env-file=.env.local scripts/check-rls.mts` needs no new dependency (the
+SPEC said `npx tsx`). Rules: `.mts` (an ES module, no "type" warning),
+`import type` for types, no enums or other syntax that needs compiling.
+
 ## 2026-10-18 — Login by email code only (no links)
 - **Why:** on the iPhone the home-screen app keeps its own cookies, apart
   from Safari. A login link always opens in Safari, so Safari logged in and

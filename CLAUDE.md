@@ -108,7 +108,16 @@ Three fixed levels, used by events, program items and attachments:
   notes, visibility, status `scheduled` | `cancelled` (+ `cancel_reason`), `series_id`.
 - **Program** (`program_items`) — optional ordered items of any event: title,
   type, start time, optional end time (default: the next item's start),
-  description, visibility. **Required for worship events.**
+  description, visibility. **Required for worship events.** Two optional
+  expectations, copied from the template and editable per event, feed
+  "Falta para sábado": `needed_position_id` (who should do it, e.g. Oração
+  da oferta → Dízimos e Ofertas · Oração da oferta) and `needs_song`.
+  Approved by the developer (DECISIONS 2026-10-18); no other per-item
+  behavior settings without asking.
+- **Rascunho / publicada** — `events.program_published_at` (null =
+  rascunho). Events created from a template start as rascunho; outside the
+  team, leaders and admin, a draft shows only "Programação em preparação"
+  (`can_view_program`). Changes after publishing show right away.
 - **Program item types** (`program_item_types`) — configurable labels used to
   tag and filter items. Seed: Preparação, Ambientação, Abertura, Louvor,
   Ofertório, Oração, Mensagem, Momento CASA, Vem pra Poltrona, Encerramento.
@@ -135,8 +144,11 @@ Three fixed levels, used by events, program items and attachments:
     for the Louvor leader and admin, with the warning "Altera esta música em
     todas as programações".
 - **Program templates** (`program_templates`, `program_template_items`) —
-  configurable. Creating an event from a category copies its template into
-  `program_items`; after that each event's program is edited freely.
+  configurable. A category points to its template
+  (`event_categories.default_template_id`); template items store minutes
+  from the event start. Creating an event from a category copies its
+  template into `program_items`; after that each event's program is edited
+  freely. Moving an event moves its items by the same amount.
   Seed template "Sábado — Celebração" (from the reference app; confirm with the developer):
 
   | Time  | Item                                 | Type             | Visibility |
@@ -318,10 +330,11 @@ what differs from their SPECs and what is still to check: `docs/STATUS.md`.
 The app is live (`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by
 email code). Slice 2 lets a leader plan next Saturday inside the app: create
 the event (or a weekly series), the program from the template, songs with
-keys, assignments with warnings, rascunho / publicada, WhatsApp text. Before
-Step 2.0, check `docs/SPEC-2.md` against the code (ROADMAP, "Between slices",
-step 5). Then build exactly what it lists, step by step (`/feature 2.N`).
-Every new migration also goes to prod (`docs/PRODUCTION.md`, Part B).
+keys, assignments with warnings, rascunho / publicada, WhatsApp text.
+`docs/SPEC-2.md` was checked against the code on 2026-10-18; build exactly
+what it lists, step by step (`/feature 2.N`). Every new migration also goes
+to prod (`docs/PRODUCTION.md`, Part B), run by the developer before the code
+that needs it reaches `main`.
 
 ### Phase 1 — MVP (one item at a time)
 

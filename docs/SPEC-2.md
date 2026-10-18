@@ -7,7 +7,8 @@ warnings, publish it, and send it on WhatsApp. Members see it in the pages
 that already exist (Início, Celebração, Calendário, Minhas escalas).
 
 Starting point: `docs/STATUS.md` (Slices 1 and 1.5). Read `CLAUDE.md` first.
-Build with `/feature 2.N`. First update `CLAUDE.md` → "Current milestone".
+Build with `/feature 2.N`. Checked against the code on 2026-10-18 (ROADMAP,
+"Between slices", step 5); the fixes are in the steps and the table below.
 
 ## Decisions taken for this slice (change them here if you disagree)
 
@@ -21,6 +22,11 @@ Build with `/feature 2.N`. First update `CLAUDE.md` → "Current milestone".
 | RLS has no automated tests (STATUS open problem) | Slice 2 adds the first **writes** by leaders, so add a small **RLS check script** (Step 2.2). It runs by hand against the dev project, not in `npm test`. This is an exception to "Vitest only for domain functions"; record it in `DECISIONS.md`. |
 | Reordering program items | **↑ ↓ buttons**, no drag and drop. Simpler to build, works well on phones. |
 | Changing one item's time | Does **not** move the others. A separate "Mover os seguintes" can come later if people ask. |
+| Moving an event (date or time) | Its program items move **by the same amount**. On a series, "Este e os seguintes" can change time, title, location and visibility, not the date. |
+| What "Falta para sábado" checks (developer, 2026-10-18) | Each template item can name the **position it needs** (`needed_position_id`, e.g. Oração da oferta → Dízimos e Ofertas · Oração da oferta) and whether it **needs a song** (`needs_song`). Both are copied into `program_items` and editable per event. A needed position is filled by someone not declined in it, on the item or event-wide. A new per-item setting, approved by the developer. |
+| Which events start as rascunho | Only events created **from a template** (today: Celebração). Other events are created published: they have no program to plan. |
+| A draft, seen from outside the team | Header + "Programação em preparação"; Cronograma, Equipe and Músicas hidden. RLS hides items and songs; assignments stay readable by members (overload warnings need them). |
+| Team in the WhatsApp text (developer, 2026-10-18) | **By position**, one line each, in ministry then position order: `Louvor · Vocal: Andréa, Kadu, Rennan`; just `Recepção: Juliana` when the position has the ministry's name. Declined people are left out. |
 
 ## Out of this slice
 Louvor month/year grid, Escalas gerais grid, Pessoas screens, Mídia area,
@@ -30,26 +36,44 @@ editor, month view in management, drag and drop.
 ---
 
 ## Step 2.0 — Schema additions (one new migration)
-- `program_templates` (name, category_id) and `program_template_items`
-  (template_id, position, offset_minutes from the event start,
-  duration_minutes nullable, title, type_id, visibility, description).
+- `program_templates` (name) and `program_template_items` (template_id,
+  position, offset_minutes from the event start, duration_minutes nullable,
+  title, type_id, visibility, description, **needed_position_id**,
+  **needs_song**). No `category_id` on templates: the category points to its
+  template, never both ways.
 - `event_categories.default_template_id`.
-- `events.organizer_id` (→ people), `events.created_by` (→ people),
-  `events.program_published_at timestamptz null` (null = rascunho).
+- `events.organizer_id` (→ people), `events.created_by` (→ people), both
+  defaulting to the current person, and `events.program_published_at
+  timestamptz null` (null = rascunho). The column is added with `default
+  now()` and the default then dropped, so **existing events (dev and prod)
+  stay published** and new ones start as rascunho. (The seed's events use
+  `on conflict do nothing`, so changing only `seed.sql` would not reach them.)
+- `program_items.needed_position_id` (→ positions) and `program_items.needs_song`.
 - `unavailability` (person_id, starts_on date, ends_on date, note).
+- `unaccent` extension and `search_songs(q)`: accent-insensitive match on
+  title and artist, or the hymnal number; returns "last sung" and "times
+  sung" (scheduled events that already started). Security invoker, so RLS
+  applies. Used by Step 2.6.
 - Reference data (in the migration, inserted by name, like Slice 1.5): the
-  template "Sábado — Celebração" with the 16 items of `docs/SEED.md`, linked
-  to the Celebração category (found by name). Demo events in `seed.sql` get
-  `program_published_at = now()` so the dev app looks the same as today.
+  template "Sábado — Celebração" with the 16 items of `docs/SEED.md` and their
+  needed positions / songs (as in the seed's item-linked assignments), linked
+  to the Celebração category (found by name). `seed.sql` also sets
+  `program_published_at` on its demo events (for fresh databases), an
+  organizer (Beatriz on 24 Oct) and the demo items' needed positions / songs.
 - RLS (reuse the existing helpers: `is_member`, `is_admin`, `is_leader`,
   `can_edit_ministry`, `can_view_event`, `can_view_item`…):
   - Create events: `is_leader()` or admin. Edit/cancel an event and its
-    program structure (`program_items`): its organizer or admin.
-  - `can_view_item` also hides **program items** of an unpublished event
-    from people who are not on the team, not leaders and not admin.
-  - `songs` and `program_item_songs` write: `can_edit_ministry(Louvor)`.
-  - `assignments` insert/delete: `can_edit_ministry(position's ministry)`
-    (the existing update guard for answers stays).
+    program structure (`program_items`): its organizer or admin
+    (`can_edit_event`). Delete stays admin-only.
+  - New helper `can_view_program(event_id)`: published, or admin, leader or
+    assigned. `can_view_item` uses it, and the `program_items` read policy
+    becomes `can_view_item(id)` (today it repeats the check instead), so
+    **program items** of an unpublished event are hidden from people who
+    are not on the team, not leaders and not admin.
+  - `songs` (insert/update) and `program_item_songs` write:
+    `can_edit_ministry(Louvor)` (`can_edit_worship()`).
+  - `assignments` insert/delete by `can_edit_ministry(position's ministry)`:
+    **already in place** since Slice 1, with the update guard for answers.
   - `unavailability`: a person manages their own rows; leaders and admin read
     all rows **without** the note column (a view `unavailability_dates`).
   - Templates: read for members, write for admin.
@@ -67,24 +91,33 @@ In `src/lib/domain/` (`domain-test` skill):
 - `findLocationConflicts(event, others)` — same location, overlapping
   times; cancelled events never conflict; touching edges (12:00–14:00 and
   14:00–16:00) don't conflict.
-- `instantiateTemplate(templateItems, eventStart)` → program items with real times.
+- `instantiateTemplate(templateItems, eventStart)` → program items with real
+  times, needed positions and needs-song copied.
 - `checkOverload(person, newAssignment, assignmentsOfThatDay)` →
   `none | same_day | overlapping` + what and where; ignores declined
   assignments and cancelled events.
 - `checkUnavailable(person, date, unavailabilityRows)`.
 - `programReadiness(event, items, songs, assignments)` → the "Falta para
-  sábado" list (Louvor item without song, item with an empty position, not
-  published).
-- `buildWhatsAppText(…)` — format in Step 2.7.
+  sábado" list (mockup): item that needs a song and has none ("Louvor 3 sem
+  música"), needed position not filled ("Oração da oferta sem
+  responsável"), pending answers ("Rennan ainda não confirmou"), not
+  published.
+- `buildWhatsAppText(…)` — format in Step 2.8.
+- `buildWaMeUrl(phone, text)` — digits only, adds 55 to Brazilian numbers
+  without a country code; null for a phone that can't be used.
 
 **Done when:** tests cover normal, empty and boundary cases plus the tricky
 one for each rule; total tests still green.
 
 ## Step 2.2 — RLS check script
-`scripts/check-rls.ts` (run with `npx tsx scripts/check-rls.ts`), using the
-dev project and the dashboard test users' passwords from `.env.local`
-(`RLS_TEST_*` variables, never committed). It signs in as each user and
-prints ✓/✗ for about 12 statements, e.g.:
+`scripts/check-rls.mts`, run with `node --env-file=.env.local
+scripts/check-rls.mts` (Node 22 runs TypeScript itself: no `tsx`, no new
+dependency; `.mts` = ES module). It uses the dev project and the dashboard
+test users' passwords from `.env.local` (`RLS_TEST_*` variables, never
+committed). Before this step the developer creates dev logins for Victor,
+Juliana and Débora. For the draft check, the script signs in as the admin,
+creates a temporary unpublished celebration and deletes it at the end. It
+signs in as each user and prints ✓/✗ for about 12 statements, e.g.:
 - Victor (member) cannot insert an event; cannot update Beatriz's assignment.
 - Beatriz (Louvor leader) can add a song to a program; cannot assign Recepção.
 - Juliana (Recepção leader) can assign Recepção; cannot change songs.
@@ -100,7 +133,9 @@ prints ✓/✗ for about 12 statements, e.g.:
   Configurações); on phones a simple stacked list. Items not built yet show
   an "Em breve" page, never a broken link.
 - Entry point: a **"Gestão"** card on Início and a link in the header menu,
-  only for leaders and admin.
+  only for leaders and admin. Who leads what comes from one cached
+  `getAccess()` in `src/lib/auth.ts` (admin, ministries I lead, edits Louvor
+  / Mídia), next to `requirePerson()`.
 - Others opening `/gestao` see "Área restrita às lideranças".
 - On `/celebracoes/[id]`, editors (organizer, admin, Louvor leaders for
   songs) see **"Editar programação"** → the editor of Step 2.5.
@@ -116,7 +151,10 @@ next 8 weeks.
   Semanal / Quinzenal / Mensal no mesmo dia da semana, até [data]). Shows a
   location **conflict warning** (amber, never blocks) before saving.
 - A Celebração created here copies the template into `program_items`, as a
-  rascunho.
+  rascunho. Events and their items are created in **one transaction** (a
+  small migration with a `create_events` SQL function, security invoker so
+  RLS still applies): a series never ends up half created.
+- Moving an event moves its program items by the same amount.
 - Click an event → Abrir programação · Editar · Cancelar.
 - Edit / cancel on a series asks **"Só este evento"** or **"Este e os
   seguintes"**. Cancel asks for a reason; cancelled events stay visible,
@@ -132,7 +170,8 @@ Mockup "Gestão · Programação do evento".
   aberta" (from `programReadiness`).
 - Editor `/gestao/programacao/[eventId]`: rows with time, title +
   description, type, visibility, people, songs. Add item, edit inline,
-  ↑ ↓, remove (confirm). Structure editable by organizer + admin; others see
+  ↑ ↓, remove (confirm). The item form also sets the needed position and
+  "Precisa de música". Structure editable by organizer + admin; others see
   it read-only with "Somente leitura".
 - Right panel: **Falta para sábado** (from `programReadiness`) and the team
   by ministry.
@@ -145,7 +184,8 @@ publishing and the full program after.
 
 ## Step 2.6 — Songs: repertoire basics + picker
 - `/gestao/louvor` with only the **Repertório** tab for now: search
-  (accent-insensitive, title, artist, hymnal number), create/edit song
+  (`search_songs` from Step 2.0: accent-insensitive, title, artist, hymnal
+  number), create/edit song
   (title, artist, hymnal number, default key, links label + URL, notes).
   Edit: Louvor leaders + admin.
 - **Song picker** (mockup "Seletor de música") on any program item: search,
@@ -189,13 +229,20 @@ Salão principal · 09:50–12:25
 …
 
 *Equipe escalada*
-Louvor: Beatriz, Andréa, Kadu, Rennan
-Banda: Victor, Abimael, Manu
-Recepção: Juliana · Epokids: Adilza
+Louvor · Ministração: Beatriz
+Louvor · Vocal: Andréa, Kadu, Rennan
+Louvor · Teclado: Victor
+Louvor · Violão: Abimael
+Louvor · Bateria: Manu
+Recepção: Juliana
+Epokids · Responsável: Adilza
 
 Confirme no app: https://canto-epopeia.vercel.app/minhas-escalas
 ```
-WhatsApp shows `*text*` as bold. Only public items (no preparation items).
+WhatsApp shows `*text*` as bold. Only public items (no preparation items);
+the time range runs from the first public item to the event's end. Team by
+position (see the decisions table), declined people left out. Links use the
+request's host (localhost in dev), so no new env var.
 In the team list, people with a phone get a WhatsApp icon link (`wa.me`)
 with: "Oi, {nome}! Você está escalado(a) em {função} na Celebração de
 {data}. Confirme no app: {link}".
@@ -208,7 +255,9 @@ Phone width (the editor table may scroll inside its own box, never the
 page), pt-BR empty states, `lint` / `typecheck` / `test` / `build`,
 `scripts/check-rls.ts` all ✓. Update `CLAUDE.md`, `docs/DECISIONS.md`,
 `docs/ROADMAP.md` (Slice 2 ✔), and write the Slice 2 section of
-`docs/STATUS.md`. Push to `main` → Vercel deploys → run the new migration on
-**prod** (`supabase link` to prod, `db push`, link back to dev).
+`docs/STATUS.md`. The developer runs each new migration on **prod** before
+the code that needs it reaches `main` (`docs/PRODUCTION.md` Part B: `npx
+supabase db push --db-url $env:PROD_DB_URL --dry-run`, then without
+`--dry-run`; prod is never linked). Push to `main` → Vercel deploys.
 
 **Done when:** a real leader plans the next real Saturday in production.
