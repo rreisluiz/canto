@@ -32,11 +32,11 @@ from (values
   ('Victor', 'victor@canto.test', 'member'),
   ('Abimael', null, 'member'),
   ('Manu', null, 'member'),
-  ('Juliana', 'juliana@canto.test', 'member'),
+  ('Juliana', 'jul@canto.test', 'member'),
   ('Ruan', null, 'member'),
   ('Adilza', null, 'member'),
   ('Pedro', null, 'member'),
-  ('Débora', 'debora@canto.test', 'member'),
+  ('Débora', 'deb@canto.test', 'member'),
   ('Alice', null, 'member'),
   ('Nicolas', 'nic@canto.test', 'member') -- plain member, no ministry
 ) as v (name, email, role)

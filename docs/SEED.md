@@ -29,11 +29,11 @@ admin email with the developer's real email before seeding.
 | Victor | victor@canto.test | member | Louvor · Teclado |
 | Abimael | — | — | Louvor · Violão |
 | Manu | — | — | Louvor · Violão, Bateria |
-| Juliana | juliana@canto.test | member | Recepção (L); Mídia e Comunicação · Fotografia |
+| Juliana | jul@canto.test | member | Recepção (L); Mídia e Comunicação · Fotografia |
 | Ruan | — | — | Recepção; Mídia e Comunicação · Edição de vídeo |
 | Adilza | — | — | Epokids |
 | Pedro | — | — | Vem pra Poltrona |
-| Débora | debora@canto.test | member | Vem pra Poltrona; Mídia e Comunicação (L) · Postagem nas redes |
+| Débora | deb@canto.test | member | Vem pra Poltrona; Mídia e Comunicação (L) · Postagem nas redes |
 | Alice | — | — | Áudio (L) · Operação de som |
 | Nicolas | nic@canto.test | member | none (plain member: no ministry, no assignments) |
 
