@@ -51,5 +51,10 @@ developer exactly what to open and click to check it.
 ## 5. Record and commit
 - New decision? Add an entry to `docs/DECISIONS.md`; update `CLAUDE.md` if a
   rule changed.
+- Does prod need anything for this step (a migration, an env var, a
+  dashboard setting, an email template to paste)? Add it to
+  `docs/deploy/SPEC-N-DEPLOY.md` (create it from the previous slice's guide
+  if it doesn't exist yet). Prod is deployed only at the end of the slice.
 - Small Conventional Commits, e.g. `feat(celebracoes): program timeline with agora/a seguir`.
+  Commit, but **never push** during a slice: a push to `main` is a prod deploy.
 - End with a 3–5 line summary: what was built, how to test, what's next.

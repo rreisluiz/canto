@@ -332,9 +332,18 @@ email code). Slice 2 lets a leader plan next Saturday inside the app: create
 the event (or a weekly series), the program from the template, songs with
 keys, assignments with warnings, rascunho / publicada, WhatsApp text.
 `docs/SPEC-2.md` was checked against the code on 2026-10-18; build exactly
-what it lists, step by step (`/feature 2.N`). Every new migration also goes
-to prod (`docs/PRODUCTION.md`, Part B), run by the developer before the code
-that needs it reaches `main`.
+what it lists, step by step (`/feature 2.N`).
+
+**Dev for testing, prod once per slice** (developer, 2026-10-18):
+- All testing happens in **dev**. Prod gets **no real data** (people,
+  invites, events) until the whole roadmap is done and the app is empty but
+  working.
+- Prod is deployed **only at the end of each slice**, by the developer,
+  following `docs/deploy/SPEC-N-DEPLOY.md`. Whenever a step needs anything
+  in prod (a migration, an env var, a dashboard setting, a template to
+  paste), add it to that slice's guide in the same commit.
+- A push to `main` is a prod deploy, so during a slice commits stay
+  **local**. Never push before the guide's migrations have run on prod.
 
 ### Phase 1 — MVP (one item at a time)
 
@@ -398,15 +407,18 @@ Version notes (check the installed versions' docs before relying on memory):
   (`npx supabase login`, `npx supabase link`). Apply schema with
   `npx supabase db push`, schema + seed with `npx supabase db push --include-seed`.
   No Docker required. **Production** (`canto-prod`) is never linked: a
-  migration reaches it only with `--db-url`, after dev, run by the developer
-  (`docs/PRODUCTION.md`). Never `--include-seed` or `config push` there.
+  migration reaches it only with `--db-url`, at the end of the slice, run by
+  the developer (`docs/deploy/SPEC-N-DEPLOY.md`, `docs/PRODUCTION.md`).
+  Never `--include-seed` or `config push` there.
 - **Login in development:** Supabase's built-in email only sends to the
   project's team members, about 2 emails per hour. So the login page offers
   the **email code** (the only login in production: no links, see DECISIONS
   2026-10-18) **and**, only when `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`, email +
   password for test users created in the Supabase dashboard (Auth → Users →
   Add user, "Auto confirm"). Never in a production build, whatever the flag
-  says (`passwordLoginAllowed` also checks `NODE_ENV`). A database trigger links a new auth user to the
+  says (`passwordLoginAllowed` also checks `NODE_ENV`). So the password form
+  shows only under `npm run dev`: `npm start` serves the production build
+  and hides it (seen 2026-10-18). A database trigger links a new auth user to the
   `people` row with the same email. Test logins, passwords and what each
   user is good for: `.claude/test-users.local.md` (gitignored, never commit).
 - **Auth in pages:** every app page (in `src/app/(app)/`) calls
@@ -530,6 +542,7 @@ supabase/migrations/   # schema source of truth (+ seed.sql)
 supabase/prod/         # *.example.sql only; filled copies are git-ignored (real people)
 supabase/templates/    # auth emails with the login/invite code, pasted by hand in the dashboards
 docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md  PRODUCTION.md
+docs/deploy/           # SPEC-N-DEPLOY.md: what prod needs from slice N, run at its end
 design/tokens.css      # the token CSS to copy into src/app/globals.css
 scripts/make-icons.mjs # writes the app icons (public/icons/, src/app/apple-icon.png, favicon.ico)
 .claude/skills/        # feature, migration, domain-test, canto-ui
@@ -548,7 +561,7 @@ npm run db:types     # regenerate src/lib/supabase/database.types.ts (after each
 npx supabase db push                 # apply new migrations to the cloud dev DB
 npx supabase db push --include-seed  # same + seed.sql (first time only; a changed seed is not re-run)
 npx supabase db query --linked -f supabase/seed.sql  # re-run a changed seed on dev (idempotent)
-npx supabase db push --db-url $env:PROD_DB_URL --dry-run  # production, after dev; the developer runs it (docs/PRODUCTION.md)
+npx supabase db push --db-url $env:PROD_DB_URL --dry-run  # production, at the end of the slice; the developer runs it (docs/deploy/)
 node scripts/make-icons.mjs  # regenerate the app icons (needs internet: downloads the Fraunces "C")
 ```
 
@@ -585,4 +598,6 @@ WhatsApp text builder. No component or E2E tests.
    *why* in clear, simple English and point out English mistakes in their
    messages with a short explanation.
 9. **At the end of each slice, write `docs/STATUS.md`**: what was built,
-   differences from the SPEC, current tables and routes, open problems.
+   differences from the SPEC, current tables and routes, open problems. Then
+   check that `docs/deploy/SPEC-N-DEPLOY.md` is complete; the developer runs
+   it on prod.

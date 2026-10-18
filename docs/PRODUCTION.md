@@ -154,17 +154,27 @@ it in both projects too.
 
 ## Part B — Everyday in production
 
-- **`git push` to `main` is a production deploy.** Vercel builds every push.
-  Run `lint`, `typecheck`, `test` and `build` first.
-- **New migration:** dev first (`npx supabase db push`), check the app, then
-  prod:
+- **One deploy per slice, at its end** (developer's choice, 2026-10-18).
+  Each slice has its guide, `docs/deploy/SPEC-N-DEPLOY.md`: Claude Code adds
+  every migration, env var or dashboard setting to it as the steps are
+  built, and you run it once when the slice is done.
+- **No real data in prod until the whole roadmap is done.** All testing
+  happens in dev with the test users. The rows from Slice 1.5 (you and the
+  leaders in `people.sql`) stay; add no new people, invites or events.
+- **`git push` to `main` is a production deploy.** Vercel builds every push,
+  so during a slice commits stay local. Run `lint`, `typecheck`, `test` and
+  `build` first.
+- **New migration:** dev first (`npx supabase db push`), check the app; it
+  goes into the slice's deploy guide, which runs it on prod:
   ```powershell
   $env:PROD_DB_URL = Read-Host "Prod DB URL"
   npx supabase db push --db-url $env:PROD_DB_URL --dry-run
   npx supabase db push --db-url $env:PROD_DB_URL
   ```
-  Push the migration to prod **before** pushing code that needs it.
+  Migrations reach prod **before** the code that needs them is pushed.
   Never `--include-seed` on prod.
+- The next two items are for **after the roadmap**, when real people start
+  using the app.
 - **New person** (until the Pessoas screens, Slice 3): add a row to
   `supabase/prod/people.sql` and run it in the prod SQL editor (rows that
   exist are skipped), then **Invite user** if they have an email.

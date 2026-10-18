@@ -17,16 +17,21 @@ detail: real use changes the plan.
 
 ## Between slices (the routine)
 
-1. **Finish:** all "Done when" checks pass; `lint`, `typecheck`, `test`,
-   `build` green; committed.
+1. **Finish:** all "Done when" checks pass on dev; `lint`, `typecheck`,
+   `test`, `build` green; committed (locally: nothing is pushed during a
+   slice).
 2. **Status:** in Claude Code: *"Write docs/STATUS.md: what was built, what
    differs from the SPEC, current tables and routes, open problems."*
-3. **Use it:** at least one real Saturday (or a test with 2–3 leaders). Write
-   down what felt wrong.
-4. **Next SPEC (in the Claude project chat):** bring `docs/STATUS.md`,
+3. **Deploy:** run `docs/deploy/SPEC-N-DEPLOY.md` (migrations on prod, then
+   `git push`, then the smoke test). Prod stays empty of real data until the
+   last slice.
+4. **Use it in dev:** plan a test Saturday with the test users, in their
+   roles (leader, member, admin). Write down what felt wrong. Real use, with
+   real people in prod, starts when the whole roadmap is done.
+5. **Next SPEC (in the Claude project chat):** bring `docs/STATUS.md`,
    `CLAUDE.md` and your notes; answer that slice's open questions below; the
    new `docs/SPEC-N.md` is written from what really exists.
-5. **Check the SPEC against the code (in Claude Code, plan mode):** *"Read
+6. **Check the SPEC against the code (in Claude Code, plan mode):** *"Read
    docs/SPEC-N.md and check it against the code; list anything that doesn't
    fit before we start."* Fix the SPEC, update "Current milestone" in
    `CLAUDE.md`, then `/feature N.0`.

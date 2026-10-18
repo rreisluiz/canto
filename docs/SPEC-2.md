@@ -8,7 +8,7 @@ that already exist (Início, Celebração, Calendário, Minhas escalas).
 
 Starting point: `docs/STATUS.md` (Slices 1 and 1.5). Read `CLAUDE.md` first.
 Build with `/feature 2.N`. Checked against the code on 2026-10-18 (ROADMAP,
-"Between slices", step 5); the fixes are in the steps and the table below.
+"Between slices", step 6); the fixes are in the steps and the table below.
 
 ## Decisions taken for this slice (change them here if you disagree)
 
@@ -256,9 +256,12 @@ Phone width (the editor table may scroll inside its own box, never the
 page), pt-BR empty states, `lint` / `typecheck` / `test` / `build`,
 `scripts/check-rls.ts` all ✓. Update `CLAUDE.md`, `docs/DECISIONS.md`,
 `docs/ROADMAP.md` (Slice 2 ✔), and write the Slice 2 section of
-`docs/STATUS.md`. The developer runs each new migration on **prod** before
-the code that needs it reaches `main` (`docs/PRODUCTION.md` Part B: `npx
-supabase db push --db-url $env:PROD_DB_URL --dry-run`, then without
-`--dry-run`; prod is never linked). Push to `main` → Vercel deploys.
+`docs/STATUS.md`. Check that `docs/deploy/SPEC-2-DEPLOY.md` lists every
+migration and setting of the slice; the developer runs it (migrations on
+prod with `--db-url`, then `git push`, then the smoke test). Prod stays
+without real data until the whole roadmap is done.
 
-**Done when:** a real leader plans the next real Saturday in production.
+**Done when:** in dev, Beatriz (test leader) plans a test Saturday end to end
+(event, program, songs, team, publish, WhatsApp text) and Victor sees it as a
+member; then `SPEC-2-DEPLOY.md` runs cleanly on prod and the empty app works
+there.

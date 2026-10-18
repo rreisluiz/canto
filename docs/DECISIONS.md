@@ -2,6 +2,21 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Dev for testing; prod deployed once per slice, real data after the roadmap
+- **What:** all testing happens in dev. Prod is deployed only at the **end of
+  each slice**, by the developer, following `docs/deploy/SPEC-N-DEPLOY.md`
+  (one guide per slice; Claude Code adds each prod task to it as the steps
+  are built). Prod gets **no real data** (people, invites, events) until the
+  whole roadmap is done and the app is empty but working. The Slice 1.5 rows
+  (developer + leaders) stay as they are.
+- **Why:** the developer wants to test freely in dev, deploy in a few
+  planned moments, and open the app to the community only when it is
+  complete. One guide per slice means no prod task is lost between steps.
+- **How:** a push to `main` is a prod deploy (Vercel), so commits stay local
+  during a slice and are pushed by the guide, after its migrations ran on
+  prod. Replaces "migration to prod after each step" (SPEC-2, Step 2.0
+  note) and ROADMAP's "use it on a real Saturday" between slices.
+
 ## 2026-10-18 — Program items say what they need (`needed_position_id`, `needs_song`)
 - **What:** template items and program items get an optional needed
   position and a "needs a song" flag, copied from the template and editable
