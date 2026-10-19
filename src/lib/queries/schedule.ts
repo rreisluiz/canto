@@ -6,6 +6,7 @@ import { positionLabel } from "@/lib/domain/whatsapp";
 import type { MinistryArea, VisibilityLevel } from "@/lib/domain/types";
 import { parseSongLinks, songOfTheDay } from "@/lib/domain/songs";
 import type { AssignOptions, EditorSong } from "@/lib/queries/programacao";
+import { ATTACHMENT_COLUMNS, toAttachmentViews } from "@/lib/queries/attachments";
 import { createClient } from "@/lib/supabase/server";
 
 /** A column of a schedule grid, with what the pages add around it. */
@@ -230,6 +231,8 @@ export type CelebrationSongs = {
     id: string;
     title: string;
     startsAt: Date;
+    /** Its own level: the most open a day's file may be. */
+    visibility: "public" | "members" | "team" | "ministry";
     needsSong: boolean;
     /** In order, as the program editor and the song picker use them. */
     songs: EditorSong[];
@@ -246,7 +249,7 @@ export async function loadCelebrationSongs(from: Date, to: Date): Promise<Celebr
   const { data, error } = await supabase
     .from("events")
     .select(
-      "id, title, starts_at, status, category:event_categories!inner(is_worship), items:program_items(id, position, title, starts_at, needs_song, songs:program_item_songs(id, position, created_at, free_title, key, notes, song:songs(id, title, default_key, notes, links)))",
+      `id, title, starts_at, status, category:event_categories!inner(is_worship), items:program_items(id, position, title, starts_at, visibility, needs_song, songs:program_item_songs(id, position, created_at, free_title, key, notes, files:attachments(${ATTACHMENT_COLUMNS}), song:songs(id, title, default_key, notes, links, files:attachments(${ATTACHMENT_COLUMNS}))))` as const,
     )
     .eq("category.is_worship", true)
     .gte("starts_at", from.toISOString())
@@ -266,6 +269,7 @@ export async function loadCelebrationSongs(from: Date, to: Date): Promise<Celebr
         id: item.id,
         title: item.title,
         startsAt: new Date(item.starts_at),
+        visibility: item.visibility,
         needsSong: item.needs_song,
         songs: [...item.songs]
           .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
@@ -276,9 +280,18 @@ export async function loadCelebrationSongs(from: Date, to: Date): Promise<Celebr
               defaultKey: use.song.default_key,
               notes: use.song.notes,
               links: parseSongLinks(use.song.links),
+              files: toAttachmentViews(use.song.files),
             };
             const { title, key } = songOfTheDay({ freeTitle: use.free_title, key: use.key, song });
-            return { id: use.id, title, key, dayKey: use.key, notes: use.notes, song };
+            return {
+              id: use.id,
+              title,
+              key,
+              dayKey: use.key,
+              notes: use.notes,
+              files: toAttachmentViews(use.files),
+              song,
+            };
           }),
       })),
   }));

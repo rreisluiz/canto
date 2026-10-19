@@ -1,23 +1,28 @@
+import { AttachmentChips } from "@/components/AttachmentChips";
 import { SongLinkChips } from "@/components/SongLinkChips";
+import type { AttachmentView } from "@/lib/domain/attachments";
 import type { SongLink } from "@/lib/domain/types";
 import { t } from "@/i18n/pt-BR";
 
 /**
- * One song of "Músicas do dia": number, title, meta line (stone), the song's
- * links as chips and the key in a bordered box on the right. Links are not
- * printed (a URL is useless on paper).
+ * One song of "Músicas do dia": number, title, meta line (stone), its files
+ * (this day's first, then the repertoire's; audio plays here) and the
+ * song's links as chips, and the key in a bordered box on the right. Links
+ * are not printed (a URL is useless on paper); files print their labels.
  */
 export function SongRow({
   number,
   title,
   meta,
   links,
+  files = [],
   songKey,
 }: {
   number: number;
   title: string;
   meta: string;
   links: readonly SongLink[];
+  files?: readonly AttachmentView[];
   songKey: string | null;
 }) {
   return (
@@ -26,6 +31,7 @@ export function SongRow({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-sm leading-5 font-medium">{title}</p>
         {meta && <p className="text-[13px] leading-[18px] text-stone">{meta}</p>}
+        <AttachmentChips items={files} className="mt-1.5" />
         <SongLinkChips links={links} className="mt-1.5" />
       </div>
       {songKey && <SongKey songKey={songKey} />}

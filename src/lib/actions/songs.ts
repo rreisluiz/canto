@@ -290,6 +290,13 @@ export async function saveFreeSongToLibrary(raw: {
     .eq("id", useId)
     .select("id");
   if (moveError || moved.length === 0) return failed;
+  // Its files move with it (CLAUDE.md): from this day to the new song,
+  // where every program will see them (members, like the repertoire).
+  const { error: filesError } = await supabase
+    .from("attachments")
+    .update({ song_id: songId, program_item_song_id: null, visibility: "members" })
+    .eq("program_item_song_id", useId);
+  if (filesError) return failed;
   return ok();
 }
 

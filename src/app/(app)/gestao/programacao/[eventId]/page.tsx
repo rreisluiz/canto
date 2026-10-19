@@ -6,6 +6,7 @@ import { CircleCheck, FilePen, Lock, MapPin, Repeat, RotateCcw, Trash2 } from "l
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
 import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
+import { AttachmentsPanel } from "@/components/AttachmentsPanel";
 import { EventTeam } from "@/components/EventTeam";
 import { LinesEditor } from "@/components/LinesEditor";
 import { ProgramEditor, type AssignContext } from "@/components/ProgramEditor";
@@ -316,6 +317,22 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
             waLinks={share?.waLinks}
             meId={person.id}
           />
+          {(canEdit || data.files.length > 0) && (
+            <section
+              aria-labelledby="anexos-evento"
+              className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
+            >
+              <h2 id="anexos-evento" className="font-display text-lg leading-6 font-medium">
+                {t.attachments.title}
+              </h2>
+              <AttachmentsPanel
+                parent={{ kind: "event", id: event.id }}
+                items={data.files}
+                parentVisibility={event.visibility}
+                editable={canEdit}
+              />
+            </section>
+          )}
         </aside>
       </div>
     </>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, MapPin } from "lucide-react";
 import { z } from "zod";
+import { AttachmentChips } from "@/components/AttachmentChips";
 import { HighlightLines } from "@/components/HighlightLines";
 import { Loading } from "@/components/Loading";
 import { CelebrationBadge } from "@/components/StatusBadge";
@@ -43,7 +44,7 @@ async function PublicEvent({ params }: Pick<PageProps<"/agenda/[id]">, "params">
   if (!z.uuid().safeParse(id).success) notFound();
   const found = await loadPublicEvent(id);
   if (!found) notFound();
-  const { event, items } = found;
+  const { event, items, files } = found;
   const cancelled = event.status === "cancelled";
 
   return (
@@ -73,6 +74,7 @@ async function PublicEvent({ params }: Pick<PageProps<"/agenda/[id]">, "params">
         ) : (
           <HighlightLines highlights={event.highlights} className="text-[15px] leading-[22px]" />
         )}
+        <AttachmentChips items={files} className="mt-1" />
       </header>
 
       {!cancelled && (
@@ -102,6 +104,7 @@ async function PublicEvent({ params }: Pick<PageProps<"/agenda/[id]">, "params">
                     <span className="flex flex-col">
                       <span className="text-[15px] leading-5 font-medium">{item.title}</span>
                       {songs && <span className="text-sm leading-5 text-stone">{songs}</span>}
+                      <AttachmentChips items={item.files} className="mt-1.5" />
                     </span>
                   </li>
                 );

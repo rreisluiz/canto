@@ -1,6 +1,8 @@
 import "server-only";
+import type { AttachmentView } from "@/lib/domain/attachments";
 import { parseSongLinks, songMeta } from "@/lib/domain/songs";
 import type { SongLink } from "@/lib/domain/types";
+import { ATTACHMENT_COLUMNS, toAttachmentViews } from "@/lib/queries/attachments";
 import { createClient } from "@/lib/supabase/server";
 
 /** A library song as the Repertório and the song picker list it. */
@@ -12,6 +14,8 @@ export type RepertoireSong = {
   defaultKey: string | null;
   notes: string | null;
   links: SongLink[];
+  /** Its files in the repertoire (cifras, partituras, guide audios; Slice 7). */
+  files: AttachmentView[];
   /** "Diante do Trono · Hinário nº 234 · última vez 12 set · 6×" (`songMeta`). */
   meta: string;
 };
@@ -30,6 +34,12 @@ export async function searchRepertoire(
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("search_songs", { q, archived });
   if (error) throw new Error(`Songs: ${error.message}`);
+  const ids = data.map((row) => row.id);
+  const files = ids.length
+    ? await supabase.from("attachments").select(`song_id, ${ATTACHMENT_COLUMNS}`).in("song_id", ids)
+    : { data: [], error: null };
+  if (files.error) throw new Error(`Song files: ${files.error.message}`);
+  const filesOf = Map.groupBy(files.data, (file) => file.song_id ?? "");
   // The generated types call every column of a SQL function non-null.
   return data.map((row): RepertoireSong => {
     const artist: string | null = row.artist ?? null;
@@ -43,6 +53,7 @@ export async function searchRepertoire(
       defaultKey: row.default_key ?? null,
       notes: row.notes ?? null,
       links: parseSongLinks(row.links),
+      files: toAttachmentViews(filesOf.get(row.id)),
       meta: songMeta(
         {
           artist,

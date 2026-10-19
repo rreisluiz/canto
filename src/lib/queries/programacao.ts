@@ -10,7 +10,9 @@ import {
   type ReadinessBadge,
   type ReadinessIssue,
 } from "@/lib/domain/readiness";
+import type { AttachmentView } from "@/lib/domain/attachments";
 import { parseSongLinks, songOfTheDay } from "@/lib/domain/songs";
+import { ATTACHMENT_COLUMNS, toAttachmentViews } from "@/lib/queries/attachments";
 import type {
   BusyAssignment,
   SongLink,
@@ -122,6 +124,8 @@ export type EditorItem = {
   assignments: EditorAssignment[];
   /** The needed position nobody fills yet: "Dízimos e Ofertas · Oração da oferta". */
   openPosition: string | null;
+  /** Its files and links ("Anexos", Slice 7). */
+  files: AttachmentView[];
 };
 
 /** One assignment as the "Escalar" dialog lists it. */
@@ -149,6 +153,8 @@ export type EditorSong = {
   dayKey: string | null;
   /** "Só deste dia" note. */
   notes: string | null;
+  /** "Só deste dia" files and links (Slice 7). */
+  files: AttachmentView[];
   /** The library song ("Do repertório"); null for an avulsa. */
   song: {
     id: string;
@@ -156,6 +162,8 @@ export type EditorSong = {
     defaultKey: string | null;
     notes: string | null;
     links: SongLink[];
+    /** Its files in the repertoire. */
+    files: AttachmentView[];
   } | null;
 };
 
@@ -225,6 +233,8 @@ export type ProgramEditorData = {
   lines: EditorLines;
   types: { id: string; name: string }[];
   positions: PositionGroup[];
+  /** The event's own files and links ("Anexos", Slice 7). */
+  files: AttachmentView[];
 };
 
 /**
@@ -243,6 +253,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     groupsResult,
     formatsResult,
     sermonResult,
+    filesResult,
   ] = await Promise.all([
     supabase
       .from("events")
@@ -254,7 +265,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     supabase
       .from("program_items")
       .select(
-        "id, position, title, description, type_id, starts_at, ends_at, visibility, needed_position_id, needs_song, type:program_item_types(name), songs:program_item_songs(id, position, created_at, free_title, key, notes, song:songs(id, title, default_key, notes, links))",
+        `id, position, title, description, type_id, starts_at, ends_at, visibility, needed_position_id, needs_song, type:program_item_types(name), files:attachments(${ATTACHMENT_COLUMNS}), songs:program_item_songs(id, position, created_at, free_title, key, notes, files:attachments(${ATTACHMENT_COLUMNS}), song:songs(id, title, default_key, notes, links, files:attachments(${ATTACHMENT_COLUMNS})))` as const,
       )
       .eq("event_id", id)
       .order("position"),
@@ -273,6 +284,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     supabase.from("worship_groups").select("id, name, active").order("sort_order").order("name"),
     supabase.from("worship_formats").select("id, name, active").order("sort_order").order("name"),
     supabase.from("positions").select("id").eq("is_sermon", true).maybeSingle(),
+    supabase.from("attachments").select(ATTACHMENT_COLUMNS).eq("event_id", id),
   ]);
   for (const result of [
     eventResult,
@@ -283,6 +295,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     groupsResult,
     formatsResult,
     sermonResult,
+    filesResult,
   ]) {
     if (result.error) throw new Error(`Program editor: ${result.error.message}`);
   }
@@ -391,6 +404,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
           defaultKey: use.song.default_key,
           notes: use.song.notes,
           links: parseSongLinks(use.song.links),
+          files: toAttachmentViews(use.song.files),
         };
         const { title, key } = songOfTheDay({
           freeTitle: use.free_title,
@@ -403,6 +417,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
           key,
           dayKey: use.key,
           notes: use.notes,
+          files: toAttachmentViews(use.files),
           song,
         };
       }),
@@ -410,6 +425,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     people: servingPeople(byItem.get(item.id) ?? []),
     assignments: forDialog(byItem.get(item.id) ?? []),
     openPosition: openPosition(item.id),
+    files: toAttachmentViews(item.files),
   }));
 
   return {
@@ -450,6 +466,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     },
     types: typesResult.data ?? [],
     positions,
+    files: toAttachmentViews(filesResult.data),
   };
 }
 

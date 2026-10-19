@@ -3,10 +3,12 @@ import type { EventCardData } from "@/components/EventCard";
 import type { TimelineItem } from "@/components/ProgramTimeline";
 import type { Person } from "@/lib/auth";
 import { groupTeamByMinistry, servingPeople, type TeamGroup } from "@/lib/domain/assignments";
+import { songReferences, type AttachmentView } from "@/lib/domain/attachments";
 import { deriveSetlist, itemEndTimes } from "@/lib/domain/program";
 import { parseSongLinks, songOfTheDay, songsLine } from "@/lib/domain/songs";
 import { formatTime } from "@/lib/domain/time";
 import type { SongLink, TeamAssignment } from "@/lib/domain/types";
+import { ATTACHMENT_COLUMNS, toAttachmentViews } from "@/lib/queries/attachments";
 import { HIGHLIGHT_COLUMNS, highlightsOf } from "@/lib/queries/highlights";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
@@ -26,6 +28,8 @@ export type SetlistEntry = {
   title: string;
   key: string | null;
   links: readonly SongLink[];
+  /** Its files: this day's first, then the repertoire's (Slice 7). */
+  files: AttachmentView[];
   /** "Louvor 2 · tom sobe no fim": the item's title, then the day's notes. */
   meta: string;
 };
@@ -43,6 +47,8 @@ export type Celebration = {
   setlist: SetlistEntry[];
   /** My own assignments in this celebration. */
   mine: CelebrationAssignment[];
+  /** The event's own files and links (Slice 7). */
+  files: AttachmentView[];
 };
 
 /**
@@ -52,7 +58,7 @@ export type Celebration = {
  */
 export async function loadCelebration(id: string, person: Person): Promise<Celebration | null> {
   const supabase = await createClient();
-  const [eventResult, itemsResult, assignmentsResult] = await Promise.all([
+  const [eventResult, itemsResult, assignmentsResult, filesResult] = await Promise.all([
     supabase
       .from("events")
       .select(
@@ -63,7 +69,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     supabase
       .from("program_items")
       .select(
-        "id, position, title, starts_at, ends_at, visibility, songs:program_item_songs(position, free_title, key, notes, song:songs(title, default_key, links))",
+        `id, position, title, starts_at, ends_at, visibility, files:attachments(${ATTACHMENT_COLUMNS}), songs:program_item_songs(position, free_title, key, notes, files:attachments(${ATTACHMENT_COLUMNS}), song:songs(title, default_key, links, files:attachments(${ATTACHMENT_COLUMNS})))` as const,
       )
       .eq("event_id", id)
       .order("position"),
@@ -73,7 +79,9 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
         "id, person_id, program_item_id, status, person:people_public(name, photo_path), position:positions(name, sort_order, ministry:ministries(id, name, sort_order, guidelines))",
       )
       .eq("event_id", id),
+    supabase.from("attachments").select(ATTACHMENT_COLUMNS).eq("event_id", id),
   ]);
+  if (filesResult.error) throw new Error(`Files: ${filesResult.error.message}`);
   if (eventResult.error) throw new Error(`Celebration: ${eventResult.error.message}`);
   if (itemsResult.error) throw new Error(`Program: ${itemsResult.error.message}`);
   if (assignmentsResult.error) throw new Error(`Team: ${assignmentsResult.error.message}`);
@@ -100,9 +108,15 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     startsAt: new Date(item.starts_at),
     endsAt: item.ends_at ? new Date(item.ends_at) : null,
     visibility: item.visibility,
+    files: toAttachmentViews(item.files),
     songs: item.songs.map((use) => ({
       position: use.position,
       notes: use.notes,
+      // This day's files first, then the repertoire's (songReferences).
+      files: songReferences(toAttachmentViews(use.files), {
+        files: toAttachmentViews(use.song?.files),
+        links: [],
+      }).flatMap((ref) => (ref.kind === "attachment" ? [ref.attachment] : [])),
       ...songOfTheDay({
         freeTitle: use.free_title,
         key: use.key,
@@ -154,6 +168,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
       title: song.title,
       key: song.key,
       links: song.links,
+      files: song.files,
       meta: [item.title, song.notes].filter(Boolean).join(" · "),
     }),
   );
@@ -167,5 +182,6 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     team: groupTeamByMinistry(assignments),
     setlist,
     mine: assignments.filter((a) => a.personId === person.id),
+    files: toAttachmentViews(filesResult.data),
   };
 }

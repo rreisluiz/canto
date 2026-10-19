@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import Form from "next/form";
 import Link from "next/link";
 import { Archive, ArchiveRestore, CircleAlert, Pencil, Plus, Search } from "lucide-react";
+import { AttachmentChips } from "@/components/AttachmentChips";
+import { AttachmentsPanel } from "@/components/AttachmentsPanel";
 import { SongForm } from "@/components/SongForm";
 import { SongLinkChips } from "@/components/SongLinkChips";
 import { SongKey } from "@/components/SongRow";
@@ -162,12 +164,29 @@ export function Repertoire({
               className="border-t border-hairline first:border-t-0"
             >
               {open === song.id ? (
-                <SongForm
-                  songId={song.id}
-                  songTitle={song.title}
-                  initial={valuesOf(song)}
-                  onDone={() => setOpen(null)}
-                />
+                <>
+                  <SongForm
+                    songId={song.id}
+                    songTitle={song.title}
+                    initial={valuesOf(song)}
+                    onDone={() => setOpen(null)}
+                  />
+                  {/* Outside the song's form: the panel has its own small forms. */}
+                  <section
+                    aria-label={t.attachments.title}
+                    className="flex flex-col gap-2 border-t border-dashed border-hairline px-4 py-4"
+                  >
+                    <h3 className="text-sm leading-5 font-medium">{t.attachments.title}</h3>
+                    <AttachmentsPanel
+                      parent={{ kind: "song", id: song.id }}
+                      items={song.files}
+                      parentVisibility="members"
+                      editable
+                      allowLinks={false}
+                      hint={t.attachments.songFilesHint}
+                    />
+                  </section>
+                </>
               ) : (
                 // Desktop: a row of columns (song, links, key, Editar), so
                 // the list uses the width; phones: the links under the song.
@@ -181,9 +200,11 @@ export function Repertoire({
                       </p>
                     )}
                     <SongLinkChips links={song.links} className="mt-1.5 lg:hidden" />
+                    <AttachmentChips items={song.files} className="mt-1.5 lg:hidden" />
                   </div>
-                  <div className="hidden lg:block">
+                  <div className="hidden flex-col gap-2 lg:flex">
                     <SongLinkChips links={song.links} />
+                    <AttachmentChips items={song.files} />
                   </div>
                   <div className="shrink-0 lg:justify-self-center">
                     {song.defaultKey && <SongKey songKey={song.defaultKey} />}

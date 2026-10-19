@@ -83,6 +83,7 @@ export function SongsByCelebration({
                                     mode: "edit",
                                     itemId: item.id,
                                     itemTitle: item.title,
+                                    itemVisibility: item.visibility,
                                     use: song,
                                   })
                                 }
@@ -134,7 +135,24 @@ export function SongsByCelebration({
           );
         })}
       </ul>
-      {picker && <SongPicker target={picker} onClose={() => setPicker(null)} />}
+      {picker && (
+        <SongPicker
+          // The song as it is now (an upload refreshes the page under the dialog).
+          target={
+            picker.mode === "edit"
+              ? {
+                  ...picker,
+                  use:
+                    celebrations
+                      .flatMap((celebration) => celebration.items)
+                      .find((item) => item.id === picker.itemId)
+                      ?.songs.find((song) => song.id === picker.use.id) ?? picker.use,
+                }
+              : picker
+          }
+          onClose={() => setPicker(null)}
+        />
+      )}
     </>
   );
 }
