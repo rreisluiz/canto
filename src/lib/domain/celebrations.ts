@@ -99,16 +99,28 @@ export type YearGroup<T> = { year: number; months: MonthGroup<T>[] };
 
 /**
  * The Celebrações list: `current` is today's (all day, also after it ends)
- * or else the next one (`currentOrNextCelebration`); `upcoming` the later
- * ones from today on, soonest first; `pastByYear` the ones of earlier days,
- * newest first, by year and month. `current` is in neither list.
+ * or else the next one (`currentOrNextCelebration`), a scheduled one before
+ * a cancelled one of the same day (a cancelled Saturday alone stays on top:
+ * "Cancelado"); `upcoming` the later ones from today on, soonest first;
+ * `pastByYear` the ones of earlier days, newest first, by year and month.
+ * `current` is in neither list.
  */
-export function celebrationList<T extends { startsAt: Date; endsAt: Date }>(
+export function celebrationList<T extends { startsAt: Date; endsAt: Date; status?: EventStatus }>(
   celebrations: readonly T[],
   now: Date,
 ): { current: T | null; upcoming: T[]; pastByYear: YearGroup<T>[] } {
   const today = localDayKey(now);
-  const current = currentOrNextCelebration(celebrations, now);
+  const first = currentOrNextCelebration(celebrations, now);
+  const scheduled = currentOrNextCelebration(
+    celebrations.filter((c) => c.status !== "cancelled"),
+    now,
+  );
+  const current =
+    first?.status === "cancelled" &&
+    scheduled &&
+    localDayKey(scheduled.startsAt) === localDayKey(first.startsAt)
+      ? scheduled
+      : first;
   const others = [...celebrations]
     .filter((c) => c !== current)
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());

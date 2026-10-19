@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: `${t.celebrations.detailTitle} · ${t
 export default function CelebrationPage({ params, searchParams }: PageProps<"/celebracoes/[id]">) {
   return (
     <div className="flex flex-col gap-6 print:gap-4">
-      <BackLink fallbackHref="/calendario" />
+      <BackLink fallbackHref="/celebracoes" />
       <Suspense fallback={<Loading />}>
         <Celebration params={params} searchParams={searchParams} />
       </Suspense>

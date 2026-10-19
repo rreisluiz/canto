@@ -93,6 +93,14 @@ async function loadMine(
   );
 }
 
+/** My own assignments on these events, for the cards' "Você:" lines. */
+export async function loadMyAssignments(
+  person: Person,
+  eventIds: string[],
+): Promise<MyTeamAssignment[]> {
+  return loadMine(await createClient(), person, eventIds);
+}
+
 /**
  * Events in the calendar window (`calendarWindow`) that I may see, and my own
  * assignments on them. `worshipOnly` keeps only celebrations (categories with

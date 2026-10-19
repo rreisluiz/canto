@@ -7,7 +7,7 @@ import { ProgramTimeline } from "@/components/ProgramTimeline";
 import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
 import { HighlightLines } from "@/components/HighlightLines";
 import { SongRow } from "@/components/SongRow";
-import { StatusBadge } from "@/components/StatusBadge";
+import { CelebrationBadge, StatusBadge } from "@/components/StatusBadge";
 import { TeamList } from "@/components/TeamList";
 import { buttonVariants } from "@/components/ui/button";
 import type { Person } from "@/lib/auth";
@@ -72,7 +72,7 @@ export function CelebrationView({
     <>
       <header className="flex flex-col gap-1.5">
         <p className="flex items-center gap-2">
-          <StatusBadge variant="sabado">{t.event.saturday}</StatusBadge>
+          <CelebrationBadge startsAt={event.startsAt} />
           <span className="tabular text-[13px] leading-[18px] text-stone">
             {formatDayMonth(event.startsAt)} · {formatTimeRange(event.startsAt, event.endsAt)}
           </span>

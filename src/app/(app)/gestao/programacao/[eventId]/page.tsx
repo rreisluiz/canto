@@ -12,7 +12,7 @@ import { ProgramEditor, type AssignContext } from "@/components/ProgramEditor";
 import { PublishProgramButton } from "@/components/PublishProgramButton";
 import { ReadinessPanel } from "@/components/ReadinessPanel";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
-import { StatusBadge } from "@/components/StatusBadge";
+import { CelebrationBadge, StatusBadge } from "@/components/StatusBadge";
 import { VisibilityTag } from "@/components/VisibilityTag";
 import { buttonVariants } from "@/components/ui/button";
 import { Loading } from "@/components/Loading";
@@ -138,7 +138,7 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
     <>
       <header className="flex flex-col gap-1.5">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {event.isWorship && <StatusBadge variant="sabado">{t.event.saturday}</StatusBadge>}
+          {event.isWorship && <CelebrationBadge startsAt={event.startsAt} />}
           <span className="text-[13px] leading-[18px] text-stone first-letter:uppercase">
             {formatDateLong(event.startsAt)} ·{" "}
             <span className="tabular">{formatTimeRange(event.startsAt, event.endsAt)}</span>

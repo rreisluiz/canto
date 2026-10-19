@@ -78,6 +78,10 @@ export const t = {
     programOf: (title: string) => `Programação de ${title}`,
     editEvent: (title: string) => `Editar ${title}`,
     cancelEvent: (title: string) => `Cancelar ${title}`,
+    reactivate: "Reativar",
+    reactivateEvent: (title: string) => `Reativar ${title}`,
+    delete: "Excluir",
+    deleteEvent: (title: string) => `Excluir ${title}`,
     weekGridHint: "Arraste para o lado para ver a semana inteira.",
   },
   eventForm: {
@@ -164,6 +168,12 @@ export const t = {
     keepsHistory:
       "O evento continua no calendário, riscado, e libera o local. As escalas ficam guardadas.",
   },
+  // After an action sends a page back with ?ok=…
+  statusMessages: {
+    excluido: "Evento excluído.",
+    excluidos: "Eventos excluídos.",
+    reativado: "Evento reativado: ele voltou ao calendário.",
+  },
   deleteEvent: {
     summary: {
       // "Serão excluídos", "Será excluído", "Serão excluídas"…
@@ -188,6 +198,38 @@ export const t = {
     },
   },
   celebrations: {
+    listTitle: "Celebrações",
+    today: "Hoje",
+    next: "Próxima celebração",
+    upcoming: "Próximas",
+    upcomingEmpty: "Nenhuma outra celebração marcada por enquanto.",
+    seeMore: "Ver mais",
+    past: "Anteriores",
+    pastEmpty: (year: number) => `Nenhuma celebração em ${year} antes de hoje.`,
+    pastNone: "Nenhuma celebração anterior ainda.",
+    yearsLabel: "Ano das celebrações anteriores",
+    previousYear: "Ano anterior",
+    nextYear: "Próximo ano",
+    states: {
+      published: "Publicada",
+      draft: "Rascunho",
+      missing_people: "Falta gente",
+      missing_songs: "Falta música",
+      cancelled: "Cancelada",
+    },
+    newExtra: "Celebração extra",
+    extraTitle: "Celebração extra",
+    extraIntro:
+      "Para uma celebração em outro dia, como um batismo num feriado. O local, quem vê e a programação vêm do Modelo da Celebração; a programação começa como rascunho.",
+    extraFrom: (location: string | null, visibility: string) =>
+      location ? `${location} · ${visibility}` : visibility,
+    extraDefaultTitle: "Celebração",
+    extraCreate: "Criar celebração",
+    extraNoSchedule:
+      "O Modelo da Celebração ainda não existe. Ele vem com a migração do Slice 3.",
+    extraErrors: {
+      notAllowed: "Só a administração cria celebrações extras.",
+    },
     empty: "Nenhuma celebração marcada nas próximas semanas.",
     detailTitle: "Celebração",
     print: "Baixar cronograma",
@@ -500,6 +542,7 @@ export const t = {
   },
   event: {
     saturday: "Sábado",
+    celebration: "Celebração",
     cancelled: "Cancelado",
     you: "Você",
     guest: "Convidado(a)",

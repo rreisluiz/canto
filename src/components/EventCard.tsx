@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
-import { AssignmentStatusBadge, StatusBadge } from "@/components/StatusBadge";
+import { AssignmentStatusBadge, CelebrationBadge, StatusBadge } from "@/components/StatusBadge";
 import { VisibilityTag } from "@/components/VisibilityTag";
 import { HighlightLines } from "@/components/HighlightLines";
 import type { TeamGroup } from "@/lib/domain/assignments";
@@ -33,8 +33,14 @@ export type EventCardData = {
  */
 export type EventCardActions = {
   programHref: string | null;
+  /** "Editar programação" instead of "Programação" (who edits it). */
+  programLabel?: string;
   editHref: string | null;
   cancelHref: string | null;
+  /** "Reativar" on a cancelled event (who could cancel it). */
+  reactivateHref?: string | null;
+  /** "Excluir" where `canDeleteEvent` lets me. */
+  deleteHref?: string | null;
 };
 
 /** Where an event's card links: a celebration opens its page; other events have none yet. */
@@ -55,6 +61,9 @@ const positionNames = (assignments: readonly TeamAssignment[]) =>
  * location. `children` go at the bottom; only without `href`, since the link
  * covers the card and its buttons. "Mensagem com …" and "Louvor com …" go
  * under the location; `meId` highlights my name among the preachers.
+ * `dateLabel` ("sábado, 31 de outubro") goes before the time, for lists not
+ * grouped by day; `size="large"` makes the title bigger (the next
+ * celebration on top of Celebrações).
  */
 export function EventCard({
   event,
@@ -64,6 +73,8 @@ export function EventCard({
   guest = false,
   actions,
   badges,
+  dateLabel,
+  size = "default",
   children,
 }: {
   event: EventCardData;
@@ -73,6 +84,8 @@ export function EventCard({
   guest?: boolean;
   actions?: EventCardActions;
   badges?: React.ReactNode;
+  dateLabel?: string;
+  size?: "default" | "large";
   children?: React.ReactNode;
 }) {
   const cancelled = event.status === "cancelled";
@@ -86,10 +99,11 @@ export function EventCard({
           "pr-11 transition-[background-color,border-color,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:border-stone/40 hover:bg-paper-sunk has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brass",
       )}
     >
-      <p className="flex items-center gap-2">
-        {event.isWorship && <StatusBadge variant="sabado">{t.event.saturday}</StatusBadge>}
-        <span className="tabular text-[13px] leading-[18px] text-stone">
-          {formatTimeRange(event.startsAt, event.endsAt)}
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {event.isWorship && <CelebrationBadge startsAt={event.startsAt} />}
+        <span className="text-[13px] leading-[18px] text-stone">
+          {dateLabel && <span className="first-letter:uppercase">{dateLabel} · </span>}
+          <span className="tabular">{formatTimeRange(event.startsAt, event.endsAt)}</span>
         </span>
         {isPrivate && event.visibility && (
           <VisibilityTag level={event.visibility} on="event" ministryName={event.ministryName} />
@@ -98,7 +112,8 @@ export function EventCard({
 
       <h3
         className={cn(
-          "font-display text-lg leading-6 font-medium",
+          "font-display font-medium",
+          size === "large" ? "text-[22px] leading-7" : "text-lg leading-6",
           cancelled && "text-stone line-through",
         )}
       >
@@ -153,10 +168,17 @@ export function EventCard({
 
       {actions && (
         // relative z-10: above the card's link, so each action keeps its own target.
-        <p className="relative z-10 mt-1 flex gap-1 self-start">
+        <p className="relative z-10 mt-1 flex flex-wrap gap-x-1 self-start">
           {actions.programHref && (
-            <ActionLink href={actions.programHref} label={t.calendar.programOf(event.title)}>
-              {t.calendar.program}
+            <ActionLink
+              href={actions.programHref}
+              label={
+                actions.programLabel
+                  ? `${actions.programLabel} · ${event.title}`
+                  : t.calendar.programOf(event.title)
+              }
+            >
+              {actions.programLabel ?? t.calendar.program}
             </ActionLink>
           )}
           {actions.editHref && (
@@ -167,6 +189,19 @@ export function EventCard({
           {actions.cancelHref && (
             <ActionLink href={actions.cancelHref} label={t.calendar.cancelEvent(event.title)}>
               {t.calendar.cancel}
+            </ActionLink>
+          )}
+          {actions.reactivateHref && (
+            <ActionLink
+              href={actions.reactivateHref}
+              label={t.calendar.reactivateEvent(event.title)}
+            >
+              {t.calendar.reactivate}
+            </ActionLink>
+          )}
+          {actions.deleteHref && (
+            <ActionLink href={actions.deleteHref} label={t.calendar.deleteEvent(event.title)}>
+              {t.calendar.delete}
             </ActionLink>
           )}
         </p>

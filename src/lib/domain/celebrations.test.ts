@@ -191,6 +191,20 @@ describe("celebrationList", () => {
     ]);
   });
 
+  it("puts the scheduled celebration of a day on top, before a cancelled one that day", () => {
+    const kids = { ...celebration("2026-10-24", "08:00", "13:00"), id: "kids", status: "cancelled" as const };
+    const saturday = { ...oct24, status: "scheduled" as const };
+    const list = celebrationList([kids, saturday], at("2026-10-19T10:00"));
+    expect(list.current?.id).toBe("2026-10-24");
+    expect(list.upcoming.map((c) => c.id)).toEqual(["kids"]);
+  });
+
+  it("keeps a cancelled Saturday on top when it is alone that day", () => {
+    const camp = { ...oct24, status: "cancelled" as const };
+    const next = { ...oct31, status: "scheduled" as const };
+    expect(celebrationList([camp, next], at("2026-10-19T10:00")).current?.id).toBe("2026-10-24");
+  });
+
   it("keeps a cancelled Saturday in the list (it shows struck through)", () => {
     const cancelled = { ...oct31, status: "cancelled" };
     const list = celebrationList([oct24, cancelled], at("2026-10-19T10:00"));
