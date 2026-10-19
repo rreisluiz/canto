@@ -306,6 +306,166 @@ export type Database = {
           },
         ]
       }
+      attachments: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          event_id: string | null
+          id: string
+          kind: Database["public"]["Enums"]["attachment_kind"]
+          label: string
+          mime_type: string | null
+          program_item_id: string | null
+          program_item_song_id: string | null
+          size_bytes: number | null
+          song_id: string | null
+          storage_path: string | null
+          url: string | null
+          visibility: Database["public"]["Enums"]["visibility_level"]
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["attachment_kind"]
+          label: string
+          mime_type?: string | null
+          program_item_id?: string | null
+          program_item_song_id?: string | null
+          size_bytes?: number | null
+          song_id?: string | null
+          storage_path?: string | null
+          url?: string | null
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["attachment_kind"]
+          label?: string
+          mime_type?: string | null
+          program_item_id?: string | null
+          program_item_song_id?: string | null
+          size_bytes?: number | null
+          song_id?: string | null
+          storage_path?: string | null
+          url?: string | null
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attachments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attachments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attachments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "event_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attachments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attachments_program_item_id_fkey"
+            columns: ["program_item_id"]
+            isOneToOne: false
+            referencedRelation: "program_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attachments_program_item_song_id_fkey"
+            columns: ["program_item_song_id"]
+            isOneToOne: false
+            referencedRelation: "program_item_songs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attachments_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comments: {
+        Row: {
+          body: string
+          created_at: string
+          deleted_at: string | null
+          edited_at: string | null
+          event_id: string
+          id: string
+          person_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          event_id: string
+          id?: string
+          person_id?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          event_id?: string
+          id?: string
+          person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "event_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_outbox: {
         Row: {
           attempts: number
@@ -374,28 +534,34 @@ export type Database = {
       }
       event_categories: {
         Row: {
+          archived_at: string | null
           created_at: string
           default_template_id: string | null
           default_visibility: Database["public"]["Enums"]["visibility_level"]
           id: string
           is_worship: boolean
           name: string
+          sort_order: number
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           default_template_id?: string | null
           default_visibility?: Database["public"]["Enums"]["visibility_level"]
           id?: string
           is_worship?: boolean
           name: string
+          sort_order?: number
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           default_template_id?: string | null
           default_visibility?: Database["public"]["Enums"]["visibility_level"]
           id?: string
           is_worship?: boolean
           name?: string
+          sort_order?: number
         }
         Relationships: [
           {
@@ -681,23 +847,56 @@ export type Database = {
           },
         ]
       }
+      general_reminders: {
+        Row: {
+          archived_at: string | null
+          body: string
+          created_at: string
+          id: string
+          sort_order: number
+          title: string
+        }
+        Insert: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          sort_order?: number
+          title: string
+        }
+        Update: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          sort_order?: number
+          title?: string
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
+          archived_at: string | null
           created_at: string
           id: string
           name: string
+          public: boolean
           sort_order: number
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           id?: string
           name: string
+          public?: boolean
           sort_order?: number
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           id?: string
           name?: string
+          public?: boolean
           sort_order?: number
         }
         Relationships: []
@@ -793,6 +992,7 @@ export type Database = {
           phone: string | null
           photo_path: string | null
           role: Database["public"]["Enums"]["app_role"]
+          theme: string
           user_id: string | null
         }
         Insert: {
@@ -809,6 +1009,7 @@ export type Database = {
           phone?: string | null
           photo_path?: string | null
           role?: Database["public"]["Enums"]["app_role"]
+          theme?: string
           user_id?: string | null
         }
         Update: {
@@ -825,6 +1026,7 @@ export type Database = {
           phone?: string | null
           photo_path?: string | null
           role?: Database["public"]["Enums"]["app_role"]
+          theme?: string
           user_id?: string | null
         }
         Relationships: []
@@ -957,18 +1159,21 @@ export type Database = {
       }
       program_item_types: {
         Row: {
+          archived_at: string | null
           created_at: string
           id: string
           name: string
           sort_order: number
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           id?: string
           name: string
           sort_order?: number
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           id?: string
           name?: string
@@ -1119,19 +1324,25 @@ export type Database = {
       }
       program_templates: {
         Row: {
+          archived_at: string | null
           created_at: string
           id: string
           name: string
+          sort_order: number
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           id?: string
           name: string
+          sort_order?: number
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           id?: string
           name?: string
+          sort_order?: number
         }
         Relationships: []
       }
@@ -1382,7 +1593,41 @@ export type Database = {
           status: Database["public"]["Enums"]["assignment_status"]
         }[]
       }
+      attachment_event: {
+        Args: { ev: string; item: string; use: string }
+        Returns: string
+      }
+      attachment_item: { Args: { item: string; use: string }; Returns: string }
+      attachment_visible: {
+        Args: {
+          ev: string
+          item: string
+          song: string
+          use: string
+          vis: Database["public"]["Enums"]["visibility_level"]
+        }
+        Returns: boolean
+      }
       belongs_to_ministry: { Args: { m: string }; Returns: boolean }
+      biggest_attachments: {
+        Args: { n?: number }
+        Returns: {
+          event_id: string
+          event_starts_at: string
+          event_title: string
+          id: string
+          label: string
+          mime_type: string
+          parent: string
+          parent_title: string
+          size_bytes: number
+          song_id: string
+        }[]
+      }
+      can_attach_to: {
+        Args: { ev: string; item: string; song: string; use: string }
+        Returns: boolean
+      }
       can_edit_event: { Args: { e: string }; Returns: boolean }
       can_edit_ministry: { Args: { m: string }; Returns: boolean }
       can_edit_people: { Args: never; Returns: boolean }
@@ -1391,6 +1636,7 @@ export type Database = {
       can_invite: { Args: { p: string }; Returns: boolean }
       can_post_announcement: { Args: never; Returns: boolean }
       can_view_announcement: { Args: { a: string }; Returns: boolean }
+      can_view_attachment: { Args: { a: string }; Returns: boolean }
       can_view_event: { Args: { e: string }; Returns: boolean }
       can_view_item: { Args: { i: string }; Returns: boolean }
       can_view_program: { Args: { e: string }; Returns: boolean }
@@ -1448,6 +1694,17 @@ export type Database = {
         }[]
       }
       position_label: { Args: { pos: string }; Returns: string }
+      public_attachments: {
+        Args: { e: string }
+        Returns: {
+          id: string
+          kind: Database["public"]["Enums"]["attachment_kind"]
+          label: string
+          mime_type: string
+          program_item_id: string
+          program_item_song_id: string
+        }[]
+      }
       public_event: {
         Args: { e: string }
         Returns: {
@@ -1537,6 +1794,14 @@ export type Database = {
         Args: { ids: string[]; template: string }
         Returns: undefined
       }
+      storage_usage: {
+        Args: never
+        Returns: {
+          bucket: string
+          bytes: number
+          files: number
+        }[]
+      }
       update_events: {
         Args: {
           changes: Json
@@ -1566,6 +1831,7 @@ export type Database = {
       announcement_source: "manual" | "system"
       app_role: "admin" | "member" | "secretary"
       assignment_status: "pending" | "confirmed" | "declined"
+      attachment_kind: "file" | "link"
       audience: "public" | "members" | "targeted"
       email_kind:
         | "digest"
@@ -1714,6 +1980,7 @@ export const Constants = {
       announcement_source: ["manual", "system"],
       app_role: ["admin", "member", "secretary"],
       assignment_status: ["pending", "confirmed", "declined"],
+      attachment_kind: ["file", "link"],
       audience: ["public", "members", "targeted"],
       email_kind: [
         "digest",
