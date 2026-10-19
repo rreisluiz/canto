@@ -47,12 +47,19 @@ const admin: NavGroup = {
 
 /**
  * The navbar for my access: everyone gets the members' pages; leaders and
- * admin also Gestão and the areas (other leaders read the areas); only
- * admins get Configurações. `null` = access not known yet: members' pages.
+ * admin also Gestão and the areas (other leaders read the areas);
+ * Secretaria, when it leads nothing, only Gestão · Pessoas; only admins get
+ * Configurações. `null` = access not known yet: members' pages.
  */
 export function navGroups(access: Access | null): NavGroup[] {
   const groups: NavGroup[] = [{ label: null, items: memberItems }];
   if (access?.canManage) groups.push(management, areas);
+  else if (access?.seesPeople) {
+    groups.push({
+      ...management,
+      items: management.items.filter((item) => item.key === "people"),
+    });
+  }
   if (access?.isAdmin) groups.push(admin);
   return groups;
 }

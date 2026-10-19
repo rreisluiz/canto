@@ -1,6 +1,12 @@
 // Plain domain types. The rules in src/lib/domain depend on these, not on
 // table shapes, so a schema change does not ripple into the rules.
 
+/**
+ * Global role of a person with a login (DB enum `app_role`): Administrador,
+ * Secretaria (registers people, edits contacts) or Membro.
+ */
+export type AppRole = "admin" | "secretary" | "member";
+
 /** Answer state of an assignment (DB enum `assignment_status`). */
 export type AssignmentStatus = "pending" | "confirmed" | "declined";
 

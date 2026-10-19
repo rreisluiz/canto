@@ -54,10 +54,17 @@ check their own assignments in "Minhas escalas".
 | ------------------ | ------------------- | --------------------------------------------------------- |
 | `admin`            | Administrador       | Everything, including Settings                            |
 | ministry leader    | Líder de ministério | Manage assignments of their ministry; Louvor leader also manages repertoire and songs in programs. Stored in `ministry_members.is_leader` (person × ministry) |
-| `member`           | Membro              | Read, "Minhas escalas", confirm/decline, unavailability, comment |
+| `secretary`        | Secretaria          | Registers people and edits their name, contacts, notes and photo (Pessoas); otherwise like a member or leader (Slice 4) |
+| `member`           | Membro              | Read, "Minhas escalas", confirm/decline, unavailability, comment; own phone and photo in "Meu perfil" |
 | (no login)         | Visitante           | Public agenda and public events only                      |
 
-Any leader can create events. Global role is only `admin` | `member`; leadership is per ministry.
+Any leader can create events. Global role is `admin` | `secretary` |
+`member` (set by the admin); leadership is per ministry. People and teams
+(developer, 2026-10-19): only Secretaria and admin register people and edit
+their data, only in Pessoas; a ministry's or group's leaders (and admin)
+pick registered people into its team, set positions and Líder, and invite
+them to the app; every leader sees everyone's contacts. A deactivated
+person has no access (`current_person_id()` needs `active`).
 
 ### Ministry areas: each leadership edits only its own
 
@@ -411,19 +418,17 @@ Avisos tab is hidden until Slice 4.
 
 ## Scope, in build order
 
-### Current milestone — Slice 3: "Celebrações and the year" (see `docs/SPEC-3.md`)
+### Current milestone — Slice 4: "People and ministry areas" (see `docs/SPEC-4.md`)
 
-Slices 1 ("Celebração end to end"), 1.5 ("Online") and 2 ("Planning a
-celebration", deployed 2026-10-19) are done and live
-(`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by email code).
-What exists and what differs from their SPECs: `docs/STATUS.md`.
-**Slice 3**, on the branch `slice-3`: a celebration on every Saturday from
-a configurable template, the Celebrações list with history, Modelo da
-Celebração, the year view, deleting and reactivating events. Steps
-3.0–3.9 are built on dev (2026-10-19); prod gets them with
-`docs/deploy/SPEC-3-DEPLOY.md`. What exists and what differs from the SPEC:
-`docs/STATUS.md`. Slice 4 ("People and ministry areas") is specified in
-`docs/SPEC-4.md`.
+Slices 1 ("Celebração end to end"), 1.5 ("Online"), 2 ("Planning a
+celebration") and 3 ("Celebrações and the year") are done
+(`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by email code);
+Slice 3 is merged into `main` locally and reaches prod with
+`docs/deploy/SPEC-3-DEPLOY.md`. What exists and what differs from their
+SPECs: `docs/STATUS.md`. **Slice 4**, on the branch `slice-4`: Pessoas
+(with Secretaria, photos and Meu perfil), Ministérios e grupos, the Louvor
+area's month and year schedules, Escalas gerais, invites from the app.
+Prod gets it with `docs/deploy/SPEC-4-DEPLOY.md`.
 
 **Dev for testing, prod once per slice** (developer, 2026-10-18):
 - All testing happens in **dev**. Prod gets **no real data** (people,

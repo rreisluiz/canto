@@ -16,7 +16,10 @@ describe("accessOf", () => {
       personId: "victor",
       isAdmin: false,
       leads: [],
+      isSecretary: false,
       canManage: false,
+      editsPeople: false,
+      seesPeople: false,
       editsWorship: false,
       editsMedia: false,
       editsSermon: false,
@@ -60,6 +63,24 @@ describe("accessOf", () => {
     // No sermon position configured: only the admin.
     expect(accessOf({ id: "alexandre", role: "member" }, [mensagem]).editsSermon).toBe(false);
     expect(accessOf(luiz, []).editsSermon).toBe(true);
+  });
+
+  it("lets Secretaria edit people without managing anything else", () => {
+    const access = accessOf({ id: "secretaria", role: "secretary" }, []);
+    expect(access.isSecretary).toBe(true);
+    expect(access.editsPeople).toBe(true);
+    expect(access.seesPeople).toBe(true);
+    expect(access.canManage).toBe(false);
+    expect(access.isAdmin).toBe(false);
+    expect(access.editsWorship).toBe(false);
+  });
+
+  it("lets leaders see Pessoas without editing people; admin edits", () => {
+    const juliana = accessOf({ id: "juliana", role: "member" }, [recepcao]);
+    expect(juliana.seesPeople).toBe(true);
+    expect(juliana.editsPeople).toBe(false);
+    expect(accessOf(luiz, []).editsPeople).toBe(true);
+    expect(accessOf(victor, []).seesPeople).toBe(false);
   });
 
   it("lets a group leader (no area) manage, like SQL is_leader()", () => {

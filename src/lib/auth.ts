@@ -3,17 +3,20 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { accessOf, type Access } from "@/lib/domain/access";
+import type { AppRole } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
 
 export type Person = {
   id: string;
   name: string;
-  role: "admin" | "member";
+  role: AppRole;
+  /** In the "fotos" bucket; null = initials. */
+  photoPath: string | null;
 };
 
 export type CurrentUser =
   | { kind: "signed-out" }
-  /** Logged in, but the login is not linked to a person yet. */
+  /** Logged in, but the login is not linked to a person yet, or the person was deactivated. */
   | { kind: "no-access"; email: string | null }
   | { kind: "person"; person: Person };
 
@@ -32,14 +35,18 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   if (!claims) return { kind: "signed-out" };
 
   // RLS lets a user read their own people row.
-  const { data: person } = await supabase
+  const { data: row } = await supabase
     .from("people")
-    .select("id, name, role")
+    .select("id, name, role, active, photo_path")
     .eq("user_id", claims.sub)
-    .maybeSingle<Person>();
+    .maybeSingle();
 
-  if (!person) return { kind: "no-access", email: claims.email ?? null };
-  return { kind: "person", person };
+  // A deactivated person is a stranger to RLS too (current_person_id).
+  if (!row?.active) return { kind: "no-access", email: claims.email ?? null };
+  return {
+    kind: "person",
+    person: { id: row.id, name: row.name, role: row.role, photoPath: row.photo_path },
+  };
 });
 
 /**

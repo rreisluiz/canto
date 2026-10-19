@@ -2,6 +2,40 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-19 — Slice 4: who edits people and teams, photos, Meu perfil (developer)
+Answers given at the start of Slice 4; they replace the SPEC's first
+defaults (`docs/SPEC-4.md`, decisions table).
+- **Secretaria, a third global role** (`app_role`: admin | secretary |
+  member; Administrador · Secretaria · Membro), set by the admin in
+  Pessoas. Secretaria and admin are the only ones who **register people**
+  and edit their name, phone, email, notes and photo, and only in Pessoas.
+  Why: one place and few hands for people's data (LGPD); leaders plan,
+  the secretary keeps the register.
+- **Teams belong to their leaders:** only a ministry's or group's leaders
+  (and admin) add people to it, mark positions and Líder, remove them,
+  and send **"Convidar para o app"** to its people. Adding someone means
+  **picking a person already registered** (a picker), never creating one;
+  so Escalar has no "+ Nova pessoa": when the search finds nobody it
+  points to Pessoas. Other leaders see Pessoas and every team read-only.
+- **Every leader sees everyone's contacts**, as before, group leaders
+  included (`is_leader()` unchanged): leaders need to call people.
+- **Each person edits their own phone and photo** on a profile page,
+  `/perfil` ("Meu perfil", from the name in the header), not in Minhas
+  escalas. The email stays with Secretaria and admin, and can't change
+  once it is someone's login (it is the login).
+- **Desativar removes access:** a deactivated person's login counts as a
+  stranger everywhere (`current_person_id()` needs `active`) and lands on
+  "Sem acesso"; Reativar gives it back. They stay in old programs.
+- **Photos of people** (developer: "to make it easier to identify them"):
+  a round photo, or initials, inside a **rounded label** with the name
+  (`PersonChip`) wherever people are listed; names inside sentences
+  ("Mensagem com Alexandre") stay text. The browser crops and shrinks the
+  photo to a 256 px square (about 20 KB) before uploading, so storage stays
+  free (100 people ≈ 2 MB of the 1 GB). A **private** bucket (`fotos`):
+  members only, never on public pages, served by the app (`/fotos/…`) with
+  a long browser cache (a new photo gets a new address). Set by the person
+  (Meu perfil), Secretaria and admin.
+
 ## 2026-10-19 — Slice 3 choices while building (Steps 3.1–3.8)
 - **One state per celebration, in the order a leader works:** Cancelada,
   else Falta gente (a needed position nobody fills), else Falta música,

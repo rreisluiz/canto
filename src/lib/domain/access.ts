@@ -1,4 +1,4 @@
-import type { MinistryArea } from "./types";
+import type { AppRole, MinistryArea } from "./types";
 
 /** A ministry or group I lead (`ministry_members.is_leader`), with its area. */
 export type Leadership = { ministryId: string; area: MinistryArea | null };
@@ -9,8 +9,14 @@ export type Access = {
   isAdmin: boolean;
   /** Ids of the ministries and groups I lead. */
   leads: string[];
+  /** Secretaria: registers people and edits their contacts (`is_secretary()`). */
+  isSecretary: boolean;
   /** Reaches /gestao: admin or a leader of anything (`is_leader()`). */
   canManage: boolean;
+  /** Registers people and edits their name, contacts, notes and photo: Secretaria + admin. */
+  editsPeople: boolean;
+  /** Opens Pessoas: leaders (read), Secretaria and admin. */
+  seesPeople: boolean;
   /** Edits the Louvor area (schedule, songs, repertoire): its leaders + admin. */
   editsWorship: boolean;
   /** Edits the Mídia e Comunicação area (schedule, avisos): its leaders + admin. */
@@ -20,23 +26,28 @@ export type Access = {
 };
 
 /**
- * My access from my global role and the ministries I lead. An admin edits
- * every area; a leader edits only the area of the ministry they lead, and
+ * My access from my global role and the ministries I lead. Secretaria edits
+ * people (Pessoas) and nothing else by its role. An admin edits every area; a leader edits only the area of the ministry they lead, and
  * the theme when they lead the ministry of the sermon position
  * (`sermonMinistryId`, like `can_edit_sermon`).
  */
 export function accessOf(
-  person: { id: string; role: "admin" | "member" },
+  person: { id: string; role: AppRole },
   leaderships: readonly Leadership[],
   sermonMinistryId: string | null = null,
 ): Access {
   const isAdmin = person.role === "admin";
+  const isSecretary = person.role === "secretary";
+  const canManage = isAdmin || leaderships.length > 0;
   const leadsArea = (area: MinistryArea) => leaderships.some((l) => l.area === area);
   return {
     personId: person.id,
     isAdmin,
     leads: leaderships.map((l) => l.ministryId),
-    canManage: isAdmin || leaderships.length > 0,
+    isSecretary,
+    canManage,
+    editsPeople: isAdmin || isSecretary,
+    seesPeople: canManage || isSecretary,
     editsWorship: isAdmin || leadsArea("worship"),
     editsMedia: isAdmin || leadsArea("media"),
     editsSermon:
