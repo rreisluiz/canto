@@ -9,7 +9,7 @@ import { outboxReady, sendPending } from "./outbox";
 // Gmail. Read the request's address now: it is gone by then.
 
 /** After the response: queue what `work` builds, then send what is due. */
-async function later(work: (now: Date, url: string) => Promise<number>): Promise<void> {
+export async function later(work: (now: Date, url: string) => Promise<number>): Promise<void> {
   if (!outboxReady()) return;
   const url = await appUrl();
   after(async () => {
