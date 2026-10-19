@@ -5,6 +5,7 @@ import {
   ClipboardList,
   House,
   ListOrdered,
+  Megaphone,
   MicVocal,
   Music,
   Settings,
@@ -28,4 +29,5 @@ export const navIcons: Record<string, LucideIcon> = {
   worship: MicVocal,
   media: Camera,
   settings: Settings,
+  announcements: Megaphone,
 };

@@ -200,7 +200,11 @@ function LinkList({
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
-                aria-label={collapsed ? item.label : undefined}
+                aria-label={
+                  collapsed
+                    ? `${item.label}${item.badge ? `, ${t.nav.unread(item.badge)}` : ""}`
+                    : undefined
+                }
                 title={collapsed ? item.label : undefined}
                 // One layout for both widths, so the navbar can animate:
                 // px-3.5 centers the icon in the 48 px of the narrow one, and
@@ -211,16 +215,28 @@ function LinkList({
                   active ? "bg-paper-sunk font-semibold" : "hover:bg-paper-sunk",
                 )}
               >
-                <Icon
-                  aria-hidden
-                  className={cn("size-5 shrink-0", active ? "text-ink" : "text-stone")}
-                />
+                <span className="relative shrink-0">
+                  <Icon
+                    aria-hidden
+                    className={cn("size-5", active ? "text-ink" : "text-stone")}
+                  />
+                  {/* The unread dot: brass, the view's one accent. */}
+                  {(item.badge ?? 0) > 0 && (
+                    <span
+                      aria-hidden
+                      className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-brass ring-2 ring-paper"
+                    />
+                  )}
+                </span>
                 <span
                   aria-hidden={collapsed || undefined}
                   className={cn("transition-opacity duration-200", collapsed && "opacity-0")}
                 >
                   {item.label}
                 </span>
+                {(item.badge ?? 0) > 0 && (
+                  <span className="sr-only">, {t.nav.unread(item.badge ?? 0)}</span>
+                )}
               </Link>
             </li>
           );

@@ -18,6 +18,8 @@ export const t = {
     worship: "Louvor",
     media: "Mídia e Comunicação",
     settings: "Configurações",
+    announcements: "Avisos",
+    unread: (count: number) => (count === 1 ? "1 aviso novo" : `${count} avisos novos`),
     groups: {
       management: "Gestão",
       areas: "Áreas",
