@@ -1,0 +1,25 @@
+// The theme (Slice 7): Claro · Escuro · Sistema, saved on the person and in
+// a cookie, so the first paint is already right.
+
+export type ThemePref = "claro" | "escuro" | "sistema";
+
+export const THEME_PREFS: readonly ThemePref[] = ["claro", "escuro", "sistema"];
+
+/** The cookie the root layout's first script reads (no flash of the wrong theme). */
+export const THEME_COOKIE = "tema";
+
+/** A stored or cookie value as a preference; anything else is Claro (the default at launch). */
+export function parseTheme(value: unknown): ThemePref {
+  return THEME_PREFS.find((pref) => pref === value) ?? "claro";
+}
+
+/** The theme to draw: Escuro is dark, Claro light, Sistema follows the phone or computer. */
+export function resolveTheme(pref: ThemePref, systemPrefersDark: boolean): "light" | "dark" {
+  if (pref === "sistema") return systemPrefersDark ? "dark" : "light";
+  return pref === "escuro" ? "dark" : "light";
+}
+
+/** The next one when the header's button is pressed: Claro → Escuro → Sistema → Claro. */
+export function nextTheme(pref: ThemePref): ThemePref {
+  return THEME_PREFS[(THEME_PREFS.indexOf(pref) + 1) % THEME_PREFS.length];
+}
