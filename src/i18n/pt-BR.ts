@@ -36,6 +36,62 @@ export const t = {
     announcements: "Avisos",
     announcementsEmpty: "Nenhum aviso por enquanto. Os avisos da comunidade aparecem aqui.",
   },
+  announcements: {
+    title: "Avisos",
+    intro: "Avisos da comunidade e os que são para você.",
+    forYou: "Para você",
+    community: "Comunidade",
+    newCount: (count: number) => (count === 1 ? "1 novo" : `${count} novos`),
+    unreadLabel: (count: number) => (count === 1 ? "1 aviso novo" : `${count} avisos novos`),
+    new: "Novo",
+    empty: "Nenhum aviso por enquanto.",
+    emptyHint: "Os avisos da comunidade e os que forem para você aparecem aqui.",
+    seeAll: "Ver todos",
+    pinned: "Fixado",
+    automatic: "Aviso automático",
+    by: (name: string) => name,
+    audiences: { public: "Público", members: "Membros", targeted: "Direcionado" },
+    audienceHints: {
+      public: "Qualquer pessoa, também sem login. Aparece na agenda pública.",
+      members: "Todos os membros com acesso ao app.",
+      targeted: "Só os ministérios, grupos, equipes de evento e pessoas que você escolher.",
+    },
+    eventTeam: (title: string, day: string) => `Equipe de ${title} · ${day}`,
+    removedTarget: "destinatário removido",
+    deletedEvent: (title: string) => `${title} (excluído)`,
+    relative: {
+      today: "hoje",
+      yesterday: "ontem",
+      daysAgo: (count: number) => `há ${count} dias`,
+    },
+    system: {
+      cancelled: (title: string) => `Cancelado: ${title}`,
+      noCelebration: (day: string, weekday: string) =>
+        `Celebração de ${day}: sem celebração neste ${weekday}`,
+      reactivated: (title: string) => `Reativado: ${title}`,
+      rescheduled: (title: string) => `Horário alterado: ${title}`,
+      moved: (title: string) => `Local alterado: ${title}`,
+      deleted: (title: string) => `Desmarcado: ${title}`,
+      reason: (reason: string) => `Motivo: ${reason}`,
+      sameDay: (day: string, from: string, to: string) => `${day}: de ${from} para ${to}`,
+      movedTo: (when: string) => `Mudou para ${when}`,
+      before: (when: string) => `antes: ${when}`,
+      placeNow: (place: string) => `Agora em ${place}`,
+      noPlace: "Agora sem local definido",
+      backOn: (when: string) => `Volta a acontecer: ${when}`,
+      deletedBody: "Saiu do calendário, com as escalas.",
+    },
+    reach: {
+      anyone: "Quem vai ver: qualquer pessoa, também sem login",
+      people: (count: number) =>
+        count === 0
+          ? "Quem vai ver: ninguém ainda. Escolha para quem é."
+          : count === 1
+            ? "Quem vai ver: cerca de 1 pessoa"
+            : `Quem vai ver: cerca de ${count} pessoas`,
+      hint: "Conta só quem já tem acesso ao app.",
+    },
+  },
   gestao: {
     comingSoon: "Em breve",
     comingSoonBody: "Esta parte da gestão ainda está sendo construída.",

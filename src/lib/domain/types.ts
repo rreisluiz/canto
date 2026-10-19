@@ -124,3 +124,9 @@ export type Slot = { id: string; startsAt: Date; endsAt: Date; locationId: strin
 
 /** Days a person can't serve ("Marcar indisponibilidade"), both days included. */
 export type Unavailability = { personId: string; startsOn: LocalDate; endsOn: LocalDate };
+
+/** Who an aviso is for (DB enum `audience`): Público, Membros, Direcionado. */
+export type Audience = "public" | "members" | "targeted";
+
+/** What made an automatic aviso (DB enum `system_kind`). */
+export type SystemKind = "cancelled" | "reactivated" | "rescheduled" | "moved" | "deleted";
