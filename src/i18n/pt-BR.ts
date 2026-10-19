@@ -340,7 +340,7 @@ export const t = {
     cancelling: "Cancelando…",
     alreadyCancelled: "Este evento já está cancelado.",
     keepsHistory:
-      "O evento continua no calendário, riscado, e libera o local. As escalas ficam guardadas.",
+      "O evento continua no calendário, riscado, e libera o local. As escalas ficam guardadas, e quem está escalado recebe um aviso automático.",
     noCelebration: "Sem celebração neste sábado",
     noCelebrationHint:
       "Para um sábado sem celebração (acampamento, evento especial). Ela continua na lista de Celebrações, riscada, e pode ser reativada.",
@@ -349,7 +349,7 @@ export const t = {
   reactivateEvent: {
     title: "Reativar evento",
     intro:
-      "O evento volta ao calendário e ocupa o local de novo. As escalas continuam como estavam: confira se as pessoas ainda podem.",
+      "O evento volta ao calendário e ocupa o local de novo. As escalas continuam como estavam, e quem está escalado recebe um aviso automático: confira se as pessoas ainda podem.",
     cancelledWith: (reason: string | null) => (reason ? `Cancelado — ${reason}` : "Cancelado"),
     confirm: "Reativar evento",
     confirmAnyway: "Reativar mesmo assim",
@@ -426,7 +426,7 @@ export const t = {
   deleteEvent: {
     title: "Excluir evento",
     intro:
-      "Para um evento criado por engano. Não dá para desfazer: para só desmarcar, cancele o evento, que fica no calendário, riscado.",
+      "Para um evento criado por engano. Não dá para desfazer: para só desmarcar, cancele o evento, que fica no calendário, riscado. Quem estava escalado recebe um aviso automático.",
     question: (title: string, date: string) => `Excluir “${title}” de ${date}?`,
     questionMany: (title: string, count: number) =>
       `Excluir “${title}” e os seguintes (${count} eventos)?`,
