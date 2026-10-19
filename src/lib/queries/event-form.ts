@@ -11,6 +11,11 @@ export type FormCategory = {
   defaultVisibility: VisibilityLevel;
   /** Its program template's name; null when events of it start without a program. */
   templateName: string | null;
+  /**
+   * Celebração: never a choice of "+ Novo evento" (Slice 3). The Saturdays
+   * come from the fixed schedule, the extra ones from the Celebrações page.
+   */
+  isWorship: boolean;
 };
 
 /** Someone the Convidados picker can add, with what `canSeeEvent` needs. */
@@ -34,7 +39,7 @@ export async function loadEventFormOptions(): Promise<EventFormOptions> {
   const [categories, locations, ministries, people, memberships, positions] = await Promise.all([
     supabase
       .from("event_categories")
-      .select("id, name, default_visibility, template:program_templates(name)")
+      .select("id, name, default_visibility, is_worship, template:program_templates(name)")
       .order("name"),
     supabase.from("locations").select("id, name").order("sort_order").order("name"),
     supabase.from("ministries").select("id, name").order("sort_order").order("name"),
@@ -54,6 +59,7 @@ export async function loadEventFormOptions(): Promise<EventFormOptions> {
       name: c.name,
       defaultVisibility: c.default_visibility,
       templateName: c.template?.name ?? null,
+      isWorship: c.is_worship,
     })),
     locations: locations.data ?? [],
     ministries: ministries.data ?? [],
@@ -133,6 +139,8 @@ const toEventRow = (row: EventRowColumns): EventRow => ({
 export type EditableEvent = {
   row: EventRow;
   organizerId: string | null;
+  /** Made from the fixed Saturday schedule: any leader edits it; its date and category stay. */
+  fixed: boolean;
   seriesId: string | null;
   /** Every event of its series that I see (itself included), for "Este e os seguintes". */
   series: EventRow[];
@@ -146,7 +154,7 @@ export async function loadEditableEvent(id: string): Promise<EditableEvent | nul
     supabase
       .from("events")
       .select(
-        "id, title, category_id, location_id, starts_at, ends_at, visibility, visibility_ministry_id, status, cancel_reason, organizer_id, series_id",
+        "id, title, category_id, location_id, starts_at, ends_at, visibility, visibility_ministry_id, status, cancel_reason, organizer_id, series_id, fixed_schedule_id",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -175,6 +183,7 @@ export async function loadEditableEvent(id: string): Promise<EditableEvent | nul
   return {
     row: toEventRow(event),
     organizerId: event.organizer_id,
+    fixed: event.fixed_schedule_id !== null,
     seriesId: event.series_id,
     series,
     guests: guestsResult.data.flatMap(({ person }) =>

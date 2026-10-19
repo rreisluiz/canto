@@ -29,6 +29,11 @@ export type ProgramListEvent = EventCardData & {
   visibility: VisibilityLevel;
   ministryName: string | null;
   badges: ReadinessBadge[];
+  organizerId: string | null;
+  /** Made from the fixed Saturday schedule: never deleted. */
+  fixed: boolean;
+  /** Escalas already confirmed or declined: deleting is then the admin's. */
+  answeredCount: number;
 };
 
 /**
@@ -41,7 +46,7 @@ export async function loadProgramList(now: Date): Promise<ProgramListEvent[]> {
   const { data, error } = await supabase
     .from("events")
     .select(
-      `id, title, starts_at, ends_at, status, cancel_reason, visibility, program_published_at, category:event_categories(is_worship), location:locations(name), ministry:ministries(name), items:program_items(id, position, title, needs_song, needed_position_id, songs:program_item_songs(id)), assignments(program_item_id, position_id, person_id, status), ${HIGHLIGHT_COLUMNS}` as const,
+      `id, title, starts_at, ends_at, status, cancel_reason, visibility, organizer_id, fixed_schedule_id, program_published_at, category:event_categories(is_worship), location:locations(name), ministry:ministries(name), items:program_items(id, position, title, needs_song, needed_position_id, songs:program_item_songs(id)), assignments(program_item_id, position_id, person_id, status), ${HIGHLIGHT_COLUMNS}` as const,
     )
     .gte("starts_at", from.toISOString())
     .lt("starts_at", to.toISOString())
@@ -84,6 +89,9 @@ export async function loadProgramList(now: Date): Promise<ProgramListEvent[]> {
       ministryName: row.ministry?.name ?? null,
       highlights: highlightsOf(row),
       badges: readinessBadges(issues),
+      organizerId: row.organizer_id,
+      fixed: row.fixed_schedule_id !== null,
+      answeredCount: row.assignments.filter((a) => a.status !== "pending").length,
     };
   });
 }
@@ -157,6 +165,32 @@ export type PositionGroup = {
   positions: { id: string; name: string }[];
 };
 
+/**
+ * The ministries' positions for "Função necessária" and "Escalar", in sort
+ * order. Groups (no positions) are left out: they are never in escalas.
+ */
+export function toPositionGroups(
+  ministries: readonly {
+    id: string;
+    name: string;
+    positions: { id: string; name: string; sort_order: number }[];
+  }[],
+): PositionGroup[] {
+  return ministries.flatMap((m) =>
+    m.positions.length === 0
+      ? []
+      : [
+          {
+            ministryId: m.id,
+            ministry: m.name,
+            positions: [...m.positions]
+              .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "pt-BR"))
+              .map((p) => ({ id: p.id, name: p.name })),
+          },
+        ],
+  );
+}
+
 /** "Mensagem e louvor" in the editor: the event's lines and the lists to pick from. */
 export type EditorLines = {
   theme: string | null;
@@ -178,6 +212,8 @@ export type ProgramEditorData = {
     organizerId: string | null;
     organizerName: string | null;
     publishedAt: Date | null;
+    /** Made from the fixed Saturday schedule: any leader edits it, nobody deletes it. */
+    fixed: boolean;
   };
   items: EditorItem[];
   /** Assignments for the whole event (no program item). */
@@ -210,7 +246,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     supabase
       .from("events")
       .select(
-        `id, title, starts_at, ends_at, status, cancel_reason, visibility, series_id, organizer_id, program_published_at, worship_group_id, worship_format_id, category:event_categories(is_worship), location:locations(name), ministry:ministries(name), organizer:people_public!organizer_id(name), ${HIGHLIGHT_COLUMNS}` as const,
+        `id, title, starts_at, ends_at, status, cancel_reason, visibility, series_id, organizer_id, fixed_schedule_id, program_published_at, worship_group_id, worship_format_id, category:event_categories(is_worship), location:locations(name), ministry:ministries(name), organizer:people_public!organizer_id(name), ${HIGHLIGHT_COLUMNS}` as const,
       )
       .eq("id", id)
       .maybeSingle(),
@@ -283,19 +319,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       status: a.status,
     }));
 
-  const positions: PositionGroup[] = (ministriesResult.data ?? []).flatMap((m) =>
-    m.positions.length === 0
-      ? [] // a group: no positions, never in escalas
-      : [
-          {
-            ministryId: m.id,
-            ministry: m.name,
-            positions: [...m.positions]
-              .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "pt-BR"))
-              .map((p) => ({ id: p.id, name: p.name })),
-          },
-        ],
-  );
+  const positions = toPositionGroups(ministriesResult.data ?? []);
   const positionLabels = new Map(
     positions.flatMap((g) => g.positions.map((p) => [p.id, `${g.ministry} · ${p.name}`] as const)),
   );
@@ -401,6 +425,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       organizerId: row.organizer_id,
       organizerName: row.organizer?.name ?? null,
       publishedAt: row.program_published_at ? new Date(row.program_published_at) : null,
+      fixed: row.fixed_schedule_id !== null,
     },
     items,
     eventAssignments: forDialog(assignments.filter((a) => a.itemId === null)),

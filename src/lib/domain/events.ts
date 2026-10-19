@@ -161,6 +161,31 @@ export function applyEventEdit(
 }
 
 /**
+ * What an edit of a fixed celebration may not change: its date (a Saturday
+ * without celebration is cancelled, never moved, or the generator would
+ * leave that Saturday empty) and its category. Null when the edit keeps
+ * both; times, place and visibility may change.
+ */
+export function fixedCelebrationChange(
+  original: Pick<EventRow, "startsAt" | "categoryId">,
+  edit: Pick<EventFields, "date" | "categoryId">,
+): "date" | "category" | null {
+  if (edit.date !== localDayKey(original.startsAt)) return "date";
+  if (edit.categoryId !== original.categoryId) return "category";
+  return null;
+}
+
+/**
+ * "Reativar": the rows that schedule a cancelled event again, its reason
+ * cleared. Events already scheduled are left out.
+ */
+export function reactivateRows(scopeEvents: readonly EventRow[]): EventRow[] {
+  return scopeEvents
+    .filter((event) => event.status === "cancelled")
+    .map((event) => ({ ...event, status: "scheduled", cancelReason: null }));
+}
+
+/**
  * The rows that cancel the events in scope, with the reason ("Cancelado —
  * motivo"). Events already cancelled keep their own reason.
  */

@@ -4,6 +4,8 @@ import {
   buildNewEvents,
   cancelRows,
   eventTimesOnDay,
+  fixedCelebrationChange,
+  reactivateRows,
   type EventFields,
   type EventRow,
 } from "./events";
@@ -254,5 +256,49 @@ describe("cancelRows", () => {
 
   it("returns nothing for an empty scope", () => {
     expect(cancelRows([], "Reforma")).toEqual([]);
+  });
+});
+
+describe("reactivateRows", () => {
+  const row = (id: string, status: EventRow["status"], cancelReason: string | null): EventRow => ({
+    id,
+    title: "Celebração",
+    categoryId: "celebracao",
+    locationId: "salao",
+    startsAt: at("2026-11-07T09:30"),
+    endsAt: at("2026-11-07T12:25"),
+    visibility: "public",
+    visibilityMinistryId: null,
+    status,
+    cancelReason,
+  });
+
+  it("schedules the 7 Nov celebration again and clears 'acampamento'", () => {
+    expect(reactivateRows([row("nov7", "cancelled", "Sem celebração: acampamento")])).toEqual([
+      row("nov7", "scheduled", null),
+    ]);
+  });
+
+  it("leaves out events that are already scheduled", () => {
+    expect(reactivateRows([row("a", "scheduled", null)])).toEqual([]);
+  });
+});
+
+describe("fixedCelebrationChange", () => {
+  const original = { startsAt: at("2026-10-31T09:30"), categoryId: "celebracao" };
+
+  it("lets the times change on the same Saturday", () => {
+    expect(fixedCelebrationChange(original, { date: "2026-10-31", categoryId: "celebracao" })).toBe(
+      null,
+    );
+  });
+
+  it("refuses another date and another category", () => {
+    expect(fixedCelebrationChange(original, { date: "2026-11-01", categoryId: "celebracao" })).toBe(
+      "date",
+    );
+    expect(fixedCelebrationChange(original, { date: "2026-10-31", categoryId: "reuniao" })).toBe(
+      "category",
+    );
   });
 });

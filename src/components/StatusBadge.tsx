@@ -1,7 +1,9 @@
 import { CircleCheck, CircleX, Clock, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { assignmentStatusLabel } from "@/lib/domain/assignments";
+import { isSaturday } from "@/lib/domain/time";
 import type { AssignmentStatus } from "@/lib/domain/types";
+import { t } from "@/i18n/pt-BR";
 
 type Variant = "ok" | "pending" | "no" | "sabado";
 
@@ -26,6 +28,18 @@ export function StatusBadge({ variant, children }: { variant: Variant; children:
       {Icon && <Icon aria-hidden className="size-3.5" />}
       {children}
     </span>
+  );
+}
+
+/**
+ * The brass mark of a celebration: "Sábado" on a Saturday, "Celebração"
+ * on another day (an extra celebration, e.g. a baptism on a holiday).
+ */
+export function CelebrationBadge({ startsAt }: { startsAt: Date }) {
+  return (
+    <StatusBadge variant="sabado">
+      {isSaturday(startsAt) ? t.event.saturday : t.event.celebration}
+    </StatusBadge>
   );
 }
 

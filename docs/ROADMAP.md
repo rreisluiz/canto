@@ -9,11 +9,12 @@ detail: real use changes the plan.
 | --- | --- | --- | --- |
 | **1 — Celebração end to end** | Login, calendar list, celebration with Agora/A seguir, Minhas escalas | Members (read + confirm) | 1 day ✔ |
 | **1.5 — Online** (`docs/SPEC-1.5.md`) | Deploy to Vercel + production Supabase + Gmail SMTP for login codes + daily health cron + home-screen icon | Everyone can open it on the phone | 1–2 h ✔ |
-| **2 — Planning a celebration** (`docs/SPEC-2.md`) | One navbar by access; one calendar where leaders create events (recurrence, private events, guests); edit the program, pick songs, assign people with warnings; "Mensagem com …" / "Louvor com …" on the card; copy for WhatsApp | Leaders, weekly | 2–3 days ✔ (built, deploy pending) |
-| **3 — Ministry areas** | Louvor area (month/year grid, repertoire, team), Escalas gerais grid, Pessoas + Ministérios e grupos | Louvor and other leaders, admin | 2 days |
-| **4 — Communication** | Mídia e Comunicação area, Avisos (targeted), public Agenda with "Reservado" | Comms team, visitors | 1–2 days |
-| **5 — Notifications** | Assignment and day-before emails, cancellation notices (extends the 1.5 daily cron) | Everyone | 1 day |
-| **6 — Comfort** | Attachments upload, comments, dark mode switch, settings screens | Everyone | as needed |
+| **2 — Planning a celebration** (`docs/SPEC-2.md`) | One navbar by access; one calendar where leaders create events (recurrence, private events, guests); edit the program, pick songs, assign people with warnings; "Mensagem com …" / "Louvor com …" on the card; copy for WhatsApp | Leaders, weekly | 2–3 days ✔ |
+| **3 — Celebrações and the year** (`docs/SPEC-3.md`) | A celebration on every Saturday from a configurable template (no manual creation); Celebrações list with history; Modelo da Celebração; year view of all events (print); delete an event created by mistake; reactivate a cancelled one | Leaders, admin, members | 2 days ✔ |
+| **4 — People and ministry areas** (`docs/SPEC-4.md`) | Pessoas (with or without login, contacts later, invites from the app) + Ministérios e grupos; Louvor area (month grid, year overview, songs per Saturday, team); Escalas gerais grid; WhatsApp text per month | Leaders, admin | 2–3 days |
+| **5 — Communication** | Mídia e Comunicação area, Avisos (targeted), public Agenda with "Reservado" | Comms team, visitors | 1–2 days |
+| **6 — Notifications** | Assignment and day-before emails, cancellation notices (extends the 1.5 daily cron) | Everyone | 1 day |
+| **7 — Comfort** | Attachments upload, comments, dark mode switch, settings screens (other templates, locations, categories) | Everyone | as needed |
 
 ## Between slices (the routine)
 
@@ -51,13 +52,19 @@ with the community before real use:
 - the first 3–5 real users. (Answered 2026-10-18: during development only the
   developer and two leaders; names in the git-ignored `people.sql`.)
 
-**Slice 3 — Ministry areas**
-- Final **Louvor positions** (Ministração, Vocal, Teclado, Violão, Baixo?, Bateria?).
-- Who leads each ministry today?
-- Which **groups** exist (Liderança geral, pequenos grupos…)?
-- Is a **year view** of the Louvor schedule really used, or is month enough?
+**Slice 3 — Celebrações and the year:** decided by the developer on
+2026-10-19 (fixed Saturday celebration from a template, list with history,
+year view for the leadership, deleting events); details in the decisions
+table of `SPEC-3.md`. Still to confirm with the community: the Saturday times
+and the template items.
 
-**Slice 4 — Communication**
+**Slice 4 — People and ministry areas:** answered with defaults in the
+"Decisions taken for this slice" table of `SPEC-4.md` (positions, leaders and
+groups become data the admin edits in the app; Ano is an overview, not a
+grid). Still to confirm with the community before launch: the final Louvor
+positions, who leads each ministry, and which groups exist.
+
+**Slice 5 — Communication**
 - **Mídia e Comunicação:** one ministry with one leadership, or two ministries
   sharing one area?
 - Who posts announcements: only its **leaders**, or also team **members**?
@@ -66,7 +73,7 @@ with the community before real use:
   changed, location changed…) and who receives each one?
 - Public agenda: which locations appear to visitors?
 
-**Slice 5 — Notifications**
+**Slice 6 — Notifications**
 - Which emails, and when: on assignment, the day before (at what time?), on
   cancellation?
 - Can a person turn emails off?
@@ -75,7 +82,7 @@ with the community before real use:
   number), a migration to link logins by phone, and a phone field on
   `/entrar`. Decided 2026-10-18: email only for now (R$ 0/month).
 
-**Slice 6 — Comfort**
+**Slice 7 — Comfort**
 - Default theme for new users: Claro, or follow the phone (Sistema)?
 - Is 1 GB of file storage enough, or should audio always be a link?
 
@@ -92,7 +99,10 @@ with the community before real use:
 - **2 before 3:** today the program and the team only come from seed data.
   Leaders must be able to plan next Saturday themselves before anything else
   is worth adding.
-- **Areas (3) before communication (4):** the permission rules by ministry are
+- **Celebrations and the year (3) before people (4):** the month grids of
+  Slice 4 need a celebration on every Saturday to have columns, and the
+  leadership plans the year at its start.
+- **Areas (4) before communication (5):** the permission rules by ministry are
   the foundation that announcements also use ("who can post", "Para você").
 
 ## Slice 1.5 — Online

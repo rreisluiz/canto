@@ -17,10 +17,13 @@ export function CancelEventForm({
   eventId,
   followingCount,
   backHref,
+  reasonPlaceholder,
 }: {
   eventId: string;
   followingCount: number;
   backHref: string;
+  /** "Ex.: Sem celebração: acampamento" on a fixed celebration. */
+  reasonPlaceholder?: string;
 }) {
   const id = useId();
   const [reason, setReason] = useState("");
@@ -75,6 +78,7 @@ export function CancelEventForm({
           required
           maxLength={200}
           rows={2}
+          placeholder={reasonPlaceholder}
           value={reason}
           onChange={(e) => {
             setReason(e.target.value);

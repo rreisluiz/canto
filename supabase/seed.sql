@@ -125,14 +125,29 @@ where not exists (select 1 from public.songs s where s.title = v.title);
 -- Events (fixed ids: the last digit is the event number in SEED.md)
 -- ============================================================================
 
+-- The two Celebrações are the Saturdays of the fixed schedule ("Celebração
+-- de sábado", Slice 3): the generator makes every Saturday from the day the
+-- migration runs, so on a fresh database it may have made 24 Oct already.
+-- That untouched copy gives its place to the demo one, with its fixed id.
+delete from public.events e
+using public.fixed_schedules s
+where s.name = 'Celebração de sábado'
+  and e.fixed_schedule_id = s.id
+  and e.fixed_date in ('2026-10-17', '2026-10-24')
+  and e.id not in ('00000000-0000-4000-8008-000000000001', '00000000-0000-4000-8008-000000000004')
+  and e.program_edited_at is null;
+
 -- Published, so the demo programs are visible to every member (new events
--- start as rascunho).
+-- start as rascunho). The Celebrações are linked to the fixed schedule; the
+-- program, songs and escalas below mark them as touched (triggers).
 insert into public.events
   (id, title, category_id, location_id, starts_at, ends_at, visibility, status, cancel_reason,
-   program_published_at)
+   program_published_at, fixed_schedule_id, fixed_date)
 select v.id::uuid, v.title, c.id, l.id, v.starts_at::timestamptz, v.ends_at::timestamptz,
        v.visibility::public.visibility_level, v.status::public.event_status, v.cancel_reason,
-       now()
+       now(),
+       case when c.name = 'Celebração' then s.id end,
+       case when c.name = 'Celebração' then (v.starts_at::timestamptz at time zone 'America/Sao_Paulo')::date end
 from (values
   ('00000000-0000-4000-8008-000000000001', 'Celebração', 'Celebração', 'Salão principal',
    '2026-10-17 09:30 America/Sao_Paulo', '2026-10-17 12:25 America/Sao_Paulo', 'public', 'scheduled', null),
@@ -147,6 +162,7 @@ from (values
 ) as v (id, title, category, location, starts_at, ends_at, visibility, status, cancel_reason)
 join public.event_categories c on c.name = v.category
 join public.locations l on l.name = v.location
+left join public.fixed_schedules s on s.name = 'Celebração de sábado'
 on conflict do nothing;
 
 -- Beatriz (Louvor leader) organizes 24 Oct: tests organizer edits. The other
@@ -211,10 +227,12 @@ from (values
   (15, '11:36', '12:20', 'Vem pra Poltrona', 'Vem pra Poltrona', 'public'),
   (16, '12:25', null, 'Fim da celebração', 'Encerramento', 'public')
 ) as i (position, starts, ends, title, type_name, visibility)
-cross join (values ('2026-10-17'), ('2026-10-24')) as d (day)
-join public.events e
-  on e.title = 'Celebração'
- and (e.starts_at at time zone 'America/Sao_Paulo')::date = d.day::date
+-- By id: the generator's other Saturdays have the same title.
+cross join (values
+  ('2026-10-17', '00000000-0000-4000-8008-000000000001'),
+  ('2026-10-24', '00000000-0000-4000-8008-000000000004')
+) as d (day, event_id)
+join public.events e on e.id = d.event_id::uuid
 join public.program_item_types t on t.name = i.type_name
 where not exists (
   select 1 from public.program_items pi where pi.event_id = e.id and pi.position = i.position);
@@ -249,8 +267,10 @@ from (values
   ('2026-10-24', 6, 'Eu me rendo', null, 1, 'A')
 ) as v (day, item_position, song, free_title, position, key)
 join public.events e
-  on e.title = 'Celebração'
- and (e.starts_at at time zone 'America/Sao_Paulo')::date = v.day::date
+  on e.id = case v.day
+    when '2026-10-17' then '00000000-0000-4000-8008-000000000001'::uuid
+    when '2026-10-24' then '00000000-0000-4000-8008-000000000004'::uuid
+  end
 join public.program_items pi on pi.event_id = e.id and pi.position = v.item_position
 left join public.songs s on s.title = v.song
 where not exists (
@@ -295,8 +315,10 @@ from (values
   ('2026-10-24', null, 'Rennan', 'Louvor', 'Vocal', 'pending')
 ) as v (day, item_position, person, ministry, position, status)
 join public.events e
-  on e.title = 'Celebração'
- and (e.starts_at at time zone 'America/Sao_Paulo')::date = v.day::date
+  on e.id = case v.day
+    when '2026-10-17' then '00000000-0000-4000-8008-000000000001'::uuid
+    when '2026-10-24' then '00000000-0000-4000-8008-000000000004'::uuid
+  end
 left join public.program_items pi on pi.event_id = e.id and pi.position = v.item_position
 join public.people p on p.name = v.person
 join public.ministries m on m.name = v.ministry

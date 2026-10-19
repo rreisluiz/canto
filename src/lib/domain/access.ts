@@ -46,14 +46,21 @@ export function accessOf(
 }
 
 /**
- * Whether I edit, move and cancel an event (Editar · Cancelar): its organizer
- * and admin, like `can_edit_event`. Seeing an event never gives this.
+ * Whether I edit, move and cancel an event (Editar · Cancelar) and its
+ * program's structure: its organizer and admin, and on a fixed celebration
+ * (`fixed`: made from the Saturday schedule) any leader, like
+ * `can_edit_event`. Seeing an event never gives this.
  */
 export function canEditEvent(
-  access: Pick<Access, "personId" | "isAdmin">,
+  access: Pick<Access, "personId" | "isAdmin" | "leads">,
   organizerId: string | null,
+  fixed = false,
 ): boolean {
-  return access.isAdmin || (organizerId !== null && organizerId === access.personId);
+  return (
+    access.isAdmin ||
+    (organizerId !== null && organizerId === access.personId) ||
+    (fixed && access.leads.length > 0)
+  );
 }
 
 /**
@@ -69,8 +76,13 @@ export function canEditMinistry(
 
 /**
  * Whether I can change something in an event's program, so I see "Editar
- * programação": its organizer and admin (structure), Louvor leaders (songs).
+ * programação": whoever edits its structure (`canEditEvent`), and Louvor
+ * leaders (songs).
  */
-export function canEditProgram(access: Access, organizerId: string | null): boolean {
-  return access.isAdmin || access.editsWorship || organizerId === access.personId;
+export function canEditProgram(
+  access: Access,
+  organizerId: string | null,
+  fixed = false,
+): boolean {
+  return access.editsWorship || canEditEvent(access, organizerId, fixed);
 }

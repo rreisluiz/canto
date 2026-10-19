@@ -6,6 +6,7 @@ import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
 import { EventForm } from "@/components/EventForm";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
+import { StatusMessage } from "@/components/StatusMessage";
 import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: `${t.eventForm.editTitle} · ${t.app.
 // "Editar" on a calendar card (organizer and admin). The title shows at once;
 // the session, the URL and the queries stream in behind this page's own
 // Suspense.
-export default function EditEventPage({ params }: PageProps<"/calendario/[id]/editar">) {
+export default function EditEventPage({ params, searchParams }: PageProps<"/calendario/[id]/editar">) {
   return (
     <div className="flex flex-col gap-4">
       <BackLink fallbackHref="/calendario" />
@@ -27,18 +28,23 @@ export default function EditEventPage({ params }: PageProps<"/calendario/[id]/ed
         {t.eventForm.editTitle}
       </h1>
       <Suspense fallback={<Loading />}>
-        <EditEvent params={params} />
+        <EditEvent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function EditEvent({ params }: Pick<PageProps<"/calendario/[id]/editar">, "params">) {
-  const [person, access, { id }] = await Promise.all([requirePerson(), getAccess(), params]);
+async function EditEvent({ params, searchParams }: PageProps<"/calendario/[id]/editar">) {
+  const [person, access, { id }, query] = await Promise.all([
+    requirePerson(),
+    getAccess(),
+    params,
+    searchParams,
+  ]);
   if (!z.uuid().safeParse(id).success) notFound();
   const event = await loadEditableEvent(id);
   if (!event) notFound();
-  if (!canEditEvent(access, event.organizerId)) {
+  if (!canEditEvent(access, event.organizerId, event.fixed)) {
     return <RestrictedNotice title={t.eventForm.errors.notAllowedEdit} />;
   }
 
@@ -51,6 +57,7 @@ async function EditEvent({ params }: Pick<PageProps<"/calendario/[id]/editar">, 
   );
   return (
     <>
+      <StatusMessage params={query} />
       <p className="-mt-2 text-[15px] leading-[22px] text-stone first-letter:uppercase">
         {row.title} · {formatDateLong(row.startsAt)}
       </p>
@@ -58,7 +65,12 @@ async function EditEvent({ params }: Pick<PageProps<"/calendario/[id]/editar">, 
         options={options}
         meId={person.id}
         backHref="/calendario"
-        edit={{ eventId: id, followingCount: following.length, organizerId: event.organizerId }}
+        edit={{
+          eventId: id,
+          followingCount: following.length,
+          organizerId: event.organizerId,
+          fixed: event.fixed,
+        }}
         initial={{
           title: row.title,
           categoryId: row.categoryId,
@@ -71,12 +83,19 @@ async function EditEvent({ params }: Pick<PageProps<"/calendario/[id]/editar">, 
           guestIds: event.guests.map((g) => g.id),
         }}
       />
-      {row.status === "scheduled" && (
+      {row.status === "scheduled" ? (
         <Link
           href={`/calendario/${id}/cancelar`}
           className="inline-flex min-h-11 items-center self-start text-[15px] font-medium text-wine underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
         >
-          {t.cancelEvent.title}
+          {event.fixed ? t.cancelEvent.noCelebration : t.cancelEvent.title}
+        </Link>
+      ) : (
+        <Link
+          href={`/calendario/${id}/reativar?voltar=${encodeURIComponent(`/calendario/${id}/editar`)}`}
+          className="inline-flex min-h-11 items-center self-start text-[15px] font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+        >
+          {t.reactivateEvent.title}
         </Link>
       )}
     </>

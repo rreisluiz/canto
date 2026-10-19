@@ -1,0 +1,61 @@
+import type { LocalTime } from "./types";
+
+const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const MINUTES_IN_DAY = 24 * 60;
+
+/** Minutes since midnight of "10:03", or null when it isn't a 24h time. */
+function minutesOf(time: LocalTime): number | null {
+  const match = TIME.exec(time);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+const asTime = (minutes: number): LocalTime =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+/**
+ * The clock time of a template item: `offsetMinutes` after the schedule's
+ * `start` ("09:30" + 33 → "10:03"). Null past midnight or for a bad start.
+ */
+export function timeAtOffset(start: LocalTime, offsetMinutes: number): LocalTime | null {
+  const base = minutesOf(start);
+  if (base === null) return null;
+  const minutes = base + offsetMinutes;
+  return minutes >= 0 && minutes < MINUTES_IN_DAY ? asTime(minutes) : null;
+}
+
+/**
+ * A template item's times as the form shows them, from the schedule's
+ * `start`: its start, and its end when it has a duration ("" = until the
+ * next item).
+ */
+export function templateItemTimes(
+  start: LocalTime,
+  item: { offsetMinutes: number; durationMinutes: number | null },
+): { start: LocalTime; end: LocalTime } {
+  return {
+    start: timeAtOffset(start, item.offsetMinutes) ?? start,
+    end:
+      item.durationMinutes === null
+        ? ""
+        : (timeAtOffset(start, item.offsetMinutes + item.durationMinutes) ?? ""),
+  };
+}
+
+/**
+ * What the template stores from the form's clock times: minutes from the
+ * schedule's `start` and, with an end, the duration. Null when a time is
+ * invalid, the item starts before the celebration, or the end is not after
+ * its start.
+ */
+export function templateOffsets(
+  start: LocalTime,
+  times: { start: LocalTime; end: LocalTime | null },
+): { offsetMinutes: number; durationMinutes: number | null } | null {
+  const base = minutesOf(start);
+  const from = minutesOf(times.start);
+  if (base === null || from === null || from < base) return null;
+  if (times.end === null) return { offsetMinutes: from - base, durationMinutes: null };
+  const to = minutesOf(times.end);
+  if (to === null || to <= from) return null;
+  return { offsetMinutes: from - base, durationMinutes: to - from };
+}

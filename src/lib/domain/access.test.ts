@@ -113,6 +113,31 @@ describe("canEditEvent", () => {
     expect(canEditEvent(accessOf(beatriz, [louvor]), null)).toBe(false);
     expect(canEditEvent(accessOf(victor, []), null)).toBe(false);
   });
+
+  it("lets any leader edit a fixed celebration (no organizer), never a member", () => {
+    const juliana = accessOf({ id: "juliana", role: "member" }, [recepcao]);
+    expect(canEditEvent(juliana, null, true)).toBe(true);
+    expect(canEditEvent(accessOf(beatriz, [louvor]), null, true)).toBe(true);
+    expect(canEditEvent(accessOf(victor, []), null, true)).toBe(false);
+  });
+
+  it("keeps an extra celebration (not fixed) with its organizer and admin", () => {
+    const juliana = accessOf({ id: "juliana", role: "member" }, [recepcao]);
+    expect(canEditEvent(juliana, "luiz", false)).toBe(false);
+  });
+});
+
+describe("canEditProgram on fixed celebrations", () => {
+  const juliana = accessOf({ id: "juliana", role: "member" }, [recepcao]);
+
+  it("lets any leader in on a fixed celebration", () => {
+    expect(canEditProgram(juliana, null, true)).toBe(true);
+    expect(canEditProgram(juliana, null)).toBe(false);
+  });
+
+  it("keeps members out", () => {
+    expect(canEditProgram(accessOf(victor, []), null, true)).toBe(false);
+  });
 });
 
 describe("canEditMinistry", () => {

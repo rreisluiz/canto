@@ -44,12 +44,16 @@ export async function saveEventLines(raw: {
   const supabase = await createClient();
   const [access, { data: event, error: loadError }] = await Promise.all([
     getAccess(),
-    supabase.from("events").select("organizer_id, status").eq("id", eventId).maybeSingle(),
+    supabase
+      .from("events")
+      .select("organizer_id, fixed_schedule_id, status")
+      .eq("id", eventId)
+      .maybeSingle(),
   ]);
   if (loadError || !event) return failed;
   if (event.status === "cancelled") return error(t.programEditor.errors.cancelled);
 
-  const organizer = canEditEvent(access, event.organizer_id);
+  const organizer = canEditEvent(access, event.organizer_id, event.fixed_schedule_id !== null);
   const changes: {
     message_theme?: string | null;
     worship_group_id?: string | null;

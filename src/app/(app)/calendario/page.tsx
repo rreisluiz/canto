@@ -5,11 +5,13 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { EventDayList } from "@/components/EventDayList";
 import { eventHref, type EventCardActions } from "@/components/EventCard";
 import { SegmentedLinks } from "@/components/SegmentedLinks";
+import { StatusMessage } from "@/components/StatusMessage";
 import { Button } from "@/components/ui/button";
 import { WeekGrid } from "@/components/WeekGrid";
 import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
+import { canDeleteEvent, mayDelete } from "@/lib/domain/deletion";
 import {
   calendarWindow,
   groupByDay,
@@ -21,6 +23,7 @@ import { addLocalDays, formatWeekRange, isLocalDate, localDayKey } from "@/lib/d
 import type { LocalDate } from "@/lib/domain/types";
 import { loadCalendar, type CalendarEvent } from "@/lib/queries/events";
 import { t } from "@/i18n/pt-BR";
+import { YearCalendar } from "./YearCalendar";
 
 export const metadata: Metadata = { title: `${t.calendar.title} · ${t.app.name}` };
 
@@ -31,7 +34,9 @@ export const metadata: Metadata = { title: `${t.calendar.title} · ${t.app.name}
 export default function CalendarPage({ searchParams }: PageProps<"/calendario">) {
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.calendar.title}</h1>
+      <h1 className="font-display text-[32px] leading-[38px] font-medium print:hidden">
+        {t.calendar.title}
+      </h1>
       <Suspense fallback={<Loading />}>
         <Calendar searchParams={searchParams} />
       </Suspense>
@@ -44,55 +49,27 @@ const secondaryLink =
 
 /**
  * "Lista": the next 8 weeks by day. "Semana" (`?vista=semana&semana=…`, the
- * week's Sunday): the week grid. Both show "Reservado" for places taken by
- * events I can't see.
+ * week's Sunday): the week grid. "Ano" (`?vista=ano&ano=…`): the whole year
+ * (`YearCalendar`). All show "Reservado" for places taken by events I can't
+ * see.
  */
 async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "searchParams">) {
   const [person, access, params] = await Promise.all([requirePerson(), getAccess(), searchParams]);
   const now = new Date();
   const today = localDayKey(now);
   const week = params.vista === "semana";
-  const asked = typeof params.semana === "string" && isLocalDate(params.semana) ? params.semana : today;
-  const sunday = weekStartOf(asked);
-
-  const { lines, mine, guestOf } = await loadCalendar(
-    person,
-    week ? weekRange(sunday) : calendarWindow(now),
-  );
-
-  // Leaders and admin open any event's Programação; its organizer and admin
-  // also edit and cancel it.
-  const canEdit = (event: CalendarEvent) => canEditEvent(access, event.organizerId);
-  const programHref = (event: CalendarEvent) => `/gestao/programacao/${event.id}`;
-  const editHref = (event: CalendarEvent) => `/calendario/${event.id}/editar`;
-  const actionsFor = (event: CalendarEvent): EventCardActions | undefined =>
-    access.canManage || canEdit(event)
-      ? {
-          programHref: access.canManage ? programHref(event) : null,
-          editHref: canEdit(event) ? editHref(event) : null,
-          cancelHref:
-            canEdit(event) && event.status === "scheduled"
-              ? `/calendario/${event.id}/cancelar`
-              : null,
-        }
-      : undefined;
-
-  const weekHref = (day: LocalDate) => `/calendario?vista=semana&semana=${day}`;
-  const days = weekDays(sunday);
-
-  return (
+  const year = params.vista === "ano";
+  const toolbar = (
     <>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="w-full sm:w-56">
+      <StatusMessage params={params} />
+      <div className="no-print flex flex-wrap items-center gap-2">
+        <div className="w-full sm:w-72">
           <SegmentedLinks
             label={t.calendar.viewLabel}
             items={[
-              { href: "/calendario", label: t.calendar.list, active: !week },
-              {
-                href: week ? weekHref(sunday) : "/calendario?vista=semana",
-                label: t.calendar.week,
-                active: week,
-              },
+              { href: "/calendario", label: t.calendar.list, active: !week && !year },
+              { href: "/calendario?vista=semana", label: t.calendar.week, active: week },
+              { href: "/calendario?vista=ano", label: t.year.view, active: year },
             ]}
           />
         </div>
@@ -105,6 +82,59 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
           </Button>
         )}
       </div>
+    </>
+  );
+  if (year) {
+    return (
+      <>
+        {toolbar}
+        <YearCalendar access={access} params={params} today={today} />
+      </>
+    );
+  }
+
+  const asked = typeof params.semana === "string" && isLocalDate(params.semana) ? params.semana : today;
+  const sunday = weekStartOf(asked);
+
+  // Where Reativar and Excluir come back to.
+  const here = week ? `/calendario?vista=semana&semana=${sunday}` : "/calendario";
+
+  const { lines, mine, guestOf } = await loadCalendar(
+    person,
+    week ? weekRange(sunday) : calendarWindow(now),
+  );
+
+  // Leaders and admin open any event's Programação; its organizer and admin
+  // (any leader on a fixed celebration) also edit, cancel and reactivate it.
+  const canEdit = (event: CalendarEvent) =>
+    canEditEvent(access, event.organizerId, event.fixed);
+  const programHref = (event: CalendarEvent) => `/gestao/programacao/${event.id}`;
+  const editHref = (event: CalendarEvent) => `/calendario/${event.id}/editar`;
+  const actionsFor = (event: CalendarEvent): EventCardActions | undefined =>
+    access.canManage || canEdit(event)
+      ? {
+          programHref: access.canManage ? programHref(event) : null,
+          editHref: canEdit(event) ? editHref(event) : null,
+          cancelHref:
+            canEdit(event) && event.status === "scheduled"
+              ? `/calendario/${event.id}/cancelar`
+              : null,
+          reactivateHref:
+            canEdit(event) && event.status === "cancelled"
+              ? `/calendario/${event.id}/reativar?voltar=${encodeURIComponent(here)}`
+              : null,
+          deleteHref: mayDelete(canDeleteEvent(access, event, event.answeredCount, now))
+            ? `/calendario/${event.id}/excluir?voltar=${encodeURIComponent(here)}`
+            : null,
+        }
+      : undefined;
+
+  const weekHref = (day: LocalDate) => `/calendario?vista=semana&semana=${day}`;
+  const days = weekDays(sunday);
+
+  return (
+    <>
+      {toolbar}
 
       {week ? (
         <section aria-labelledby="semana" className="flex flex-col gap-3">

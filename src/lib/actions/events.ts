@@ -5,39 +5,33 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
-import { seriesConflicts, weekStartOf } from "@/lib/domain/calendar";
+import { weekStartOf } from "@/lib/domain/calendar";
 import {
   applyEventEdit,
   buildNewEvents,
   cancelRows,
+  fixedCelebrationChange,
+  reactivateRows,
   type EventFields,
-  type EventRow,
-  type NewEventRow,
 } from "@/lib/domain/events";
+import { mayDelete } from "@/lib/domain/deletion";
+import { internalPath, withStatus } from "@/lib/domain/navigation";
 import { selectScope, seriesEndLimit } from "@/lib/domain/series";
-import {
-  formatDateLong,
-  formatLocalDate,
-  formatTimeRange,
-  isLocalDate,
-  localDayKey,
-} from "@/lib/domain/time";
-import type { EditScope, LocalDate, RecurrenceRule, Slot } from "@/lib/domain/types";
+import { formatLocalDate, isLocalDate, localDayKey } from "@/lib/domain/time";
+import type { EditScope, LocalDate, RecurrenceRule } from "@/lib/domain/types";
+import { loadDeletion } from "@/lib/queries/deletion";
 import { loadEditableEvent, loadTemplateItems } from "@/lib/queries/event-form";
+import {
+  findConflicts,
+  toChangeJson,
+  toNewEventJson,
+  type ConflictDay,
+} from "@/lib/queries/event-writes";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
 
-/** One day of the location warning: the new event's time and what is already there. */
-export type ConflictDay = {
-  /** "sábado, 31 de outubro" */
-  day: string;
-  location: string;
-  /** The new event's time that day, "14:30–16:00". */
-  time: string;
-  /** What uses the place then: a title I can see, or null for "Reservado". */
-  taken: { title: string | null; time: string }[];
-};
+export type { ConflictDay } from "@/lib/queries/event-writes";
 
 /** What a save answers when it doesn't go on to the calendar. */
 export type SaveEventResult =
@@ -53,6 +47,13 @@ export type EventFormInput = EventFields & {
 export type CreateEventsInput = EventFormInput & { rule: RecurrenceRule; until: LocalDate | null };
 export type UpdateEventsInput = EventFormInput & { eventId: string; scope: EditScope };
 export type CancelEventsInput = { eventId: string; scope: EditScope; reason: string };
+export type DeleteEventsInput = { eventId: string; scope: EditScope; backHref: string | null };
+export type ReactivateEventInput = {
+  eventId: string;
+  backHref: string | null;
+  /** "Reativar mesmo assim": even when its place was taken meanwhile. */
+  confirmConflicts: boolean;
+};
 
 const localDate = z.string().refine(isLocalDate);
 const localTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -74,6 +75,12 @@ const createInput = formInput.extend({
 });
 const scope = z.enum(["this", "following"]);
 const updateInput = formInput.extend({ eventId: z.uuid(), scope });
+const deleteInput = z.object({ eventId: z.uuid(), scope, backHref: z.string().nullable() });
+const reactivateInput = z.object({
+  eventId: z.uuid(),
+  backHref: z.string().nullable(),
+  confirmConflicts: z.boolean(),
+});
 const cancelInput = z.object({
   eventId: z.uuid(),
   scope,
@@ -95,103 +102,15 @@ function goToWeek(startsAt: Date): never {
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-/**
- * The location warning for the dates being saved: the slots (`event_slots`,
- * private events too) each one overlaps in its place, with the titles of the
- * events I can see (the others are "Reservado").
- */
-async function findConflicts(
-  supabase: Supabase,
-  dates: readonly { id?: string; locationId: string | null; startsAt: Date; endsAt: Date }[],
-): Promise<ConflictDay[]> {
-  const byLocation = Map.groupBy(
-    dates.filter((date) => date.locationId !== null),
-    (date) => date.locationId as string,
-  );
-  if (byLocation.size === 0) return [];
-
-  const from = new Date(Math.min(...dates.map((d) => d.startsAt.getTime())));
-  const to = new Date(Math.max(...dates.map((d) => d.endsAt.getTime())));
-  const [slotsResult, locationsResult] = await Promise.all([
-    supabase
-      .from("event_slots")
-      .select("id, starts_at, ends_at, location_id")
-      .in("location_id", [...byLocation.keys()])
-      .lt("starts_at", to.toISOString())
-      .gt("ends_at", from.toISOString()),
-    supabase.from("locations").select("id, name").in("id", [...byLocation.keys()]),
-  ]);
-  if (slotsResult.error || locationsResult.error) throw new Error("Conflicts: slots");
-  const slots: Slot[] = slotsResult.data.flatMap((row) =>
-    row.id && row.starts_at && row.ends_at
-      ? [{ id: row.id, startsAt: new Date(row.starts_at), endsAt: new Date(row.ends_at), locationId: row.location_id }]
-      : [],
-  );
-
-  const found = [...byLocation].flatMap(([locationId, group]) =>
-    seriesConflicts(group, locationId, slots).map((date) => ({ ...date, locationId })),
-  );
-  if (found.length === 0) return [];
-
-  // Titles of the events I can see (RLS hides the others: "Reservado").
-  const ids = [...new Set(found.flatMap((date) => date.conflicts.map((slot) => slot.id)))];
-  const { data: visible, error: titlesError } = await supabase
-    .from("events")
-    .select("id, title")
-    .in("id", ids);
-  if (titlesError) throw new Error(`Conflicts: ${titlesError.message}`);
-  const titles = new Map(visible.map((event) => [event.id, event.title]));
-  const places = new Map(locationsResult.data.map((l) => [l.id, l.name]));
-
-  return found
-    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
-    .map((date) => ({
-      day: formatDateLong(date.startsAt),
-      location: places.get(date.locationId) ?? "",
-      time: formatTimeRange(date.startsAt, date.endsAt),
-      taken: date.conflicts.map((slot) => ({
-        title: titles.get(slot.id) ?? null,
-        time: formatTimeRange(slot.startsAt, slot.endsAt),
-      })),
-    }));
+/** Whether a category is Celebração (`is_worship`); unknown ids count as no. */
+async function isWorshipCategory(supabase: Supabase, categoryId: string): Promise<boolean> {
+  const { data } = await supabase
+    .from("event_categories")
+    .select("is_worship")
+    .eq("id", categoryId)
+    .maybeSingle();
+  return data?.is_worship ?? false;
 }
-
-/** The snake_case rows `create_events` reads. */
-const toNewEventJson = (row: NewEventRow) => ({
-  title: row.title,
-  category_id: row.categoryId,
-  location_id: row.locationId,
-  starts_at: row.startsAt.toISOString(),
-  ends_at: row.endsAt.toISOString(),
-  visibility: row.visibility,
-  visibility_ministry_id: row.visibilityMinistryId,
-  draft: row.draft,
-  items: row.items.map((item) => ({
-    position: item.position,
-    title: item.title,
-    type_id: item.typeId,
-    starts_at: item.startsAt.toISOString(),
-    ends_at: item.endsAt?.toISOString() ?? null,
-    visibility: item.visibility,
-    description: item.description,
-    needed_position_id: item.neededPositionId,
-    needs_song: item.needsSong,
-  })),
-});
-
-/** The snake_case rows `update_events` reads. */
-const toChangeJson = (row: EventRow) => ({
-  id: row.id,
-  title: row.title,
-  category_id: row.categoryId,
-  location_id: row.locationId,
-  starts_at: row.startsAt.toISOString(),
-  ends_at: row.endsAt.toISOString(),
-  visibility: row.visibility,
-  visibility_ministry_id: row.visibilityMinistryId,
-  status: row.status,
-  cancel_reason: row.cancelReason,
-});
 
 /**
  * "Novo evento": the event, or one per date of its recurrence, each with the
@@ -212,6 +131,11 @@ export async function createEvents(raw: CreateEventsInput): Promise<SaveEventRes
   }
 
   const supabase = await createClient();
+  // The Saturdays come from the fixed schedule, the extra celebrations from
+  // the Celebrações page (Slice 3).
+  if (await isWorshipCategory(supabase, input.categoryId)) {
+    return error(t.eventForm.errors.celebrationNotHere);
+  }
   const rows = buildNewEvents(
     input,
     { rule: input.rule, until: input.rule === "none" ? null : input.until },
@@ -241,7 +165,7 @@ export async function createEvents(raw: CreateEventsInput): Promise<SaveEventRes
 /** The events an edit or cancel of `eventId` reaches, if I may change them. */
 async function scopeOf(eventId: string, scopeChoice: EditScope) {
   const [access, event] = await Promise.all([getAccess(), loadEditableEvent(eventId)]);
-  if (!event || !canEditEvent(access, event.organizerId)) return null;
+  if (!event || !canEditEvent(access, event.organizerId, event.fixed)) return null;
   const series = event.series.map((row) => ({ ...row, seriesId: event.seriesId }));
   return { event, scopeEvents: selectScope(series, eventId, scopeChoice) };
 }
@@ -265,6 +189,22 @@ export async function updateEvents(raw: UpdateEventsInput): Promise<SaveEventRes
   if (!found) return error(t.eventForm.errors.notAllowedEdit);
   const { event, scopeEvents } = found;
 
+  // A fixed celebration keeps its Saturday and its category: a Saturday
+  // without celebration is cancelled, never moved.
+  if (event.fixed) {
+    const change = fixedCelebrationChange(event.row, input);
+    if (change) return error(t.eventForm.errors.fixedKeeps);
+  }
+
+  const supabase = await createClient();
+  // Nothing becomes a Celebração here; a celebration keeps its category.
+  if (
+    input.categoryId !== event.row.categoryId &&
+    (await isWorshipCategory(supabase, input.categoryId))
+  ) {
+    return error(t.eventForm.errors.celebrationNotHere);
+  }
+
   const rows = applyEventEdit(event.row, input, scopeEvents);
   if (!rows) {
     return error(
@@ -277,7 +217,6 @@ export async function updateEvents(raw: UpdateEventsInput): Promise<SaveEventRes
   const oldGuests = new Set(event.guests.map((g) => g.id));
   const guestsChanged = guests.length !== oldGuests.size || guests.some((id) => !oldGuests.has(id));
 
-  const supabase = await createClient();
   if (!input.confirmConflicts) {
     const before = new Map(scopeEvents.map((e) => [e.id, e]));
     const moved = rows.filter((row) => {
@@ -328,4 +267,70 @@ export async function cancelEvents(raw: CancelEventsInput): Promise<SaveEventRes
     if (saveError) return failed;
   }
   goToWeek(found.event.row.startsAt);
+}
+
+/**
+ * "Reativar": a cancelled event is scheduled again and its reason cleared,
+ * with the same rights as cancelling (organizer and admin; any leader on a
+ * fixed celebration; RLS too). Its escalas stayed, so they are as they
+ * were. Its place may have been taken meanwhile: warns first, unless
+ * `confirmConflicts`. Goes back to `backHref` (a page of this app; else the
+ * event's calendar week) with "Evento reativado".
+ */
+export async function reactivateEvent(raw: ReactivateEventInput): Promise<SaveEventResult> {
+  const parsed = reactivateInput.safeParse(raw);
+  if (!parsed.success) return failed;
+  const { eventId, backHref, confirmConflicts } = parsed.data;
+
+  const found = await scopeOf(eventId, "this");
+  if (!found) return error(t.eventForm.errors.notAllowedEdit);
+
+  const rows = reactivateRows(found.scopeEvents);
+  if (rows.length > 0) {
+    const supabase = await createClient();
+    if (!confirmConflicts) {
+      const days = await findConflicts(supabase, rows);
+      if (days.length > 0) return { status: "conflicts", days };
+    }
+    const { error: saveError } = await supabase.rpc("update_events", {
+      changes: rows.map(toChangeJson) as Json,
+    });
+    if (saveError) return failed;
+  }
+  refresh();
+  const week = `/calendario?vista=semana&semana=${weekStartOf(localDayKey(found.event.row.startsAt))}`;
+  redirect(withStatus(internalPath(backHref) ?? week, "reativado"));
+}
+
+/**
+ * "Excluir definitivamente": this event, or this and the following ones of
+ * its series, with everything under them (program, songs used, escalas,
+ * guests), in one transaction (`delete_events`). Only where
+ * `canDeleteEvent` allows each one (RLS too): never a fixed celebration;
+ * the organizer before it starts and while nobody answered; the admin
+ * always. Goes back to `backHref` (a page of this app that isn't one of the
+ * deleted events; else the calendar) with "Evento excluído".
+ */
+export async function deleteEvents(raw: DeleteEventsInput): Promise<SaveEventResult> {
+  const parsed = deleteInput.safeParse(raw);
+  if (!parsed.success) return failed;
+  const { eventId, scope: scopeChoice, backHref } = parsed.data;
+
+  const access = await getAccess();
+  const deletion = await loadDeletion(eventId, access, new Date());
+  if (!deletion) return failed;
+  const target =
+    scopeChoice === "following" && deletion.following ? deletion.following : deletion.this;
+  const { verdict } = target;
+  if (verdict.kind === "fixed") return error(t.deleteEvent.fixed);
+  if (verdict.kind === "not_allowed") return error(t.deleteEvent.refused[verdict.reason]);
+  if (!mayDelete(verdict)) return failed;
+
+  const supabase = await createClient();
+  const { error: deleteError } = await supabase.rpc("delete_events", { ids: target.ids });
+  if (deleteError) return failed;
+  refresh();
+  const back = internalPath(backHref);
+  const safe = back && !target.ids.some((id) => back.includes(id)) ? back : "/calendario";
+  redirect(withStatus(safe, target.ids.length > 1 ? "excluidos" : "excluido"));
 }

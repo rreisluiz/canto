@@ -139,6 +139,17 @@ export function weekdayName(day: LocalDate): string {
   return format(noon, "EEEE", { locale: ptBR, in: inApp });
 }
 
+/** The name of a month written "2027-01", e.g. "janeiro". */
+export function formatMonthName(month: string): string {
+  const noon = atLocalDateTime(`${month}-01`, "12:00") ?? new Date(Number.NaN);
+  return format(noon, "MMMM", { locale: ptBR, in: inApp });
+}
+
+/** The 12 months of a year, written "2027-01" … "2027-12". */
+export function monthsOf(year: number): string[] {
+  return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+}
+
 /**
  * A week's heading from its first to its last São Paulo date:
  * "11 – 17 de outubro", "25 de outubro – 1 de novembro", and with the years

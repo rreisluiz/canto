@@ -81,6 +81,12 @@ Group (no positions): **Liderança geral** — the developer, Alexandre, Beatriz
 4. **Celebração** — sáb 24 out 2026, 09:30–12:25, Salão principal, public (same program, fewer assignments).
 5. **Uso externo** — dom 18 out 2026, 15:00–18:00, Sala 2, team (appears as "Reservado" later).
 
+Since Slice 3 the two Celebrações are Saturdays of the fixed schedule
+("Celebração de sábado"): the seed links them to it, after removing an
+untouched copy the generator may have made of 24 Oct. Every other Saturday
+through 31 Dec of next year comes from `ensure_fixed_events()` (migration
+and daily cron), as a rascunho with the template's program.
+
 ## Program of the 17 Oct celebration
 
 | # | Start | End | Title | Type | Visibility | Songs (key) | Assigned |

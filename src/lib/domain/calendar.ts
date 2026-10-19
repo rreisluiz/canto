@@ -166,22 +166,22 @@ export function seriesConflicts<S extends Slot>(
     .filter((date) => date.conflicts.length > 0);
 }
 
-/** A line of the calendar: an event I can see, or a "Reservado" slot. */
-export type CalendarEntry<E> =
+/** A line of the calendar: an event I can see, or a "Reservado" slot (with the slot's own fields). */
+export type CalendarEntry<E, S extends Slot = Slot> =
   | { kind: "event"; id: string; startsAt: Date; endsAt: Date; event: E }
-  | { kind: "reserved"; id: string; startsAt: Date; endsAt: Date; locationId: string | null };
+  | ({ kind: "reserved" } & S);
 
 /**
  * The calendar: the events I can see (cancelled ones too, struck through),
  * plus a "Reservado" entry for each slot of an event I can't see (time and
  * place only). A slot of an event I see is not repeated. In time order.
  */
-export function calendarEntries<E extends { id: string; startsAt: Date; endsAt: Date }>(
-  events: readonly E[],
-  slots: readonly Slot[],
-): CalendarEntry<E>[] {
+export function calendarEntries<
+  E extends { id: string; startsAt: Date; endsAt: Date },
+  S extends Slot = Slot,
+>(events: readonly E[], slots: readonly S[]): CalendarEntry<E, S>[] {
   const visible = new Set(events.map((event) => event.id));
-  const entries: CalendarEntry<E>[] = [
+  const entries: CalendarEntry<E, S>[] = [
     ...events.map((event) => ({
       kind: "event" as const,
       id: event.id,

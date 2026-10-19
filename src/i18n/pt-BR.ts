@@ -78,7 +78,36 @@ export const t = {
     programOf: (title: string) => `Programação de ${title}`,
     editEvent: (title: string) => `Editar ${title}`,
     cancelEvent: (title: string) => `Cancelar ${title}`,
+    reactivate: "Reativar",
+    reactivateEvent: (title: string) => `Reativar ${title}`,
+    delete: "Excluir",
+    deleteEvent: (title: string) => `Excluir ${title}`,
     weekGridHint: "Arraste para o lado para ver a semana inteira.",
+  },
+  year: {
+    view: "Ano",
+    yearLabel: "Ano",
+    previous: "Ano anterior",
+    next: "Próximo ano",
+    thisMonth: "Este mês",
+    celebrations: "Celebrações",
+    celebration: "Celebração",
+    cancelled: "Cancelada",
+    emptyMonth: "Nada marcado.",
+    filters: "Filtros",
+    category: "Categoria",
+    allCategories: "Todas",
+    ministry: "Ministério",
+    allMinistries: "Todos",
+    hideCelebrations: "Ocultar celebrações",
+    filter: "Filtrar",
+    clear: "Limpar filtros",
+    filtered: "Com filtro: “Reservado” não aparece, porque não tem categoria nem ministério.",
+    print: "Imprimir ano",
+    printTitle: (year: number) => `Calendário ${year}`,
+    newEventOn: (day: string) => `Novo evento em ${day}`,
+    newEventInMonth: (month: string) => `Novo evento em ${month}`,
+    mark: (day: string, word: string) => `${day}: ${word}`,
   },
   eventForm: {
     newTitle: "Novo evento",
@@ -110,6 +139,8 @@ export const t = {
     scopeThis: "Só este evento",
     scopeFollowing: (count: number) => `Este e os seguintes (${count} eventos)`,
     dateLocked: "Para mudar a data, escolha “Só este evento”.",
+    fixedLocked:
+      "A celebração de sábado fica no seu sábado. Para um sábado sem celebração, use “Sem celebração neste sábado”.",
     visibility: "Quem vê",
     visibilityHints: {
       public: "Qualquer pessoa, também sem login.",
@@ -148,6 +179,10 @@ export const t = {
       ministryRequired: "Escolha o ministério.",
       dateNeedsThisOnly: "Para mudar a data, escolha “Só este evento”.",
       categoryRequired: "Escolha a categoria.",
+      celebrationNotHere:
+        "As celebrações de sábado já estão no calendário. Uma celebração extra é criada na página Celebrações.",
+      fixedKeeps:
+        "Uma celebração de sábado fica no seu sábado, como Celebração. Para um sábado sem celebração, use “Sem celebração neste sábado”.",
     },
   },
   cancelEvent: {
@@ -161,8 +196,161 @@ export const t = {
     alreadyCancelled: "Este evento já está cancelado.",
     keepsHistory:
       "O evento continua no calendário, riscado, e libera o local. As escalas ficam guardadas.",
+    noCelebration: "Sem celebração neste sábado",
+    noCelebrationHint:
+      "Para um sábado sem celebração (acampamento, evento especial). Ela continua na lista de Celebrações, riscada, e pode ser reativada.",
+    noCelebrationPlaceholder: "Ex.: Sem celebração: acampamento",
+  },
+  reactivateEvent: {
+    title: "Reativar evento",
+    intro:
+      "O evento volta ao calendário e ocupa o local de novo. As escalas continuam como estavam: confira se as pessoas ainda podem.",
+    cancelledWith: (reason: string | null) => (reason ? `Cancelado — ${reason}` : "Cancelado"),
+    confirm: "Reativar evento",
+    confirmAnyway: "Reativar mesmo assim",
+    reactivating: "Reativando…",
+    notCancelled: "Este evento não está cancelado.",
+  },
+  settings: {
+    intro: "Listas e modelos que valem para toda a comunidade.",
+    celebration: "Modelo da Celebração",
+    celebrationHint: "O horário de todo sábado e a programação que cada celebração nova recebe.",
+    later: "Em breve",
+    // Not built yet (Slice 7): they change by SQL until then.
+    others: [
+      "Locais",
+      "Categorias de evento",
+      "Tipos de item da programação",
+      "Ministérios, funções e orientações",
+      "Grupos e formatos de louvor",
+    ],
+  },
+  template: {
+    title: "Modelo da Celebração",
+    intro:
+      "A celebração de todo sábado: o horário e a programação que cada sábado novo recebe. Salvar aqui não muda as celebrações que já existem; para levar as mudanças a elas, use “Aplicar às próximas celebrações”.",
+    schedule: "Horário fixo",
+    weekday: (weekday: string) => `Todo ${weekday}`,
+    start: "Início",
+    end: "Fim",
+    location: "Local",
+    noLocation: "Sem local",
+    visibility: "Quem vê",
+    saveSchedule: "Salvar horário",
+    saving: "Salvando…",
+    saved: "Salvo.",
+    program: "Programação do modelo",
+    programIntro: (start: string) =>
+      `Os horários contam a partir do início da celebração (${start}): se o início mudar, tudo anda junto.`,
+    columns: { start: "Início", item: "Item", type: "Tipo", visibility: "Visível", needs: "Precisa de" },
+    needsSong: "Música",
+    empty: "Nenhum item no modelo ainda.",
+    removeBody: "As celebrações que já existem continuam com este item até você aplicar o modelo.",
+    apply: "Aplicar às próximas celebrações",
+    applyTitle: "Aplicar às próximas celebrações?",
+    applyCounts: (updated: number, skipped: number) =>
+      `${updated === 1 ? "1 celebração futura sem alterações será atualizada" : `${updated} celebrações futuras sem alterações serão atualizadas`}; ${skipped === 1 ? "1 já foi alterada e fica como está" : `${skipped} já foram alteradas e ficam como estão`}.`,
+    applyWhat: "Elas recebem a programação deste modelo e o horário e o local do horário fixo.",
+    applySkipped: "Ficam como estão:",
+    applyConfirm: (count: number) =>
+      count === 1 ? "Aplicar a 1 celebração" : `Aplicar a ${count} celebrações`,
+    applyNothing: "Nenhuma celebração futura sem alterações para atualizar.",
+    applying: "Aplicando…",
+    applied: (updated: number, skipped: number) =>
+      `Pronto: ${updated === 1 ? "1 celebração atualizada" : `${updated} celebrações atualizadas`}; ${skipped === 1 ? "1 ficou como estava" : `${skipped} ficaram como estavam`}.`,
+    keep: "Agora não",
+    noSchedule: "O horário fixo ainda não existe: ele vem com a migração do Slice 3.",
+    errors: {
+      generic: "Não foi possível salvar. Tente de novo.",
+      notAllowed: "Só a administração altera o Modelo da Celebração.",
+      scheduleTimes: "O fim precisa ser depois do início.",
+      itemTimes: (start: string) =>
+        `O item precisa começar a partir das ${start} (o início da celebração) e terminar depois de começar.`,
+    },
+  },
+  // After an action sends a page back with ?ok=…
+  statusMessages: {
+    excluido: "Evento excluído.",
+    excluidos: "Eventos excluídos.",
+    reativado: "Evento reativado: ele voltou ao calendário.",
+  },
+  deleteEvent: {
+    title: "Excluir evento",
+    intro:
+      "Para um evento criado por engano. Não dá para desfazer: para só desmarcar, cancele o evento, que fica no calendário, riscado.",
+    question: (title: string, date: string) => `Excluir “${title}” de ${date}?`,
+    questionMany: (title: string, count: number) =>
+      `Excluir “${title}” e os seguintes (${count} eventos)?`,
+    adminOnly: "Só a administração pode excluir este evento:",
+    started: "ele já começou ou já aconteceu.",
+    answered: (count: number) =>
+      count === 1 ? "1 escala já foi respondida." : `${count} escalas já foram respondidas.`,
+    confirm: "Excluir definitivamente",
+    deleting: "Excluindo…",
+    fixed:
+      "Uma celebração de sábado não é excluída: o calendário a criaria de novo. Para um sábado sem celebração, use “Sem celebração neste sábado”.",
+    refused: {
+      not_organizer: "Só quem organiza o evento e a administração podem excluí-lo.",
+      started: "Este evento já começou ou já aconteceu: só a administração pode excluí-lo.",
+      answered:
+        "Alguém já respondeu a uma escala deste evento: só a administração pode excluí-lo.",
+    },
+    cancelInstead: "Cancelar evento",
+    summary: {
+      // "Serão excluídos", "Será excluído", "Serão excluídas"…
+      intro: (plural: boolean, masculine: boolean) =>
+        `${plural ? "Serão" : "Será"} ${masculine ? "excluído" : "excluída"}${plural ? "s" : ""}: `,
+      events: (count: number) => `${count} eventos`,
+      items: (count: number) =>
+        count === 1 ? "1 item da programação" : `${count} itens da programação`,
+      songs: (count: number) => (count === 1 ? "1 música" : `${count} músicas`),
+      assignments: (count: number) => (count === 1 ? "1 escala" : `${count} escalas`),
+      guests: (count: number) => (count === 1 ? "1 convidado" : `${count} convidados`),
+      and: "e",
+      answered: (count: number, all: boolean) =>
+        all
+          ? count === 1
+            ? "já respondida"
+            : "todas já respondidas"
+          : count === 1
+            ? "1 já respondida"
+            : `${count} já respondidas`,
+      nothingElse: "Só o evento é excluído: ele não tem programação, músicas, escalas nem convidados.",
+    },
   },
   celebrations: {
+    listTitle: "Celebrações",
+    today: "Hoje",
+    next: "Próxima celebração",
+    upcoming: "Próximas",
+    upcomingEmpty: "Nenhuma outra celebração marcada por enquanto.",
+    seeMore: "Ver mais",
+    past: "Anteriores",
+    pastEmpty: (year: number) => `Nenhuma celebração em ${year} antes de hoje.`,
+    pastNone: "Nenhuma celebração anterior ainda.",
+    yearsLabel: "Ano das celebrações anteriores",
+    previousYear: "Ano anterior",
+    nextYear: "Próximo ano",
+    states: {
+      published: "Publicada",
+      draft: "Rascunho",
+      missing_people: "Falta gente",
+      missing_songs: "Falta música",
+      cancelled: "Cancelada",
+    },
+    newExtra: "Celebração extra",
+    extraTitle: "Celebração extra",
+    extraIntro:
+      "Para uma celebração em outro dia, como um batismo num feriado. O local, quem vê e a programação vêm do Modelo da Celebração; a programação começa como rascunho.",
+    extraFrom: (location: string | null, visibility: string) =>
+      location ? `${location} · ${visibility}` : visibility,
+    extraDefaultTitle: "Celebração",
+    extraCreate: "Criar celebração",
+    extraNoSchedule:
+      "O Modelo da Celebração ainda não existe. Ele vem com a migração do Slice 3.",
+    extraErrors: {
+      notAllowed: "Só a administração cria celebrações extras.",
+    },
     empty: "Nenhuma celebração marcada nas próximas semanas.",
     detailTitle: "Celebração",
     print: "Baixar cronograma",
@@ -192,6 +380,8 @@ export const t = {
     publish: "Publicar programação",
     publishing: "Publicando…",
     publishedAt: (day: string, time: string) => `Publicada em ${day}, às ${time}`,
+    fixed: "Celebração fixa",
+    fixedHint: "criada a partir do modelo. Alterações aqui valem só para este sábado.",
     readOnly: "Somente leitura",
     readOnlyBy: (name: string) => `organizado por ${name}`,
     readOnlyAdmin: "gerenciado pela administração",
@@ -475,6 +665,7 @@ export const t = {
   },
   event: {
     saturday: "Sábado",
+    celebration: "Celebração",
     cancelled: "Cancelado",
     you: "Você",
     guest: "Convidado(a)",

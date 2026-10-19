@@ -131,6 +131,17 @@ an event's organizer always sees it:
 - **Events** (`events`) — title, category, location, start/end, organizer,
   notes, visibility (+ `visibility_ministry_id` for `ministry`), status
   `scheduled` | `cancelled` (+ `cancel_reason`), `series_id`.
+- **Fixed celebrations** (Slice 3) — `fixed_schedules` ("Celebração de
+  sábado": Saturday 09:30–12:25, Salão principal, Público, template
+  "Sábado — Celebração"; admin edits). `ensure_fixed_events()` keeps one
+  event per Saturday through 31 Dec of next year (`events.fixed_schedule_id`
+  + `fixed_date`, unique), a rascunho with the template's program and no
+  organizer; nobody creates them by hand. **Any leader** edits a fixed
+  celebration (program, publish, cancel, reactivate); **nobody deletes**
+  one, it is cancelled instead. `events.program_edited_at` ("touched": items,
+  songs or assignments changed, set by triggers) keeps "Aplicar às próximas"
+  (`apply_template_to_untouched`, admin) off edited ones. An extra
+  celebration on another day is an ordinary event (organizer + admin).
 - **"Mensagem com …" and "Louvor com …"** (Step 2.8) — identification lines
   on the event card and the celebration header, never a replacement for
   assignments: "Mensagem com Alexandre — {tema}" and "Louvor com Ministério
@@ -212,7 +223,13 @@ an event's organizer always sees it:
   Generates **one row per date** with a shared `series_id` (no RRULE engine).
   Edit/cancel/delete scope: **this event** | **this and following**.
 - **Cancellation** — keeps the row, shows "Cancelado" (strikethrough + reason),
-  frees the location, keeps assignments for history. Delete is admin-only.
+  frees the location, keeps assignments for history. **Reativar** undoes
+  it (same rights as cancelling).
+- **Delete ("Excluir", Slice 3)** — for an event created by mistake: the
+  organizer, before it starts and while nobody answered an escala; past
+  events or events with answers, admin only; never a fixed celebration
+  (RLS). Its program, songs used, assignments and guests go with it
+  (cascade); a series scope goes in one `delete_events(ids)` call.
 - **Locations** (`locations`) — configurable. Overlap in the same location →
   **warn, do not block**. Cancelled events never conflict.
 - **People** (`people`) — **everyone**, registered or not: name (required),
@@ -312,22 +329,33 @@ Avisos tab is hidden until Slice 4.
   event (any category), then the latest Avisos (an empty state until Slice 4).
 - `/calendario` — **one calendar for everyone** (developer, 2026-10-18):
   **Lista** (next 8 weeks) | **Semana** (`?vista=semana&semana=…`, Sunday to
-  Saturday, wide); month view and filters (location, category) later.
+  Saturday, wide) | **Ano** (`?vista=ano&ano=2027`, Slice 3: 12 months, a
+  row of Saturday marks + the other events by day; leaders filter by
+  category, ministry and "Ocultar celebrações", see each celebration's
+  state and add an event on a day; "Imprimir ano" = A4 landscape, 2 pages).
   Events I can't see show as **"Reservado"** (time + place). Leaders and
-  admin also create events here (**+ Novo evento** → `/calendario/novo`);
-  the organizer and admin get **Editar · Cancelar** on the card
+  admin also create events here (**+ Novo evento** → `/calendario/novo`,
+  `?data=` from the year view; never a Celebração); the organizer and admin
+  (any leader on a fixed celebration) get **Editar · Cancelar** on the card
   (`/calendario/[id]/editar`, `/calendario/[id]/cancelar`; "Só este
-  evento" / "Este e os seguintes"). There is no `/gestao/calendario`. No
+  evento" / "Este e os seguintes"), **Reativar** on a cancelled one
+  (`/calendario/[id]/reativar`) and, where `canDeleteEvent` allows,
+  **Excluir** (`/calendario/[id]/excluir`). Reativar and Excluir go back to
+  `?voltar=` with "Evento reativado / excluído" (`?ok=`). There is no `/gestao/calendario`. No
   "só os meus" filter: my own assignments live in `/minhas-escalas`;
   calendar cards show my part ("Você: Louvor · Vocal", "Você:
   Convidado(a)")
 - `/avisos` — announcements I can see; targeted ones marked **"Para você"**
   and listed first; pinned on top; expired hidden. Latest ones also on Início.
-- `/celebracoes` — the **Celebração** tab: today's celebration (all day,
-  until midnight), otherwise the next one, in its current state (no list: the
-  calendar lists celebrations). `/celebracoes/[id]` (opened from the calendar
-  or Minhas escalas, "‹ Voltar") shows any one. Both show the program (minute
-  by minute), team grouped by ministry, songs with keys. On the day, highlights **"Agora"** and **"A seguir"** (computed from the
+- `/celebracoes` — the **Celebração** tab, a list (Slice 3): today's (all
+  day) or the next celebration on top, the next 8 ("Ver mais", `?proximas=`),
+  then the past ones by year (`?ano=2026`, month headings). Leaders see each
+  one's state (Publicada, Rascunho, Falta gente, Falta música) and "Editar
+  programação"; members see a draft as "Programação em preparação". Admin:
+  **+ Celebração extra** (`/celebracoes/nova`). `/celebracoes/[id]` (opened
+  from the list, the calendar or Minhas escalas, "‹ Voltar") shows one: the
+  program (minute by minute), team grouped by ministry, songs with keys. On
+  the day, highlights **"Agora"** and **"A seguir"** (computed from the
   clock, no realtime). Has a **print view** ("Baixar cronograma" = browser print / save as PDF).
 - `/minhas-escalas` — my upcoming assignments + my ministry's guidelines, confirm/decline
 - `/agenda` — **public**, no login: location occupancy + public announcements
@@ -376,22 +404,26 @@ Avisos tab is hidden until Slice 4.
     and ministries only, never contacts.
 - `/gestao/configuracoes` — admin only: categories, program templates, item
   types, locations, ministries/positions/guidelines (definitions), general
-  reminders, song tags, worship groups and formats, storage used
+  reminders, song tags, worship groups and formats, storage used. Built so
+  far (Slice 3): **Modelo da Celebração** (`/gestao/configuracoes/celebracao`:
+  the fixed schedule, its template's program edited like a program, and
+  "Aplicar às próximas celebrações"); the rest shows "Em breve".
 
 ## Scope, in build order
 
-### Current milestone — Slice 2: "Planning a celebration" (see `docs/SPEC-2.md`)
+### Current milestone — Slice 3: "Celebrações and the year" (see `docs/SPEC-3.md`)
 
-Slices 1 ("Celebração end to end") and 1.5 ("Online") are done and live
+Slices 1 ("Celebração end to end"), 1.5 ("Online") and 2 ("Planning a
+celebration", deployed 2026-10-19) are done and live
 (`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by email code).
-**Slice 2 is built** (Steps 2.0–2.10, branch `slice-2`, 2026-10-18): a
-leader plans next Saturday inside the app (event or weekly series, program
-from the template, songs with keys, assignments with warnings, rascunho /
-publicada, "Mensagem com …" / "Louvor com …", WhatsApp text). What exists,
-what differs from `docs/SPEC-2.md` and what is still to check:
-`docs/STATUS.md`. Next: the developer reviews the slice and runs
-`docs/deploy/SPEC-2-DEPLOY.md`; then Slice 3 gets its SPEC (ROADMAP,
-"Between slices").
+What exists and what differs from their SPECs: `docs/STATUS.md`.
+**Slice 3**, on the branch `slice-3`: a celebration on every Saturday from
+a configurable template, the Celebrações list with history, Modelo da
+Celebração, the year view, deleting and reactivating events. Steps
+3.0–3.9 are built on dev (2026-10-19); prod gets them with
+`docs/deploy/SPEC-3-DEPLOY.md`. What exists and what differs from the SPEC:
+`docs/STATUS.md`. Slice 4 ("People and ministry areas") is specified in
+`docs/SPEC-4.md`.
 
 **Dev for testing, prod once per slice** (developer, 2026-10-18):
 - All testing happens in **dev**. Prod gets **no real data** (people,
@@ -685,7 +717,9 @@ library; ad hoc entries), song form and "última vez · ×N" line, ministry
 edit permission (`can_edit_ministry`: own ministry or admin), assignment
 warning texts, unavailability form, "Mensagem com …" / "Louvor com …"
 lines, person access state (sem acesso / convidado / ativo), announcement
-audience matching (who sees it, expiry), WhatsApp text builder. No component or E2E tests.
+audience matching (who sees it, expiry), WhatsApp text builder, fixed dates
+and the template update split, celebration state and list, the delete rule
+and its summary, the year agenda, template times. No component or E2E tests.
 `lint` + `typecheck` must always pass.
 One exception: `scripts/check-rls.mts` signs in as the dev test users and
 checks the policies (✓/✗). It runs by hand on dev, never in `npm test`.
