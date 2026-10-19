@@ -1,14 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase/database.types";
-import { supabaseEnv } from "@/lib/supabase/env";
+import {
+  enqueueDigests,
+  enqueueLeaderSummaries,
+  enqueueScheduledAnnouncements,
+} from "@/lib/email/jobs";
+import { outboxReady, sendPending, type SendReport } from "@/lib/email/outbox";
+import { appUrlFrom } from "@/lib/queries/share";
+import { createPublicClient } from "@/lib/supabase/public";
 
-// Daily Vercel cron (vercel.json). Its database request keeps the free
-// Supabase project from pausing after 7 idle days, and it is the one that
-// keeps a celebration on every Saturday through 31 Dec of next year
-// (`ensure_fixed_events`, Slice 3): on 1 January a whole new year appears.
-// Vercel sends `Authorization: Bearer ${CRON_SECRET}` by itself when the
-// env var is set.
+// The daily Vercel cron (vercel.json, 11:00 UTC = 08:00 in São Paulo; Hobby
+// crons fire within the hour). Vercel sends `Authorization: Bearer
+// ${CRON_SECRET}` by itself when the env var is set. In order, each task in
+// its own try/catch, so one failure doesn't stop the others:
+// 1. ensure_fixed_events(): a celebration on every Saturday through 31 Dec
+//    of next year (Slice 3); its query also keeps the free Supabase
+//    project from pausing after 7 idle days.
+// 2. the morning digests (new and removed escalas, "Amanhã você serve");
+// 3. the leaders' summaries for celebrations two days ahead;
+// 4. avisos marked "Também enviar por e-mail" whose time has come;
+// 5. sending what is due, within the 400-a-day budget.
+// Emails need SUPABASE_SECRET_KEY (the outbox); without it 2–5 do nothing.
 export async function GET(request: NextRequest) {
   // Read the request before anything else: with cacheComponents, a GET
   // handler that never touches the request is prerendered at build time,
@@ -20,18 +31,44 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
-  const { url, publishableKey } = supabaseEnv();
-  const supabase = createClient<Database>(url, publishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const now = new Date();
+  const appUrl = appUrlFrom(request.headers);
+  const errors: string[] = [];
+  const step = async <T,>(name: string, run: () => Promise<T>, fallback: T): Promise<T> => {
+    try {
+      const value = await run();
+      console.log(`[cron] ${name}: ${JSON.stringify(value)}`);
+      return value;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`[cron] ${name} failed: ${message}`);
+      errors.push(`${name}: ${message}`);
+      return fallback;
+    }
+  };
+
   // No secret key needed: the function is security definer, idempotent
   // and capped at next year, so anyone calling it only creates what the
   // schedule would anyway. The CRON_SECRET check above is what guards it.
-  const { data: created, error } = await supabase.rpc("ensure_fixed_events");
-  if (error) {
-    console.error("health check failed:", error.message);
-    return NextResponse.json({ ok: false }, { status: 500 });
-  }
+  const created = await step(
+    "fixed celebrations",
+    async () => {
+      const { data, error } = await createPublicClient().rpc("ensure_fixed_events");
+      if (error) throw new Error(error.message);
+      return data;
+    },
+    0,
+  );
+  const emails = {
+    digest: await step("digests", () => enqueueDigests(now, appUrl), 0),
+    leader_summary: await step("leader summaries", () => enqueueLeaderSummaries(now, appUrl), 0),
+    announcement: await step("avisos", () => enqueueScheduledAnnouncements(now, appUrl), 0),
+  };
+  const empty: SendReport = { sent: 0, failed: 0, retrying: 0, leftForTomorrow: 0 };
+  const sent = await step("send", () => sendPending(400, now), empty);
 
-  return NextResponse.json({ ok: true, created });
+  return NextResponse.json(
+    { ok: errors.length === 0, created, emails, sent, outbox: outboxReady(), errors },
+    { status: errors.length === 0 ? 200 : 500 },
+  );
 }

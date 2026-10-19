@@ -223,6 +223,10 @@ export const t = {
       expiresHint: "Sem data, fica no ar até alguém ocultar.",
       pinned: "Fixar no topo",
       pinnedHint: "Aparece antes dos outros avisos.",
+      sendEmail: "Também enviar por e-mail",
+      sendEmailHint:
+        "Cada pessoa recebe uma vez, quando o aviso for publicado. Só quem já usa o app e deixou Avisos ligado em Meu perfil.",
+      emailed: (when: string) => `Enviado por e-mail ${when}.`,
       submitPublish: "Publicar",
       submitSchedule: "Agendar",
       submitSave: "Salvar",
