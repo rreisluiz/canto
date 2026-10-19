@@ -730,6 +730,20 @@ export const t = {
       `Oi, ${name}! Você está escalado(a) em ${roles} na ${event} de ${date}. ` +
       `Confirme no app: ${url}`,
   },
+  schedule: {
+    songsRow: {
+      cancelled: "Cancelada",
+      noProgram: "— sem programação",
+      none: "— nenhuma",
+      missingOne: (title: string) => `falta ${title}`,
+      missingMany: (count: number) => `faltam ${count} itens`,
+      ok: (count: number) => (count === 1 ? "1 música" : `${count} músicas`),
+    },
+    whatsappMonth: {
+      cancelled: (reason: string | null) => (reason ? `Cancelada — ${reason}` : "Cancelada"),
+      toDecide: "a definir",
+    },
+  },
   auth: {
     title: "Entrar",
     intro: "Use o email cadastrado na comunidade. Enviamos um código de acesso, sem senha.",
