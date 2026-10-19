@@ -119,7 +119,7 @@ export function Repertoire({
           </p>
         )}
 
-        <ul>
+        <ul className="stagger">
           {songs.map((song) => (
             <li
               key={song.id}
@@ -134,7 +134,9 @@ export function Repertoire({
                   onDone={() => setOpen(null)}
                 />
               ) : (
-                <div className="flex items-start gap-3 px-4 py-3">
+                // Desktop: a row of columns (song, links, key, Editar), so
+                // the list uses the width; phones: the links under the song.
+                <div className="flex items-start gap-3 px-4 py-3 hover:bg-paper-sunk/50 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_3rem_auto] lg:items-center lg:gap-6">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <p className="text-sm leading-5 font-medium">{song.title}</p>
                     <p className="text-[13px] leading-[18px] text-stone">{song.meta}</p>
@@ -143,9 +145,14 @@ export function Repertoire({
                         {song.notes}
                       </p>
                     )}
-                    <SongLinkChips links={song.links} className="mt-1.5" />
+                    <SongLinkChips links={song.links} className="mt-1.5 lg:hidden" />
                   </div>
-                  {song.defaultKey && <SongKey songKey={song.defaultKey} />}
+                  <div className="hidden lg:block">
+                    <SongLinkChips links={song.links} />
+                  </div>
+                  <div className="shrink-0 lg:justify-self-center">
+                    {song.defaultKey && <SongKey songKey={song.defaultKey} />}
+                  </div>
                   {editable && (
                     <Button
                       type="button"

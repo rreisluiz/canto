@@ -6,6 +6,7 @@ import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
 import { EventForm } from "@/components/EventForm";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
+import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
 import { selectScope } from "@/lib/domain/series";
@@ -25,7 +26,7 @@ export default function EditEventPage({ params }: PageProps<"/calendario/[id]/ed
       <h1 className="font-display text-[32px] leading-[38px] font-medium">
         {t.eventForm.editTitle}
       </h1>
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <EditEvent params={params} />
       </Suspense>
     </div>

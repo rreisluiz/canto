@@ -151,7 +151,7 @@ export function ProgramEditor({
         <p className="px-4 py-3 text-[15px] leading-[22px] text-stone">{t.programEditor.empty}</p>
       )}
 
-      <ol>
+      <ol className="stagger">
         {items.map((item, i) => (
           <li key={item.id} className="border-t border-hairline first:border-t-0">
             {open === item.id ? (

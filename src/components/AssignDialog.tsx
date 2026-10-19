@@ -169,7 +169,7 @@ export function AssignDialog({
             {assigned.length === 0 ? (
               <p className="text-sm leading-5 text-stone">{assign.noneYet}</p>
             ) : (
-              <ul>
+              <ul className="stagger">
                 {assigned.map((a) => {
                   const canRemove = editableMinistryIds.includes(a.ministryId);
                   return (

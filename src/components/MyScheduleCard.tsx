@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { AnswerButtons } from "@/components/AnswerButtons";
 import { AssignmentLine } from "@/components/AssignmentLine";
+import { Disclosure } from "@/components/Disclosure";
 import { EventCard } from "@/components/EventCard";
 import { MinistryGuidelines } from "@/components/MinistryGuidelines";
 import { AssignmentStatusBadge } from "@/components/StatusBadge";
@@ -48,10 +49,7 @@ export function MyScheduleCard({ event, now }: { event: MyScheduleEvent; now: Da
               {...answerOptions(mine.map((a) => a.status))}
             />
             {mine.length > 1 && (
-              <details className="text-sm leading-5">
-                <summary className="flex min-h-11 cursor-pointer items-center font-medium focus-visible:outline-2 focus-visible:outline-brass">
-                  {t.mySchedules.answerEach}
-                </summary>
+              <Disclosure className="text-sm leading-5" summary={t.mySchedules.answerEach}>
                 <ul className="flex flex-col gap-4 pb-1">
                   {mine.map((a) => (
                     <li key={a.id} className="flex flex-col gap-2">
@@ -71,7 +69,7 @@ export function MyScheduleCard({ event, now }: { event: MyScheduleEvent; now: Da
                     </li>
                   ))}
                 </ul>
-              </details>
+              </Disclosure>
             )}
             <MinistryGuidelines
               ministries={groupTeamByMinistry(event.mine).map((group) => group.ministry)}

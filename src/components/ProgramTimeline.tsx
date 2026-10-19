@@ -94,7 +94,7 @@ export function ProgramTimeline({
     : items.map((item) => ({ ...item, moment: null }));
 
   return (
-    <ol className="rounded-[12px] border border-hairline bg-paper">
+    <ol className="stagger rounded-[12px] border border-hairline bg-paper">
       {rows.map((item) => {
         const current = item.moment === "now";
         const past = item.moment === "past";
@@ -120,12 +120,17 @@ export function ProgramTimeline({
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span
-                  className={cn("text-sm leading-5 font-medium", past && "text-stone print:text-ink")}
+                  className={cn(
+                    "text-sm leading-5 font-medium",
+                    past && "text-stone print:text-ink",
+                  )}
                 >
                   {item.title}
                 </span>
                 {current && (
-                  <span className="no-print text-xs leading-4 font-medium text-brass-text">
+                  <span className="no-print inline-flex items-center gap-1.5 text-xs leading-4 font-medium text-brass-text">
+                    {/* A soft ring that breathes: the program is live. */}
+                    <span aria-hidden className="size-2 animate-soft-pulse rounded-full bg-brass" />
                     {t.program.now}
                   </span>
                 )}

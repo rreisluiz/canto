@@ -417,6 +417,7 @@ export const t = {
   },
   unavailability: {
     title: "Indisponibilidade",
+    count: (count: number) => (count === 1 ? "1 período" : `${count} períodos`),
     intro: "Avise os dias em que você não pode servir. As lideranças veem só as datas.",
     mark: "Marcar indisponibilidade",
     from: "De",

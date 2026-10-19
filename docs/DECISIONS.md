@@ -2,6 +2,35 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Desktop uses the width; quiet motion everywhere
+- **What (developer):** on desktop the screens were "too centralized, too
+  much blank space"; and the app felt rigid. Now every app page uses up to
+  1440 px, and the app animates, simply and elegantly, also in future
+  screens.
+- **Width by columns, not stretching:** day lists are an agenda (the date
+  on the left, staying in view; cards in 2 columns, 3 on very wide
+  screens); Início puts the next event beside my ministries and Avisos;
+  the celebration page puts the Cronograma beside my card, the team and
+  the songs; Minhas escalas keeps Indisponibilidade in a right column; the
+  event form has two columns; Repertório rows become columns (song,
+  links, key). Notices and small forms keep a readable width. Phones are
+  unchanged: one column, in the same order (the side column uses
+  `display: contents` and `order` on phones, so nothing is duplicated).
+- **Motion in one place:** `globals.css` holds the easing, the keyframes
+  and the global rules (presses, icon nudges by lucide class, messages
+  sliding in, `stagger`), so new code gets them without remembering.
+  `Disclosure` (Radix Collapsible, already in `radix-ui`; the height
+  animation comes from `tw-animate-css`, already installed) replaces the
+  plain `<details>`. No new dependency.
+- **Accordions** for secondary parts and options only: Orientações,
+  Responder por função, Indisponibilidade (open when something is
+  marked), Repetição in the event form (open when the event repeats),
+  Mensagem e louvor in the editor (open while nothing is set). Never for
+  the Cronograma, Equipe or Músicas, which must print.
+- **Accessibility:** "reduce motion" turns every animation off; print has
+  none; animations only start from a hidden state (`backwards`), so no
+  transform stays on the page.
+
 ## 2026-10-18 — End of Slice 2 (Step 2.10)
 - **Editor layout:** the program and the "Falta para… / Equipe" panel sit
   side by side only from 1280 px (`xl`). From 1024 px the navbar takes

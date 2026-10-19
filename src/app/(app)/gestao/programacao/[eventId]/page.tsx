@@ -15,6 +15,7 @@ import { RestrictedNotice } from "@/components/RestrictedNotice";
 import { StatusBadge } from "@/components/StatusBadge";
 import { VisibilityTag } from "@/components/VisibilityTag";
 import { buttonVariants } from "@/components/ui/button";
+import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditEvent, canEditMinistry } from "@/lib/domain/access";
 import {
@@ -47,7 +48,7 @@ export default function ProgramEditorPage({ params }: PageProps<"/gestao/program
   return (
     <>
       <BackLink fallbackHref="/gestao/programacao" />
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <Editor params={params} />
       </Suspense>
     </>

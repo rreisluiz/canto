@@ -7,6 +7,7 @@ import { eventHref, type EventCardActions } from "@/components/EventCard";
 import { SegmentedLinks } from "@/components/SegmentedLinks";
 import { Button } from "@/components/ui/button";
 import { WeekGrid } from "@/components/WeekGrid";
+import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
 import {
@@ -31,7 +32,7 @@ export default function CalendarPage({ searchParams }: PageProps<"/calendario">)
   return (
     <div className="flex flex-col gap-4">
       <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.calendar.title}</h1>
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <Calendar searchParams={searchParams} />
       </Suspense>
     </div>
@@ -106,8 +107,7 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
       </div>
 
       {week ? (
-        // data-wide: the grid needs more than the members' 640 px (globals.css).
-        <section data-wide aria-labelledby="semana" className="flex flex-col gap-3">
+        <section aria-labelledby="semana" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h2
               id="semana"

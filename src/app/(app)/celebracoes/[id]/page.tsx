@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
+import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditProgram } from "@/lib/domain/access";
 import { canViewProgram } from "@/lib/domain/visibility";
@@ -20,7 +21,7 @@ export default function CelebrationPage({ params, searchParams }: PageProps<"/ce
   return (
     <div className="flex flex-col gap-6 print:gap-4">
       <BackLink fallbackHref="/calendario" />
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <Celebration params={params} searchParams={searchParams} />
       </Suspense>
     </div>

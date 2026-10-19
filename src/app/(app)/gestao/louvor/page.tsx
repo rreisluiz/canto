@@ -5,6 +5,7 @@ import { Lock } from "lucide-react";
 import { z } from "zod";
 import { Repertoire } from "@/components/Repertoire";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
+import { Loading } from "@/components/Loading";
 import { getAccess } from "@/lib/auth";
 import { searchRepertoire } from "@/lib/queries/repertoire";
 import { t } from "@/i18n/pt-BR";
@@ -28,7 +29,7 @@ export default function WorshipAreaPage({ searchParams }: PageProps<"/gestao/lou
           {t.repertoire.title}
         </Link>
       </nav>
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <WorshipArea searchParams={searchParams} />
       </Suspense>
     </>
@@ -56,7 +57,7 @@ async function WorshipArea({ searchParams }: Pick<PageProps<"/gestao/louvor">, "
           {t.repertoire.readOnly}
         </p>
       )}
-      <div className="max-w-[800px]">
+      <div>
         {/* A new search or ?editar= starts the list again (which form is open). */}
         <Repertoire
           key={`${q}|${editId ?? ""}`}

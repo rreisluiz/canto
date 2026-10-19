@@ -85,7 +85,7 @@ export function ProgramItemForm({
     <form
       onSubmit={submit}
       aria-label={itemId ? t.programEditor.editItem(itemTitle ?? "") : t.programEditor.newItem}
-      className="flex flex-col gap-4 bg-paper-sunk px-4 py-4"
+      className="flex animate-fade-down flex-col gap-4 bg-paper-sunk px-4 py-4"
     >
       <div className="grid grid-cols-2 gap-3 sm:max-w-xs">
         <div className={field}>

@@ -34,8 +34,15 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
    titles (22/28) and section headings (18/24). Inter for everything else:
    body 15/22, labels 14/20 (500), captions 12/16 (500, the minimum size).
    Times always `tabular` (tabular numbers).
-8. **Mobile first at 360 px.** 16 px side gutter, touch targets ≥ 44 px, no
-   horizontal scroll. Member pages max 640 px wide on desktop.
+8. **Mobile first at 360 px, and use the width on desktop.** 16 px side
+   gutter, touch targets ≥ 44 px, no horizontal scroll. On desktop every
+   app page uses up to **1440 px** (developer, 2026-10-18): fill the space
+   with **columns, never by stretching** one element. Lists become grids
+   (cards 2 columns from `md`, 3 on very wide screens; day lists are an
+   agenda with the date on the left from `lg`); detail pages a main column
+   + a side column (`7fr / 5fr`); forms two columns of fields with a
+   `max-w-5xl` (small forms `max-w-2xl`); text blocks and notices keep a
+   readable width (`max-w-2xl`). A wide table may scroll inside its own box.
 9. **Header and navigation:** header `bg-chrome text-on-chrome` with ☰ and
    "Canto" in Fraunces 22. On every app page, a **navbar on the left**
    (`bg-paper`, hairline right border) lists the pages my access allows:
@@ -54,6 +61,37 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
     `bg-paper-sunk` pill (`rounded-[6px] px-1`), read as "Luiz (você)" by
     screen readers. Never brass (rule 2). The header's own name is not
     highlighted: there it is always me.
+
+12. **Motion: always, and quiet** (developer, 2026-10-18). Every new
+    screen moves like the rest of the app, short and soft, never in the
+    way. See "Motion" below.
+
+## Motion
+
+Simple, elegant, never showy. One easing, `ease-soft`
+(`cubic-bezier(0.2, 0.8, 0.2, 1)`); 150 ms for colors and presses, 200–300
+ms for things that move, nothing longer than 400 ms (except the "Agora"
+pulse). All of it lives in `src/app/globals.css` and
+`src/components/Disclosure.tsx`, so new code mostly gets it for free:
+
+| What | How |
+| --- | --- |
+| Pages | fade and rise 6 px on every navigation (`(app)/template.tsx`, `animate-page-in`) |
+| Lists of cards or rows | `stagger` on the list: items rise in one after another (40 ms apart, first 10) |
+| Buttons, links, nav items | colors fade; pressed controls sink to 97 % (global, `:active`) |
+| Icons | nudge on hover: chevrons slide, `+` and `×` turn 90°, arrows move, pencil tilts, others grow a little (global, by lucide class) |
+| Tabs | the active pill (`SegmentedLinks`) and the bottom nav bar slide to the new tab |
+| Accordions | `Disclosure` (Radix Collapsible): the content's height animates, the chevron turns. Use it for a page's secondary parts and options (Orientações, Responder por função, Indisponibilidade, Repetição, Mensagem e louvor), not for what everyone needs at once, and never for content that must print |
+| Panels and forms opening in place | `animate-fade-down` |
+| Dialogs | fade + small zoom; on phones the sheet slides up from the bottom |
+| Feedback | messages (`role="alert"`, `role="status"`) slide in; the check of "Copiado" / "Salvo" pops (`animate-pop`) |
+| Cards that are links | lift 2 px on hover |
+| Live | the "Agora" dot breathes (`animate-soft-pulse`, brass: it is the view's accent) |
+| Loading | `Loading`: quiet blocks shaped like cards that pulse |
+
+Never: bouncing, parallax, motion on scroll, autoplay, more than one moving
+accent at a time. **"Reduce motion"** (system setting) turns everything
+off, and print has no motion.
 
 ## Components for Slice 1
 

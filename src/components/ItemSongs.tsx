@@ -47,7 +47,7 @@ export function ItemSongs({
   return (
     <section
       aria-label={songPicker.panelTitle(itemTitle)}
-      className="flex flex-col gap-2 border-t border-dashed border-hairline bg-paper-sunk px-4 py-3"
+      className="flex animate-fade-down flex-col gap-2 border-t border-dashed border-hairline bg-paper-sunk px-4 py-3"
     >
       <h3 className="text-sm leading-5 font-semibold">{songPicker.panelTitle(itemTitle)}</h3>
       {error && (
@@ -59,7 +59,7 @@ export function ItemSongs({
       {songs.length === 0 ? (
         <p className="text-sm leading-5 text-stone">{songPicker.panelEmpty}</p>
       ) : (
-        <ol className="flex flex-col">
+        <ol className="stagger flex flex-col">
           {songs.map((song, i) => (
             <li
               key={song.id}

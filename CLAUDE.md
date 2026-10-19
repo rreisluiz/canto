@@ -507,10 +507,11 @@ Version notes (check the installed versions' docs before relying on memory):
   it themselves and show "Área restrita às lideranças", never a redirect.
   Navbar items not built yet fall to the catch-all `gestao/[...slug]` ("Em
   breve"); a real page takes over its URL as soon as its folder exists.
-  Gestão pages are **wide**: their layout carries `data-wide`, and the
-  `wide:` variant (`globals.css`) widens `<main>` to 1200 px. The app
-  header comes from `(app)/layout.tsx` (with ☰) or from the page itself
-  (`/entrar`, `/sem-acesso`, 404: plain), not from the root layout.
+  Every app page may use up to **1440 px** on desktop (`<main>` in
+  `(app)/layout.tsx`); each page lays its parts out in columns (DESIGN rule
+  8). The app header comes from `(app)/layout.tsx` (with ☰) or from the
+  page itself (`/entrar`, `/sem-acesso`, 404: plain), not from the root
+  layout.
 
 ## Language rules
 
@@ -609,6 +610,14 @@ text, never color alone. Visibility shown with icon + label (globe "Público",
 users "Membros", lock "Equipe"). Wherever names are listed, the logged-in
 person's own name is highlighted (`PersonName`, DESIGN.md rule 11). Tokens
 defined once; never hardcode hex in components.
+
+**Layout and motion (developer, 2026-10-18):** on desktop, pages use the
+width with columns (lists as 2–3 column grids, detail pages main + side
+column, forms two columns), never stretched elements. **Always animate,
+quietly**, also in new screens: page fade-in, `stagger` lists, presses,
+icon nudges, sliding tabs, `Disclosure` accordions for secondary parts and
+options, sheets sliding up on phones; "reduce motion" turns it off. Rules
+and helpers: `docs/DESIGN.md` → "Motion".
 
 ## Project structure (target)
 

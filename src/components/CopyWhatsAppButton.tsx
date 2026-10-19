@@ -47,7 +47,7 @@ export function CopyWhatsAppButton({ text, className }: { text: string; classNam
   return (
     <>
       <Button type="button" variant="outline" onClick={copy} className={cn(secondary, className)}>
-        {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+        {copied ? <Check aria-hidden className="animate-pop" /> : <Copy aria-hidden />}
         {copied ? whatsapp.copied : whatsapp.copy}
       </Button>
       <span role="status" className="sr-only">

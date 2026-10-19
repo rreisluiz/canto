@@ -41,7 +41,7 @@ export function CancelEventForm({
   return (
     <form
       onSubmit={submit}
-      className="flex flex-col gap-5 rounded-[12px] border border-hairline bg-paper p-4"
+      className="flex max-w-2xl flex-col gap-5 rounded-[12px] border border-hairline bg-paper p-4 lg:p-6"
     >
       <p className="text-[15px] leading-[22px] text-stone">{t.cancelEvent.keepsHistory}</p>
 
@@ -58,7 +58,9 @@ export function CancelEventForm({
                 onChange={() => setScope(value)}
                 className="size-5 accent-[var(--ink)]"
               />
-              {value === "this" ? t.eventForm.scopeThis : t.eventForm.scopeFollowing(followingCount)}
+              {value === "this"
+                ? t.eventForm.scopeThis
+                : t.eventForm.scopeFollowing(followingCount)}
             </label>
           ))}
         </fieldset>
@@ -101,7 +103,11 @@ export function CancelEventForm({
               ? t.cancelEvent.confirmMany(count)
               : t.cancelEvent.confirm}
         </Button>
-        <Button asChild variant="outline" className="h-11 border-hairline bg-paper text-[15px] shadow-none">
+        <Button
+          asChild
+          variant="outline"
+          className="h-11 border-hairline bg-paper text-[15px] shadow-none"
+        >
           <Link href={backHref}>{t.eventForm.back}</Link>
         </Button>
       </div>

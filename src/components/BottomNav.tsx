@@ -27,28 +27,40 @@ function CurrentNav() {
   return <Nav pathname={usePathname()} />;
 }
 
+// "/" is active only on itself ("//" never starts a path).
+const isActive = (pathname: string | null, href: string) =>
+  pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
+
 function Nav({ pathname }: { pathname: string | null }) {
+  const current = memberItems.findIndex(({ href }) => isActive(pathname, href));
   return (
     <nav
       aria-label={t.nav.label}
       className="no-print sticky bottom-0 z-10 border-t border-hairline bg-paper lg:hidden"
     >
-      <ul className="mx-auto grid max-w-[640px] grid-cols-4">
+      <ul className="relative mx-auto grid max-w-[640px] grid-cols-4">
+        {/* The 2 px bar over the active tab slides to the next one. */}
+        {current >= 0 && (
+          <li
+            aria-hidden
+            className="absolute top-0 left-0 h-0.5 w-1/4 bg-ink transition-transform duration-300 ease-soft"
+            style={{ transform: `translateX(${current * 100}%)` }}
+          />
+        )}
         {memberItems.map(({ key, href, label }) => {
           const Icon = navIcons[key];
-          // "/" is active only on itself ("//" never starts a path).
-          const active = pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
+          const active = isActive(pathname, href);
           return (
             <li key={key}>
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-1 border-t-2 px-1 py-2 text-xs leading-4 font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brass",
-                  active ? "border-ink font-semibold text-ink" : "border-transparent text-stone",
+                  "flex min-h-14 flex-col items-center justify-center gap-1 px-1 pt-2.5 pb-2 text-xs leading-4 font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brass",
+                  active ? "font-semibold text-ink" : "text-stone",
                 )}
               >
-                <Icon aria-hidden className="size-5" />
+                <Icon aria-hidden className={cn("size-5", active && "scale-110")} />
                 <span className="text-center">{label}</span>
               </Link>
             </li>

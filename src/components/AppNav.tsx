@@ -140,7 +140,7 @@ export function SideNav({
       <nav
         aria-label={t.nav.label}
         className={cn(
-          "no-print sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 flex-col gap-1 self-start overflow-y-auto border-r border-hairline bg-paper p-2 lg:flex",
+          "no-print sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 flex-col gap-1 self-start overflow-x-hidden overflow-y-auto border-r border-hairline bg-paper p-2 transition-[width] duration-200 ease-soft lg:flex",
           collapsed ? "w-16" : "w-60",
         )}
       >
@@ -202,15 +202,25 @@ function LinkList({
                 aria-current={active ? "page" : undefined}
                 aria-label={collapsed ? item.label : undefined}
                 title={collapsed ? item.label : undefined}
+                // One layout for both widths, so the navbar can animate:
+                // px-3.5 centers the icon in the 48 px of the narrow one, and
+                // the name fades out there (the link keeps it as its label).
                 className={cn(
                   control,
-                  "text-sm leading-5 text-ink",
-                  collapsed ? "size-11 justify-center" : "px-3",
+                  "overflow-hidden px-3.5 text-sm leading-5 whitespace-nowrap text-ink",
                   active ? "bg-paper-sunk font-semibold" : "hover:bg-paper-sunk",
                 )}
               >
-                <Icon aria-hidden className="size-5 shrink-0 text-stone" />
-                {!collapsed && item.label}
+                <Icon
+                  aria-hidden
+                  className={cn("size-5 shrink-0", active ? "text-ink" : "text-stone")}
+                />
+                <span
+                  aria-hidden={collapsed || undefined}
+                  className={cn("transition-opacity duration-200", collapsed && "opacity-0")}
+                >
+                  {item.label}
+                </span>
               </Link>
             </li>
           );

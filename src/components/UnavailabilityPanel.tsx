@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { CalendarOff, CircleAlert, X } from "lucide-react";
+import { Disclosure } from "@/components/Disclosure";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -28,9 +29,10 @@ export type MyUnavailability = {
 };
 
 /**
- * Minhas escalas · Indisponibilidade: the days I can't serve, from today on,
- * each with Remover, and "Marcar indisponibilidade" (two dates + an optional
- * note only the admin and I see). Leaders get the dates as a warning when
+ * Minhas escalas · Indisponibilidade, an accordion (open when something is
+ * marked): the days I can't serve, from today on, each with Remover, and
+ * "Marcar indisponibilidade" (two dates + an optional note only the admin
+ * and I see). Leaders get the dates as a warning when
  * they assign me; it never blocks them.
  */
 export function UnavailabilityPanel({
@@ -74,17 +76,29 @@ export function UnavailabilityPanel({
     });
 
   return (
-    <section aria-labelledby={`${id}-title`} className="mt-4 flex flex-col gap-3">
-      <h2 id={`${id}-title`} className="font-display text-lg leading-6 font-medium">
-        {copy.title}
-      </h2>
-      <p className="-mt-1 text-[15px] leading-[22px] text-stone">{copy.intro}</p>
-
-      <div className="rounded-[12px] border border-hairline bg-paper">
+    <section aria-label={copy.title} className="rounded-[12px] border border-hairline bg-paper">
+      <Disclosure
+        defaultOpen={rows.length > 0}
+        triggerClassName="px-4 py-2"
+        summary={
+          <>
+            <CalendarOff aria-hidden className="size-4 shrink-0 text-stone" />
+            <span className="font-display text-lg leading-6 font-medium">{copy.title}</span>
+            {rows.length > 0 && (
+              <span className="rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium">
+                {copy.count(rows.length)}
+              </span>
+            )}
+          </>
+        }
+      >
+        <p className="px-4 pb-3 text-[15px] leading-[22px] text-stone">{copy.intro}</p>
         {rows.length === 0 ? (
-          <p className="px-4 py-3 text-[15px] leading-[22px] text-stone">{copy.empty}</p>
+          <p className="border-t border-hairline px-4 py-3 text-[15px] leading-[22px] text-stone">
+            {copy.empty}
+          </p>
         ) : (
-          <ul>
+          <ul className="stagger border-t border-hairline">
             {rows.map((row) => {
               const range = formatLocalDateRange(row.startsOn, row.endsOn);
               return (
@@ -120,7 +134,7 @@ export function UnavailabilityPanel({
           <form
             onSubmit={submit}
             aria-label={copy.mark}
-            className="flex flex-col gap-4 border-t border-hairline bg-paper-sunk px-4 py-4"
+            className="flex animate-fade-down flex-col gap-4 border-t border-hairline bg-paper-sunk px-4 py-4"
           >
             <div className="grid grid-cols-2 gap-3 sm:max-w-sm">
               <div className="flex flex-col gap-1.5">
@@ -220,13 +234,13 @@ export function UnavailabilityPanel({
             </Button>
           </div>
         )}
-      </div>
-      {!open && message && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
-          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {message}
-        </p>
-      )}
+        {!open && message && (
+          <p role="alert" className="flex items-start gap-1.5 px-4 pb-3 text-sm text-wine">
+            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {message}
+          </p>
+        )}
+      </Disclosure>
     </section>
   );
 }

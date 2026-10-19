@@ -83,7 +83,7 @@ export function EventCard({
       className={cn(
         "relative flex flex-col gap-1 rounded-[12px] border border-hairline bg-paper p-4",
         href &&
-          "pr-11 hover:bg-paper-sunk has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brass",
+          "pr-11 transition-[background-color,border-color,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:border-stone/40 hover:bg-paper-sunk has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brass",
       )}
     >
       <p className="flex items-center gap-2">

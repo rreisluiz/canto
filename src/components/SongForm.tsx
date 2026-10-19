@@ -79,7 +79,7 @@ export function SongForm({
       onSubmit={submit}
       noValidate
       aria-label={songId ? t.repertoire.editSong(songTitle ?? "") : t.repertoire.newSong}
-      className="flex flex-col gap-4 bg-paper-sunk px-4 py-4"
+      className="flex animate-fade-down flex-col gap-4 bg-paper-sunk px-4 py-4"
     >
       {songId && (
         <p className="flex items-start gap-1.5 text-sm leading-5 text-amber">

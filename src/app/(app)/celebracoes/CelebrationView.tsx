@@ -58,6 +58,15 @@ export function CelebrationView({
       : null;
   const now = pretendNow ?? new Date();
 
+  const mineCard = mine.length > 0 && (
+    <MyAssignmentCard mine={mine}>
+      {/* The real time, not ?agora: answering closes when the event ends. */}
+      {canAnswer(event, new Date()) && (
+        <AnswerButtons eventId={event.id} {...answerOptions(mine.map((a) => a.status))} />
+      )}
+    </MyAssignmentCard>
+  );
+
   // A fragment: its parts are items of the page's flex column.
   return (
     <>
@@ -113,14 +122,7 @@ export function CelebrationView({
         </div>
       </header>
 
-      {mine.length > 0 && (
-        <MyAssignmentCard mine={mine}>
-          {/* The real time, not ?agora: answering closes when the event ends. */}
-          {canAnswer(event, new Date()) && (
-            <AnswerButtons eventId={event.id} {...answerOptions(mine.map((a) => a.status))} />
-          )}
-        </MyAssignmentCard>
-      )}
+      {!programVisible && mineCard}
 
       {draft && !programVisible && (
         <section className="flex flex-col gap-1 rounded-[12px] border border-hairline bg-paper p-4">
@@ -149,30 +151,41 @@ export function CelebrationView({
           pretendNow={pretendNow}
           now={now}
           waLinks={share?.waLinks}
+          mineCard={mineCard}
         />
       )}
     </>
   );
 }
 
-/** Cronograma, Equipe escalada and Músicas do dia. */
+/**
+ * Cronograma, Equipe escalada and Músicas do dia, with my assignment card.
+ * Phones and print: one column (my card, Cronograma, Equipe, Músicas).
+ * Desktop: the Cronograma on the left, the rest on the right; the side
+ * column is `contents` on phones, so its parts take their place by `order`.
+ */
 function ProgramSections({
   celebration: { event, items, team, setlist },
   person,
   pretendNow,
   now,
   waLinks,
+  mineCard,
 }: {
   celebration: Celebration;
   person: Person;
   pretendNow: Date | null;
   now: Date;
   waLinks?: Record<string, string>;
+  mineCard: React.ReactNode;
 }) {
   const cancelled = event.status === "cancelled";
   return (
-    <>
-      <section aria-labelledby="cronograma" className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8 print:flex">
+      <section
+        aria-labelledby="cronograma"
+        className="order-2 flex flex-col gap-3 lg:order-none print:order-none"
+      >
         <h2 id="cronograma" className={sectionTitle}>
           {t.program.title}
         </h2>
@@ -192,38 +205,41 @@ function ProgramSections({
         )}
       </section>
 
-      <section aria-labelledby="equipe" className="flex flex-col gap-3">
-        <h2 id="equipe" className={sectionTitle}>
-          {t.team.title}
-        </h2>
-        {team.length > 0 ? (
-          <TeamList groups={team} meId={person.id} waLinks={waLinks} />
-        ) : (
-          <p className={emptyCard}>{t.team.empty}</p>
-        )}
-      </section>
+      <div className="contents lg:flex lg:flex-col lg:gap-6 print:contents">
+        {mineCard && <div className="order-1 lg:order-none">{mineCard}</div>}
+        <section aria-labelledby="equipe" className="order-3 flex flex-col gap-3 lg:order-none">
+          <h2 id="equipe" className={sectionTitle}>
+            {t.team.title}
+          </h2>
+          {team.length > 0 ? (
+            <TeamList groups={team} meId={person.id} waLinks={waLinks} />
+          ) : (
+            <p className={emptyCard}>{t.team.empty}</p>
+          )}
+        </section>
 
-      <section aria-labelledby="musicas" className="flex flex-col gap-3">
-        <h2 id="musicas" className={sectionTitle}>
-          {t.songs.title}
-        </h2>
-        {setlist.length > 0 ? (
-          <ol className="rounded-[12px] border border-hairline bg-paper">
-            {setlist.map((entry) => (
-              <SongRow
-                key={entry.number}
-                number={entry.number}
-                title={entry.title}
-                meta={entry.meta}
-                links={entry.links}
-                songKey={entry.key}
-              />
-            ))}
-          </ol>
-        ) : (
-          <p className={emptyCard}>{t.songs.empty}</p>
-        )}
-      </section>
-    </>
+        <section aria-labelledby="musicas" className="order-4 flex flex-col gap-3 lg:order-none">
+          <h2 id="musicas" className={sectionTitle}>
+            {t.songs.title}
+          </h2>
+          {setlist.length > 0 ? (
+            <ol className="stagger rounded-[12px] border border-hairline bg-paper">
+              {setlist.map((entry) => (
+                <SongRow
+                  key={entry.number}
+                  number={entry.number}
+                  title={entry.title}
+                  meta={entry.meta}
+                  links={entry.links}
+                  songKey={entry.key}
+                />
+              ))}
+            </ol>
+          ) : (
+            <p className={emptyCard}>{t.songs.empty}</p>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }

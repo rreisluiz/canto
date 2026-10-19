@@ -3,6 +3,7 @@ import { ChevronRight, Clock } from "lucide-react";
 import type { Person } from "@/lib/auth";
 import type { MyMinistry } from "@/lib/domain/ministries";
 import { firstName } from "@/lib/domain/people";
+import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 /** A role as a neutral chip ("Administrador", "Líder"): never brass (DESIGN rule 2). */
@@ -14,38 +15,45 @@ function RoleTag({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** The top of Início: "Olá, Luiz" (+ "Administrador"). */
+export function Greeting({ person }: { person: Person }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <h1 className="font-display text-[32px] leading-[38px] font-medium">
+        {t.home.greeting(firstName(person.name))}
+      </h1>
+      {person.role === "admin" && <RoleTag>{t.home.admin}</RoleTag>}
+    </div>
+  );
+}
+
 /**
- * The top of Início: "Olá, Luiz" (+ "Administrador"), then a card with my
- * ministries and positions ("Louvor · Vocal, Teclado" + "Líder") and how many
- * escalas wait for my answer, linking to Minhas escalas. No card when it
- * would be empty.
+ * A card with my ministries and positions ("Louvor · Vocal, Teclado" +
+ * "Líder") and how many escalas wait for my answer, linking to Minhas
+ * escalas. Nothing when it would be empty.
  */
-export function Welcome({
-  person,
+export function MyMinistries({
   ministries,
   awaiting,
+  className,
 }: {
-  person: Person;
   ministries: MyMinistry[];
   /** Events with a pending answer of mine (`eventsAwaitingAnswer`). */
   awaiting: number;
+  className?: string;
 }) {
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="font-display text-[32px] leading-[38px] font-medium">
-          {t.home.greeting(firstName(person.name))}
-        </h1>
-        {person.role === "admin" && <RoleTag>{t.home.admin}</RoleTag>}
-      </div>
-
       {(ministries.length > 0 || awaiting > 0) && (
         <section
           aria-label={t.home.myMinistries}
-          className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
+          className={cn(
+            "flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4",
+            className,
+          )}
         >
           {ministries.length > 0 && (
-            <ul className="flex flex-col gap-1.5">
+            <ul className="stagger flex flex-col gap-1.5">
               {ministries.map(({ ministry, isLeader, positions }) => (
                 <li
                   key={ministry.id}

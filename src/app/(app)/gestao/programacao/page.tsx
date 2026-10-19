@@ -4,6 +4,7 @@ import { EventCard } from "@/components/EventCard";
 import { DaySection } from "@/components/EventDayList";
 import { ReadinessBadgeChip } from "@/components/ReadinessBadges";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
+import { Loading } from "@/components/Loading";
 import { getAccess } from "@/lib/auth";
 import { groupByDay } from "@/lib/domain/calendar";
 import { loadProgramList } from "@/lib/queries/programacao";
@@ -18,7 +19,7 @@ export default function ProgramListPage() {
   return (
     <>
       <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.nav.program}</h1>
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <ProgramList />
       </Suspense>
     </>
@@ -38,7 +39,7 @@ async function ProgramList() {
     );
   }
   return (
-    <div className="flex max-w-[640px] flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <p className="-mt-2 text-[15px] leading-[22px] text-stone">{t.programEditor.listIntro}</p>
       {groupByDay(events).map((day) => (
         <DaySection key={day.day} day={day}>

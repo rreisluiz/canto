@@ -27,7 +27,7 @@ export function TeamList<A extends TeamAssignment>({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <ul className="rounded-[12px] border border-hairline bg-paper">
+      <ul className="stagger rounded-[12px] border border-hairline bg-paper">
         {groups.map(({ ministry, people }) => (
           <li
             key={ministry.id}

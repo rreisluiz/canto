@@ -3,12 +3,14 @@
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { CircleAlert, CircleCheck, Plus, UserRoundPlus } from "lucide-react";
 import { AssignDialog, type AssignTarget } from "@/components/AssignDialog";
+import { Disclosure } from "@/components/Disclosure";
 import { HighlightLines } from "@/components/HighlightLines";
 import { PeopleNames } from "@/components/PersonName";
 import type { AssignContext } from "@/components/ProgramEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { addWorshipGroup, saveEventLines, type LinesResult } from "@/lib/actions/highlights";
+import { highlightLines } from "@/lib/domain/highlights";
 import type { EditorLines } from "@/lib/queries/programacao";
 import { t } from "@/i18n/pt-BR";
 
@@ -93,20 +95,18 @@ export function LinesEditor({
     });
   }
 
-  return (
-    <section
-      aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
-    >
-      <div className="flex flex-col gap-0.5">
+  const preview = highlightLines(lines.highlights).join(" · ");
+
+  if (!editable) {
+    return (
+      <section
+        aria-labelledby={`${id}-title`}
+        className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
+      >
         <h2 id={`${id}-title`} className="font-display text-lg leading-6 font-medium">
           {copy.title}
         </h2>
-        <p className={hint}>{copy.intro}</p>
-      </div>
-
-      {!editable ? (
-        lines.highlights.message || lines.highlights.worship ? (
+        {preview ? (
           <HighlightLines
             highlights={lines.highlights}
             meId={meId}
@@ -114,9 +114,28 @@ export function LinesEditor({
           />
         ) : (
           <p className="text-[15px] leading-[22px] text-stone">{copy.readOnlyEmpty}</p>
-        )
-      ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        )}
+      </section>
+    );
+  }
+
+  // An accordion: open while nothing is set, so the leader sees what to
+  // fill; once set, closed, with the lines as its summary.
+  return (
+    <section aria-label={copy.title} className="rounded-[12px] border border-hairline bg-paper">
+      <Disclosure
+        defaultOpen={!preview}
+        triggerClassName="px-4 py-2.5"
+        summary={
+          <span className="flex min-w-0 flex-col">
+            <span className="font-display text-lg leading-6 font-medium">{copy.title}</span>
+            <span className="truncate text-sm leading-5 font-normal text-stone">
+              {preview || copy.intro}
+            </span>
+          </span>
+        }
+      >
+        <form onSubmit={submit} className="flex flex-col gap-4 px-4 pt-1 pb-4">
           <div className="flex flex-col gap-1">
             <span className={labelText}>{copy.preacher}</span>
             {preachers.length > 0 ? (
@@ -277,13 +296,13 @@ export function LinesEditor({
             </Button>
             {saved && (
               <span role="status" className="flex items-center gap-1.5 text-sm text-olive">
-                <CircleCheck aria-hidden className="size-4" />
+                <CircleCheck aria-hidden className="size-4 animate-pop" />
                 {copy.saved}
               </span>
             )}
           </div>
         </form>
-      )}
+      </Disclosure>
 
       {assigning && sermonTarget && assign && (
         <AssignDialog

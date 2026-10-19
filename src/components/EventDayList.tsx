@@ -67,7 +67,13 @@ export function EventDayList({
   );
 }
 
-/** One day of a list: its date heading ("sábado, 17 de outubro"), then its `<li>`s. */
+/**
+ * One day of a list: its date heading ("sábado, 17 de outubro"), then its
+ * `<li>`s. Phones: the date above the cards. Wider: the cards in 2 columns
+ * (3 on very wide screens), and from `lg` an agenda, the date in its own
+ * column on the left, staying in view while the day's cards scroll. Cards
+ * on one row take the same height; they rise in one after another.
+ */
 export function DaySection({
   day,
   children,
@@ -76,11 +82,17 @@ export function DaySection({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={`dia-${day.day}`} className="flex flex-col gap-2">
-      <h2 id={`dia-${day.day}`} className="text-sm font-medium text-stone first-letter:uppercase">
+    <section
+      aria-labelledby={`dia-${day.day}`}
+      className="flex flex-col gap-2 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-x-6"
+    >
+      <h2
+        id={`dia-${day.day}`}
+        className="text-sm font-medium text-stone first-letter:uppercase lg:sticky lg:top-20 lg:self-start lg:pt-4 lg:text-[15px] lg:leading-[22px]"
+      >
         {formatDateLong(day.date)}
       </h2>
-      <ul className="flex flex-col gap-3">{children}</ul>
+      <ul className="stagger grid gap-3 md:grid-cols-2 2xl:grid-cols-3 [&>li]:grid">{children}</ul>
     </section>
   );
 }

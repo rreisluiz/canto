@@ -10,6 +10,7 @@ import { loadCelebration } from "@/lib/queries/celebration";
 import { loadUpcomingEvents } from "@/lib/queries/events";
 import { t } from "@/i18n/pt-BR";
 import { CelebrationView } from "./CelebrationView";
+import { Loading } from "@/components/Loading";
 
 export const metadata: Metadata = { title: `${t.celebrations.detailTitle} · ${t.app.name}` };
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: `${t.celebrations.detailTitle} · ${t
 export default function CurrentCelebrationPage({ searchParams }: PageProps<"/celebracoes">) {
   return (
     <div className="flex flex-col gap-6 print:gap-4">
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <CurrentCelebration searchParams={searchParams} />
       </Suspense>
     </div>

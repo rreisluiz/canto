@@ -5,7 +5,7 @@ import { t } from "@/i18n/pt-BR";
 /** A page I may not open: lock + `title` ("Área restrita às lideranças") + a way back to Início. */
 export function RestrictedNotice({ title }: { title: string }) {
   return (
-    <section className="flex flex-col gap-2 rounded-[12px] border border-hairline bg-paper p-4">
+    <section className="flex max-w-2xl flex-col gap-2 rounded-[12px] border border-hairline bg-paper p-4">
       <p className="flex items-center gap-2 text-[15px] leading-[22px] font-medium">
         <Lock aria-hidden className="size-4 shrink-0 text-stone" />
         {title}

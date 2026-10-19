@@ -5,6 +5,7 @@ import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
 import { CancelEventForm } from "@/components/CancelEventForm";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
+import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
 import { selectScope } from "@/lib/domain/series";
@@ -22,7 +23,7 @@ export default function CancelEventPage({ params }: PageProps<"/calendario/[id]/
     <div className="flex flex-col gap-4">
       <BackLink fallbackHref="/calendario" />
       <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.cancelEvent.title}</h1>
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <CancelEvent params={params} />
       </Suspense>
     </div>

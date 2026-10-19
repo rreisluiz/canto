@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { BackLink } from "@/components/BackLink";
 import { EventForm } from "@/components/EventForm";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
+import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { localDayKey } from "@/lib/domain/time";
 import { loadEventFormOptions } from "@/lib/queries/event-form";
@@ -19,7 +20,7 @@ export default function NewEventPage() {
       <h1 className="font-display text-[32px] leading-[38px] font-medium">
         {t.eventForm.newTitle}
       </h1>
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <NewEvent />
       </Suspense>
     </div>
