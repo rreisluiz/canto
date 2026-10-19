@@ -87,6 +87,12 @@ Log in with the email code as yourself (admin). Everything you create is
 named "Teste" and deleted in the last item; the generated celebrations stay.
 - [ ] Início opens and shows "Administrador".
 - [ ] `/calendario` shows a Celebração (Rascunho) on every Saturday.
+- [ ] Vercel → the project → Settings → Cron Jobs → `/api/health` → **Run**:
+      the log shows 200. The route now also runs `ensure_fixed_events()`
+      (Step 3.3) and answers `{ "ok": true, "created": 0 }` (0: the
+      migration already made every Saturday; on 1 January it makes the
+      new year's).
+- [ ] **+ Novo evento**: the category list has no Celebração.
 - [ ] Clean up in the SQL editor (only what this test created):
       ```sql
       -- filled in by the later steps of Slice 3

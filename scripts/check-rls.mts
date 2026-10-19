@@ -829,6 +829,7 @@ async function main() {
     const fixedTouchedId = touched.data.id;
     const fixedRow = untouched.data;
     const scheduleId = schedule.data.id;
+    const scheduleName = schedule.data.name;
 
     await check("anonymous runs ensure_fixed_events (the cron) and it creates nothing new", async () => {
       const { data, error } = await anon.rpc("ensure_fixed_events");
@@ -963,7 +964,7 @@ async function main() {
       noRows(
         await beatriz.client
           .from("fixed_schedules")
-          .update({ name: schedule.data.name })
+          .update({ name: scheduleName })
           .eq("id", scheduleId)
           .select("id"),
       ) ??
@@ -973,7 +974,7 @@ async function main() {
       const problem = someRows(
         await admin.client
           .from("fixed_schedules")
-          .update({ name: schedule.data.name })
+          .update({ name: scheduleName })
           .eq("id", scheduleId)
           .select("id"),
       );

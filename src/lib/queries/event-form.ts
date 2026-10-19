@@ -11,6 +11,11 @@ export type FormCategory = {
   defaultVisibility: VisibilityLevel;
   /** Its program template's name; null when events of it start without a program. */
   templateName: string | null;
+  /**
+   * Celebração: never a choice of "+ Novo evento" (Slice 3). The Saturdays
+   * come from the fixed schedule, the extra ones from the Celebrações page.
+   */
+  isWorship: boolean;
 };
 
 /** Someone the Convidados picker can add, with what `canSeeEvent` needs. */
@@ -34,7 +39,7 @@ export async function loadEventFormOptions(): Promise<EventFormOptions> {
   const [categories, locations, ministries, people, memberships, positions] = await Promise.all([
     supabase
       .from("event_categories")
-      .select("id, name, default_visibility, template:program_templates(name)")
+      .select("id, name, default_visibility, is_worship, template:program_templates(name)")
       .order("name"),
     supabase.from("locations").select("id, name").order("sort_order").order("name"),
     supabase.from("ministries").select("id, name").order("sort_order").order("name"),
@@ -54,6 +59,7 @@ export async function loadEventFormOptions(): Promise<EventFormOptions> {
       name: c.name,
       defaultVisibility: c.default_visibility,
       templateName: c.template?.name ?? null,
+      isWorship: c.is_worship,
     })),
     locations: locations.data ?? [],
     ministries: ministries.data ?? [],

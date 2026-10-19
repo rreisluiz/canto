@@ -148,6 +148,8 @@ export const t = {
       ministryRequired: "Escolha o ministério.",
       dateNeedsThisOnly: "Para mudar a data, escolha “Só este evento”.",
       categoryRequired: "Escolha a categoria.",
+      celebrationNotHere:
+        "As celebrações de sábado já estão no calendário. Uma celebração extra é criada na página Celebrações.",
     },
   },
   cancelEvent: {

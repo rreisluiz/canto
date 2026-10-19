@@ -95,6 +95,16 @@ function goToWeek(startsAt: Date): never {
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
+/** Whether a category is Celebração (`is_worship`); unknown ids count as no. */
+async function isWorshipCategory(supabase: Supabase, categoryId: string): Promise<boolean> {
+  const { data } = await supabase
+    .from("event_categories")
+    .select("is_worship")
+    .eq("id", categoryId)
+    .maybeSingle();
+  return data?.is_worship ?? false;
+}
+
 /**
  * The location warning for the dates being saved: the slots (`event_slots`,
  * private events too) each one overlaps in its place, with the titles of the
@@ -212,6 +222,11 @@ export async function createEvents(raw: CreateEventsInput): Promise<SaveEventRes
   }
 
   const supabase = await createClient();
+  // The Saturdays come from the fixed schedule, the extra celebrations from
+  // the Celebrações page (Slice 3).
+  if (await isWorshipCategory(supabase, input.categoryId)) {
+    return error(t.eventForm.errors.celebrationNotHere);
+  }
   const rows = buildNewEvents(
     input,
     { rule: input.rule, until: input.rule === "none" ? null : input.until },
@@ -265,6 +280,15 @@ export async function updateEvents(raw: UpdateEventsInput): Promise<SaveEventRes
   if (!found) return error(t.eventForm.errors.notAllowedEdit);
   const { event, scopeEvents } = found;
 
+  const supabase = await createClient();
+  // Nothing becomes a Celebração here; a celebration keeps its category.
+  if (
+    input.categoryId !== event.row.categoryId &&
+    (await isWorshipCategory(supabase, input.categoryId))
+  ) {
+    return error(t.eventForm.errors.celebrationNotHere);
+  }
+
   const rows = applyEventEdit(event.row, input, scopeEvents);
   if (!rows) {
     return error(
@@ -277,7 +301,6 @@ export async function updateEvents(raw: UpdateEventsInput): Promise<SaveEventRes
   const oldGuests = new Set(event.guests.map((g) => g.id));
   const guestsChanged = guests.length !== oldGuests.size || guests.some((id) => !oldGuests.has(id));
 
-  const supabase = await createClient();
   if (!input.confirmConflicts) {
     const before = new Map(scopeEvents.map((e) => [e.id, e]));
     const moved = rows.filter((row) => {

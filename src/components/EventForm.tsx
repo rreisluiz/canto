@@ -77,6 +77,12 @@ export function EventForm({
     setResult(null);
   };
 
+  // Celebrações are never made here (the Saturdays come from the fixed
+  // schedule, the extra ones from the Celebrações page); an event that
+  // already is one keeps its category.
+  const categories = options.categories.filter(
+    (c) => !c.isWorship || c.id === initial.categoryId,
+  );
   const category = options.categories.find((c) => c.id === values.categoryId);
   const chooseCategory = (categoryId: string) => {
     const next = options.categories.find((c) => c.id === categoryId);
@@ -158,7 +164,7 @@ export function EventForm({
               <option value="" disabled>
                 {t.eventForm.chooseCategory}
               </option>
-              {options.categories.map((c) => (
+              {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
