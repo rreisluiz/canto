@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { CircleAlert, TriangleAlert, UserRoundPlus, X } from "lucide-react";
-import { PersonName } from "@/components/PersonName";
+import { PersonChip } from "@/components/PersonName";
 import { sheetContent } from "@/components/sheet";
 import { AssignmentStatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,7 @@ export function AssignDialog({
   positions,
   editableMinistryIds,
   options,
+  canRegister = false,
   meId,
   onClose,
 }: {
@@ -78,6 +80,8 @@ export function AssignDialog({
   positions: PositionGroup[];
   editableMinistryIds: string[];
   options: AssignOptions;
+  /** Secretaria or admin: "Cadastrar em Pessoas" when the search finds nobody. */
+  canRegister?: boolean;
   meId: string;
   onClose: () => void;
 }) {
@@ -211,9 +215,12 @@ export function AssignDialog({
                         <div className="flex items-start gap-2">
                           <div className="flex min-w-0 grow flex-col gap-1">
                             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-5">
-                              <span className="font-medium">
-                                <PersonName name={a.personName} isMe={a.personId === meId} />
-                              </span>
+                              <PersonChip
+                                name={a.personName}
+                                photoPath={a.personPhoto}
+                                isMe={a.personId === meId}
+                                className="font-medium"
+                              />
                               <span className="text-stone">{a.label}</span>
                               <AssignmentStatusBadge status={a.status} />
                             </p>
@@ -301,9 +308,21 @@ export function AssignDialog({
                 />
                 <CommandList className="max-h-none">
                   {matches.length === 0 && (
-                    <p className="px-3 py-3 text-sm text-stone">
-                      {candidates.length === 0 && !showAll ? assign.noFillers : assign.noMatch}
-                    </p>
+                    <div className="flex flex-col gap-1 px-3 py-3 text-sm leading-5 text-stone">
+                      <p>{candidates.length === 0 && !showAll ? assign.noFillers : assign.noMatch}</p>
+                      {/* People are registered in Pessoas, never here (developer, 2026-10-19). */}
+                      {query.trim() !== "" &&
+                        (canRegister ? (
+                          <Link
+                            href={`/gestao/pessoas?novo=1&nome=${encodeURIComponent(query.trim())}`}
+                            className="self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+                          >
+                            {t.teams.registerLink}
+                          </Link>
+                        ) : (
+                          <p>{t.teams.notFoundLeader}</p>
+                        ))}
+                    </div>
                   )}
                   {matches.map((person) => {
                     const lines = warningsFor(person.id, positionId);
@@ -325,9 +344,13 @@ export function AssignDialog({
                         className="flex min-h-11 flex-col items-start gap-1 rounded-none border-t border-hairline px-3 py-2 text-[15px] first:border-t-0"
                       >
                         <span className="flex w-full items-center gap-2">
-                          <UserRoundPlus aria-hidden className="size-4 text-stone" />
-                          <span className="grow">
-                            <PersonName name={person.name} isMe={person.id === meId} />
+                          <UserRoundPlus aria-hidden className="size-4 shrink-0 text-stone" />
+                          <span className="min-w-0 grow">
+                            <PersonChip
+                              name={person.name}
+                              photoPath={person.photoPath}
+                              isMe={person.id === meId}
+                            />
                           </span>
                           {!person.hasLogin && (
                             <span className="text-xs text-stone">{t.eventForm.noLogin}</span>

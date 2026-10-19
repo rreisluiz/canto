@@ -13,7 +13,7 @@ import {
   UserRoundX,
 } from "lucide-react";
 import { AssignDialog } from "@/components/AssignDialog";
-import { PeopleNames } from "@/components/PersonName";
+import { PersonChip } from "@/components/PersonName";
 import { ItemSongs } from "@/components/ItemSongs";
 import { ProgramItemForm, type ProgramItemValues } from "@/components/ProgramItemForm";
 import { SongPicker, type PickerTarget } from "@/components/SongPicker";
@@ -42,6 +42,8 @@ export type AssignContext = {
   positions: PositionGroup[];
   editableMinistryIds: string[];
   options: AssignOptions;
+  /** Secretaria or admin: "Cadastrar em Pessoas" when the search finds nobody. */
+  canRegister: boolean;
 };
 
 const valuesOf = (item: EditorItem): ProgramItemValues => ({
@@ -243,7 +245,20 @@ export function ProgramEditor({
                 </span>
 
                 <div className="col-start-2 flex flex-col items-start gap-1 text-sm leading-5 md:col-start-auto">
-                  {item.people.length > 0 && <PeopleNames people={item.people} meId={meId} />}
+                  {item.people.length > 0 && (
+                    <ul className="flex flex-wrap gap-1">
+                      {item.people.map((person) => (
+                        <li key={person.personId} className="inline-flex max-w-full">
+                          <PersonChip
+                            name={person.personName}
+                            photoPath={person.personPhoto}
+                            isMe={person.personId === meId}
+                            size="xs"
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {item.openPosition !== null && (
                     <>
                       <span className={amberChip}>
@@ -362,6 +377,7 @@ export function ProgramEditor({
           positions={assign.positions}
           editableMinistryIds={assign.editableMinistryIds}
           options={assign.options}
+          canRegister={assign.canRegister}
           meId={meId}
           onClose={() => setAssigning(null)}
         />

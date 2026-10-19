@@ -51,3 +51,8 @@ export function guidelineItems(markdown: string | null): string[] {
     .map((line) => line.trim().replace(/^[-*]\s+/, ""))
     .filter((line) => line !== "");
 }
+
+/** A ministry's full name for headings and formal texts: its own, or "Ministério de " + its short name. */
+export function ministryFullName(ministry: { name: string; fullName: string | null }): string {
+  return ministry.fullName?.trim() || `Ministério de ${ministry.name}`;
+}

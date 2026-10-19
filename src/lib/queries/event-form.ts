@@ -19,7 +19,13 @@ export type FormCategory = {
 };
 
 /** Someone the Convidados picker can add, with what `canSeeEvent` needs. */
-export type PickerPerson = { id: string; name: string; hasLogin: boolean; viewer: Viewer };
+export type PickerPerson = {
+  id: string;
+  name: string;
+  hasLogin: boolean;
+  photoPath: string | null;
+  viewer: Viewer;
+};
 
 export type EventFormOptions = {
   categories: FormCategory[];
@@ -43,7 +49,11 @@ export async function loadEventFormOptions(): Promise<EventFormOptions> {
       .order("name"),
     supabase.from("locations").select("id, name").order("sort_order").order("name"),
     supabase.from("ministries").select("id, name").order("sort_order").order("name"),
-    supabase.from("people").select("id, name, role, user_id").eq("active", true).order("name"),
+    supabase
+      .from("people")
+      .select("id, name, role, user_id, photo_path")
+      .eq("active", true)
+      .order("name"),
     supabase.from("ministry_members").select("person_id, ministry_id, is_leader"),
     supabase.from("person_positions").select("person_id, position:positions(ministry_id)"),
   ]);
@@ -69,6 +79,7 @@ export async function loadEventFormOptions(): Promise<EventFormOptions> {
         id: p.id,
         name: p.name,
         hasLogin: p.user_id !== null,
+        photoPath: p.photo_path,
         viewer: {
           personId: p.id,
           isAdmin: p.role === "admin",

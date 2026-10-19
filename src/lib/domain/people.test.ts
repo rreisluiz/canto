@@ -15,6 +15,7 @@ import {
   photoUrl,
   searchKey,
   searchPeople,
+  squareCrop,
 } from "./people";
 
 describe("firstName", () => {
@@ -235,5 +236,19 @@ describe("filterPeople and accessCounts", () => {
       inactive: 1,
     });
     expect(accessCounts([], none).all).toBe(0);
+  });
+});
+
+describe("squareCrop", () => {
+  it("cuts the middle of a portrait photo", () => {
+    expect(squareCrop(3000, 4000)).toEqual({ x: 0, y: 500, side: 3000 });
+  });
+
+  it("cuts the middle of a landscape photo", () => {
+    expect(squareCrop(1921, 1080)).toEqual({ x: 421, y: 0, side: 1080 });
+  });
+
+  it("keeps a square photo whole", () => {
+    expect(squareCrop(256, 256)).toEqual({ x: 0, y: 0, side: 256 });
   });
 });

@@ -10,6 +10,7 @@ import {
   inviteOffer,
   parsePersonForm,
   teamRows,
+  teamsLine,
 } from "./team";
 
 // Test people as seeded (docs/SEED.md)
@@ -178,5 +179,20 @@ describe("parsePersonForm", () => {
       ok: false,
       problems: ["name_required", "phone_invalid", "email_invalid"],
     });
+  });
+});
+
+describe("teamsLine", () => {
+  it("lists each ministry with Líder and positions, then groups", () => {
+    expect(
+      teamsLine([
+        { name: "Louvor", isLeader: true, positions: ["Ministração", "Vocal"] },
+        { name: "Liderança geral", isLeader: false, positions: [] },
+      ]),
+    ).toBe("Louvor (líder) · Ministração, Vocal; Liderança geral");
+  });
+
+  it("is empty for someone in no ministry", () => {
+    expect(teamsLine([])).toBe("");
   });
 });

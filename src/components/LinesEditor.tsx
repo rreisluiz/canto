@@ -311,6 +311,7 @@ export function LinesEditor({
           positions={assign.positions}
           editableMinistryIds={assign.editableMinistryIds}
           options={assign.options}
+          canRegister={assign.canRegister}
           meId={meId}
           onClose={() => setAssigning(false)}
         />

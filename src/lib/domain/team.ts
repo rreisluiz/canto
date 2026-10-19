@@ -1,3 +1,4 @@
+import { t } from "@/i18n/pt-BR";
 import type { Access } from "./access";
 import { canEditMinistry } from "./access";
 import type { PersonAccess } from "./people";
@@ -178,4 +179,19 @@ export function parsePersonForm(
       notes: notes === "" ? null : notes,
     },
   };
+}
+
+/**
+ * A person's ministries and groups in one line, for the Pessoas list:
+ * "Louvor (líder) · Ministração, Vocal; Liderança geral".
+ */
+export function teamsLine(
+  teams: readonly { name: string; isLeader: boolean; positions: readonly string[] }[],
+): string {
+  return teams
+    .map((team) => {
+      const name = team.isLeader ? `${team.name} (${t.people.leaderTag})` : team.name;
+      return team.positions.length > 0 ? `${name} · ${team.positions.join(", ")}` : name;
+    })
+    .join("; ");
 }

@@ -70,7 +70,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     supabase
       .from("assignments")
       .select(
-        "id, person_id, program_item_id, status, person:people_public(name), position:positions(name, sort_order, ministry:ministries(id, name, sort_order, guidelines))",
+        "id, person_id, program_item_id, status, person:people_public(name, photo_path), position:positions(name, sort_order, ministry:ministries(id, name, sort_order, guidelines))",
       )
       .eq("event_id", id),
   ]);
@@ -121,6 +121,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
       id: a.id,
       personId: a.person_id,
       personName: a.person?.name ?? "",
+      personPhoto: a.person?.photo_path ?? null,
       status: a.status,
       programItemId: a.program_item_id,
       itemTitle: a.program_item_id ? (itemTitles.get(a.program_item_id) ?? null) : null,

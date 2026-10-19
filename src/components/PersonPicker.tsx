@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-import { PersonName } from "@/components/PersonName";
+import { PersonChip } from "@/components/PersonName";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { searchPeople } from "@/lib/domain/people";
 import type { PickerPerson } from "@/lib/queries/event-form";
@@ -51,20 +51,28 @@ export function PersonPicker({
       {selected.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {selected.map((person) => (
-            <li
-              key={person.id}
-              className="inline-flex items-center rounded-[6px] bg-paper-sunk pl-2 text-sm leading-5"
-            >
-              <PersonName name={person.name} isMe={person.id === meId} />
-              {!person.hasLogin && <span className="ml-1 text-stone">· {t.eventForm.noLogin}</span>}
-              <button
-                type="button"
-                aria-label={t.eventForm.removeGuest(person.name)}
-                onClick={() => onChange(selectedIds.filter((id) => id !== person.id))}
-                className="inline-flex size-11 items-center justify-center rounded-[6px] text-stone hover:text-ink focus-visible:outline-2 focus-visible:outline-brass"
-              >
-                <X aria-hidden className="size-4" />
-              </button>
+            <li key={person.id} className="inline-flex max-w-full items-center">
+              <PersonChip
+                name={person.name}
+                photoPath={person.photoPath}
+                isMe={person.id === meId}
+                after={
+                  <>
+                    {!person.hasLogin && (
+                      <span className="text-xs text-stone">· {t.eventForm.noLogin}</span>
+                    )}
+                    {/* The icon is 16 px; ::after grows the touch area to 44 px. */}
+                    <button
+                      type="button"
+                      aria-label={t.eventForm.removeGuest(person.name)}
+                      onClick={() => onChange(selectedIds.filter((id) => id !== person.id))}
+                      className="relative inline-flex text-stone after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-2 focus-visible:outline-brass"
+                    >
+                      <X aria-hidden className="size-4" />
+                    </button>
+                  </>
+                }
+              />
             </li>
           ))}
         </ul>
@@ -99,9 +107,7 @@ export function PersonPicker({
                   }}
                   className="flex min-h-11 items-center justify-between gap-2 px-3 text-[15px]"
                 >
-                  <span>
-                    <PersonName name={person.name} isMe={person.id === meId} />
-                  </span>
+                  <PersonChip name={person.name} photoPath={person.photoPath} isMe={person.id === meId} />
                   {extra.length > 0 && <span className="text-xs text-stone">{extra.join(" · ")}</span>}
                 </CommandItem>
               );

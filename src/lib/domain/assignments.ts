@@ -94,11 +94,13 @@ export function inTeamOrder<A extends TeamAssignment>(assignments: readonly A[])
  */
 export function servingPeople(
   assignments: readonly TeamAssignment[],
-): { personId: string; personName: string }[] {
+): { personId: string; personName: string; personPhoto: string | null }[] {
   const serving = groupTeamByMinistry(assignments.filter((a) => a.status !== "declined"));
-  const people = new Map<string, { personId: string; personName: string }>();
-  for (const { personId, personName } of serving.flatMap((group) => group.people)) {
-    if (!people.has(personId)) people.set(personId, { personId, personName });
+  const people = new Map<string, { personId: string; personName: string; personPhoto: string | null }>();
+  for (const { personId, personName, assignments: own } of serving.flatMap((group) => group.people)) {
+    if (!people.has(personId)) {
+      people.set(personId, { personId, personName, personPhoto: own[0].personPhoto ?? null });
+    }
   }
   return [...people.values()];
 }

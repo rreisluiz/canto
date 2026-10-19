@@ -56,6 +56,8 @@ export type MyPosition = { name: string; sortOrder: number; ministry: MinistryRe
 export type TeamAssignment = {
   personId: string;
   personName: string;
+  /** Their photo (`people.photo_path`); null or missing = initials. */
+  personPhoto?: string | null;
   status: AssignmentStatus;
   position: { name: string; sortOrder: number };
   ministry: { id: string; name: string; sortOrder: number };

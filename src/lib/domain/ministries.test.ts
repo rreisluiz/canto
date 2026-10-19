@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { guidelineItems, myMinistries } from "./ministries";
+import { guidelineItems, ministryFullName, myMinistries } from "./ministries";
 
 // Ministries as seeded (docs/SEED.md), plus a group
 const louvor = { id: "louvor", name: "Louvor", sortOrder: 1 };
@@ -80,5 +80,18 @@ describe("guidelineItems", () => {
   it("gives no items for a ministry without guidelines", () => {
     expect(guidelineItems(null)).toEqual([]);
     expect(guidelineItems("")).toEqual([]);
+  });
+});
+
+describe("ministryFullName", () => {
+  it("uses the ministry's own full name", () => {
+    expect(ministryFullName({ name: "Louvor", fullName: "Ministério de Louvor Epopeia" })).toBe(
+      "Ministério de Louvor Epopeia",
+    );
+  });
+
+  it("defaults to Ministério de + the short name", () => {
+    expect(ministryFullName({ name: "Áudio", fullName: null })).toBe("Ministério de Áudio");
+    expect(ministryFullName({ name: "Recepção", fullName: "  " })).toBe("Ministério de Recepção");
   });
 });

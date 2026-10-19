@@ -68,6 +68,18 @@ git branch -d slice-4   # the merge commit keeps the slice's history
       Deployments).
 
 ## 4. Dashboards and environment variables
+- [ ] **`SUPABASE_SECRET_KEY`** (Step 4.8, "Convidar para o app"): in the
+      `canto-prod` dashboard → Project Settings → API Keys, copy the
+      **secret** key (`sb_secret_…`); in Vercel → the project → Settings →
+      Environment Variables, add `SUPABASE_SECRET_KEY` with it, for
+      **Production** only, marked **Sensitive**. Never with `NEXT_PUBLIC_`,
+      never in a chat or a file in the repo. Then redeploy (Vercel →
+      Deployments → the latest → Redeploy), or add it before item 3's push.
+      Without it the app works, and "Convidar para o app" says the invites
+      aren't configured.
+- Nothing else: the invite email is the one pasted in Slice 1.5
+  (`supabase/templates/`, with the code), and "Reenviar convite" sends the
+  login code email, also with the code.
 - Never add the `RLS_TEST_*` variables to Vercel: they are dev passwords for
   the RLS check script, used only on your computer.
 

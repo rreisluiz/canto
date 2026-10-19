@@ -192,3 +192,15 @@ export function accessCounts(
     ACCESS_FILTERS.map((access) => [access, filterPeople(people, { ...filters, access }).length]),
   ) as Record<AccessFilter, number>;
 }
+
+/** Side of a person's photo, in pixels: a 256 px square is sharp at 96 px on any phone. */
+export const PHOTO_SIDE = 256;
+
+/**
+ * The centred square of a photo (portrait or landscape), where the avatar
+ * is cut from before it is shrunk to `PHOTO_SIDE`.
+ */
+export function squareCrop(width: number, height: number): { x: number; y: number; side: number } {
+  const side = Math.min(width, height);
+  return { x: Math.round((width - side) / 2), y: Math.round((height - side) / 2), side };
+}
