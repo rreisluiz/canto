@@ -1,15 +1,21 @@
-# Status — end of Slice 3 ("Celebrações and the year")
+# Status — end of Slice 4 ("People and ministry areas")
 
 Date: 2026-10-19. Specs: `docs/SPEC.md` (Slice 1), `docs/SPEC-1.5.md`,
-`docs/SPEC-2.md` (Steps 2.0–2.10) and `docs/SPEC-3.md` (Steps 3.0–3.9).
+`docs/SPEC-2.md` (Steps 2.0–2.10), `docs/SPEC-3.md` (Steps 3.0–3.9) and
+`docs/SPEC-4.md` (Steps 4.0–4.9).
 Decisions and their reasons: `docs/DECISIONS.md`. Production setup and
 everyday rules: `docs/PRODUCTION.md`. This file is the starting point for
 the next SPEC (see `docs/ROADMAP.md`, "Between slices").
 
-**Slice 3 is built on dev, not deployed yet.** Steps 3.0–3.9 were built in
-one go on 2026-10-19 without plan reviews (developer's request: "I will
-review all at the end"), one commit per step on `slice-3`. Prod gets it
-with `docs/deploy/SPEC-3-DEPLOY.md`, run by the developer after the review.
+**Slice 4 is built on dev, not deployed yet.** Steps 4.0–4.9 were built on
+2026-10-19 on `slice-4`, after the developer answered the slice's open
+forks (Secretaria, who manages teams, Meu perfil, Desativar) and asked
+for **photos of people** on the way (DECISIONS 2026-10-19). Prod gets it
+with `docs/deploy/SPEC-4-DEPLOY.md`, after the developer's review.
+
+**Slice 3 was reviewed and is merged into the local `main`** (merge
+`9fce3c9`, not pushed): its prod migrations wait for the developer
+(`docs/deploy/SPEC-3-DEPLOY.md`, items 2–5), then `git push origin main`.
 
 **Slice 2 is live.** Deployed to prod on **2026-10-19** by the developer with
 `docs/deploy/SPEC-2-DEPLOY.md`: the 7 migrations, then `slice-2` merged into
@@ -40,6 +46,30 @@ Refs only: never keys, passwords or connection strings.
   the developer's decision.
 
 ## What was built
+
+### Slice 4 — People and ministry areas
+
+People and teams are managed in the app, with no SQL: the secretary
+registers people (name only is enough) and their contacts and photo; each
+ministry's leaders put registered people in their team, mark positions and
+Líder, and invite them to the app; each person keeps their own phone and
+photo in Meu perfil. Louvor plans a whole month in a grid (and sees the
+year), the other ministries in Escalas gerais, with the same warnings as
+the program editor. People show as rounded labels with their photo.
+
+| Step | What exists |
+| --- | --- |
+| 4.0 Schema | Two migrations: `app_role` gets `secretary`; a deactivated person is a stranger to RLS (`current_person_id`, `is_admin` need `active`); `is_secretary`, `can_edit_people`, `can_invite`; `people.invited_at`, `people.photo_path`, `people_public` with `photo_path`; Secretaria inserts and updates people, a person updates their own row, `people_guard` decides the columns (role/active/login/invite: admin; the email stays once it is a login; the last admin stays); `people_access()` (last sign-in, never an email); team policies for each ministry's leaders on `ministry_members` and `person_positions`, `ministry_members_guard` (the last leader stays), `remove_from_ministry`; the private bucket `fotos` with its policies; `songs.archived_at` and `search_songs(q, archived)` |
+| 4.1 Domain | `people.ts` (normalizeName, findSimilarNames, initials, photoUrl, formatPhone, maskPhone, personAccessState, filterPeople, accessCounts, squareCrop), `team.ts` (canEditPerson, canEditPhoto, canChangeLeader, canRemoveFromTeam, canChangeAdmin, canInvitePerson, inviteOffer, teamRows, teamsLine, parsePersonForm), `schedule.ts` (buildScheduleGrid, songsStatus, worshipMark, yearOverview, buildMonthWhatsAppText), `ministryFullName`, month helpers, Secretaria in `access.ts` and the navbar. 526 tests in 23 files |
+| 4.2 RLS script | 24 new lines (people, teams on a test group, Secretaria on Nicolas, a deactivated login, photos, archived songs): 90/90 ✓ on dev; the last-admin guard checked in a rolled-back transaction |
+| 4.3 Pessoas | `/gestao/pessoas`: search, ministry and Acesso filters with counts, the list with photos, masked phones and access chips, the detail (photo, contacts form for Secretaria and admin or read-only with WhatsApp, ministries, "+ Adicionar a um ministério ou grupo", Papel and Desativar for the admin), "+ Adicionar pessoa" with "Já existe '…'"; `/perfil` (Meu perfil); Escalar points to Pessoas when the search finds nobody |
+| 4.4 Ministérios e grupos | `?aba=ministerios`: ministries and groups with counts, a people × positions grid with Líder that saves on each click ("Salvo"), × with a question, a picker of registered people, "+ Novo grupo", Funções (add, rename) for the admin; read-only with the lock for other leaders |
+| Photos | `PersonAvatar` and `PersonChip` (rounded label); `PhotoInput` crops and shrinks in the browser; `/fotos/[person]/[photo]` for members only; in the header (→ Meu perfil), Início, Equipe escalada, the program editor, Escalar, the guests picker, Pessoas, the teams and the grids |
+| 4.5 Grid + Louvor Escalas | `ScheduleGrid`; Louvor's Escalas with Dia · Mês · Ano, ‹ ›, the Músicas row, "Copiar mês p/ WhatsApp"; a cell opens Escalar ("Em" for the item) |
+| 4.6 Louvor | Ano (a mark per Saturday), Músicas por sábado (the song picker), Equipe (the team editor), Repertório: Arquivar / Mostrar arquivadas / Desarquivar, "Salvar no repertório" for an avulsa |
+| 4.7 Escalas gerais | `/gestao/escalas`: the general ministries by month, editable blocks for their leaders, Louvor and Mídia as read-only rows, the Ministérios filter, "Incluir outros eventos", "Copiar … p/ WhatsApp" per ministry |
+| 4.8 Convidar | "Convidar para o app" / "Reenviar convite" (admin and the person's ministry leaders): `can_invite`, then the secret key in `src/lib/supabase/admin.ts` only; `SUPABASE_SECRET_KEY` in `.env.example` and the deploy guide |
+| 4.9 Polish | Docs, the deploy guide's smoke test, a last check run |
 
 ### Slice 3 — Celebrações and the year
 
@@ -120,6 +150,32 @@ escalas in **Minhas escalas**. Data comes from the seed (dev) or SQL scripts
 | 8 Polish | Início home page, focus ring and tap-target fixes, pt-BR 404 page, docs |
 
 ## Differences from the SPECs
+
+### Slice 4
+- **Who does what changed at the start** (developer, DECISIONS
+  2026-10-19): Secretaria (a new role) and admin register people and edit
+  their data, only in Pessoas; leaders don't create people, they pick
+  registered ones into their teams; so **Escalar has no "+ Nova pessoa"**
+  (it links to Pessoas, or says to ask the secretary). Invites: the
+  person's ministry leaders and admin (SPEC: admin only). **Meu perfil**
+  (`/perfil`) instead of "Meus dados" in Minhas escalas. Desativar also
+  removes access.
+- **Photos of people** were not in the SPEC (developer's request).
+- **No `search_people` / `similar_people` SQL functions:** the lists are
+  small and filtered in the app (DECISIONS). No new email index: `email`
+  was already unique and lower case.
+- **"Reenviar convite" sends a login code** (Supabase can't invite the
+  same email twice).
+- **The Louvor year marks are Louvor's** (`worshipMark`: nobody of Louvor =
+  Falta gente), not Slice 3's whole-program state.
+- **The month WhatsApp text has one line per position** (the SPEC's
+  example joined the instruments on one line).
+- **Louvor's tabs are links** (`?aba=`), the Repertório's old `?q=` and
+  `?editar=` links still open it.
+- **Not checked by Claude Code in a browser** (none on this computer): the
+  photo crop and upload from a real file, the dialogs (Escalar from a grid
+  cell, the song picker from Músicas por sábado), the 360 px layouts, the
+  invite email (no `SUPABASE_SECRET_KEY` in `.env.local` yet).
 
 ### Slice 3
 - **Extra celebrations are ordinary events** (developer's answer in 3.0):
@@ -232,7 +288,9 @@ escalas in **Minhas escalas**. Data comes from the seed (dev) or SQL scripts
 
 ## Current database
 
-Migrations (applied to dev and prod):
+Migrations (Slice 4, dev only until its deploy):
+`20261019120923_secretary_role.sql`, `20261019121000_people_and_teams.sql`.
+Before them (dev and prod, except Slice 3's two, which wait for its deploy):
 `20261016180255_slice1_core.sql`, `20261016183206_require_linked_person.sql`,
 `20261017020111_reference_data.sql`, then Slice 2:
 `20261018174708_slice2_planning.sql`, `20261018214723_visibility_ministry.sql`,
@@ -241,29 +299,35 @@ Migrations (applied to dev and prod):
 `20261019010000_event_highlights.sql`. Slice 3 (dev only until its deploy):
 `20261019035638_fixed_celebrations.sql`, `20261019105857_template_order.sql`.
 
-- **Enums:** `app_role` (admin | member), `ministry_area` (worship | media),
+- **Enums:** `app_role` (admin | secretary | member; `secretary` since Slice 4), `ministry_area` (worship | media),
   `visibility_level` (public | members | team | ministry; `ministry` on
   events only), `event_status` (scheduled | cancelled), `assignment_status`
   (pending | confirmed | declined).
 - **Tables:**
-  - People and ministries: `people`, `ministries`, `positions` (+ `is_sermon`), `ministry_members`, `person_positions`, `unavailability`.
+  - People and ministries: `people` (+ `invited_at`, `photo_path` in Slice 4), `ministries`, `positions` (+ `is_sermon`), `ministry_members`, `person_positions`, `unavailability`.
+  - Songs: `songs` (+ `archived_at` in Slice 4).
+  - Storage: the private bucket `fotos` (people's photos, members read; Secretaria, admin and each person write their own).
   - Settings: `locations`, `event_categories` (+ `default_template_id`), `program_item_types`, `program_templates`, `program_template_items`, `worship_groups`, `worship_formats`, `fixed_schedules` (Slice 3: "Celebração de sábado").
   - Events and program: `events` (+ organizer, draft, private levels, theme, group, format; Slice 3: `fixed_schedule_id` + `fixed_date`, unique, and `program_edited_at`), `event_guests`, `program_items` (+ needed position, needs song), `songs`, `program_item_songs`, `assignments`.
-- **Views:** `people_public(id, name)` (names for members), `unavailability_dates` (dates without the note, leaders and admin), `event_slots` ("Reservado": time and place of scheduled events with a location).
+- **Views:** `people_public(id, name, photo_path)` (names and photos for members), `unavailability_dates` (dates without the note, leaders and admin), `event_slots` ("Reservado": time and place of scheduled events with a location).
 - **SQL helpers:** `current_person_id`, `is_member`, `is_admin`,
   `is_leader`, `is_leader_of`, `can_edit_ministry`, `can_edit_worship`,
   `can_edit_sermon`, `can_edit_event`, `is_assigned_to`, `is_guest_of`,
   `belongs_to_ministry`, `event_visible`, `visibility_allows`,
   `can_view_event`, `can_view_item`, `can_view_program`,
   `has_answered_assignments` (Slice 3). `can_edit_event` also lets any
-  leader edit a fixed celebration.
+  leader edit a fixed celebration. Slice 4: `is_secretary`,
+  `can_edit_people`, `can_invite`; `current_person_id` and `is_admin`
+  need `active`.
 - **Functions (caller's rights unless noted):** `create_events`,
   `update_events` (a series in one transaction), `set_program_order`,
   `set_song_order`, `search_songs`, `assignments_on_day` (security definer,
   leaders and admin). Slice 3: `ensure_fixed_events` (security definer,
   anyone, idempotent, capped at 31 Dec of next year), `apply_template_to_untouched`
   (security definer, admin), `delete_events`, `set_template_order`, and the
-  internal `copy_schedule_template` (no one may call it).
+  internal `copy_schedule_template` (no one may call it). Slice 4:
+  `people_access` (security definer, leaders, Secretaria and admin),
+  `remove_from_ministry`, `search_songs(q, archived)`.
 - **Policies on events (Slice 3):** "leaders edit fixed celebrations";
   "organizer deletes" (before the start, without answers); the restrictive
   "fixed celebrations are never deleted" (also admin).
@@ -273,6 +337,8 @@ Migrations (applied to dev and prod):
   - `events_guard_fixed` (Slice 3): only privileged code sets `fixed_schedule_id`, `fixed_date` and `program_edited_at` (it checks `current_user`, not `auth.uid()`).
   - `program_items_touch_event`, `program_item_songs_touch_event`, `assignments_touch_event` (Slice 3): mark the event touched (`program_edited_at`).
   - `on_auth_user_created`: links a new login to the `people` row with the same email.
+  - `people_guard` (Slice 4): the columns each one may change (admin: role, active, login, invite; Secretaria: name, contacts, notes, photo; the person: phone and photo); the email stays once it is a login; the last active admin stays.
+  - `ministry_members_guard` (Slice 4): a leader never takes away a ministry's last leader; memberships don't move.
 - **Prod data:** reference rows, the developer (admin) and the leaders in
   `people.sql` (git-ignored). After the Slice 2 deploy also the template,
   the formats Acústico and Banda, and no worship groups (added in the
@@ -297,10 +363,14 @@ Migrations (applied to dev and prod):
 | `/minhas-escalas` | My escalas (`?anteriores=1`: last 3 months) and Indisponibilidade |
 | `/gestao/programacao` | Next 8 weeks with Rascunho / Falta música / Vaga aberta, and Excluir where allowed |
 | `/gestao/programacao/[eventId]` | The program editor: items, songs, Escalar, "Mensagem e louvor", "Falta para…", Publicar, Copiar p/ WhatsApp |
-| `/gestao/louvor` | Louvor area, Repertório tab (`?q=` search, `?editar=<id>`) |
+| `/gestao/louvor` | Louvor area (Slice 4): `?aba=escalas` (default; `periodo=dia\|mes\|ano`, `mes=`, `evento=`, `ano=`), `musicas` (`mes=`), `repertorio` (`q=`, `editar=`, `arquivadas=1`), `equipe` |
+| `/gestao/escalas` | Escalas gerais (Slice 4): `mes=`, `ministerio=` (several), `outros=1` |
+| `/gestao/pessoas` | Pessoas (Slice 4): `q=`, `ministerio=`, `acesso=`, `pessoa=`, `novo=1&nome=`; `aba=ministerios&ministerio=` |
+| `/perfil` | Meu perfil (Slice 4) |
+| `/fotos/[personId]/[photoId]` | A person's photo, members only (404 otherwise), cached by the browser |
 | `/gestao/configuracoes` | Admin: Modelo da Celebração and the lists still "Em breve" |
 | `/gestao/configuracoes/celebracao` | Admin: Horário fixo, the template's program, "Aplicar às próximas celebrações" |
-| `/gestao/escalas`, `/gestao/pessoas`, `/gestao/midia` | "Em breve" (catch-all `gestao/[...slug]`) |
+| `/gestao/midia` | "Em breve" (catch-all `gestao/[...slug]`), Slice 5 |
 | `/entrar` | Login by email code; password form in dev only |
 | `/sem-acesso` | Logged in, but not linked to a person |
 | `/api/health` | Daily cron: 401 without `Bearer ${CRON_SECRET}`, else runs `ensure_fixed_events()` and answers `{ ok: true, created }` |
@@ -317,15 +387,57 @@ Server Actions (`src/lib/actions/`): `answerMyAssignments`, `addAssignment`,
 `saveSong`, `addSongToItem`, `updateSongUse`, `removeSongUse`, `moveSongUse`
 (songs.ts); `markUnavailability`, `removeUnavailability`
 (unavailability.ts); `saveEventLines`, `addWorshipGroup` (highlights.ts);
+`saveFreeSongToLibrary`, `setSongArchived` (songs.ts, Slice 4);
+`savePerson`, `saveMyPhone`, `setPersonPhoto`, `removePersonPhoto`,
+`setPersonAccess` (people.ts); `addToTeam`, `setTeamLeader`,
+`setPersonPosition`, `removeFromTeam`, `createGroup`, `addPosition`,
+`renamePosition` (teams.ts); `invitePerson` (invites.ts);
 plus the login actions in `src/app/entrar/`. Data loaders
 (`src/lib/queries/`): events, celebration, my-schedule, my-ministries,
 event-form, programacao (editor, list, `loadAssignOptions`), repertoire,
 highlights (`HIGHLIGHT_COLUMNS`), share (WhatsApp text and `wa.me` links);
 Slice 3: celebrations (list, `loadFixedSchedule`), template, deletion,
 year, and `event-writes` (location conflicts and the row mappers shared by
-the event actions, server-only).
+the event actions, server-only); Slice 4: people (`loadPeople`), schedule
+(`loadSchedule`, `loadCelebrationSongs`, `monthRange`).
 
 ## Checks
+
+### Slice 4 (2026-10-19)
+- `npm run lint`, `npm run typecheck`, `npm test` (526 tests in 23 files)
+  and `npm run build` pass. `scripts/check-rls.mts` prints 90/90 ✓ on dev
+  and leaves nothing behind (checked in SQL).
+- **The last-admin guard**, in a rolled-back transaction as the dev admin:
+  stopping being admin and deactivating are refused; other own changes
+  are allowed.
+- **Pages fetched as the test users** (production build on :3001):
+  Pessoas as the admin (everything), Juliana (contacts read-only, no
+  "Adicionar pessoa", search), Beatriz ("Para convidar, a secretaria
+  precisa cadastrar o e-mail"), Victor ("Área restrita"); Ministérios e
+  grupos (Beatriz edits Louvor, Juliana reads it with the lock, the admin
+  gets "Novo grupo" and Funções); Meu perfil (Victor); the Louvor tabs
+  (Escalas with Dia, Mês and Ano, Músicas por sábado, Repertório with
+  "Mostrar arquivadas", Equipe) as Beatriz and, read-only, Juliana; the
+  October grid shows statuses, my name highlighted, Kadu's "Horários
+  coincidem" and the Músicas row; Escalas gerais as Juliana (Recepção
+  only, editable), the admin (every general ministry, "Vaga aberta"),
+  Alexandre with "outros" and Victor (restricted).
+- **Server Actions called like the browser does:** "Andrea" comes back as
+  "duplicate" of Andréa; Juliana can't add a person, change Louvor's
+  leaders or someone's role; Beatriz can't drop her own last Líder; an
+  invite without email is refused; Beatriz marked and unmarked Kadu for
+  Violão (both saved).
+- **A photo round-trip** (Victor uploads, `photo_path` set): Juliana gets
+  it from `/fotos/…` with `private, max-age=31536000, immutable`, a visitor
+  gets 404, Pessoas shows it; removed after.
+- **For the developer, in a browser:** choose a real photo in Meu perfil
+  (crop and upload) and see it in the header; Escalar from a grid cell
+  (with "Em" on a cell with two Orações); the song picker from Músicas por
+  sábado and "Salvar no repertório" on an avulsa; Arquivar a song; the
+  team checkboxes ("Salvo"); the 360 px layouts; "Copiar mês p/ WhatsApp"
+  pasted in a chat. Invites need `SUPABASE_SECRET_KEY` in `.env.local`
+  (the dev project's secret key) and your second email in the Supabase
+  team.
 
 ### Slice 3 (2026-10-19)
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
@@ -417,9 +529,20 @@ the event actions, server-only).
 
 ## Open problems
 
-- **People, ministries and contacts only through SQL:** Pessoas, Escalas
-  gerais and the rest of the Louvor area come in Slice 4. Until then a
-  phone for `wa.me` is set in SQL.
+- **Ministração + Vocal on the same celebration says "Horários
+  coincidem"** (the Slice 2 overload rule: two positions at the same
+  time). In Louvor that pair is normal; decide whether some positions
+  should never warn together (it would be a new setting).
+- **No dev secret key yet:** `SUPABASE_SECRET_KEY` is not in `.env.local`,
+  so invites on dev answer "não configurados" until the developer adds it.
+- **An email typed wrong and already invited** can't be fixed in the app
+  (the email of a login never changes): delete that user in Supabase →
+  Authentication → Users, fix the email in Pessoas, invite again.
+- **A grid loads a whole month** (or year, for Ano) with every item and
+  assignment, plus one `assignments_on_day` call per day shown. Fine for
+  one community; narrow it if it gets slow.
+- **Funções on a group** (which would make it a ministry) stay a SQL
+  change.
 - **Lists without a settings screen:** worship groups and formats,
   locations, categories and item types change by SQL or migration (groups
   can be added in the editor) until Slice 7; the Modelo da Celebração has

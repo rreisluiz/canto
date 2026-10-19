@@ -85,8 +85,34 @@ git branch -d slice-4   # the merge commit keeps the slice's history
 
 ## 5. Smoke test on prod (empty app)
 Log in with the email code as yourself (admin). Everything you create is
-named "Teste" and removed in the test itself.
-- [ ] Início opens and shows "Administrador".
+named "Teste" and removed in the test itself; any photo you add is removed
+too (prod stays without real data).
+- [ ] Início opens with your initials in a circle and "Administrador".
+- [ ] Your name in the header → **Meu perfil**: "Adicionar foto" with any
+      picture → it shows in the header and on Início; then "Remover foto".
+      Type a phone and "Salvar telefone" → "Salvo"; then clear it and save.
+- [ ] **Pessoas**: the people of `people.sql` with their access chips and
+      the counts (Todas, Com acesso…). **+ Adicionar pessoa**: "Teste",
+      nothing else → its detail opens ("Sem acesso", "Sem e-mail…"). Again
+      **+ Adicionar pessoa**: "teste" → "Já existe 'Teste'" → Cancelar.
+- [ ] **Ministérios e grupos** → Louvor: "Adicionar pessoa a Louvor" →
+      "Teste"; tick Vocal → "Salvo". Then × on Teste → Remover.
+- [ ] **Louvor** → Escalas: this month's Saturdays as columns, the
+      Músicas row; **Ano**: every Saturday with a mark; **Músicas por
+      sábado** opens; **Repertório** → "Mostrar arquivadas" opens (empty).
+- [ ] **Escalas gerais**: the general ministries' blocks and the Louvor
+      and Mídia rows with "a definir".
+- [ ] Optional, only if item 4's key is set: give "Teste" a second email
+      of yours and **Convidar para o app** → "Convite enviado para …"; the
+      email arrives with a code. Then Supabase → Authentication → Users →
+      delete that user.
+- [ ] Clean up in the SQL editor:
+      ```sql
+      delete from public.people where name = 'Teste';  -- its teams go with it
+      select
+        (select count(*) from public.people where name = 'Teste')       as test_people, -- 0
+        (select count(*) from storage.objects where bucket_id = 'fotos') as photos;      -- 0
+      ```
 
 ## 6. After the deploy
 - [ ] Tell Claude Code it is done, so `docs/STATUS.md` records the date and

@@ -244,8 +244,11 @@ an event's organizer always sees it:
   (link to Supabase Auth). A person without login can be assigned, belong to
   ministries and appear in schedules and WhatsApp texts; they just don't get
   "Minhas escalas" or emails until they have a login. Contacts can be added
-  later; adding an email enables "Enviar convite". Global `role`
-  (`admin` | `member`) applies only to people with a login. Assignments,
+  later (Secretaria and admin, in Pessoas); an email enables "Convidar para
+  o app" (`invited_at`). Optional photo (`photo_path`, private bucket
+  `fotos`, members only, served by `/fotos/…`). Global `role`
+  (`admin` | `secretary` | `member`) applies only to people with a login;
+  `active = false` (Desativar) hides them and removes their access. Assignments,
   leadership, comments and `announcements_seen_at` all reference `people.id`.
   Never require a phone or email to create a person. Duplicate check by
   accent-insensitive name: warn "Já existe 'Ana Lúcia'", never block.
@@ -323,7 +326,10 @@ Pickers use shadcn **Command** (`cmdk`), filtering off, so our search decides.
 app page**, filtered by access (`navGroups` in `src/lib/domain/navigation.ts`):
 everyone gets Início, Celebração, Calendário, Minhas escalas; leaders and
 admin also **Gestão** (Programação, Escalas gerais, Pessoas) and **Áreas**
-(Louvor, Mídia e Comunicação); admin also **Admin** (Configurações). Gestão
+(Louvor, Mídia e Comunicação); Secretaria only Gestão · Pessoas; admin also
+**Admin** (Configurações). My photo and first name in the header open
+**Meu perfil** (`/perfil`: my photo and phone, email read-only, my
+ministries, Sair). Gestão
 is not a separate menu or hub: no `/gestao` home page, no Gestão link in
 the header. ☰ in the header: on desktop it switches the navbar between
 icons + names and icons only (cookie `nav`); on phones it opens the navbar
@@ -365,6 +371,9 @@ Avisos tab is hidden until Slice 4.
   the day, highlights **"Agora"** and **"A seguir"** (computed from the
   clock, no realtime). Has a **print view** ("Baixar cronograma" = browser print / save as PDF).
 - `/minhas-escalas` — my upcoming assignments + my ministry's guidelines, confirm/decline
+- `/perfil` — **Meu perfil** (Slice 4): my photo and phone (the only things
+  a person changes about themself), email read-only (the login), my
+  ministries, Sair
 - `/agenda` — **public**, no login: location occupancy + public announcements
 
 **Management (`/gestao/…`, leaders and admin; items of the same navbar):**
@@ -377,13 +386,15 @@ Avisos tab is hidden until Slice 4.
   `/gestao/programacao` lists upcoming events, flagging worship events with
   an incomplete program, missing songs or open positions.
 - `/gestao/louvor` — **Louvor area** (edit: Louvor leaders + admin; read-only
-  for other leaders). Tabs:
+  for other leaders). Tabs (`?aba=escalas|musicas|repertorio|equipe`,
+  built in Slice 4; Escalas: `?periodo=dia|mes|ano`, `?mes=2026-10`):
   - **Escalas** — day view (one celebration: who sings/plays which item, songs
     and keys) and **month / year** view (Saturdays × worship positions + a
     "Músicas" status row), with unavailability/overload warnings and "copiar
     mês p/ WhatsApp". Rehearsals are NOT a row here: they are calendar events.
   - **Músicas** — songs per Saturday (setlists), with the picker
-  - **Repertório** — the songs library
+  - **Repertório** — the songs library ("Arquivar música", "Mostrar
+    arquivadas"; "Salvar no repertório" for an avulsa in the picker)
   - **Equipe** — worship members and their positions/instruments
 - `/gestao/midia` — **Mídia e Comunicação area** (edit: its leaders + admin;
   read-only for other leaders). Tabs: **Escalas** (day and month/year views:
@@ -392,23 +403,27 @@ Avisos tab is hidden until Slice 4.
   editor lives here), **Equipe** (members and their positions). Nothing else:
   no tasks, deadlines or deliveries.
 - `/gestao/escalas` — general ministries only (Recepção, Epokids, Dízimos e
-  Ofertas, Áudio, Mensagem…): grid of dates × positions. Louvor and Mídia
+  Ofertas, Áudio, Mensagem…): grid of dates × positions (`?mes=`,
+  `?ministerio=` default mine, `?outros=1` other events). Louvor and Mídia
   rows appear read-only with a link to their area. Same `assignments` table
-  everywhere: several views of one source of truth.
+  everywhere: several views of one source of truth. One `ScheduleGrid` for
+  Louvor and Escalas gerais; a cell opens Escalar.
 - `/gestao/avisos` → lives inside `/gestao/midia` (Avisos tab): create/edit announcements: audience picker (Público /
   Membros / Direcionado → ministries, event teams, members), schedule, expiry, pin
 - `/gestao/pessoas` — **everyone the community works with**, with or without
   login. Tabs:
   - **Pessoas** — list (search, filter by ministry/group and access state),
-    "+ Adicionar pessoa" (name only is enough), detail panel: optional phone
-    and email (can be added later), notes, ministries/groups, "Enviar convite"
-    when there is an email.
-  - **Ministérios e grupos** — role assignment: pick a ministry or group, see
-    its leaders and members, add/remove people, set **Líder** / **Membro** and
-    positions (Vocal, Teclado…).
-  - Edit: admin (everything, including the `admin` role); ministry leaders only
-    for their own ministry (add people to it, set positions). Others: read names
-    and ministries only, never contacts.
+    "+ Adicionar pessoa" (name only is enough), detail panel: photo,
+    optional phone and email (can be added later), notes, ministries/groups,
+    "Convidar para o app" / "Reenviar convite" when there is an email.
+  - **Ministérios e grupos** (`?aba=ministerios`) — pick a ministry or
+    group, see its leaders and members, add (pick a registered person) /
+    remove, set **Líder** and positions (Vocal, Teclado…), each click saves.
+  - Edit (developer, 2026-10-19): **Secretaria and admin** register people
+    and edit name, contacts, notes and photo (only here); **a team's
+    leaders and admin** manage that team and invite its people; the
+    **admin** sets the role (Membro · Secretaria · Administrador) and
+    Desativar / Reativar. Every leader reads everyone (contacts too).
 - `/gestao/configuracoes` — admin only: categories, program templates, item
   types, locations, ministries/positions/guidelines (definitions), general
   reminders, song tags, worship groups and formats, storage used. Built so
@@ -428,7 +443,9 @@ Slice 3 is merged into `main` locally and reaches prod with
 SPECs: `docs/STATUS.md`. **Slice 4**, on the branch `slice-4`: Pessoas
 (with Secretaria, photos and Meu perfil), Ministérios e grupos, the Louvor
 area's month and year schedules, Escalas gerais, invites from the app.
-Prod gets it with `docs/deploy/SPEC-4-DEPLOY.md`.
+Steps 4.0–4.9 are built on dev (2026-10-19); prod gets them with
+`docs/deploy/SPEC-4-DEPLOY.md`. What exists and what differs from the
+SPEC: `docs/STATUS.md`.
 
 **Dev for testing, prod once per slice** (developer, 2026-10-18):
 - All testing happens in **dev**. Prod gets **no real data** (people,
@@ -510,6 +527,10 @@ Version notes (check the installed versions' docs before relying on memory):
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the publishable key, not the old
   "anon" name). Client libs: `@supabase/supabase-js` + `@supabase/ssr`.
   **Never** put the secret/service key in client code or `NEXT_PUBLIC_*`.
+  Since Slice 4 the secret key exists only as the server env var
+  `SUPABASE_SECRET_KEY`, read by one file (`src/lib/supabase/admin.ts`,
+  `server-only`) for "Convidar para o app", after `can_invite()` checked
+  the caller with their own session.
 - **Database:** cloud dev project, linked with the Supabase CLI
   (`npx supabase login`, `npx supabase link`). Apply schema with
   `npx supabase db push`, schema + seed with `npx supabase db push --include-seed`.
@@ -645,7 +666,8 @@ Dark: bg `#141A26`, cards `#1C2433`, text `#ECE6DA`. Fonts: Fraunces
 controls. Mobile first (360px), touch targets ≥ 44px. WCAG AA; status = icon +
 text, never color alone. Visibility shown with icon + label (globe "Público",
 users "Membros", lock "Equipe"). Wherever names are listed, the logged-in
-person's own name is highlighted (`PersonName`, DESIGN.md rule 11). Tokens
+person's own name is highlighted (`PersonName`, DESIGN.md rule 11), and
+people in lists are rounded labels with their photo (`PersonChip`). Tokens
 defined once; never hardcode hex in components.
 
 **Layout and motion (developer, 2026-10-18):** on desktop, pages use the
@@ -724,7 +746,11 @@ warning texts, unavailability form, "Mensagem com …" / "Louvor com …"
 lines, person access state (sem acesso / convidado / ativo), announcement
 audience matching (who sees it, expiry), WhatsApp text builder, fixed dates
 and the template update split, celebration state and list, the delete rule
-and its summary, the year agenda, template times. No component or E2E tests.
+and its summary, the year agenda, template times; Slice 4: names, phones
+and initials, the Pessoas filters, the team rules (last leader, last admin,
+who invites), the schedule grid (cells, warnings, Vaga aberta, targets),
+the Músicas row, the Louvor year marks, the month WhatsApp text, the photo
+crop. No component or E2E tests.
 `lint` + `typecheck` must always pass.
 One exception: `scripts/check-rls.mts` signs in as the dev test users and
 checks the policies (✓/✗). It runs by hand on dev, never in `npm test`.
