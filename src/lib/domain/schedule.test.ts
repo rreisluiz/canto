@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   buildMonthWhatsAppText,
+  mediaMark,
   buildScheduleGrid,
   songsStatus,
   songsStatusLabel,
@@ -388,5 +389,13 @@ describe("buildMonthWhatsAppText", () => {
     const text = buildMonthWhatsAppText("X", buildScheduleGrid([meeting], [], [], [], []), "u");
     expect(text).toContain("· Ensaio*");
     expect(text).toContain("21 de outubro");
+  });
+});
+
+describe("mediaMark", () => {
+  it("Cancelada, then Falta gente when nobody of Mídia serves, else Completa", () => {
+    expect(mediaMark({ status: "cancelled" }, 3)).toBe("cancelled");
+    expect(mediaMark({ status: "scheduled" }, 0)).toBe("missing_people");
+    expect(mediaMark({ status: "scheduled" }, 1)).toBe("complete");
   });
 });

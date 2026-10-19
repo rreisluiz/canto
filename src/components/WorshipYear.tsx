@@ -22,26 +22,32 @@ const marks: Record<WorshipMark, { icon: LucideIcon; className: string }> = {
   none: { icon: Minus, className: "border border-dashed border-hairline text-stone" },
 };
 
+const ALL_MARKS = Object.keys(marks) as WorshipMark[];
+
 /**
- * The Louvor year (Ano, Step 4.6): an overview, not a grid. Twelve month
- * blocks, each with one mark per Saturday (and per celebration on another
- * day): its day and an icon, the word on hover and focus and for screen
- * readers (never color alone): Completa, Falta gente, Falta música,
- * Rascunho, Cancelada, Sem celebração. A month's name opens its grid (Mês).
+ * The Louvor year (Ano, Step 4.6), also the Mídia e Comunicação one (Step
+ * 5.4, `legend` with its marks only): an overview, not a grid. Twelve month
+ * blocks, each with one mark per Saturday (and per event on another day):
+ * its day and an icon, the word on hover and focus and for screen readers
+ * (never color alone): Completa, Falta gente, Falta música, Rascunho,
+ * Cancelada, Sem celebração. A month's name opens its grid (Mês).
  */
 export function WorshipYear<E>({
   months,
   today,
   monthHref,
+  legend = ALL_MARKS,
 }: {
   months: OverviewMonth<E>[];
   today: string;
   monthHref: (month: string) => string;
+  /** The marks this year can show, for the legend. */
+  legend?: readonly WorshipMark[];
 }) {
   return (
     <div className="flex flex-col gap-4">
       <ul aria-hidden className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-4 font-medium text-stone">
-        {(Object.keys(marks) as WorshipMark[]).map((mark) => {
+        {legend.map((mark) => {
           const { icon: Icon } = marks[mark];
           return (
             <li key={mark} className="inline-flex items-center gap-1">

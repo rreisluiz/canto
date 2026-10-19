@@ -275,6 +275,18 @@ export function worshipMark(
   return "complete";
 }
 
+/** The marks a Mídia e Comunicação year uses (it has no songs and no draft of its own). */
+export type MediaMark = Extract<WorshipMark, "complete" | "missing_people" | "cancelled" | "none">;
+
+/**
+ * An event's mark for the Mídia e Comunicação year: Cancelada; else Falta
+ * gente when nobody of Mídia serves (declined left out); else Completa.
+ */
+export function mediaMark(event: Pick<GridEvent, "status">, mediaTeamSize: number): MediaMark {
+  if (event.status === "cancelled") return "cancelled";
+  return mediaTeamSize === 0 ? "missing_people" : "complete";
+}
+
 /** One month of the Louvor year overview. */
 export type OverviewMonth<E> = {
   /** "2026-10" */

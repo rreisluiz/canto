@@ -371,3 +371,43 @@ export function estimateReach(
   }
   return reach.people(people.size);
 }
+
+/** Where an aviso stands in the editor's list. */
+export type AnnouncementState = "published" | "scheduled" | "expired" | "hidden";
+
+/** Oculto first (whatever its dates), then Agendado (not yet published), Expirado, else Publicado. */
+export function announcementState(
+  announcement: Pick<Announcement, "publishAt" | "expiresAt" | "hiddenAt">,
+  now: Date,
+): AnnouncementState {
+  if (announcement.hiddenAt !== null) return "hidden";
+  if (announcement.publishAt > now) return "scheduled";
+  if (announcement.expiresAt !== null && announcement.expiresAt <= now) return "expired";
+  return "published";
+}
+
+/** Why the editor can't save an aviso yet. */
+export type AnnouncementProblem = "title" | "body" | "targets" | "publishAt" | "expiry";
+
+/**
+ * What is wrong with an aviso about to be saved, or null: a title (up to
+ * 120 characters), a body up to 2 000, at least one target when it is
+ * Direcionado, a publication time (`publishAt` null = the date or time typed
+ * isn't valid), and an expiry, when there is one, after it is published.
+ */
+export function announcementProblem(input: {
+  title: string;
+  body: string;
+  audience: Audience;
+  targets: readonly AnnouncementTarget[];
+  publishAt: Date | null;
+  expiresAt: Date | null;
+}): AnnouncementProblem | null {
+  const title = input.title.trim();
+  if (title === "" || title.length > 120) return "title";
+  if (input.body.length > 2000) return "body";
+  if (input.audience === "targeted" && input.targets.length === 0) return "targets";
+  if (input.publishAt === null) return "publishAt";
+  if (input.expiresAt !== null && input.expiresAt <= input.publishAt) return "expiry";
+  return null;
+}

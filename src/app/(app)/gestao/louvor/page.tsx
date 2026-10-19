@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { z } from "zod";
+import { AreaTabs, MonthNav, YearNav } from "@/components/AreaNav";
 import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
 import { Loading } from "@/components/Loading";
 import { Repertoire } from "@/components/Repertoire";
@@ -24,13 +25,7 @@ import {
   worshipMark,
   yearOverview,
 } from "@/lib/domain/schedule";
-import {
-  atLocalDateTime,
-  formatMonthYear,
-  isMonth,
-  localDayKey,
-  shiftMonth,
-} from "@/lib/domain/time";
+import { atLocalDateTime, formatMonthYear, isMonth, localDayKey } from "@/lib/domain/time";
 import { loadPeople } from "@/lib/queries/people";
 import { searchRepertoire } from "@/lib/queries/repertoire";
 import { loadCelebrationSongs, loadSchedule, monthRange } from "@/lib/queries/schedule";
@@ -44,8 +39,6 @@ const { louvor, schedule } = t;
 type Params = Record<string, string | string[] | undefined>;
 type Tab = "escalas" | "musicas" | "repertorio" | "equipe";
 const TABS: Tab[] = ["escalas", "musicas", "repertorio", "equipe"];
-const iconLink =
-  "inline-flex size-11 items-center justify-center rounded-[8px] border border-hairline bg-paper text-ink hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
 
 /** The tab of the URL; old Repertório links (`?q=`, `?editar=`) still open it. */
 function tabOf(params: Params): Tab {
@@ -84,26 +77,13 @@ async function WorshipArea({ searchParams }: Pick<PageProps<"/gestao/louvor">, "
           {t.repertoire.readOnly}
         </p>
       )}
-      <nav
-        aria-label={louvor.tabsLabel}
-        className="-mt-2 flex gap-1 overflow-x-auto border-b border-hairline"
-      >
-        {TABS.map((item) => (
-          <Link
-            key={item}
-            href={`/gestao/louvor?aba=${item}`}
-            aria-current={item === tab ? "page" : undefined}
-            className={cn(
-              "flex min-h-11 shrink-0 items-center px-4 text-sm whitespace-nowrap transition-[box-shadow,color] duration-200 ease-soft focus-visible:outline-2 focus-visible:outline-brass",
-              item === tab
-                ? "font-semibold text-ink shadow-[inset_0_-2px_0_var(--ink)]"
-                : "font-medium text-stone hover:text-ink",
-            )}
-          >
-            {louvor.tabs[item]}
-          </Link>
-        ))}
-      </nav>
+      <AreaTabs
+        label={louvor.tabsLabel}
+        tabs={TABS}
+        current={tab}
+        href={(item) => `/gestao/louvor?aba=${item}`}
+        names={louvor.tabs}
+      />
       {tab === "escalas" && <Schedules access={access} params={params} />}
       {tab === "musicas" && <SongsTab access={access} params={params} />}
       {tab === "repertorio" && <RepertoireTab access={access} params={params} />}
@@ -116,28 +96,6 @@ async function WorshipArea({ searchParams }: Pick<PageProps<"/gestao/louvor">, "
 function monthOf(params: Params, now: Date) {
   const today = localDayKey(now);
   return { today, month: isMonth(params.mes) ? params.mes : today.slice(0, 7) };
-}
-
-function MonthNav({
-  month,
-  href,
-}: {
-  month: string;
-  href: (month: string) => string;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <Link href={href(shiftMonth(month, -1))} aria-label={schedule.previousMonth} className={iconLink}>
-        <ChevronLeft aria-hidden className="size-5" />
-      </Link>
-      <h2 className="min-w-44 text-center font-display text-xl leading-7 font-medium first-letter:uppercase">
-        {formatMonthYear(month)}
-      </h2>
-      <Link href={href(shiftMonth(month, 1))} aria-label={schedule.nextMonth} className={iconLink}>
-        <ChevronRight aria-hidden className="size-5" />
-      </Link>
-    </div>
-  );
 }
 
 async function Schedules({ access, params }: { access: Access; params: Params }) {
@@ -179,15 +137,7 @@ async function Schedules({ access, params }: { access: Access; params: Params })
       <>
         <div className="flex flex-wrap items-center justify-between gap-3">
           {periods}
-          <div className="flex items-center gap-2">
-            <Link href={`${base}&periodo=ano&ano=${year - 1}`} aria-label={t.year.previous} className={iconLink}>
-              <ChevronLeft aria-hidden className="size-5" />
-            </Link>
-            <h2 className="min-w-20 text-center font-display text-xl leading-7 font-medium tabular">{year}</h2>
-            <Link href={`${base}&periodo=ano&ano=${year + 1}`} aria-label={t.year.next} className={iconLink}>
-              <ChevronRight aria-hidden className="size-5" />
-            </Link>
-          </div>
+          <YearNav year={year} href={(y) => `${base}&periodo=ano&ano=${y}`} />
         </div>
         <WorshipYear months={months} today={today} monthHref={monthHref} />
       </>

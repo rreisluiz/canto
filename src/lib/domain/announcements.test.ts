@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  announcementProblem,
+  announcementState,
   announcementVisibleTo,
   defaultExpiry,
   estimateReach,
@@ -405,5 +407,42 @@ describe("publishedAgo", () => {
     expect(publishedAgo(at("2026-10-20T10:00:00"), now)).toBe("há 6 dias");
     expect(publishedAgo(at("2026-10-19T10:00:00"), now)).toBe("19 out");
     expect(publishedAgo(at("2025-10-19T10:00:00"), now)).toBe("19 out 2025");
+  });
+});
+
+describe("announcementState", () => {
+  it("is Oculto, Agendado, Expirado or Publicado", () => {
+    expect(announcementState(aviso({ hiddenAt: now, publishAt: at("2026-10-30T10:00:00") }), now)).toBe(
+      "hidden",
+    );
+    expect(announcementState(aviso({ publishAt: at("2026-10-30T10:00:00") }), now)).toBe("scheduled");
+    expect(announcementState(aviso({ expiresAt: now }), now)).toBe("expired");
+    expect(announcementState(aviso(), now)).toBe("published");
+  });
+});
+
+describe("announcementProblem", () => {
+  const ok = {
+    title: "Ensaio geral",
+    body: "",
+    audience: "members" as const,
+    targets: [],
+    publishAt: now,
+    expiresAt: null,
+  };
+  it("accepts a plain aviso", () => {
+    expect(announcementProblem(ok)).toBeNull();
+  });
+  it("needs a title, a short body, targets for Direcionado, a valid time and a later expiry", () => {
+    expect(announcementProblem({ ...ok, title: "  " })).toBe("title");
+    expect(announcementProblem({ ...ok, title: "x".repeat(121) })).toBe("title");
+    expect(announcementProblem({ ...ok, body: "x".repeat(2001) })).toBe("body");
+    expect(announcementProblem({ ...ok, audience: "targeted" })).toBe("targets");
+    expect(
+      announcementProblem({ ...ok, audience: "targeted", targets: [{ kind: "person", id: "victor" }] }),
+    ).toBeNull();
+    expect(announcementProblem({ ...ok, publishAt: null })).toBe("publishAt");
+    expect(announcementProblem({ ...ok, expiresAt: now })).toBe("expiry");
+    expect(announcementProblem({ ...ok, expiresAt: at("2026-10-26T09:01:00") })).toBeNull();
   });
 });

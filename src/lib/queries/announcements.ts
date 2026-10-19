@@ -64,13 +64,13 @@ type Row = {
 
 /** A row's targets as the domain's union (exactly one id is set). */
 function targetsOf(row: Pick<Row, "targets">): AnnouncementTarget[] {
-  return row.targets.flatMap((t): AnnouncementTarget[] =>
-    t.ministry_id
-      ? [{ kind: "ministry", id: t.ministry_id }]
-      : t.event_id
-        ? [{ kind: "event", id: t.event_id }]
-        : t.person_id
-          ? [{ kind: "person", id: t.person_id }]
+  return row.targets.flatMap((target): AnnouncementTarget[] =>
+    target.ministry_id
+      ? [{ kind: "ministry", id: target.ministry_id }]
+      : target.event_id
+        ? [{ kind: "event", id: target.event_id }]
+        : target.person_id
+          ? [{ kind: "person", id: target.person_id }]
           : [],
   );
 }
@@ -230,7 +230,7 @@ export const loadAnnouncementFeed = cache(async (personId: string): Promise<Anno
   const rows = result.data as Row[];
 
   const eventTargets = [
-    ...new Set(rows.flatMap((row) => row.targets.flatMap((t) => (t.event_id ? [t.event_id] : [])))),
+    ...new Set(rows.flatMap((row) => row.targets.flatMap((target) => (target.event_id ? [target.event_id] : [])))),
   ];
   const [viewer, labelsOf] = await Promise.all([
     viewerOf(supabase, personId, eventTargets),
