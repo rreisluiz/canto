@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { accessOf, type Access } from "@/lib/domain/access";
+import { parseTheme, type ThemePref } from "@/lib/domain/theme";
 import type { AppRole } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,6 +13,8 @@ export type Person = {
   role: AppRole;
   /** In the "fotos" bucket; null = initials. */
   photoPath: string | null;
+  /** Claro · Escuro · Sistema (Slice 7); the cookie follows it on each device. */
+  theme: ThemePref;
 };
 
 export type CurrentUser =
@@ -37,7 +40,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   // RLS lets a user read their own people row.
   const { data: row } = await supabase
     .from("people")
-    .select("id, name, role, active, photo_path")
+    .select("id, name, role, active, photo_path, theme")
     .eq("user_id", claims.sub)
     .maybeSingle();
 
@@ -45,7 +48,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   if (!row?.active) return { kind: "no-access", email: claims.email ?? null };
   return {
     kind: "person",
-    person: { id: row.id, name: row.name, role: row.role, photoPath: row.photo_path },
+    person: {
+      id: row.id,
+      name: row.name,
+      role: row.role,
+      photoPath: row.photo_path,
+      theme: parseTheme(row.theme),
+    },
   };
 });
 

@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { PersonAvatar } from "@/components/PersonName";
+import { ThemeButton, ThemeSync } from "@/components/ThemeControls";
 import { getCurrentUser } from "@/lib/auth";
 import { firstName } from "@/lib/domain/people";
 import { signOut } from "@/app/auth/actions";
 import { t } from "@/i18n/pt-BR";
 
 /**
- * Right side of the header: my photo and first name, a link to Meu perfil,
+ * Right side of the header: the theme button (and the theme saved on me
+ * brought to this device), my photo and first name, a link to Meu perfil,
  * then "Sair". Nothing when signed out.
  */
 export async function UserMenu() {
@@ -16,6 +18,12 @@ export async function UserMenu() {
 
   return (
     <div className="ml-auto flex items-center gap-1">
+      {user.kind === "person" && (
+        <>
+          <ThemeSync saved={user.person.theme} />
+          <ThemeButton saved={user.person.theme} />
+        </>
+      )}
       {user.kind === "person" && (
         <Link
           href="/perfil"

@@ -13,7 +13,7 @@ import {
   type AttachmentView,
 } from "./attachments";
 import { canDeleteComment, canEditComment, commentBody } from "./comments";
-import { nextTheme, parseTheme, resolveTheme } from "./theme";
+import { THEME_SCRIPT, nextTheme, parseTheme, resolveTheme } from "./theme";
 
 const MB = 1024 * 1024;
 
@@ -180,5 +180,40 @@ describe("theme", () => {
     expect(parseTheme("dark")).toBe("claro");
     expect(nextTheme("claro")).toBe("escuro");
     expect(nextTheme("sistema")).toBe("claro");
+  });
+});
+
+describe("THEME_SCRIPT", () => {
+  // Runs the first script of every page against a fake page.
+  function run(cookie: string, pathname: string, systemDark: boolean) {
+    const attributes = new Map<string, string>();
+    const meta = { content: "", setAttribute: (_: string, value: string) => (meta.content = value) };
+    const html = {
+      style: { colorScheme: "" },
+      setAttribute: (name: string, value: string) => attributes.set(name, value),
+      removeAttribute: (name: string) => attributes.delete(name),
+    };
+    const document = {
+      cookie,
+      documentElement: html,
+      querySelector: () => meta,
+      addEventListener: () => {},
+    };
+    const window = { matchMedia: () => ({ matches: systemDark, addEventListener: () => {} }) };
+    new Function("document", "window", "location", THEME_SCRIPT)(document, window, { pathname });
+    return { dark: attributes.get("data-theme") === "dark", color: meta.content };
+  }
+
+  it("follows the cookie: escuro is dark, claro light, sistema the phone", () => {
+    expect(run("nav=collapsed; tema=escuro", "/", false)).toEqual({ dark: true, color: "#0E131D" });
+    expect(run("tema=claro", "/", true)).toEqual({ dark: false, color: "#1E2A3F" });
+    expect(run("tema=sistema", "/calendario", true).dark).toBe(true);
+    expect(run("tema=sistema", "/calendario", false).dark).toBe(false);
+  });
+
+  it("without a cookie: Claro in the app, Sistema on /entrar and /agenda", () => {
+    expect(run("", "/", true).dark).toBe(false);
+    expect(run("", "/agenda", true).dark).toBe(true);
+    expect(run("", "/entrar", true).dark).toBe(true);
   });
 });

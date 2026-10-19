@@ -128,7 +128,16 @@ body { background: var(--parchment); color: var(--ink); }
 /* Print ("Baixar cronograma"): white page, ink text, no fills; borders stay. */
 @page { size: A4; margin: 12mm; }
 @media print {
-  :root { --parchment: #FFFFFF; --paper: #FFFFFF; --paper-sunk: #FFFFFF; --brass-tint: #FFFFFF; }
+  :root, [data-theme="dark"] {
+    --parchment: #FFFFFF; --paper: #FFFFFF; --paper-sunk: #FFFFFF; --brass-tint: #FFFFFF;
+    /* Print is always light, also in dark mode (Slice 7). */
+    --hairline: #E4DCCB; --ink: #1E2A3F; --stone: #6B6A66;
+    --primary: #1E2A3F; --on-primary: #F6F1E7; --chrome: #1E2A3F; --on-chrome: #F6F1E7;
+    --brass: #B8873A; --brass-text: #7E5A1E;
+    --olive: #4E6146; --olive-tint: #FFFFFF; --amber: #8A5A12; --amber-tint: #FFFFFF;
+    --wine: #8C3B3B; --wine-tint: #FFFFFF;
+    color-scheme: light;
+  }
   .no-print { display: none !important; }
 }
 
