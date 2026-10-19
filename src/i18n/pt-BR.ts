@@ -94,6 +94,45 @@ export const t = {
       hint: "Conta só quem já tem acesso ao app.",
     },
   },
+  emails: {
+    hello: (name: string) => `Olá, ${name}!`,
+    footer: "Você recebe este e-mail porque usa o Canto, o app da Comunidade Epopeia.",
+    changePrefs: "Mudar as notificações",
+    when: (day: string, time: string) => `${day}, ${time}`,
+    today: "hoje",
+    tomorrow: "amanhã",
+    digest: {
+      subject: (day: string) => `Suas escalas · ${day}`,
+      reminderSubject: (day: string) => `Amanhã você serve · ${day}`,
+      title: "Suas escalas",
+      added: "Novas escalas",
+      removed: "Escalas removidas",
+      tomorrow: "Amanhã você serve",
+      confirm: "Confirme ou recuse em Minhas escalas.",
+      open: "Abrir Minhas escalas",
+    },
+    urgent: {
+      intro: "Mudou algo em que você serve:",
+      open: "Abrir Minhas escalas",
+    },
+    announcement: {
+      subject: (title: string) => `Aviso: ${title}`,
+      open: "Ver os avisos",
+    },
+    summary: {
+      subject: (weekday: string, ministry: string) => `Falta para ${weekday} · ${ministry}`,
+      intro: (ministry: string, event: string, day: string) =>
+        `${ministry} em ${event} de ${day}: o que ainda falta.`,
+      open: "Sem responsável",
+      pending: "Ainda não responderam",
+      declined: "Recusaram",
+      openProgram: "Abrir a programação",
+    },
+    test: {
+      subject: "Teste de e-mail do Canto",
+      body: "Se este e-mail chegou, os e-mails do Canto estão funcionando.",
+    },
+  },
   agenda: {
     title: "Agenda",
     intro: "O que acontece na Comunidade Epopeia e quando os espaços estão ocupados.",
