@@ -87,6 +87,7 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
       ? {
           positions: assignPositions,
           editableMinistryIds: assignPositions.map((g) => g.ministryId),
+          canRegister: access.editsPeople,
           options: await loadAssignOptions(event.startsAt),
         }
       : null;

@@ -197,7 +197,7 @@ describe("servingPeople", () => {
 
   it("keeps each person's id, so the page can highlight my name", () => {
     expect(servingPeople([assign("Luiz", "mensagem", "Oração", 2, "pending")])).toEqual([
-      { personId: "Luiz", personName: "Luiz" },
+      { personId: "Luiz", personName: "Luiz", personPhoto: null },
     ]);
   });
 

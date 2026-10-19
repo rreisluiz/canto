@@ -78,6 +78,7 @@ export function EventTeam({
           positions={assign.positions}
           editableMinistryIds={assign.editableMinistryIds}
           options={assign.options}
+          canRegister={assign.canRegister}
           meId={meId}
           onClose={() => setOpen(false)}
         />

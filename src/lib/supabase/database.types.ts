@@ -502,9 +502,11 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          invited_at: string | null
           name: string
           notes: string | null
           phone: string | null
+          photo_path: string | null
           role: Database["public"]["Enums"]["app_role"]
           user_id: string | null
         }
@@ -513,9 +515,11 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          invited_at?: string | null
           name: string
           notes?: string | null
           phone?: string | null
+          photo_path?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string | null
         }
@@ -524,9 +528,11 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          invited_at?: string | null
           name?: string
           notes?: string | null
           phone?: string | null
+          photo_path?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string | null
         }
@@ -840,6 +846,7 @@ export type Database = {
       }
       songs: {
         Row: {
+          archived_at: string | null
           artist: string | null
           created_at: string
           default_key: string | null
@@ -850,6 +857,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          archived_at?: string | null
           artist?: string | null
           created_at?: string
           default_key?: string | null
@@ -860,6 +868,7 @@ export type Database = {
           title: string
         }
         Update: {
+          archived_at?: string | null
           artist?: string | null
           created_at?: string
           default_key?: string | null
@@ -996,14 +1005,17 @@ export type Database = {
         Row: {
           id: string | null
           name: string | null
+          photo_path: string | null
         }
         Insert: {
           id?: string | null
           name?: string | null
+          photo_path?: string | null
         }
         Update: {
           id?: string | null
           name?: string | null
+          photo_path?: string | null
         }
         Relationships: []
       }
@@ -1071,8 +1083,10 @@ export type Database = {
       belongs_to_ministry: { Args: { m: string }; Returns: boolean }
       can_edit_event: { Args: { e: string }; Returns: boolean }
       can_edit_ministry: { Args: { m: string }; Returns: boolean }
+      can_edit_people: { Args: never; Returns: boolean }
       can_edit_sermon: { Args: never; Returns: boolean }
       can_edit_worship: { Args: never; Returns: boolean }
+      can_invite: { Args: { p: string }; Returns: boolean }
       can_view_event: { Args: { e: string }; Returns: boolean }
       can_view_item: { Args: { i: string }; Returns: boolean }
       can_view_program: { Args: { e: string }; Returns: boolean }
@@ -1103,9 +1117,22 @@ export type Database = {
       is_leader: { Args: never; Returns: boolean }
       is_leader_of: { Args: { m: string }; Returns: boolean }
       is_member: { Args: never; Returns: boolean }
-      search_songs: {
-        Args: { q?: string }
+      is_secretary: { Args: never; Returns: boolean }
+      people_access: {
+        Args: never
         Returns: {
+          last_sign_in_at: string
+          person_id: string
+        }[]
+      }
+      remove_from_ministry: {
+        Args: { ministry: string; person: string }
+        Returns: undefined
+      }
+      search_songs: {
+        Args: { archived?: boolean; q?: string }
+        Returns: {
+          archived_at: string
           artist: string
           default_key: string
           hymnal_number: number
@@ -1143,7 +1170,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "member"
+      app_role: "admin" | "member" | "secretary"
       assignment_status: "pending" | "confirmed" | "declined"
       event_status: "scheduled" | "cancelled"
       ministry_area: "worship" | "media"
@@ -1275,7 +1302,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "member"],
+      app_role: ["admin", "member", "secretary"],
       assignment_status: ["pending", "confirmed", "declined"],
       event_status: ["scheduled", "cancelled"],
       ministry_area: ["worship", "media"],

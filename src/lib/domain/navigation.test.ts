@@ -27,6 +27,14 @@ describe("navGroups", () => {
     ]);
   });
 
+  it("gives Secretaria (leading nothing) only Gestão · Pessoas", () => {
+    const secretaria = accessOf({ id: "s", role: "secretary" }, []);
+    expect(labels(secretaria)).toEqual([
+      [null, ["Início", "Celebração", "Calendário", "Minhas escalas"]],
+      ["Gestão", ["Pessoas"]],
+    ]);
+  });
+
   it("adds Configurações last for an admin who leads nothing", () => {
     const groups = navGroups(luiz);
     expect(groups.map((group) => group.label)).toEqual([null, "Gestão", "Áreas", "Admin"]);

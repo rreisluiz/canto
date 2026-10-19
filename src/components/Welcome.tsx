@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, Clock } from "lucide-react";
+import { PersonAvatar } from "@/components/PersonName";
 import type { Person } from "@/lib/auth";
 import type { MyMinistry } from "@/lib/domain/ministries";
 import { firstName } from "@/lib/domain/people";
@@ -15,14 +16,23 @@ function RoleTag({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The top of Início: "Olá, Luiz" (+ "Administrador"). */
+/** The top of Início: my photo (to Meu perfil), "Olá, Luiz" (+ "Administrador" or "Secretaria"). */
 export function Greeting({ person }: { person: Person }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">
-        {t.home.greeting(firstName(person.name))}
-      </h1>
-      {person.role === "admin" && <RoleTag>{t.home.admin}</RoleTag>}
+    <div className="flex items-center gap-3">
+      <Link
+        href="/perfil"
+        aria-label={t.profile.link}
+        className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-brass"
+      >
+        <PersonAvatar name={person.name} photoPath={person.photoPath} size="lg" />
+      </Link>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 className="font-display text-[32px] leading-[38px] font-medium">
+          {t.home.greeting(firstName(person.name))}
+        </h1>
+        {person.role !== "member" && <RoleTag>{t.people.roles[person.role]}</RoleTag>}
+      </div>
     </div>
   );
 }

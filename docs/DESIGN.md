@@ -61,6 +61,13 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
     `bg-paper-sunk` pill (`rounded-[6px] px-1`), read as "Luiz (você)" by
     screen readers. Never brass (rule 2). The header's own name is not
     highlighted: there it is always me.
+    **People as rounded labels with their photo** (developer, 2026-10-19):
+    in lists, a person is a `PersonChip`, a fully rounded label with their
+    round photo (`PersonAvatar`, or initials on `bg-paper-sunk`) and name;
+    others outlined (`border-hairline bg-paper`), mine semibold on
+    `bg-paper-sunk` with a darker outline. Names inside sentences ("Mensagem
+    com Alexandre") stay `PersonName`. Photos are decorative (`alt=""`): the
+    name is always there.
 
 12. **Motion: always, and quiet** (developer, 2026-10-18). Every new
     screen moves like the rest of the app, short and soft, never in the
@@ -104,6 +111,8 @@ off, and print has no motion.
 | `ProgramTimeline` | 52 px time column (tabular), item name (label), detail line (stone: songs + keys, people); `now` = brass-tint + 3 px inner brass bar + "Agora" in brass-text; `next` = "A seguir" in stone; past = stone | Celebração (membro) |
 | `TeamList` | Ministry name (stone) left, names right, one row per ministry | Celebração (membro) |
 | `PersonName` | A name; mine highlighted (rule 11). `PeopleNames` joins several ("Pedro e Débora") | — |
+| `PersonAvatar`, `PersonChip` | A round photo or initials (sizes xs–xl); a person as a rounded label with photo, name, and an optional status icon or WhatsApp link (Slice 4) | Pessoas |
+| `ScheduleGrid` | Positions × events, sticky first column and header, scrolls in its box; photo labels with status, amber warnings and "Vaga aberta" in the cell, "+ Escalar" (the cell opens Escalar); brass column for today/next | Louvor, Escalas gerais |
 | `SongRow` | Number, title, meta (stone), link chips, key in a bordered box on the right | Celebração (membro), Seletor de música |
 | `Welcome` | Início's top: "Olá, Nome" (page title) + "Administrador"; card with my ministries and positions + "Líder" (neutral chips, never brass) and "N escalas aguardam sua resposta" → Minhas escalas | — |
 | `MyAssignmentCard` | "Você está escalado", positions, status, collapsible Orientações, Confirmar (primary) + Recusar (secondary) | Celebração (membro) |

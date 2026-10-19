@@ -254,3 +254,65 @@ export async function moveSongUse(raw: {
   if (orderError) return failed;
   return ok();
 }
+
+/**
+ * "Salvar no repertório" on an avulsa (Slice 2 leftover, Step 4.6): the
+ * song is created in the repertoire with that title and this use points to
+ * it from now on (the day's key and note stay). Louvor leaders and admin.
+ */
+export async function saveFreeSongToLibrary(raw: {
+  itemId: string;
+  useId: string;
+}): Promise<SongActionResult> {
+  const input = useRef.safeParse(raw);
+  if (!input.success) return failed;
+  const { itemId, useId } = input.data;
+
+  const editable = await editableSongs(itemId);
+  if ("error" in editable) return editable.error;
+  const { supabase } = editable;
+  const { data: use, error: readError } = await supabase
+    .from("program_item_songs")
+    .select("free_title, song_id")
+    .eq("id", useId)
+    .eq("program_item_id", itemId)
+    .maybeSingle();
+  if (readError || !use?.free_title || use.song_id) return failed;
+
+  const songId = crypto.randomUUID();
+  const { error: songError } = await supabase
+    .from("songs")
+    .insert({ id: songId, title: use.free_title });
+  if (songError) return failed;
+  const { data: moved, error: moveError } = await supabase
+    .from("program_item_songs")
+    .update({ song_id: songId, free_title: null })
+    .eq("id", useId)
+    .select("id");
+  if (moveError || moved.length === 0) return failed;
+  return ok();
+}
+
+/**
+ * "Arquivar música" / "Desarquivar" (Step 4.6): an archived song leaves the
+ * picker and the search, and stays in the programs that used it. Louvor
+ * leaders and admin (RLS too).
+ */
+export async function setSongArchived(raw: {
+  songId: string;
+  archived: boolean;
+}): Promise<SongActionResult> {
+  const input = z.object({ songId: z.uuid(), archived: z.boolean() }).safeParse(raw);
+  if (!input.success) return failed;
+  const access = await getAccess();
+  if (!access.editsWorship) return error(t.repertoire.errors.notAllowed);
+
+  const supabase = await createClient();
+  const { data: updated, error: saveError } = await supabase
+    .from("songs")
+    .update({ archived_at: input.data.archived ? new Date().toISOString() : null })
+    .eq("id", input.data.songId)
+    .select("id");
+  if (saveError || updated.length === 0) return error(t.repertoire.errors.generic);
+  return ok();
+}

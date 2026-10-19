@@ -2,6 +2,82 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-19 — Slice 4 choices while building (Steps 4.0–4.9)
+- **No `search_people` / `similar_people` in SQL:** Pessoas loads everyone
+  once (tens of people) and filters in the app (`filterPeople`,
+  `findSimilarNames`), like the people pickers since Slice 2. One rule for
+  "Andrea" = "Andréa", tested. `people.email` was already unique and lower
+  case, so no new index.
+- **Group leaders stay leaders** (`is_leader()` unchanged, the developer:
+  "all leaders can see everyone's contacts"); a group's leaders manage its
+  members like any ministry's.
+- **Desativar in SQL:** `current_person_id()` and `is_admin()` require
+  `active`, so every policy treats a deactivated login as a stranger at
+  once; the app sends it to "Sem acesso".
+- **"Reenviar convite" sends the login code** (`signInWithOtp`, no new
+  login): Supabase can't invite the same email twice. A first invite uses
+  `inviteUserByEmail` (the invite template with its code). `invited_at` is
+  written with the secret key, so leaders can invite without update rights
+  on `people`. The email can't change once it is a login (`people_guard`).
+- **A grid cell opens Escalar with "Em"** when items need that position
+  (two Orações): the first open item is chosen, the whole event is last.
+  The Louvor grid's columns are the month's celebrations; Escalas gerais
+  adds, with "Incluir outros eventos", events that need or already use the
+  chosen ministries. Rehearsals never get a row.
+- **The Louvor year is Louvor's view:** a mark per Saturday from
+  `worshipMark` (Cancelada; Falta gente = nobody of Louvor; Falta música;
+  Rascunho; Completa), not the whole program's state of Slice 3, because
+  the Louvor leader plans their part.
+- **"Copiar mês p/ WhatsApp": one line per position** ("Vocal: Andréa,
+  Rennan", "Teclado: a definir"), declined left out, the title with the
+  full name ("Escala do Ministério de Louvor · outubro de 2026", the
+  article never depends on the ministry's gender). The SPEC's example
+  joined some positions on one line; one per line is predictable.
+- **Dia** is the one-column grid of a celebration next to its songs, with
+  the month's celebrations as chips; the program editor stays the place
+  for items and times.
+- **Photos:** `/fotos/<person>/<photo>` reads the private bucket with the
+  viewer's session; 404 for visitors. The browser crops the centre square
+  (`squareCrop`) and writes WebP (JPEG where it can't). The photo labels
+  are `PersonChip` (rounded, photo + name, mine semibold on the quiet
+  ground with a darker outline); prose names stay `PersonName`.
+- **"Funções" (admin) only on ministries:** a position on a group would
+  turn it into a ministry; that stays a SQL change for now.
+
+## 2026-10-19 — Slice 4: who edits people and teams, photos, Meu perfil (developer)
+Answers given at the start of Slice 4; they replace the SPEC's first
+defaults (`docs/SPEC-4.md`, decisions table).
+- **Secretaria, a third global role** (`app_role`: admin | secretary |
+  member; Administrador · Secretaria · Membro), set by the admin in
+  Pessoas. Secretaria and admin are the only ones who **register people**
+  and edit their name, phone, email, notes and photo, and only in Pessoas.
+  Why: one place and few hands for people's data (LGPD); leaders plan,
+  the secretary keeps the register.
+- **Teams belong to their leaders:** only a ministry's or group's leaders
+  (and admin) add people to it, mark positions and Líder, remove them,
+  and send **"Convidar para o app"** to its people. Adding someone means
+  **picking a person already registered** (a picker), never creating one;
+  so Escalar has no "+ Nova pessoa": when the search finds nobody it
+  points to Pessoas. Other leaders see Pessoas and every team read-only.
+- **Every leader sees everyone's contacts**, as before, group leaders
+  included (`is_leader()` unchanged): leaders need to call people.
+- **Each person edits their own phone and photo** on a profile page,
+  `/perfil` ("Meu perfil", from the name in the header), not in Minhas
+  escalas. The email stays with Secretaria and admin, and can't change
+  once it is someone's login (it is the login).
+- **Desativar removes access:** a deactivated person's login counts as a
+  stranger everywhere (`current_person_id()` needs `active`) and lands on
+  "Sem acesso"; Reativar gives it back. They stay in old programs.
+- **Photos of people** (developer: "to make it easier to identify them"):
+  a round photo, or initials, inside a **rounded label** with the name
+  (`PersonChip`) wherever people are listed; names inside sentences
+  ("Mensagem com Alexandre") stay text. The browser crops and shrinks the
+  photo to a 256 px square (about 20 KB) before uploading, so storage stays
+  free (100 people ≈ 2 MB of the 1 GB). A **private** bucket (`fotos`):
+  members only, never on public pages, served by the app (`/fotos/…`) with
+  a long browser cache (a new photo gets a new address). Set by the person
+  (Meu perfil), Secretaria and admin.
+
 ## 2026-10-19 — Slice 3 choices while building (Steps 3.1–3.8)
 - **One state per celebration, in the order a leader works:** Cancelada,
   else Falta gente (a needed position nobody fills), else Falta música,

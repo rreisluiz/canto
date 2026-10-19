@@ -117,7 +117,7 @@ export type EditorItem = {
   /** Needs a song and has none (as in "Falta para sábado"). */
   missingSong: boolean;
   /** Who does it, declined left out. */
-  people: { personId: string; personName: string }[];
+  people: { personId: string; personName: string; personPhoto: string | null }[];
   /** Its assignments, declined too (for "Escalar"). */
   assignments: EditorAssignment[];
   /** The needed position nobody fills yet: "Dízimos e Ofertas · Oração da oferta". */
@@ -129,6 +129,7 @@ export type EditorAssignment = {
   id: string;
   personId: string;
   personName: string;
+  personPhoto: string | null;
   positionId: string;
   ministryId: string;
   /** "Louvor · Vocal", or "Recepção" (`positionLabel`). */
@@ -260,7 +261,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     supabase
       .from("assignments")
       .select(
-        "id, person_id, program_item_id, position_id, status, person:people_public(name), position:positions(name, sort_order, ministry:ministries(id, name, sort_order))",
+        "id, person_id, program_item_id, position_id, status, person:people_public(name, photo_path), position:positions(name, sort_order, ministry:ministries(id, name, sort_order))",
       )
       .eq("event_id", id),
     supabase.from("program_item_types").select("id, name").order("sort_order").order("name"),
@@ -295,6 +296,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       positionId: a.position_id,
       personId: a.person_id,
       personName: a.person?.name ?? "",
+      personPhoto: a.person?.photo_path ?? null,
       status: a.status,
       position: { name: a.position.name, sortOrder: a.position.sort_order },
       ministry: {
@@ -313,6 +315,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       id: a.id,
       personId: a.personId,
       personName: a.personName,
+      personPhoto: a.personPhoto ?? null,
       positionId: a.positionId,
       ministryId: a.ministry.id,
       label: positionLabel(a),
@@ -451,7 +454,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
 }
 
 /** Someone the "Escalar" picker lists. */
-export type AssignPerson = { id: string; name: string; hasLogin: boolean };
+export type AssignPerson = { id: string; name: string; hasLogin: boolean; photoPath: string | null };
 
 /** Another assignment of the day, for the overload warning: "Mídia · Filmagem". */
 export type BusyEntry = BusyAssignment & { label: string };
@@ -478,7 +481,7 @@ export async function loadAssignOptions(eventStartsAt: Date): Promise<AssignOpti
   const supabase = await createClient();
   const day = localDayKey(eventStartsAt);
   const [people, fillers, busy, unavailability] = await Promise.all([
-    supabase.from("people").select("id, name, user_id").eq("active", true).order("name"),
+    supabase.from("people").select("id, name, user_id, photo_path").eq("active", true).order("name"),
     supabase.from("person_positions").select("person_id, position_id"),
     supabase.rpc("assignments_on_day", { day }),
     supabase
@@ -500,6 +503,7 @@ export async function loadAssignOptions(eventStartsAt: Date): Promise<AssignOpti
       id: p.id,
       name: p.name,
       hasLogin: p.user_id !== null,
+      photoPath: p.photo_path,
     })),
     fillers: fillersOf,
     busy: (busy.data ?? []).map((b) => ({
