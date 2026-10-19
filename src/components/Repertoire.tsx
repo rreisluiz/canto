@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Form from "next/form";
 import Link from "next/link";
-import { Pencil, Plus, Search } from "lucide-react";
+import { Archive, ArchiveRestore, CircleAlert, Pencil, Plus, Search } from "lucide-react";
 import { SongForm } from "@/components/SongForm";
 import { SongLinkChips } from "@/components/SongLinkChips";
 import { SongKey } from "@/components/SongRow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { setSongArchived } from "@/lib/actions/songs";
 import type { SongFormValues } from "@/lib/domain/songs";
 import type { RepertoireSong } from "@/lib/queries/repertoire";
 import { t } from "@/i18n/pt-BR";
@@ -38,19 +39,32 @@ const blank: SongFormValues = {
  * and the songs, each with its detail line, links and key. With `editable`
  * (Louvor leaders and admin), "Nova música" and each song's Editar open
  * the song form in place; one form at a time. `editId` opens one song's
- * form at once (the picker's "Editar no repertório").
+ * form at once (the picker's "Editar no repertório"). `archived` lists the
+ * archived songs instead ("Mostrar arquivadas"); editors archive a song
+ * (it leaves the picker, stays in old programs) and bring it back.
  */
 export function Repertoire({
   songs,
   q,
+  archived = false,
   editable,
   editId,
 }: {
   songs: RepertoireSong[];
   q: string;
+  archived?: boolean;
   editable: boolean;
   editId: string | null;
 }) {
+  const [archiveError, setArchiveError] = useState<string | null>(null);
+  const [archiving, startArchiving] = useTransition();
+  const archive = (songId: string, value: boolean) =>
+    startArchiving(async () => {
+      setArchiveError(null);
+      const answer = await setSongArchived({ songId, archived: value });
+      if (answer.status === "error") setArchiveError(answer.message);
+    });
+  const listHref = `/gestao/louvor?aba=repertorio${archived ? "&arquivadas=1" : ""}`;
   // A song's id, "new" for "Nova música", or null: no form open.
   const [open, setOpen] = useState<string | null>(
     editable && editId && songs.some((song) => song.id === editId) ? editId : null,
@@ -60,6 +74,8 @@ export function Repertoire({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <Form action="/gestao/louvor" className="flex grow flex-col gap-1.5" role="search">
+          <input type="hidden" name="aba" value="repertorio" />
+          {archived && <input type="hidden" name="arquivadas" value="1" />}
           <label htmlFor="repertoire-q" className="text-sm leading-5 font-medium">
             {repertoire.searchLabel}
           </label>
@@ -83,7 +99,7 @@ export function Repertoire({
             </Button>
           </div>
         </Form>
-        {editable && open !== "new" && (
+        {editable && open !== "new" && !archived && (
           <Button type="button" onClick={() => setOpen("new")} className="h-11 text-[15px]">
             <Plus aria-hidden />
             {repertoire.newSong}
@@ -96,15 +112,28 @@ export function Repertoire({
         aria-live="polite"
       >
         {q ? repertoire.countFor(songs.length, q) : repertoire.count(songs.length)}
+        {archived && <span>· {repertoire.archivedList}</span>}
         {q && (
           <Link
-            href="/gestao/louvor"
+            href={listHref}
             className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4"
           >
             {repertoire.clear}
           </Link>
         )}
+        <Link
+          href={archived ? "/gestao/louvor?aba=repertorio" : "/gestao/louvor?aba=repertorio&arquivadas=1"}
+          className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4"
+        >
+          {archived ? repertoire.showActive : repertoire.showArchived}
+        </Link>
       </p>
+      {archiveError && (
+        <p role="alert" className="flex items-start gap-1.5 text-sm leading-5 text-wine">
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {archiveError}
+        </p>
+      )}
 
       <section className="rounded-[12px] border border-hairline bg-paper">
         {open === "new" && (
@@ -115,7 +144,13 @@ export function Repertoire({
 
         {songs.length === 0 && (
           <p className="px-4 py-3 text-[15px] leading-[22px] text-stone">
-            {q ? repertoire.noMatch(q) : editable ? repertoire.emptyEditor : repertoire.empty}
+            {q
+              ? repertoire.noMatch(q)
+              : archived
+                ? repertoire.emptyArchived
+                : editable
+                  ? repertoire.emptyEditor
+                  : repertoire.empty}
           </p>
         )}
 
@@ -154,6 +189,8 @@ export function Repertoire({
                     {song.defaultKey && <SongKey songKey={song.defaultKey} />}
                   </div>
                   {editable && (
+                    <div className="flex shrink-0 items-center">
+                    {!archived && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -164,6 +201,23 @@ export function Repertoire({
                       <Pencil aria-hidden />
                       <span className="max-sm:sr-only">{repertoire.edit}</span>
                     </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={archiving}
+                      onClick={() => archive(song.id, !archived)}
+                      aria-label={
+                        archived ? repertoire.unarchiveSong(song.title) : repertoire.archiveSong(song.title)
+                      }
+                      className="-my-1.5 h-11 shrink-0 px-2 text-sm font-medium text-stone hover:bg-paper-sunk hover:text-ink"
+                    >
+                      {archived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
+                      <span className="max-sm:sr-only">
+                        {archived ? repertoire.unarchive : repertoire.archive}
+                      </span>
+                    </Button>
+                    </div>
                   )}
                 </div>
               )}

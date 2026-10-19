@@ -168,3 +168,20 @@ export function formatWeekRange(first: LocalDate, last: LocalDate): string {
   }
   return `${fmt(from, "d")} – ${fmt(to, "d 'de' MMMM")}`;
 }
+
+/** Whether a text is a month written "2026-10" (the `?mes=` of the schedule pages). */
+export function isMonth(text: unknown): text is string {
+  return typeof text === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(text);
+}
+
+/** A month moved by `delta` months, across years: "2026-12" + 1 → "2027-01". */
+export function shiftMonth(month: string, delta: number): string {
+  const [year, m] = month.split("-").map(Number);
+  const index = year * 12 + (m - 1) + delta;
+  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
+}
+
+/** A month with its year, e.g. "outubro de 2026". */
+export function formatMonthYear(month: string): string {
+  return `${formatMonthName(month)} de ${month.slice(0, 4)}`;
+}

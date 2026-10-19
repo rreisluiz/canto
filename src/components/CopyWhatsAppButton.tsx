@@ -24,7 +24,16 @@ const secondary =
  * a phone, which is not HTTPS), it shows the text selected to copy by hand,
  * with "Abrir no WhatsApp" (wa.me with the text, to choose the chat).
  */
-export function CopyWhatsAppButton({ text, className }: { text: string; className?: string }) {
+export function CopyWhatsAppButton({
+  text,
+  label,
+  className,
+}: {
+  text: string;
+  /** The button's words; default "Copiar p/ WhatsApp". */
+  label?: string;
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -48,7 +57,7 @@ export function CopyWhatsAppButton({ text, className }: { text: string; classNam
     <>
       <Button type="button" variant="outline" onClick={copy} className={cn(secondary, className)}>
         {copied ? <Check aria-hidden className="animate-pop" /> : <Copy aria-hidden />}
-        {copied ? whatsapp.copied : whatsapp.copy}
+        {copied ? whatsapp.copied : (label ?? whatsapp.copy)}
       </Button>
       <span role="status" className="sr-only">
         {copied ? whatsapp.copiedHint : ""}

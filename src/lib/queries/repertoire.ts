@@ -19,11 +19,16 @@ export type RepertoireSong = {
 /**
  * The songs matching a search (`search_songs`: title or artist without
  * accents, or the hymnal number), alphabetical; a blank search lists them
- * all. RLS: members read the repertoire.
+ * all. Archived songs only with `archived` ("Mostrar arquivadas"), and then
+ * only them. RLS: members read the repertoire.
  */
-export async function searchRepertoire(q: string, now: Date): Promise<RepertoireSong[]> {
+export async function searchRepertoire(
+  q: string,
+  now: Date,
+  archived = false,
+): Promise<RepertoireSong[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("search_songs", { q });
+  const { data, error } = await supabase.rpc("search_songs", { q, archived });
   if (error) throw new Error(`Songs: ${error.message}`);
   // The generated types call every column of a SQL function non-null.
   return data.map((row): RepertoireSong => {

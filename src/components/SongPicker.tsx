@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import {
   addSongToItem,
   removeSongUse,
+  saveFreeSongToLibrary,
   searchSongs,
   updateSongUse,
   type SongActionResult,
@@ -309,7 +310,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                       {songPicker.fromLibrary}
                     </h3>
                     <Link
-                      href={`/gestao/louvor?q=${encodeURIComponent(library.title)}&editar=${library.id}`}
+                      href={`/gestao/louvor?aba=repertorio&q=${encodeURIComponent(library.title)}&editar=${library.id}`}
                       className="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
                     >
                       {songPicker.editInLibrary}
@@ -368,6 +369,23 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                     ? songPicker.adding
                     : songPicker.submit}
               </Button>
+              {editing && editing.song === null && (
+                <div className="flex flex-col gap-1.5 rounded-[8px] border border-hairline px-3 py-2.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() =>
+                      run(() => saveFreeSongToLibrary({ itemId: target.itemId, useId: editing.id }))
+                    }
+                    className="h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
+                  >
+                    <Plus aria-hidden />
+                    {songPicker.saveToLibrary}
+                  </Button>
+                  <p className={hint}>{songPicker.saveToLibraryHint(editing.title)}</p>
+                </div>
+              )}
               {editing && (
                 <Button
                   type="button"

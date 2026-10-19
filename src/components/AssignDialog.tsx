@@ -62,11 +62,14 @@ function Warnings({ lines }: { lines: string[] }) {
  * admin) and a person: who fills it (`person_positions`), alphabetical, or
  * everyone with "Mostrar todas as pessoas". Choosing saves at once, as
  * pending. Warnings ("Horários coincidem", "Indisponível de …") never block,
- * hide or reorder anyone.
+ * hide or reorder anyone. From a schedule grid's cell, `places` lists where
+ * to put someone (the items that need the position, and the whole event),
+ * with an "Em" choice when there are several; `target` is the first one.
  */
 export function AssignDialog({
   eventId,
-  target,
+  target: firstTarget,
+  places,
   positions,
   editableMinistryIds,
   options,
@@ -76,6 +79,8 @@ export function AssignDialog({
 }: {
   eventId: string;
   target: AssignTarget;
+  /** A grid cell's choices of where to assign (includes `target`). */
+  places?: AssignTarget[];
   /** Positions I may fill: my ministries only. */
   positions: PositionGroup[];
   editableMinistryIds: string[];
@@ -86,6 +91,10 @@ export function AssignDialog({
   onClose: () => void;
 }) {
   const id = useId();
+  const [placeIndex, setPlaceIndex] = useState(() =>
+    Math.max(places?.findIndex((place) => place.itemId === firstTarget.itemId) ?? 0, 0),
+  );
+  const target = places?.[placeIndex] ?? firstTarget;
   const firstPosition = positions[0]?.positions[0]?.id ?? "";
   const allowed = new Set(positions.flatMap((g) => g.positions.map((p) => p.id)));
   const [positionId, setPositionId] = useState(
@@ -263,6 +272,30 @@ export function AssignDialog({
 
           {positions.length > 0 && (
             <section className="flex flex-col gap-3 border-t border-hairline px-4 pt-3 pb-5">
+              {places && places.length > 1 && (
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={`${id}-place`} className="text-sm leading-5 font-medium">
+                    {assign.place}
+                  </label>
+                  <select
+                    id={`${id}-place`}
+                    value={placeIndex}
+                    onChange={(e) => {
+                      setPlaceIndex(Number(e.target.value));
+                      setError(null);
+                    }}
+                    className={control}
+                  >
+                    {places.map((place, i) => (
+                      <option key={place.itemId ?? "event"} value={i}>
+                        {place.itemId === null
+                          ? place.title
+                          : `${formatTimeRange(place.startsAt, place.endsAt)} · ${place.title}`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={`${id}-position`} className="text-sm leading-5 font-medium">
                   {assign.position}
