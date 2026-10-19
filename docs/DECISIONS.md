@@ -2,6 +2,49 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-19 — Specs for Slices 5–7 written at once; their defaults
+- **What (developer):** write every remaining SPEC now (5, 6 and 7), build
+  to the end, and refine the app after testing it working ("I can think
+  better about it when I see it working"). Each slice still has its branch,
+  STATUS, deploy guide and the check of its SPEC against the code (ROADMAP
+  routine, step 6), which matters more for 6 and 7: they name tables that
+  Slice 5 and 6 will create.
+- **Written from the real code:** the SPECs start from STATUS.md at the end
+  of Slice 4, so they reuse what exists: `ScheduleGrid` and the team editor
+  for the Mídia area, `/api/health` as the one cron, `admin.ts` for the
+  secret key, Meu perfil (`/perfil`) for preferences and the theme, the
+  `fotos` pattern for attachments, `archived_at` for settings lists.
+- **Slice 5 defaults:** Mídia e Comunicação is one ministry; only leaders of
+  a media-area ministry and the admin post avisos (not Secretaria). Automatic
+  avisos only for changes that could send someone to the wrong place or time
+  (cancelled, reactivated, rescheduled, moved, deleted with escalas), made by
+  triggers on `events`, one per event and kind, for the team, plus everyone
+  who can see the event when it is within 7 days and published. An untouched
+  draft with no team makes none, so "Aplicar às próximas" stays silent.
+  Public agenda: all locations, "Reservado" for the rest, no names except the
+  Mensagem line, `noindex` until launch.
+- **Slice 6 defaults:** email only, through the community Gmail with
+  `nodemailer`; an outbox written only by server code with the secret key
+  (the cron has no session); one morning job at 08:00 (the existing
+  `/api/health` cron moves from 10:00 to 11:00 UTC) with the digest,
+  "Amanhã você serve", the leaders' summary two days before and scheduled
+  avisos; immediate emails only within 72 h, sent in `after()`; a cap of 400
+  a day because login codes share Gmail's ~500; only Ativo people receive
+  emails; opt-out per kind in Meu perfil; `EMAIL_MODE=log` in dev. Removed
+  escalas need a trace, so an `assignment_log` table.
+- **Slice 7 defaults:** default theme Claro (Escuro and Sistema available,
+  cookie so there is no flash); files up to 10 MB (pdf, images, mp3/m4a) in
+  a private bucket `anexos`, opened through `/anexos/[id]`, which redirects
+  to a 60-second signed link; comments for members, editable for 15 minutes;
+  settings items archived, never deleted; Orientações edited by each
+  ministry's leaders in Ministérios e grupos; a launch checklist
+  (`docs/LAUNCH.md`) and a weekly `supabase db dump`, because Supabase backs
+  up only paid projects.
+- **Why:** the developer wants a complete app to test before refining;
+  writing the specs with defaults keeps the work moving, and every default
+  is written in each SPEC's decisions table, where it is easy to find and
+  change.
+
 ## 2026-10-19 — Slice 4 choices while building (Steps 4.0–4.9)
 - **No `search_people` / `similar_people` in SQL:** Pessoas loads everyone
   once (tens of people) and filters in the app (`filterPeople`,
