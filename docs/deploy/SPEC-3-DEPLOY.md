@@ -1,0 +1,97 @@
+# Deploy guide — Slice 3 ("Celebrações and the year")
+
+Everything production needs from Slice 3, in the order to do it. Run it
+**once, at the end of the slice**, after every check in `docs/SPEC-3.md`
+passes on dev. Claude Code adds a line here whenever a step needs something
+in prod (a migration, an env var, a dashboard setting), so nothing is left to
+memory.
+
+You (the developer) run it: the prod database password never goes to Claude
+Code or into a chat. Rules that apply to every deploy: `docs/PRODUCTION.md`,
+Part B. Prod stays **without real data** until the whole roadmap is done:
+the smoke test at the end leaves nothing behind. The Saturday celebrations
+the migration creates are **structural data** (dates and the template's
+program, no people), so they stay.
+
+If anything fails or looks different from what is written here, **stop**
+and ask Claude Code before going on. In particular, never push the code
+(item 3) if the migrations (item 2) failed.
+
+## 1. Before you start
+- [ ] Every "Done when" check of `docs/SPEC-3.md` passes on dev.
+- [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
+- [ ] `node --env-file=.env.local scripts/check-rls.mts` prints only ✓ (dev).
+- [ ] You are on the branch `slice-3` and `git status` is clean.
+- [ ] `git log --oneline main..slice-3` lists the slice's commits, and
+      `main` matches GitHub (`git status` on `main` says "up to date with
+      'origin/main'").
+
+## 2. Database migrations (prod)
+
+Apply them in this order. The table grows as steps add migrations.
+
+| Migration | Added in | What it does on prod |
+| --- | --- | --- |
+| `20261019035638_fixed_celebrations.sql` | Step 3.0 | `fixed_schedules` + the row "Celebração de sábado" (Celebração, Saturday 09:30–12:25, Salão principal, Público, template "Sábado — Celebração"), with RLS; `events.fixed_schedule_id`, `fixed_date` (unique together), `program_edited_at` + the touch triggers on `program_items`, `program_item_songs` and `assignments`; the guard `events_guard_fixed`, a new `events_guard_lines` and `can_edit_event` (any leader edits a fixed celebration); helper `has_answered_assignments`; delete policies (organizer before the start and without answers; nobody on a fixed celebration); functions `ensure_fixed_events`, `apply_template_to_untouched`, `delete_events`. Then it **links** any celebration already on a Saturday and **creates every Saturday** from the deploy day through 31 Dec 2027, each a rascunho with the template's 16 items |
+
+In PowerShell, in the repo folder:
+```powershell
+$env:PROD_DB_URL = Read-Host "Prod DB URL"   # paste the Session pooler string; not saved in history
+npx supabase db push --db-url $env:PROD_DB_URL --dry-run   # must list exactly the migrations in the table
+npx supabase db push --db-url $env:PROD_DB_URL
+```
+Never `--include-seed` on prod (the seed has fake people).
+
+- **Check** (Step 3.0, SQL editor of `canto-prod`):
+  ```sql
+  select
+    (select count(*) from public.fixed_schedules
+      where location_id is not null and template_id is not null) as schedule,      -- 1
+    (select count(*) from public.events
+      where fixed_schedule_id is not null)                       as celebrations,  -- = saturdays
+    (select count(*)                -- from today through 31 Dec of next year
+      from (select (now() at time zone 'America/Sao_Paulo')::date as today) t,
+           generate_series(0, make_date(extract(year from t.today)::int + 1, 12, 31) - t.today) n
+      where extract(dow from t.today + n) = 6)                   as saturdays,
+    (select count(*) from public.events e
+      where e.fixed_schedule_id is not null
+        and (select count(*) from public.program_items pi where pi.event_id = e.id) <> 16)
+                                                                 as wrong_program, -- 0
+    public.ensure_fixed_events()                                 as second_run;    -- 0
+  ```
+  `schedule` 0 means the location "Salão principal" or the template has
+  another name in prod; `wrong_program` above 0 means the template is
+  missing or changed: ask Claude Code. If prod had a celebration of its own
+  on a Saturday, `celebrations` is one more than `saturdays` for each one
+  linked in the past.
+
+## 3. Code
+Only after item 2: the new code reads the new columns, so it must never
+reach prod before the migrations.
+```powershell
+git checkout main
+git merge --no-ff slice-3 -m "Merge Slice 3: celebrações and the year"
+git push
+git branch -d slice-3   # the merge commit keeps the slice's history
+```
+- [ ] Vercel builds `main`; the deployment must turn green (Vercel →
+      Deployments).
+
+## 4. Dashboards and environment variables
+- Nothing new so far in Slice 3.
+- Never add the `RLS_TEST_*` variables to Vercel: they are dev passwords for
+  the RLS check script, used only on your computer.
+
+## 5. Smoke test on prod (empty app)
+Log in with the email code as yourself (admin). Everything you create is
+named "Teste" and deleted in the last item; the generated celebrations stay.
+- [ ] Início opens and shows "Administrador".
+- [ ] `/calendario` shows a Celebração (Rascunho) on every Saturday.
+- [ ] Clean up in the SQL editor (only what this test created):
+      ```sql
+      -- filled in by the later steps of Slice 3
+      ```
+
+## 6. After the deploy
+- [ ] Tell Claude Code it is done, so `docs/STATUS.md` records the date and
+      this guide is marked as run.

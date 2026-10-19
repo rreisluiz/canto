@@ -131,6 +131,17 @@ an event's organizer always sees it:
 - **Events** (`events`) — title, category, location, start/end, organizer,
   notes, visibility (+ `visibility_ministry_id` for `ministry`), status
   `scheduled` | `cancelled` (+ `cancel_reason`), `series_id`.
+- **Fixed celebrations** (Slice 3) — `fixed_schedules` ("Celebração de
+  sábado": Saturday 09:30–12:25, Salão principal, Público, template
+  "Sábado — Celebração"; admin edits). `ensure_fixed_events()` keeps one
+  event per Saturday through 31 Dec of next year (`events.fixed_schedule_id`
+  + `fixed_date`, unique), a rascunho with the template's program and no
+  organizer; nobody creates them by hand. **Any leader** edits a fixed
+  celebration (program, publish, cancel, reactivate); **nobody deletes**
+  one, it is cancelled instead. `events.program_edited_at` ("touched": items,
+  songs or assignments changed, set by triggers) keeps "Aplicar às próximas"
+  (`apply_template_to_untouched`, admin) off edited ones. An extra
+  celebration on another day is an ordinary event (organizer + admin).
 - **"Mensagem com …" and "Louvor com …"** (Step 2.8) — identification lines
   on the event card and the celebration header, never a replacement for
   assignments: "Mensagem com Alexandre — {tema}" and "Louvor com Ministério
@@ -212,7 +223,13 @@ an event's organizer always sees it:
   Generates **one row per date** with a shared `series_id` (no RRULE engine).
   Edit/cancel/delete scope: **this event** | **this and following**.
 - **Cancellation** — keeps the row, shows "Cancelado" (strikethrough + reason),
-  frees the location, keeps assignments for history. Delete is admin-only.
+  frees the location, keeps assignments for history. **Reativar** undoes
+  it (same rights as cancelling).
+- **Delete ("Excluir", Slice 3)** — for an event created by mistake: the
+  organizer, before it starts and while nobody answered an escala; past
+  events or events with answers, admin only; never a fixed celebration
+  (RLS). Its program, songs used, assignments and guests go with it
+  (cascade); a series scope goes in one `delete_events(ids)` call.
 - **Locations** (`locations`) — configurable. Overlap in the same location →
   **warn, do not block**. Cancelled events never conflict.
 - **People** (`people`) — **everyone**, registered or not: name (required),
@@ -380,17 +397,17 @@ Avisos tab is hidden until Slice 4.
 
 ## Scope, in build order
 
-### Current milestone — Slice 2: "Planning a celebration" (see `docs/SPEC-2.md`)
+### Current milestone — Slice 3: "Celebrações and the year" (see `docs/SPEC-3.md`)
 
-Slices 1 ("Celebração end to end") and 1.5 ("Online") are done and live
+Slices 1 ("Celebração end to end"), 1.5 ("Online") and 2 ("Planning a
+celebration", deployed 2026-10-19) are done and live
 (`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by email code).
-**Slice 2 is done and live** (Steps 2.0–2.10, deployed 2026-10-19): a
-leader plans next Saturday inside the app (event or weekly series, program
-from the template, songs with keys, assignments with warnings, rascunho /
-publicada, "Mensagem com …" / "Louvor com …", WhatsApp text). What exists
-and what differs from `docs/SPEC-2.md`: `docs/STATUS.md`. **Next: Slice 3**
-("Ministry areas"): its SPEC is written from STATUS.md and the developer's
-notes (ROADMAP, "Between slices"), on the branch `slice-3`.
+What exists and what differs from their SPECs: `docs/STATUS.md`.
+**Slice 3**, on the branch `slice-3`: a celebration on every Saturday from
+a configurable template, the Celebrações list with history, Modelo da
+Celebração, the year view, deleting and reactivating events. Step 3.0
+(schema) is done. Slice 4 ("People and ministry areas") is specified in
+`docs/SPEC-4.md`.
 
 **Dev for testing, prod once per slice** (developer, 2026-10-18):
 - All testing happens in **dev**. Prod gets **no real data** (people,

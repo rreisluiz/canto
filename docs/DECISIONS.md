@@ -2,6 +2,45 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-19 — Fixed celebrations in the database (Step 3.0)
+- **What:** `fixed_schedules` ("Celebração de sábado", 09:30–12:25) and
+  `ensure_fixed_events()` keep a real event for every Saturday through 31
+  Dec of next year; `apply_template_to_untouched()` (admin) brings the
+  template to the future celebrations nobody touched; `delete_events()`;
+  migration `20261019035638_fixed_celebrations.sql`.
+- **Extra celebrations stay with their organizer (developer):** only the
+  fixed Saturdays are edited by every leader. A "+ Celebração extra" (a
+  baptism on a holiday) is an ordinary event: organizer + admin edit it,
+  and it can be deleted.
+- **Linking the old celebrations, any time of the Saturday:** the SPEC
+  linked only events at 09:30, but dev had 31 Oct at 10:00, and the
+  generator would have made a second 31 Oct. Now any scheduled Celebração
+  on a Saturday is linked: the one at 09:30 first, then the earliest; the
+  rest stay normal events (listed in the migration notice). Linked events
+  count as **touched**: they were made by hand, so "Aplicar às próximas"
+  never overwrites them.
+- **"Touched" (`program_edited_at`):** set by row triggers on
+  `program_items`, `program_item_songs` and `assignments` (security
+  definer, so a Louvor leader adding a song or a member answering marks it
+  too). Moving an event moves its items, so it counts as touched; publishing
+  or cancelling doesn't. The generator and "Aplicar" reset it to null after
+  copying the template.
+- **The schedule columns are out of reach of the API:** the trigger
+  `events_guard_fixed` lets only privileged code (migrations, the SQL
+  editor, security definer functions) set `fixed_schedule_id`, `fixed_date`
+  and `program_edited_at`. Why: a leader who could mark a meeting as
+  "fixed" would make it editable by every leader and impossible to delete.
+  It checks `current_user` (not `auth.uid()`), because inside a security
+  definer function the role is the owner while `auth.uid()` is still the
+  caller.
+- **Nobody deletes a fixed celebration, not even admin:** a restrictive RLS
+  policy on delete, so the generator never has to bring one back. They are
+  cancelled instead.
+- **`ensure_fixed_events()` runs without a login:** the daily cron (Step
+  3.3) has only the publishable key. Safe because it is idempotent and
+  capped at 31 Dec of next year: any `until` beyond that is cut, so nobody
+  can fill the calendar with years of events.
+
 ## 2026-10-18 — Desktop uses the width; quiet motion everywhere
 - **What (developer):** on desktop the screens were "too centralized, too
   much blank space"; and the app felt rigid. Now every app page uses up to

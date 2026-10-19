@@ -196,11 +196,14 @@ export type Database = {
           created_at: string
           created_by: string | null
           ends_at: string
+          fixed_date: string | null
+          fixed_schedule_id: string | null
           id: string
           location_id: string | null
           message_theme: string | null
           notes: string | null
           organizer_id: string | null
+          program_edited_at: string | null
           program_published_at: string | null
           series_id: string | null
           starts_at: string
@@ -217,11 +220,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           ends_at: string
+          fixed_date?: string | null
+          fixed_schedule_id?: string | null
           id?: string
           location_id?: string | null
           message_theme?: string | null
           notes?: string | null
           organizer_id?: string | null
+          program_edited_at?: string | null
           program_published_at?: string | null
           series_id?: string | null
           starts_at: string
@@ -238,11 +244,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           ends_at?: string
+          fixed_date?: string | null
+          fixed_schedule_id?: string | null
           id?: string
           location_id?: string | null
           message_theme?: string | null
           notes?: string | null
           organizer_id?: string | null
+          program_edited_at?: string | null
           program_published_at?: string | null
           series_id?: string | null
           starts_at?: string
@@ -273,6 +282,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_fixed_schedule_id_fkey"
+            columns: ["fixed_schedule_id"]
+            isOneToOne: false
+            referencedRelation: "fixed_schedules"
             referencedColumns: ["id"]
           },
           {
@@ -315,6 +331,70 @@ export type Database = {
             columns: ["worship_group_id"]
             isOneToOne: false
             referencedRelation: "worship_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fixed_schedules: {
+        Row: {
+          active: boolean
+          category_id: string
+          created_at: string
+          end_time: string
+          id: string
+          location_id: string | null
+          name: string
+          start_time: string
+          template_id: string | null
+          visibility: Database["public"]["Enums"]["visibility_level"]
+          weekday: number
+        }
+        Insert: {
+          active?: boolean
+          category_id: string
+          created_at?: string
+          end_time: string
+          id?: string
+          location_id?: string | null
+          name: string
+          start_time: string
+          template_id?: string | null
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+          weekday: number
+        }
+        Update: {
+          active?: boolean
+          category_id?: string
+          created_at?: string
+          end_time?: string
+          id?: string
+          location_id?: string | null
+          name?: string
+          start_time?: string
+          template_id?: string | null
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fixed_schedules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "event_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fixed_schedules_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fixed_schedules_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "program_templates"
             referencedColumns: ["id"]
           },
         ]
@@ -965,6 +1045,13 @@ export type Database = {
       }
     }
     Functions: {
+      apply_template_to_untouched: {
+        Args: { schedule: string }
+        Returns: {
+          skipped: number
+          updated: number
+        }[]
+      }
       assignments_on_day: {
         Args: { day: string }
         Returns: {
@@ -989,11 +1076,17 @@ export type Database = {
       can_view_event: { Args: { e: string }; Returns: boolean }
       can_view_item: { Args: { i: string }; Returns: boolean }
       can_view_program: { Args: { e: string }; Returns: boolean }
+      copy_schedule_template: {
+        Args: { event_ids: string[] }
+        Returns: undefined
+      }
       create_events: {
         Args: { guest_ids?: string[]; new_events: Json }
         Returns: string[]
       }
       current_person_id: { Args: never; Returns: string }
+      delete_events: { Args: { ids: string[] }; Returns: undefined }
+      ensure_fixed_events: { Args: { until?: string }; Returns: number }
       event_visible: {
         Args: {
           e: string
@@ -1003,6 +1096,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_answered_assignments: { Args: { e: string }; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
       is_assigned_to: { Args: { e: string }; Returns: boolean }
       is_guest_of: { Args: { e: string }; Returns: boolean }
