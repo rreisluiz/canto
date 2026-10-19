@@ -84,18 +84,17 @@ export function Repertoire({
           </div>
         </Form>
         {editable && open !== "new" && (
-          <Button
-            type="button"
-            onClick={() => setOpen("new")}
-            className="h-11 text-[15px]"
-          >
+          <Button type="button" onClick={() => setOpen("new")} className="h-11 text-[15px]">
             <Plus aria-hidden />
             {repertoire.newSong}
           </Button>
         )}
       </div>
 
-      <p className="flex flex-wrap items-center gap-x-3 text-sm leading-5 text-stone" aria-live="polite">
+      <p
+        className="flex flex-wrap items-center gap-x-3 text-sm leading-5 text-stone"
+        aria-live="polite"
+      >
         {q ? repertoire.countFor(songs.length, q) : repertoire.count(songs.length)}
         {q && (
           <Link
@@ -122,7 +121,11 @@ export function Repertoire({
 
         <ul>
           {songs.map((song) => (
-            <li key={song.id} id={`musica-${song.id}`} className="border-t border-hairline first:border-t-0">
+            <li
+              key={song.id}
+              id={`musica-${song.id}`}
+              className="border-t border-hairline first:border-t-0"
+            >
               {open === song.id ? (
                 <SongForm
                   songId={song.id}
@@ -136,7 +139,9 @@ export function Repertoire({
                     <p className="text-sm leading-5 font-medium">{song.title}</p>
                     <p className="text-[13px] leading-[18px] text-stone">{song.meta}</p>
                     {song.notes && (
-                      <p className="line-clamp-2 text-[13px] leading-[18px] text-stone">{song.notes}</p>
+                      <p className="line-clamp-2 text-[13px] leading-[18px] text-stone">
+                        {song.notes}
+                      </p>
                     )}
                     <SongLinkChips links={song.links} className="mt-1.5" />
                   </div>

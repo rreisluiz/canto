@@ -26,10 +26,12 @@ export function parseUnavailability(
   | { status: "ok"; value: { startsOn: LocalDate; endsOn: LocalDate; note: string | null } }
   | { status: "invalid"; problem: UnavailabilityProblem } {
   const { startsOn, endsOn } = input;
-  if (!isLocalDate(startsOn) || !isLocalDate(endsOn)) return { status: "invalid", problem: "dates" };
+  if (!isLocalDate(startsOn) || !isLocalDate(endsOn))
+    return { status: "invalid", problem: "dates" };
   if (endsOn < startsOn) return { status: "invalid", problem: "order" };
   if (endsOn < today) return { status: "invalid", problem: "past" };
-  if (daysBetween(startsOn, endsOn) + 1 > MAX_DAYS) return { status: "invalid", problem: "tooLong" };
+  if (daysBetween(startsOn, endsOn) + 1 > MAX_DAYS)
+    return { status: "invalid", problem: "tooLong" };
   return { status: "ok", value: { startsOn, endsOn, note: input.note.trim() || null } };
 }
 

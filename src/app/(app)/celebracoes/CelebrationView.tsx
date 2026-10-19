@@ -4,6 +4,7 @@ import { AnswerButtons } from "@/components/AnswerButtons";
 import { MyAssignmentCard } from "@/components/MyAssignmentCard";
 import { PrintButton } from "@/components/PrintButton";
 import { ProgramTimeline } from "@/components/ProgramTimeline";
+import { HighlightLines } from "@/components/HighlightLines";
 import { SongRow } from "@/components/SongRow";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TeamList } from "@/components/TeamList";
@@ -75,6 +76,9 @@ export function CelebrationView({
             <MapPin aria-hidden className="size-4 shrink-0" />
             {event.locationName}
           </p>
+        )}
+        {event.highlights && (
+          <HighlightLines highlights={event.highlights} meId={person.id} className="text-[15px] leading-[22px]" />
         )}
         {cancelled && (
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone">

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
 import { AssignmentStatusBadge, StatusBadge } from "@/components/StatusBadge";
 import { VisibilityTag } from "@/components/VisibilityTag";
+import { HighlightLines } from "@/components/HighlightLines";
 import type { TeamGroup } from "@/lib/domain/assignments";
+import type { EventHighlights } from "@/lib/domain/highlights";
 import { formatTimeRange } from "@/lib/domain/time";
 import type { EventStatus, TeamAssignment, VisibilityLevel } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
@@ -21,6 +23,8 @@ export type EventCardData = {
   visibility?: VisibilityLevel;
   /** The ministry of a Ministério event, by its short name ("Louvor"). */
   ministryName?: string | null;
+  /** "Mensagem com …" and "Louvor com …" (Step 2.8); none when not set. */
+  highlights?: EventHighlights;
 };
 
 /**
@@ -49,11 +53,13 @@ const positionNames = (assignments: readonly TeamAssignment[]) =>
  * `href`, the whole card is a link. `actions` (Programação, Editar ·
  * Cancelar) sit above that link. `badges` (e.g. "Rascunho") go under the
  * location. `children` go at the bottom; only without `href`, since the link
- * covers the card and its buttons.
+ * covers the card and its buttons. "Mensagem com …" and "Louvor com …" go
+ * under the location; `meId` highlights my name among the preachers.
  */
 export function EventCard({
   event,
   href,
+  meId,
   mine = [],
   guest = false,
   actions,
@@ -62,6 +68,7 @@ export function EventCard({
 }: {
   event: EventCardData;
   href?: string;
+  meId?: string;
   mine?: TeamGroup<TeamAssignment>[];
   guest?: boolean;
   actions?: EventCardActions;
@@ -110,6 +117,10 @@ export function EventCard({
           <MapPin aria-hidden className="size-4 shrink-0" />
           {event.locationName}
         </p>
+      )}
+
+      {event.highlights && (
+        <HighlightLines highlights={event.highlights} meId={meId} className="mt-0.5" />
       )}
 
       {cancelled && (

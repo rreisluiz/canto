@@ -65,6 +65,7 @@ async function WelcomeAndNextEvent() {
             <EventCard
               event={next}
               href={eventHref(next)}
+              meId={person.id}
               mine={groupTeamByMinistry(mine.filter((a) => a.eventId === next.id))}
             />
           </>

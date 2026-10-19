@@ -158,6 +158,31 @@ where p.name = 'Beatriz'
   and e.id = '00000000-0000-4000-8008-000000000004'
   and e.organizer_id is null;
 
+-- "Louvor com …" groups (Step 2.8): the community's own, a visiting
+-- ministry and an invited group with no members in the app.
+insert into public.worship_groups (name, sort_order)
+select v.name, v.sort_order
+from (values
+  ('Ministério de Louvor Epopeia', 1),
+  ('Ministério EON', 2),
+  ('Vocal Livre', 3)
+) as v (name, sort_order)
+where not exists (select 1 from public.worship_groups g where lower(g.name) = lower(v.name));
+
+-- 17 Oct: the community's group with the band; 24 Oct: a theme and a
+-- visiting group, acoustic. Only where nothing was set yet.
+update public.events e
+set message_theme = v.theme, worship_group_id = g.id, worship_format_id = f.id
+from (values
+  ('00000000-0000-4000-8008-000000000001', null, 'Ministério de Louvor Epopeia', 'Banda'),
+  ('00000000-0000-4000-8008-000000000004', 'A graça que sustenta', 'Ministério EON', 'Acústico')
+) as v (id, theme, worship_group, worship_format)
+join public.worship_groups g on g.name = v.worship_group
+join public.worship_formats f on f.name = v.worship_format
+where e.id = v.id::uuid
+  and e.worship_group_id is null
+  and e.message_theme is null;
+
 -- ============================================================================
 -- Program: written once, inserted for both Celebrações (24 Oct is a copy)
 -- ============================================================================

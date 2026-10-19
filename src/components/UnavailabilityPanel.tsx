@@ -20,7 +20,12 @@ const control =
 const secondary =
   "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
 
-export type MyUnavailability = { id: string; startsOn: LocalDate; endsOn: LocalDate; note: string | null };
+export type MyUnavailability = {
+  id: string;
+  startsOn: LocalDate;
+  endsOn: LocalDate;
+  note: string | null;
+};
 
 /**
  * Minhas escalas · Indisponibilidade: the days I can't serve, from today on,

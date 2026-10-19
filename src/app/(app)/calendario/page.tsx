@@ -149,7 +149,13 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
           {t.calendar.empty}
         </p>
       ) : (
-        <EventDayList days={groupByDay(lines)} mine={mine} guestOf={guestOf} actionsFor={actionsFor} />
+        <EventDayList
+          days={groupByDay(lines)}
+          mine={mine}
+          guestOf={guestOf}
+          actionsFor={actionsFor}
+          meId={person.id}
+        />
       )}
     </>
   );

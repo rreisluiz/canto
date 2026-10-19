@@ -198,6 +198,7 @@ export type Database = {
           ends_at: string
           id: string
           location_id: string | null
+          message_theme: string | null
           notes: string | null
           organizer_id: string | null
           program_published_at: string | null
@@ -207,6 +208,8 @@ export type Database = {
           title: string
           visibility: Database["public"]["Enums"]["visibility_level"]
           visibility_ministry_id: string | null
+          worship_format_id: string | null
+          worship_group_id: string | null
         }
         Insert: {
           cancel_reason?: string | null
@@ -216,6 +219,7 @@ export type Database = {
           ends_at: string
           id?: string
           location_id?: string | null
+          message_theme?: string | null
           notes?: string | null
           organizer_id?: string | null
           program_published_at?: string | null
@@ -225,6 +229,8 @@ export type Database = {
           title: string
           visibility?: Database["public"]["Enums"]["visibility_level"]
           visibility_ministry_id?: string | null
+          worship_format_id?: string | null
+          worship_group_id?: string | null
         }
         Update: {
           cancel_reason?: string | null
@@ -234,6 +240,7 @@ export type Database = {
           ends_at?: string
           id?: string
           location_id?: string | null
+          message_theme?: string | null
           notes?: string | null
           organizer_id?: string | null
           program_published_at?: string | null
@@ -243,6 +250,8 @@ export type Database = {
           title?: string
           visibility?: Database["public"]["Enums"]["visibility_level"]
           visibility_ministry_id?: string | null
+          worship_format_id?: string | null
+          worship_group_id?: string | null
         }
         Relationships: [
           {
@@ -292,6 +301,20 @@ export type Database = {
             columns: ["visibility_ministry_id"]
             isOneToOne: false
             referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_worship_format_id_fkey"
+            columns: ["worship_format_id"]
+            isOneToOne: false
+            referencedRelation: "worship_formats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_worship_group_id_fkey"
+            columns: ["worship_group_id"]
+            isOneToOne: false
+            referencedRelation: "worship_groups"
             referencedColumns: ["id"]
           },
         ]
@@ -476,6 +499,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_sermon: boolean
           ministry_id: string
           name: string
           sort_order: number
@@ -483,6 +507,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          is_sermon?: boolean
           ministry_id: string
           name: string
           sort_order?: number
@@ -490,6 +515,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          is_sermon?: boolean
           ministry_id?: string
           name?: string
           sort_order?: number
@@ -807,6 +833,54 @@ export type Database = {
           },
         ]
       }
+      worship_formats: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      worship_groups: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       event_slots: {
@@ -910,6 +984,7 @@ export type Database = {
       belongs_to_ministry: { Args: { m: string }; Returns: boolean }
       can_edit_event: { Args: { e: string }; Returns: boolean }
       can_edit_ministry: { Args: { m: string }; Returns: boolean }
+      can_edit_sermon: { Args: never; Returns: boolean }
       can_edit_worship: { Args: never; Returns: boolean }
       can_view_event: { Args: { e: string }; Returns: boolean }
       can_view_item: { Args: { i: string }; Returns: boolean }

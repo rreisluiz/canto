@@ -17,11 +17,14 @@ export function EventDayList({
   mine,
   guestOf,
   actionsFor,
+  meId,
 }: {
   days: DayGroup<CalendarLine>[];
   mine: MyTeamAssignment[];
   guestOf: Set<string>;
   actionsFor: (event: CalendarEvent) => EventCardActions | undefined;
+  /** The logged-in person: their name is highlighted (e.g. as the preacher). */
+  meId: string;
 }) {
   // event id → my part in it, one group per ministry
   const myPart = new Map(
@@ -44,6 +47,7 @@ export function EventDayList({
                 <EventCard
                   event={line.event}
                   href={eventHref(line.event)}
+                  meId={meId}
                   mine={myPart.get(line.id)}
                   guest={guestOf.has(line.id)}
                   actions={actionsFor(line.event)}

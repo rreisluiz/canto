@@ -19,6 +19,7 @@ describe("accessOf", () => {
       canManage: false,
       editsWorship: false,
       editsMedia: false,
+      editsSermon: false,
     });
   });
 
@@ -49,6 +50,16 @@ describe("accessOf", () => {
     expect(access.canManage).toBe(true);
     expect(access.editsWorship).toBe(true);
     expect(access.editsMedia).toBe(true);
+  });
+
+  it("lets the Mensagem leader write the theme, and the admin too", () => {
+    const mensagem = { ministryId: "mensagem", area: null };
+    expect(accessOf({ id: "alexandre", role: "member" }, [mensagem], "mensagem").editsSermon).toBe(true);
+    expect(accessOf(beatriz, [louvor], "mensagem").editsSermon).toBe(false);
+    expect(accessOf(luiz, [], "mensagem").editsSermon).toBe(true);
+    // No sermon position configured: only the admin.
+    expect(accessOf({ id: "alexandre", role: "member" }, [mensagem]).editsSermon).toBe(false);
+    expect(accessOf(luiz, []).editsSermon).toBe(true);
   });
 
   it("lets a group leader (no area) manage, like SQL is_leader()", () => {

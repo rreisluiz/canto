@@ -27,7 +27,7 @@ export function MyScheduleCard({ event, now }: { event: MyScheduleEvent; now: Da
   const linesId = `minhas-funcoes-${event.id}`;
 
   return (
-    <EventCard event={event}>
+    <EventCard event={event} meId={mine[0]?.personId}>
       <div className="mt-2 flex flex-col gap-3 border-t border-hairline pt-3">
         <ul id={linesId} className="flex flex-col gap-2">
           {mine.map((a) => (

@@ -47,6 +47,7 @@ async function ProgramList() {
               <EventCard
                 event={event}
                 href={`/gestao/programacao/${event.id}`}
+                meId={access.personId}
                 badges={
                   event.badges.length > 0 &&
                   event.badges.map((badge) => <ReadinessBadgeChip key={badge} badge={badge} />)

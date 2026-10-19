@@ -104,7 +104,12 @@ export async function addAssignment(raw: {
     supabase.from("events").select("status").eq("id", eventId).maybeSingle(),
     supabase.from("positions").select("ministry_id").eq("id", positionId).maybeSingle(),
     itemId
-      ? supabase.from("program_items").select("id").eq("id", itemId).eq("event_id", eventId).maybeSingle()
+      ? supabase
+          .from("program_items")
+          .select("id")
+          .eq("id", itemId)
+          .eq("event_id", eventId)
+          .maybeSingle()
       : Promise.resolve({ data: { id: null }, error: null }),
   ]);
   if (event.error || position.error || item.error || !position.data || !item.data) {

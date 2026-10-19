@@ -138,6 +138,10 @@ async function cleanUp(admin: Client) {
   await must(admin.from("events").delete().like("title", `${MARK}%`), "delete test events");
   await must(admin.from("songs").delete().like("title", `${MARK}%`), "delete test songs");
   await must(
+    admin.from("worship_groups").delete().like("name", `${MARK}%`),
+    "delete test worship groups",
+  );
+  await must(
     admin.from("unavailability").delete().like("note", `${MARK}%`),
     "delete test unavailability",
   );
@@ -718,6 +722,68 @@ async function main() {
     });
     await check("Victor (member) gets nothing from assignments_on_day", async () =>
       noRows(await victor.client.rpc("assignments_on_day", { day: "2099-01-03" })),
+    );
+
+    // Step 2.8: "Mensagem com …" and "Louvor com …". The draft celebration is
+    // the admin's: Beatriz (Louvor) may set its group, never its theme or
+    // title; Juliana (Recepção) neither.
+    console.log("\nMensagem com / Louvor com (Step 2.8)");
+    const groupId = crypto.randomUUID();
+    await check("Beatriz adds a worship group; Juliana cannot", async () =>
+      allowed(
+        await beatriz.client.from("worship_groups").insert({ id: groupId, name: `${MARK} Vocal Livre` }),
+      ) ??
+      refused(await juliana.client.from("worship_groups").insert({ name: `${MARK} Grupo da Juliana` })),
+    );
+    await check("Beatriz sets the group of an event she does not organize", async () =>
+      someRows(
+        await beatriz.client
+          .from("events")
+          .update({ worship_group_id: groupId })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ),
+    );
+    await check("…but not its theme, nor its title", async () =>
+      refused(
+        await beatriz.client
+          .from("events")
+          .update({ message_theme: "Tema da Beatriz" })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ) ??
+      refused(
+        await beatriz.client
+          .from("events")
+          .update({ title: `${MARK} Celebração (editada pela Beatriz)`, worship_group_id: null })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ),
+    );
+    await check("Juliana can set neither the group nor the theme", async () =>
+      noRows(
+        await juliana.client
+          .from("events")
+          .update({ worship_group_id: null })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ) ??
+      noRows(
+        await juliana.client
+          .from("events")
+          .update({ message_theme: "Tema da Juliana" })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ),
+    );
+    await check("the admin writes the theme", async () =>
+      someRows(
+        await admin.client
+          .from("events")
+          .update({ message_theme: "A graça que sustenta" })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ),
     );
   } finally {
     await cleanUp(admin.client);

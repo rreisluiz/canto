@@ -15,15 +15,20 @@ export type Access = {
   editsWorship: boolean;
   /** Edits the Mídia e Comunicação area (schedule, avisos): its leaders + admin. */
   editsMedia: boolean;
+  /** Writes the message theme: leaders of the sermon position's ministry + admin. */
+  editsSermon: boolean;
 };
 
 /**
  * My access from my global role and the ministries I lead. An admin edits
- * every area; a leader edits only the area of the ministry they lead.
+ * every area; a leader edits only the area of the ministry they lead, and
+ * the theme when they lead the ministry of the sermon position
+ * (`sermonMinistryId`, like `can_edit_sermon`).
  */
 export function accessOf(
   person: { id: string; role: "admin" | "member" },
   leaderships: readonly Leadership[],
+  sermonMinistryId: string | null = null,
 ): Access {
   const isAdmin = person.role === "admin";
   const leadsArea = (area: MinistryArea) => leaderships.some((l) => l.area === area);
@@ -34,6 +39,9 @@ export function accessOf(
     canManage: isAdmin || leaderships.length > 0,
     editsWorship: isAdmin || leadsArea("worship"),
     editsMedia: isAdmin || leadsArea("media"),
+    editsSermon:
+      isAdmin ||
+      (sermonMinistryId !== null && leaderships.some((l) => l.ministryId === sermonMinistryId)),
   };
 }
 

@@ -6,6 +6,7 @@ import { CircleCheck, FilePen, Lock, MapPin } from "lucide-react";
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
 import { EventTeam } from "@/components/EventTeam";
+import { LinesEditor } from "@/components/LinesEditor";
 import { ProgramEditor, type AssignContext } from "@/components/ProgramEditor";
 import { PublishProgramButton } from "@/components/PublishProgramButton";
 import { ReadinessPanel } from "@/components/ReadinessPanel";
@@ -56,14 +57,16 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
   const data = await loadProgramEditor(eventId);
   if (!data) notFound();
 
-  const { event, items, eventAssignments, team, issues, types, positions } = data;
+  const { event, items, eventAssignments, team, issues, lines, types, positions } = data;
   const cancelled = event.status === "cancelled";
   const canEdit = canEditEvent(access, event.organizerId);
   const editable = canEdit && !cancelled;
   // Songs belong to the Louvor area and assignments to each ministry,
   // whoever organizes the event.
   const songsEditable = access.editsWorship && !cancelled;
-  const assignPositions = cancelled ? [] : positions.filter((g) => canEditMinistry(access, g.ministryId));
+  const assignPositions = cancelled
+    ? []
+    : positions.filter((g) => canEditMinistry(access, g.ministryId));
   const assign: AssignContext | null =
     assignPositions.length > 0
       ? {
@@ -72,6 +75,33 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
           options: await loadAssignOptions(event.startsAt),
         }
       : null;
+  // "Escalar" for the preacher: the item that needs the sermon position
+  // (Mensagem), else the whole event; only when I may staff that position.
+  const sermonItem = items.find((item) => item.neededPositionId === lines.sermonPositionId);
+  const sermonTarget =
+    lines.sermonPositionId &&
+    assign?.positions.some((g) => g.positions.some((p) => p.id === lines.sermonPositionId))
+      ? sermonItem
+        ? {
+            itemId: sermonItem.id,
+            title: sermonItem.title,
+            startsAt: sermonItem.startsAt,
+            endsAt: sermonItem.effectiveEndsAt,
+            neededPositionId: lines.sermonPositionId,
+            assignments: sermonItem.assignments,
+          }
+        : {
+            itemId: null,
+            title: t.assign.eventWide,
+            startsAt: event.startsAt,
+            endsAt: event.endsAt,
+            neededPositionId: lines.sermonPositionId,
+            assignments: eventAssignments,
+          }
+      : null;
+  const showLines =
+    event.isWorship || lines.highlights.message !== null || lines.highlights.worship !== null;
+
   const yourPart = [songsEditable && t.songPicker.songsOnly, assign && t.songPicker.assignOnly]
     .filter(Boolean)
     .join(" ");
@@ -159,8 +189,24 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
       ) : (
         <p className="flex items-center gap-2 text-sm leading-5 text-olive">
           <CircleCheck aria-hidden className="size-4 shrink-0" />
-          {t.programEditor.publishedAt(formatDateLong(event.publishedAt), formatTime(event.publishedAt))}
+          {t.programEditor.publishedAt(
+            formatDateLong(event.publishedAt),
+            formatTime(event.publishedAt),
+          )}
         </p>
+      )}
+
+      {showLines && (
+        <LinesEditor
+          eventId={event.id}
+          lines={lines}
+          canEditTheme={!cancelled && (canEdit || access.editsSermon)}
+          canEditWorship={!cancelled && (canEdit || access.editsWorship)}
+          canAddGroup={!cancelled && access.editsWorship}
+          sermonTarget={sermonTarget}
+          assign={assign}
+          meId={person.id}
+        />
       )}
 
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">

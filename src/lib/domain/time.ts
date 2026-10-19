@@ -121,7 +121,9 @@ export function formatLocalDate(day: LocalDate): string {
  * nov", "20 out" for one day, and with the years when they differ.
  */
 export function formatLocalDateRange(first: LocalDate, last: LocalDate): string {
-  const [from, to] = [first, last].map((day) => atLocalDateTime(day, "12:00") ?? new Date(Number.NaN));
+  const [from, to] = [first, last].map(
+    (day) => atLocalDateTime(day, "12:00") ?? new Date(Number.NaN),
+  );
   const fmt = (date: Date, pattern: string) => format(date, pattern, { locale: ptBR, in: inApp });
   if (first === last) return fmt(from, "d MMM");
   if (first.slice(0, 4) !== last.slice(0, 4)) {
@@ -143,7 +145,9 @@ export function weekdayName(day: LocalDate): string {
  * when they differ ("27 de dezembro de 2026 – 2 de janeiro de 2027").
  */
 export function formatWeekRange(first: LocalDate, last: LocalDate): string {
-  const [from, to] = [first, last].map((day) => atLocalDateTime(day, "12:00") ?? new Date(Number.NaN));
+  const [from, to] = [first, last].map(
+    (day) => atLocalDateTime(day, "12:00") ?? new Date(Number.NaN),
+  );
   const fmt = (date: Date, pattern: string) => format(date, pattern, { locale: ptBR, in: inApp });
   if (first.slice(0, 4) !== last.slice(0, 4)) {
     return `${fmt(from, "d 'de' MMMM 'de' yyyy")} – ${fmt(to, "d 'de' MMMM 'de' yyyy")}`;

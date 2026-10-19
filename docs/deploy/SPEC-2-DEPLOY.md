@@ -36,6 +36,7 @@ Apply them in this order. The table grows as steps add migrations.
 | `20261018231100_program_order.sql` | Step 2.5 | Function `set_program_order` (the program editor's ↑ ↓ and "Adicionar item": an event's items renumbered in one statement, with the caller's rights). Changes no rows |
 | `20261018235000_song_picker.sql` | Step 2.6 | `search_songs` dropped and created again, now also returning `notes` and `links`; function `set_song_order` (a medley's ↑ ↓). Changes no rows |
 | `20261019000000_assignments_on_day.sql` | Step 2.7 | Function `assignments_on_day(day)`: everyone's assignments of one day with times, ministry and position (leaders and admin only; no titles, no contacts), for the overload warning. Changes no rows |
+| `20261019010000_event_highlights.sql` | Step 2.8 | `positions.is_sermon` (Mensagem · Mensagem marked, found by name); `worship_groups` (empty: Louvor leaders add them in the editor) and `worship_formats` (Acústico, Banda) with RLS; `events.message_theme`, `worship_group_id`, `worship_format_id`; helper `can_edit_sermon`; the policy "leaders set their lines" and the trigger `events_guard_lines` (each leader changes only their own columns) |
 
 In PowerShell, in the repo folder:
 ```powershell
@@ -88,6 +89,16 @@ Never `--include-seed` on prod (the seed has fake people).
   select count(*) as assignments_on_day  -- 1
   from pg_proc where proname = 'assignments_on_day' and prosecdef;
   ```
+- **Check** (Step 2.8, same SQL editor):
+  ```sql
+  select
+    (select count(*) from public.positions where is_sermon)  as sermon_positions, -- 1
+    (select count(*) from public.worship_formats)            as formats,          -- 2
+    (select count(*) from pg_trigger
+      where tgname = 'events_guard_lines')                   as guard_trigger;    -- 1
+  ```
+  `sermon_positions` 0 means the Mensagem ministry or position has another
+  name in prod: ask Claude Code.
 
 ## 3. Code
 Only after item 2: the new code reads the new columns, so it must never
@@ -122,6 +133,13 @@ Log in with the email code as yourself (admin).
       `delete from public.songs where title = 'Teste';` → `DELETE 1`.
 - [ ] `/minhas-escalas` → **Marcar indisponibilidade**: tomorrow to the
       day after; it shows in the list; **Remover** takes it away.
+- [ ] Open the "Teste" event's Programação before deleting it: it has no
+      "Mensagem e louvor" (not a celebration). Optional: create a Celebração,
+      set **Grupo de louvor → Outro grupo…** "Teste" and **Formato →
+      Acústico**, save; its calendar card says "Louvor com Teste ·
+      Acústico". Then delete both in the SQL editor:
+      `delete from public.events where title = 'Celebração' and starts_at > now();`
+      and `delete from public.worship_groups where name = 'Teste';`.
 - Later steps add their checks here.
 
 ## 6. After the deploy

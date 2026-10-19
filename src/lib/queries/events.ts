@@ -3,6 +3,7 @@ import type { EventCardData } from "@/components/EventCard";
 import type { Person } from "@/lib/auth";
 import { calendarEntries, calendarWindow, type CalendarEntry } from "@/lib/domain/calendar";
 import type { MyAssignment, TeamAssignment, VisibilityLevel } from "@/lib/domain/types";
+import { HIGHLIGHT_COLUMNS, highlightsOf } from "@/lib/queries/highlights";
 import { createClient } from "@/lib/supabase/server";
 
 /** One of my assignments: what the card's "Você:" line needs. */
@@ -23,7 +24,7 @@ export type CalendarLine =
 // !inner changes nothing for the full list (every event has a category);
 // it lets the worship filter on the category drop the other events.
 const EVENT_COLUMNS =
-  "id, title, starts_at, ends_at, status, cancel_reason, visibility, organizer_id, category:event_categories!inner(is_worship), location:locations(name), ministry:ministries(name)";
+  `id, title, starts_at, ends_at, status, cancel_reason, visibility, organizer_id, category:event_categories!inner(is_worship), location:locations(name), ministry:ministries(name), ${HIGHLIGHT_COLUMNS}` as const;
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -55,6 +56,7 @@ async function loadEvents(
       visibility: row.visibility,
       ministryName: row.ministry?.name ?? null,
       organizerId: row.organizer_id,
+      highlights: highlightsOf(row),
     }),
   );
 }

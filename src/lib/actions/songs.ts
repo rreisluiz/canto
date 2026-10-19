@@ -79,7 +79,9 @@ export async function searchSongs(q: string): Promise<RepertoireSong[] | null> {
  * (`can_edit_worship`; RLS too). An edit changes the song in every program
  * that uses it, since programs link to it.
  */
-export async function saveSong(raw: { songId: string | null } & SongFormValues): Promise<SaveSongResult> {
+export async function saveSong(
+  raw: { songId: string | null } & SongFormValues,
+): Promise<SaveSongResult> {
   const input = songForm.safeParse(raw);
   if (!input.success) return error(t.repertoire.errors.generic);
   const access = await getAccess();
@@ -169,7 +171,9 @@ export async function addSongToItem(raw: {
   if (choice.kind === "library") songId = choice.songId;
   if (choice.kind === "new") {
     songId = crypto.randomUUID();
-    const { error: songError } = await supabase.from("songs").insert({ id: songId, title: choice.title });
+    const { error: songError } = await supabase
+      .from("songs")
+      .insert({ id: songId, title: choice.title });
     if (songError) return failed;
   }
 
@@ -209,7 +213,10 @@ export async function updateSongUse(raw: {
 }
 
 /** "Remover desta programação": the song leaves this item; the repertoire keeps it. */
-export async function removeSongUse(raw: { itemId: string; useId: string }): Promise<SongActionResult> {
+export async function removeSongUse(raw: {
+  itemId: string;
+  useId: string;
+}): Promise<SongActionResult> {
   const input = useRef.safeParse(raw);
   if (!input.success) return failed;
   const { itemId, useId } = input.data;

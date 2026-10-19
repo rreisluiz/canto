@@ -56,8 +56,7 @@ export function SongForm({
   const has = (fieldName: "title" | "hymnalNumber") => problems.some((p) => p.field === fieldName);
   const linkProblem = (index: number) =>
     problems.find((p) => p.field === "link" && p.index === index) as
-      | Extract<SongFormProblem, { field: "link" }>
-      | undefined;
+      Extract<SongFormProblem, { field: "link" }> | undefined;
 
   const change = (patch: Partial<SongFormValues>) => {
     setValues((current) => ({ ...current, ...patch }));
@@ -188,9 +187,7 @@ export function SongForm({
                     maxLength={500}
                     value={link.url}
                     onChange={(e) => changeLink(index, { url: e.target.value })}
-                    aria-invalid={
-                      (problem && problem.problem !== "missingLabel") || undefined
-                    }
+                    aria-invalid={(problem && problem.problem !== "missingLabel") || undefined}
                     aria-describedby={problem ? problemId : undefined}
                     className={cn(control, "row-start-2 sm:row-start-auto")}
                   />

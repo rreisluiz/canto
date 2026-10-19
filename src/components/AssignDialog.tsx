@@ -124,7 +124,8 @@ export function AssignDialog({
     });
 
   const assigned = [...target.assignments].sort(
-    (a, b) => a.label.localeCompare(b.label, "pt-BR") || a.personName.localeCompare(b.personName, "pt-BR"),
+    (a, b) =>
+      a.label.localeCompare(b.label, "pt-BR") || a.personName.localeCompare(b.personName, "pt-BR"),
   );
 
   return (
@@ -172,7 +173,10 @@ export function AssignDialog({
                 {assigned.map((a) => {
                   const canRemove = editableMinistryIds.includes(a.ministryId);
                   return (
-                    <li key={a.id} className="flex flex-col gap-1 border-t border-hairline py-2 first:border-t-0">
+                    <li
+                      key={a.id}
+                      className="flex flex-col gap-1 border-t border-hairline py-2 first:border-t-0"
+                    >
                       {removing === a.id ? (
                         <div className="flex flex-col gap-2">
                           <p className="text-sm leading-5 font-medium">
@@ -184,7 +188,10 @@ export function AssignDialog({
                               type="button"
                               disabled={pending}
                               onClick={() =>
-                                run(() => removeAssignment({ assignmentId: a.id }), () => setRemoving(null))
+                                run(
+                                  () => removeAssignment({ assignmentId: a.id }),
+                                  () => setRemoving(null),
+                                )
                               }
                               className="h-11 bg-wine text-[15px] text-paper hover:bg-wine/90"
                             >
@@ -210,7 +217,11 @@ export function AssignDialog({
                               <span className="text-stone">{a.label}</span>
                               <AssignmentStatusBadge status={a.status} />
                             </p>
-                            <Warnings lines={a.status === "declined" ? [] : warningsFor(a.personId, a.positionId)} />
+                            <Warnings
+                              lines={
+                                a.status === "declined" ? [] : warningsFor(a.personId, a.positionId)
+                              }
+                            />
                           </div>
                           {canRemove && (
                             <Button
@@ -335,7 +346,9 @@ export function AssignDialog({
                 type="button"
                 variant="ghost"
                 onClick={() => setShowAll(!showAll)}
-                className={cn("h-11 self-start text-[15px] font-medium text-ink underline underline-offset-4")}
+                className={cn(
+                  "h-11 self-start text-[15px] font-medium text-ink underline underline-offset-4",
+                )}
               >
                 {showAll ? assign.showFillers : assign.showAll}
               </Button>

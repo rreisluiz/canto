@@ -2,6 +2,32 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — "Mensagem com …" and "Louvor com …" built (Step 2.8)
+Built without a plan review (developer: review the whole slice at the end).
+- **One select fragment for every card** (`HIGHLIGHT_COLUMNS` +
+  `highlightsOf`): theme, group, format and the event's assignments,
+  filtered to the sermon position in TypeScript. Calendário, Início, Minhas
+  escalas, Programação and the celebration header all use it, so the lines
+  can't disagree. Preachers are in the order they were assigned.
+- **`editsSermon`** joins `getAccess()` (leaders of the sermon position's
+  ministry + admin), mirroring the SQL `can_edit_sermon()`.
+- **Guard trigger `events_guard_lines`:** a leader who is not the organizer
+  may change only their columns; anything else (even the title in the same
+  update) is refused. It compares the whole row as JSON, so a column added
+  later is protected without touching the trigger.
+- **"Mensagem e louvor" in the editor** of celebrations (and of any event
+  that already has a line): the preacher read from the escala, with
+  "Escalar" opening the Mensagem item's Escalar for those who staff it; the
+  theme; group and format as selects. The group list is short, so a select
+  with "Outro grupo…" (name + "Adicionar '…'") replaces a search picker:
+  still never a dead end. Only Louvor leaders and admin add groups.
+- **Drafts:** the lines show on the card like the title (identification),
+  also while the program is a rascunho.
+- **Seed (dev):** the SPEC asked for a theme and group on 31 Oct, but the
+  seed has no 31 Oct event, so 24 Oct gets "A graça que sustenta" with
+  Ministério EON · Acústico, and 17 Oct Ministério de Louvor Epopeia ·
+  Banda (its preacher, Alexandre, comes from the escala).
+
 ## 2026-10-18 — Assignments in the editor and unavailability (Step 2.7)
 Built without a plan review (developer: review the whole slice at the end).
 - **"+ Pessoa" on each item and on "Equipe do evento"** opens "Escalar":

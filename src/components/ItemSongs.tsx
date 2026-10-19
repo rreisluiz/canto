@@ -73,7 +73,9 @@ export function ItemSongs({
                 </span>
                 {(song.song === null || song.notes) && (
                   <span className="text-[13px] leading-[18px] text-stone">
-                    {[song.song === null && songPicker.free, song.notes].filter(Boolean).join(" · ")}
+                    {[song.song === null && songPicker.free, song.notes]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 )}
               </span>
@@ -123,7 +125,12 @@ export function ItemSongs({
           <Plus aria-hidden />
           {songPicker.add}
         </Button>
-        <Button type="button" variant="ghost" onClick={onClose} className="h-11 text-[15px] hover:bg-paper">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onClose}
+          className="h-11 text-[15px] hover:bg-paper"
+        >
           {songPicker.close}
         </Button>
       </div>

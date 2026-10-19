@@ -254,7 +254,11 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                   <CommandItem
                     value="__free"
                     onSelect={() => choose({ kind: "free", title: typed })}
-                    className={cn(row, "text-stone", choice?.kind === "free" && "bg-paper-sunk text-ink")}
+                    className={cn(
+                      row,
+                      "text-stone",
+                      choice?.kind === "free" && "bg-paper-sunk text-ink",
+                    )}
                   >
                     <PenLine aria-hidden className="size-[18px] text-stone" />
                     {songPicker.useFree(typed)}
@@ -270,7 +274,9 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
               className="flex flex-col gap-3 border-t border-hairline px-4 pt-3 pb-5"
             >
               {choice?.kind === "new" && <p className={hint}>{songPicker.newHint(choice.title)}</p>}
-              {choice?.kind === "free" && <p className={hint}>{songPicker.freeHint(choice.title)}</p>}
+              {choice?.kind === "free" && (
+                <p className={hint}>{songPicker.freeHint(choice.title)}</p>
+              )}
 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <label htmlFor={`${id}-key`} className={`${labelText} grow`}>
@@ -316,7 +322,9 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                     </p>
                   )}
                   {library.links.length === 0 && !library.notes && (
-                    <p className="text-[13px] leading-[18px] text-stone">{songPicker.noReferences}</p>
+                    <p className="text-[13px] leading-[18px] text-stone">
+                      {songPicker.noReferences}
+                    </p>
                   )}
                   <p className="flex items-start gap-1.5 text-xs leading-4 text-stone">
                     <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
@@ -365,7 +373,9 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                   type="button"
                   variant="ghost"
                   disabled={pending}
-                  onClick={() => run(() => removeSongUse({ itemId: target.itemId, useId: editing.id }))}
+                  onClick={() =>
+                    run(() => removeSongUse({ itemId: target.itemId, useId: editing.id }))
+                  }
                   className="h-11 text-[15px] text-wine hover:bg-wine-tint hover:text-wine"
                 >
                   {songPicker.remove}
