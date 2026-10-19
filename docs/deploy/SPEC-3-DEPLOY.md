@@ -33,6 +33,7 @@ Apply them in this order. The table grows as steps add migrations.
 | Migration | Added in | What it does on prod |
 | --- | --- | --- |
 | `20261019035638_fixed_celebrations.sql` | Step 3.0 | `fixed_schedules` + the row "Celebração de sábado" (Celebração, Saturday 09:30–12:25, Salão principal, Público, template "Sábado — Celebração"), with RLS; `events.fixed_schedule_id`, `fixed_date` (unique together), `program_edited_at` + the touch triggers on `program_items`, `program_item_songs` and `assignments`; the guard `events_guard_fixed`, a new `events_guard_lines` and `can_edit_event` (any leader edits a fixed celebration); helper `has_answered_assignments`; delete policies (organizer before the start and without answers; nobody on a fixed celebration); functions `ensure_fixed_events`, `apply_template_to_untouched`, `delete_events`. Then it **links** any celebration already on a Saturday and **creates every Saturday** from the deploy day through 31 Dec 2027, each a rascunho with the template's 16 items |
+| `20261019105857_template_order.sql` | Step 3.6 | Function `set_template_order` (the Modelo da Celebração's ↑ ↓ and "Adicionar item": the template's items renumbered in one statement, with the caller's rights, so only the admin). Changes no rows |
 
 In PowerShell, in the repo folder:
 ```powershell
@@ -64,6 +65,11 @@ Never `--include-seed` on prod (the seed has fake people).
   missing or changed: ask Claude Code. If prod had a celebration of its own
   on a Saturday, `celebrations` is one more than `saturdays` for each one
   linked in the past.
+- **Check** (Step 3.6, same SQL editor):
+  ```sql
+  select count(*) as template_order  -- 1
+  from pg_proc where proname = 'set_template_order';
+  ```
 
 ## 3. Code
 Only after item 2: the new code reads the new columns, so it must never

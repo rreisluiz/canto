@@ -186,6 +186,63 @@ export const t = {
     reactivating: "Reativando…",
     notCancelled: "Este evento não está cancelado.",
   },
+  settings: {
+    intro: "Listas e modelos que valem para toda a comunidade.",
+    celebration: "Modelo da Celebração",
+    celebrationHint: "O horário de todo sábado e a programação que cada celebração nova recebe.",
+    later: "Em breve",
+    // Not built yet (Slice 7): they change by SQL until then.
+    others: [
+      "Locais",
+      "Categorias de evento",
+      "Tipos de item da programação",
+      "Ministérios, funções e orientações",
+      "Grupos e formatos de louvor",
+    ],
+  },
+  template: {
+    title: "Modelo da Celebração",
+    intro:
+      "A celebração de todo sábado: o horário e a programação que cada sábado novo recebe. Salvar aqui não muda as celebrações que já existem; para levar as mudanças a elas, use “Aplicar às próximas celebrações”.",
+    schedule: "Horário fixo",
+    weekday: (weekday: string) => `Todo ${weekday}`,
+    start: "Início",
+    end: "Fim",
+    location: "Local",
+    noLocation: "Sem local",
+    visibility: "Quem vê",
+    saveSchedule: "Salvar horário",
+    saving: "Salvando…",
+    saved: "Salvo.",
+    program: "Programação do modelo",
+    programIntro: (start: string) =>
+      `Os horários contam a partir do início da celebração (${start}): se o início mudar, tudo anda junto.`,
+    columns: { start: "Início", item: "Item", type: "Tipo", visibility: "Visível", needs: "Precisa de" },
+    needsSong: "Música",
+    empty: "Nenhum item no modelo ainda.",
+    removeBody: "As celebrações que já existem continuam com este item até você aplicar o modelo.",
+    apply: "Aplicar às próximas celebrações",
+    applyTitle: "Aplicar às próximas celebrações?",
+    applyCounts: (updated: number, skipped: number) =>
+      `${updated === 1 ? "1 celebração futura sem alterações será atualizada" : `${updated} celebrações futuras sem alterações serão atualizadas`}; ${skipped === 1 ? "1 já foi alterada e fica como está" : `${skipped} já foram alteradas e ficam como estão`}.`,
+    applyWhat: "Elas recebem a programação deste modelo e o horário e o local do horário fixo.",
+    applySkipped: "Ficam como estão:",
+    applyConfirm: (count: number) =>
+      count === 1 ? "Aplicar a 1 celebração" : `Aplicar a ${count} celebrações`,
+    applyNothing: "Nenhuma celebração futura sem alterações para atualizar.",
+    applying: "Aplicando…",
+    applied: (updated: number, skipped: number) =>
+      `Pronto: ${updated === 1 ? "1 celebração atualizada" : `${updated} celebrações atualizadas`}; ${skipped === 1 ? "1 ficou como estava" : `${skipped} ficaram como estavam`}.`,
+    keep: "Agora não",
+    noSchedule: "O horário fixo ainda não existe: ele vem com a migração do Slice 3.",
+    errors: {
+      generic: "Não foi possível salvar. Tente de novo.",
+      notAllowed: "Só a administração altera o Modelo da Celebração.",
+      scheduleTimes: "O fim precisa ser depois do início.",
+      itemTimes: (start: string) =>
+        `O item precisa começar a partir das ${start} (o início da celebração) e terminar depois de começar.`,
+    },
+  },
   // After an action sends a page back with ?ok=…
   statusMessages: {
     excluido: "Evento excluído.",

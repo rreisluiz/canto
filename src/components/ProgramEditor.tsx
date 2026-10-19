@@ -156,7 +156,7 @@ export function ProgramEditor({
           <li key={item.id} className="border-t border-hairline first:border-t-0">
             {open === item.id ? (
               <ProgramItemForm
-                eventId={eventId}
+                target={{ kind: "event", eventId }}
                 itemId={item.id}
                 itemTitle={item.title}
                 initial={valuesOf(item)}
@@ -324,7 +324,7 @@ export function ProgramEditor({
         <div className="border-t border-hairline">
           {open === "new" ? (
             <ProgramItemForm
-              eventId={eventId}
+              target={{ kind: "event", eventId }}
               itemId={null}
               initial={newItem}
               types={types}

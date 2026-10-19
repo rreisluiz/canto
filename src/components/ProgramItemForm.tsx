@@ -11,12 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import {
-  removeProgramItem,
-  saveProgramItem,
-  type ProgramActionResult,
-  type ProgramItemInput,
-} from "@/lib/actions/program";
+import { removeProgramItem, saveProgramItem, type ProgramItemInput } from "@/lib/actions/program";
+import { removeTemplateItem, saveTemplateItem } from "@/lib/actions/template";
 import type { PositionGroup } from "@/lib/queries/programacao";
 import { t } from "@/i18n/pt-BR";
 
@@ -24,6 +20,11 @@ import { t } from "@/i18n/pt-BR";
 export type ProgramItemValues = Omit<ProgramItemInput, "eventId" | "itemId" | "end"> & {
   end: string;
 };
+
+/** Whose item it is: an event's program, or the Modelo da Celebração's (Step 3.6). */
+export type ItemFormTarget = { kind: "event"; eventId: string } | { kind: "template"; templateId: string };
+
+type Answer = { status: string; message?: string };
 
 const levels = ["public", "members", "team"] as const;
 
@@ -37,11 +38,12 @@ const secondary =
 
 /**
  * One program item's form, inside the editor: "Adicionar item" (no
- * `itemId`) or an item's Editar, with Remover (asks first: the item's songs
- * and linked assignments go with it). Closes with `onDone` once saved.
+ * `itemId`) or an item's Editar, with Remover (asks first: on an event the
+ * item's songs and linked assignments go with it; on the template the
+ * celebrations that exist keep theirs). Closes with `onDone` once saved.
  */
 export function ProgramItemForm({
-  eventId,
+  target,
   itemId,
   itemTitle,
   initial,
@@ -49,7 +51,7 @@ export function ProgramItemForm({
   positions,
   onDone,
 }: {
-  eventId: string;
+  target: ItemFormTarget;
   itemId: string | null;
   /** The saved title, for Remover's question. */
   itemTitle?: string;
@@ -60,7 +62,7 @@ export function ProgramItemForm({
 }) {
   const id = useId();
   const [values, setValues] = useState(initial);
-  const [result, setResult] = useState<ProgramActionResult | null>(null);
+  const [result, setResult] = useState<Answer | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -69,17 +71,28 @@ export function ProgramItemForm({
     setResult(null);
   };
 
-  const run = (action: () => Promise<ProgramActionResult>) =>
+  const run = (action: () => Promise<Answer>) =>
     startTransition(async () => {
       const answer = await action();
-      if (answer.status === "ok") onDone();
-      else setResult(answer);
+      if (answer.status === "error") setResult(answer);
+      else onDone();
     });
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    run(() => saveProgramItem({ ...values, eventId, itemId, end: values.end || null }));
+    const fields = { ...values, itemId, end: values.end || null };
+    run(() =>
+      target.kind === "event"
+        ? saveProgramItem({ ...fields, eventId: target.eventId })
+        : saveTemplateItem({ ...fields, templateId: target.templateId }),
+    );
   }
+  const remove = (id: string) =>
+    run(() =>
+      target.kind === "event"
+        ? removeProgramItem({ eventId: target.eventId, itemId: id })
+        : removeTemplateItem({ templateId: target.templateId, itemId: id }),
+    );
 
   return (
     <form
@@ -286,7 +299,7 @@ export function ProgramItemForm({
               {t.programEditor.removeTitle(itemTitle ?? values.title)}
             </DialogTitle>
             <DialogDescription className="text-[15px] leading-[22px] text-stone">
-              {t.programEditor.removeBody}
+              {target.kind === "event" ? t.programEditor.removeBody : t.template.removeBody}
             </DialogDescription>
             {result?.status === "error" && (
               <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
@@ -306,7 +319,7 @@ export function ProgramItemForm({
               <Button
                 type="button"
                 disabled={pending}
-                onClick={() => run(() => removeProgramItem({ eventId, itemId }))}
+                onClick={() => remove(itemId)}
                 className="h-11 bg-wine text-[15px] text-paper hover:bg-wine/90"
               >
                 {pending ? t.programEditor.removing : t.programEditor.removeConfirm}

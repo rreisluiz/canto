@@ -1125,6 +1125,10 @@ export type Database = {
         Args: { ids: string[]; item: string }
         Returns: undefined
       }
+      set_template_order: {
+        Args: { ids: string[]; template: string }
+        Returns: undefined
+      }
       update_events: {
         Args: {
           changes: Json

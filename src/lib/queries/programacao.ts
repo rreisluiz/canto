@@ -157,6 +157,32 @@ export type PositionGroup = {
   positions: { id: string; name: string }[];
 };
 
+/**
+ * The ministries' positions for "Função necessária" and "Escalar", in sort
+ * order. Groups (no positions) are left out: they are never in escalas.
+ */
+export function toPositionGroups(
+  ministries: readonly {
+    id: string;
+    name: string;
+    positions: { id: string; name: string; sort_order: number }[];
+  }[],
+): PositionGroup[] {
+  return ministries.flatMap((m) =>
+    m.positions.length === 0
+      ? []
+      : [
+          {
+            ministryId: m.id,
+            ministry: m.name,
+            positions: [...m.positions]
+              .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "pt-BR"))
+              .map((p) => ({ id: p.id, name: p.name })),
+          },
+        ],
+  );
+}
+
 /** "Mensagem e louvor" in the editor: the event's lines and the lists to pick from. */
 export type EditorLines = {
   theme: string | null;
@@ -285,19 +311,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       status: a.status,
     }));
 
-  const positions: PositionGroup[] = (ministriesResult.data ?? []).flatMap((m) =>
-    m.positions.length === 0
-      ? [] // a group: no positions, never in escalas
-      : [
-          {
-            ministryId: m.id,
-            ministry: m.name,
-            positions: [...m.positions]
-              .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "pt-BR"))
-              .map((p) => ({ id: p.id, name: p.name })),
-          },
-        ],
-  );
+  const positions = toPositionGroups(ministriesResult.data ?? []);
   const positionLabels = new Map(
     positions.flatMap((g) => g.positions.map((p) => [p.id, `${g.ministry} · ${p.name}`] as const)),
   );
