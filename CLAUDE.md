@@ -382,14 +382,16 @@ Avisos tab is hidden until Slice 4.
 
 ### Current milestone — Slice 2: "Planning a celebration" (see `docs/SPEC-2.md`)
 
-Slices 1 ("Celebração end to end") and 1.5 ("Online") are done; what exists,
-what differs from their SPECs and what is still to check: `docs/STATUS.md`.
-The app is live (`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by
-email code). Slice 2 lets a leader plan next Saturday inside the app: create
-the event (or a weekly series), the program from the template, songs with
-keys, assignments with warnings, rascunho / publicada, WhatsApp text.
-`docs/SPEC-2.md` was checked against the code on 2026-10-18; build exactly
-what it lists, step by step (`/feature 2.N`).
+Slices 1 ("Celebração end to end") and 1.5 ("Online") are done and live
+(`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by email code).
+**Slice 2 is built** (Steps 2.0–2.10, branch `slice-2`, 2026-10-18): a
+leader plans next Saturday inside the app (event or weekly series, program
+from the template, songs with keys, assignments with warnings, rascunho /
+publicada, "Mensagem com …" / "Louvor com …", WhatsApp text). What exists,
+what differs from `docs/SPEC-2.md` and what is still to check:
+`docs/STATUS.md`. Next: the developer reviews the slice and runs
+`docs/deploy/SPEC-2-DEPLOY.md`; then Slice 3 gets its SPEC (ROADMAP,
+"Between slices").
 
 **Dev for testing, prod once per slice** (developer, 2026-10-18):
 - All testing happens in **dev**. Prod gets **no real data** (people,
@@ -670,10 +672,11 @@ unavailability check, overload check
 cancelled), visibility rules,
 template → program copy, item end time (next item's start), current/next item,
 derived setlist order, song references merge (day-specific first, then
-library; ad hoc entries), ministry edit permission (`can_edit_ministry`:
-own ministry or admin), person access state (sem acesso / convidado /
-ativo), announcement audience matching (who sees it, expiry),
-WhatsApp text builder. No component or E2E tests.
+library; ad hoc entries), song form and "última vez · ×N" line, ministry
+edit permission (`can_edit_ministry`: own ministry or admin), assignment
+warning texts, unavailability form, "Mensagem com …" / "Louvor com …"
+lines, person access state (sem acesso / convidado / ativo), announcement
+audience matching (who sees it, expiry), WhatsApp text builder. No component or E2E tests.
 `lint` + `typecheck` must always pass.
 One exception: `scripts/check-rls.mts` signs in as the dev test users and
 checks the policies (✓/✗). It runs by hand on dev, never in `npm test`.

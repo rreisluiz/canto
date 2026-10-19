@@ -237,7 +237,9 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
         />
       )}
 
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+      {/* Side by side only from xl: with the navbar open, the program's
+          desktop columns need about 680 px next to the 300 px panel. */}
+      <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
         <section aria-labelledby="cronograma" className="flex min-w-0 grow flex-col gap-3">
           <h2 id="cronograma" className={sectionTitle}>
             {t.program.title}
@@ -255,7 +257,7 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
           />
         </section>
 
-        <aside className="flex w-full shrink-0 flex-col gap-5 lg:w-[300px]">
+        <aside className="flex w-full shrink-0 flex-col gap-5 xl:w-[300px]">
           {!cancelled && (
             <ReadinessPanel issues={issues} weekday={weekdayName(localDayKey(event.startsAt))} />
           )}

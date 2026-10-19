@@ -123,7 +123,9 @@ export function ProgramEditor({
   };
 
   return (
-    <section className="rounded-[12px] border border-hairline bg-paper">
+    // When the desktop columns don't fit, the table scrolls inside its box,
+    // never the page.
+    <section className="overflow-x-auto rounded-[12px] border border-hairline bg-paper">
       {error && (
         <p role="alert" className="flex items-start gap-1.5 px-4 pt-3 text-sm text-wine">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />

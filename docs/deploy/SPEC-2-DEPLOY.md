@@ -118,33 +118,36 @@ git branch -d slice-2   # the merge commit keeps the slice's history
   the RLS check script, used only on your computer.
 
 ## 5. Smoke test on prod (empty app)
-Log in with the email code as yourself (admin).
+Log in with the email code as yourself (admin). Everything you create is
+named "Teste" and deleted in the last item.
 - [ ] Início opens and shows "Administrador".
 - [ ] `/celebracoes` and `/calendario` open (empty states are fine).
-- [ ] `/calendario` → **+ Novo evento**: create "Teste" (Reunião, a place,
+- [ ] `/calendario` → **+ Novo evento**: "Teste" (Reunião, a place,
       tomorrow, Liderança). The week view opens on its week and shows it;
-      in **Lista** its card has the lock chip "Liderança". Then delete it
-      in the SQL editor (no
-      delete button by design; cascade removes its guests):
-      `delete from public.events where title = 'Teste';` → `DELETE 1`.
-- [ ] `/gestao/louvor` → **Nova música**: add "Teste" with key G. It shows
-      in the list ("nunca cantada"); search `teste` finds it. Then delete
-      it in the SQL editor (songs have no delete button):
-      `delete from public.songs where title = 'Teste';` → `DELETE 1`.
+      in **Lista** its card has the lock chip "Liderança". Its
+      **Programação** has no "Mensagem e louvor" (not a celebration).
+- [ ] **+ Novo evento** again: "Teste celebração" (category Celebração, a
+      day next week). In its Programação, the 16 template items are there
+      as **Rascunho**. Then:
+  - **Equipe do evento → + Pessoa**: assign yourself to any position. It
+    shows as Pendente.
+  - **Mensagem e louvor**: Grupo de louvor → **Outro grupo…** → "Teste" →
+    Adicionar; Formato → **Acústico**; Salvar. Its calendar card now says
+    "Louvor com Teste · Acústico".
+  - **Copiar p/ WhatsApp**, paste into a chat with yourself: the last line
+    is `Confirme no app: https://canto-epopeia.vercel.app/minhas-escalas`
+    (the prod host, not localhost).
+- [ ] `/gestao/louvor` → **Nova música**: "Teste" with key G. It shows in
+      the list ("nunca cantada"); search `teste` finds it.
 - [ ] `/minhas-escalas` → **Marcar indisponibilidade**: tomorrow to the
       day after; it shows in the list; **Remover** takes it away.
-- [ ] Open the "Teste" event's Programação before deleting it: it has no
-      "Mensagem e louvor" (not a celebration). Optional: create a Celebração,
-      set **Grupo de louvor → Outro grupo…** "Teste" and **Formato →
-      Acústico**, save; its calendar card says "Louvor com Teste ·
-      Acústico". Then delete both in the SQL editor:
-      `delete from public.events where title = 'Celebração' and starts_at > now();`
-      and `delete from public.worship_groups where name = 'Teste';`.
-- [ ] Before deleting that Celebração, in its Programação press **Copiar
-      p/ WhatsApp** and paste into a chat with yourself: the last line must
-      be `Confirme no app: https://canto-epopeia.vercel.app/minhas-escalas`
-      (the prod host, not localhost).
-- Later steps add their checks here.
+- [ ] Clean up in the SQL editor (no delete buttons by design; deleting an
+      event also removes its items, assignments and guests):
+      ```sql
+      delete from public.events where title in ('Teste', 'Teste celebração'); -- DELETE 2
+      delete from public.songs where title = 'Teste';                         -- DELETE 1
+      delete from public.worship_groups where name = 'Teste';                 -- DELETE 1
+      ```
 
 ## 6. After the deploy
 - [ ] Tell Claude Code it is done, so `docs/STATUS.md` records the date and

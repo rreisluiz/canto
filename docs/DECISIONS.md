@@ -2,6 +2,20 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — End of Slice 2 (Step 2.10)
+- **Editor layout:** the program and the "Falta para… / Equipe" panel sit
+  side by side only from 1280 px (`xl`). From 1024 px the navbar takes
+  about 220 px, and the table's desktop columns need about 680 px next to
+  the 300 px panel, so at `lg` the table spilled over the panel. Below
+  `xl` the panel goes under the program, and the table's own box scrolls
+  sideways if it is ever narrower than its columns (never the page).
+- **Steps 2.6–2.10 were built without plan reviews**, by the developer's
+  choice; the developer reviews the whole slice before the deploy.
+- **Pages were checked as each test user** against a production build
+  (`next start`), not the running `next dev`, which kept an old copy of a
+  changed module ("songMeta is not a function"; restarting `npm run dev`
+  fixes it).
+
 ## 2026-10-18 — Share on WhatsApp (Step 2.9)
 Built without a plan review (developer: review the whole slice at the end).
 - **The text is built on the server** (`buildWhatsAppText`, now with the
