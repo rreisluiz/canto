@@ -202,7 +202,7 @@ const SEED_POSITIONS: [keyof TestLogins, string, string][] = [
   ["debora", "Mídia e Comunicação", "Postagem nas redes"],
 ];
 
-async function useSeedTeams(admin: Client, logins: TestLogins) {
+async function setSeedTeams(admin: Client, logins: TestLogins) {
   const personIds = Object.values(logins).map((u) => u.personId);
   if (existsSync(TEAMS_BACKUP)) await restoreTeams(admin, personIds);
   const [memberships, positions, ministries, allPositions] = await Promise.all([
@@ -337,7 +337,7 @@ async function main() {
   const photoPaths = [`${victor.personId}/check-rls`, `${beatriz.personId}/check-rls`];
   await cleanUp(admin.client, photoPaths);
   const testLogins = { beatriz, victor, juliana, debora, nicolas };
-  await useSeedTeams(admin.client, testLogins);
+  await setSeedTeams(admin.client, testLogins);
   try {
     // A public Celebração whose program is still a draft (program_published_at
     // stays null): the draft rule, not visibility, must hide its items.
