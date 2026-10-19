@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CircleCheck, FilePen, Lock, MapPin } from "lucide-react";
+import { CircleCheck, FilePen, Lock, MapPin, Repeat, RotateCcw } from "lucide-react";
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
 import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
@@ -64,7 +64,7 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
 
   const { event, items, eventAssignments, team, issues, lines, types, positions } = data;
   const cancelled = event.status === "cancelled";
-  const canEdit = canEditEvent(access, event.organizerId);
+  const canEdit = canEditEvent(access, event.organizerId, event.fixed);
   const editable = canEdit && !cancelled;
   // Songs belong to the Louvor area and assignments to each ministry,
   // whoever organizes the event.
@@ -181,13 +181,31 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
           )}
           {canEdit && !cancelled && (
             <Link href={`/calendario/${event.id}/cancelar`} className={secondaryLink}>
-              {t.programEditor.cancelEvent}
+              {event.fixed ? t.cancelEvent.noCelebration : t.programEditor.cancelEvent}
+            </Link>
+          )}
+          {canEdit && cancelled && (
+            <Link
+              href={`/calendario/${event.id}/reativar?voltar=${encodeURIComponent(`/gestao/programacao/${event.id}`)}`}
+              className={secondaryLink}
+            >
+              <RotateCcw aria-hidden />
+              {t.calendar.reactivate}
             </Link>
           )}
           {share && <CopyWhatsAppButton text={share.text} />}
         </div>
       </header>
 
+      {event.fixed && (
+        <p className="flex items-start gap-2 text-sm leading-5 text-stone">
+          <Repeat aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <strong className="font-semibold text-ink">{t.programEditor.fixed}</strong> ·{" "}
+            {t.programEditor.fixedHint}
+          </span>
+        </p>
+      )}
       {!canEdit && (
         <div className="flex flex-col gap-1 text-sm leading-5 text-stone">
           <p className="flex items-center gap-2">

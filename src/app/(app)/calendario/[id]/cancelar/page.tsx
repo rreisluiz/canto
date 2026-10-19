@@ -35,7 +35,7 @@ async function CancelEvent({ params }: Pick<PageProps<"/calendario/[id]/cancelar
   if (!z.uuid().safeParse(id).success) notFound();
   const event = await loadEditableEvent(id);
   if (!event) notFound();
-  if (!canEditEvent(access, event.organizerId)) {
+  if (!canEditEvent(access, event.organizerId, event.fixed)) {
     return <RestrictedNotice title={t.eventForm.errors.notAllowedEdit} />;
   }
 
@@ -56,7 +56,20 @@ async function CancelEvent({ params }: Pick<PageProps<"/calendario/[id]/cancelar
           {t.cancelEvent.alreadyCancelled}
         </p>
       ) : (
-        <CancelEventForm eventId={id} followingCount={following.length} backHref="/calendario" />
+        <>
+          {event.fixed && (
+            <p className="flex flex-col gap-0.5 text-[15px] leading-[22px]">
+              <strong className="font-semibold">{t.cancelEvent.noCelebration}</strong>
+              <span className="text-stone">{t.cancelEvent.noCelebrationHint}</span>
+            </p>
+          )}
+          <CancelEventForm
+            eventId={id}
+            followingCount={following.length}
+            backHref="/calendario"
+            reasonPlaceholder={event.fixed ? t.cancelEvent.noCelebrationPlaceholder : undefined}
+          />
+        </>
       )}
     </>
   );

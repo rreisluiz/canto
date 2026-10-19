@@ -114,6 +114,8 @@ export const t = {
     scopeThis: "Só este evento",
     scopeFollowing: (count: number) => `Este e os seguintes (${count} eventos)`,
     dateLocked: "Para mudar a data, escolha “Só este evento”.",
+    fixedLocked:
+      "A celebração de sábado fica no seu sábado. Para um sábado sem celebração, use “Sem celebração neste sábado”.",
     visibility: "Quem vê",
     visibilityHints: {
       public: "Qualquer pessoa, também sem login.",
@@ -154,6 +156,8 @@ export const t = {
       categoryRequired: "Escolha a categoria.",
       celebrationNotHere:
         "As celebrações de sábado já estão no calendário. Uma celebração extra é criada na página Celebrações.",
+      fixedKeeps:
+        "Uma celebração de sábado fica no seu sábado, como Celebração. Para um sábado sem celebração, use “Sem celebração neste sábado”.",
     },
   },
   cancelEvent: {
@@ -167,6 +171,20 @@ export const t = {
     alreadyCancelled: "Este evento já está cancelado.",
     keepsHistory:
       "O evento continua no calendário, riscado, e libera o local. As escalas ficam guardadas.",
+    noCelebration: "Sem celebração neste sábado",
+    noCelebrationHint:
+      "Para um sábado sem celebração (acampamento, evento especial). Ela continua na lista de Celebrações, riscada, e pode ser reativada.",
+    noCelebrationPlaceholder: "Ex.: Sem celebração: acampamento",
+  },
+  reactivateEvent: {
+    title: "Reativar evento",
+    intro:
+      "O evento volta ao calendário e ocupa o local de novo. As escalas continuam como estavam: confira se as pessoas ainda podem.",
+    cancelledWith: (reason: string | null) => (reason ? `Cancelado — ${reason}` : "Cancelado"),
+    confirm: "Reativar evento",
+    confirmAnyway: "Reativar mesmo assim",
+    reactivating: "Reativando…",
+    notCancelled: "Este evento não está cancelado.",
   },
   // After an action sends a page back with ?ok=…
   statusMessages: {
@@ -259,6 +277,8 @@ export const t = {
     publish: "Publicar programação",
     publishing: "Publicando…",
     publishedAt: (day: string, time: string) => `Publicada em ${day}, às ${time}`,
+    fixed: "Celebração fixa",
+    fixedHint: "criada a partir do modelo. Alterações aqui valem só para este sábado.",
     readOnly: "Somente leitura",
     readOnlyBy: (name: string) => `organizado por ${name}`,
     readOnlyAdmin: "gerenciado pela administração",

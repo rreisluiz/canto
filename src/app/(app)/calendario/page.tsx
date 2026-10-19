@@ -55,14 +55,18 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
   const asked = typeof params.semana === "string" && isLocalDate(params.semana) ? params.semana : today;
   const sunday = weekStartOf(asked);
 
+  // Where Reativar and Excluir come back to.
+  const here = week ? `/calendario?vista=semana&semana=${sunday}` : "/calendario";
+
   const { lines, mine, guestOf } = await loadCalendar(
     person,
     week ? weekRange(sunday) : calendarWindow(now),
   );
 
   // Leaders and admin open any event's Programação; its organizer and admin
-  // also edit and cancel it.
-  const canEdit = (event: CalendarEvent) => canEditEvent(access, event.organizerId);
+  // (any leader on a fixed celebration) also edit, cancel and reactivate it.
+  const canEdit = (event: CalendarEvent) =>
+    canEditEvent(access, event.organizerId, event.fixed);
   const programHref = (event: CalendarEvent) => `/gestao/programacao/${event.id}`;
   const editHref = (event: CalendarEvent) => `/calendario/${event.id}/editar`;
   const actionsFor = (event: CalendarEvent): EventCardActions | undefined =>
@@ -73,6 +77,10 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
           cancelHref:
             canEdit(event) && event.status === "scheduled"
               ? `/calendario/${event.id}/cancelar`
+              : null,
+          reactivateHref:
+            canEdit(event) && event.status === "cancelled"
+              ? `/calendario/${event.id}/reativar?voltar=${encodeURIComponent(here)}`
               : null,
         }
       : undefined;

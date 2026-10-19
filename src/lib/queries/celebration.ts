@@ -34,6 +34,8 @@ export type Celebration = {
   event: EventCardData;
   /** Who organizes it (edits its program with the admin); null for older events. */
   organizerId: string | null;
+  /** Made from the fixed Saturday schedule: any leader edits it. */
+  fixed: boolean;
   /** When its program was published; null = rascunho. */
   programPublishedAt: Date | null;
   items: TimelineItem[];
@@ -54,7 +56,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     supabase
       .from("events")
       .select(
-        `id, title, starts_at, ends_at, status, cancel_reason, organizer_id, program_published_at, category:event_categories(is_worship), location:locations(name), ${HIGHLIGHT_COLUMNS}` as const,
+        `id, title, starts_at, ends_at, status, cancel_reason, organizer_id, fixed_schedule_id, program_published_at, category:event_categories(is_worship), location:locations(name), ${HIGHLIGHT_COLUMNS}` as const,
       )
       .eq("id", id)
       .maybeSingle(),
@@ -158,6 +160,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
   return {
     event,
     organizerId: row.organizer_id,
+    fixed: row.fixed_schedule_id !== null,
     programPublishedAt: row.program_published_at ? new Date(row.program_published_at) : null,
     items,
     team: groupTeamByMinistry(assignments),

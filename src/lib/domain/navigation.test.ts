@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { accessOf } from "./access";
-import { findGestaoSection, navGroups } from "./navigation";
+import { findGestaoSection, internalPath, navGroups, withStatus } from "./navigation";
 
 // Test people as seeded (docs/SEED.md)
 const victor = accessOf({ id: "victor", role: "member" }, []);
@@ -59,5 +59,34 @@ describe("findGestaoSection", () => {
     expect(findGestaoSection("nada")).toBeNull();
     // A member page is not a Gestão section.
     expect(findGestaoSection("minhas-escalas")).toBeNull();
+  });
+});
+
+describe("internalPath", () => {
+  it("keeps a path of this app, with its query", () => {
+    expect(internalPath("/calendario?vista=ano&ano=2027")).toBe("/calendario?vista=ano&ano=2027");
+    expect(internalPath("/gestao/programacao")).toBe("/gestao/programacao");
+  });
+
+  it("refuses another site, a script and anything not a path", () => {
+    expect(internalPath("//evil.example/x")).toBeNull();
+    expect(internalPath("https://evil.example")).toBeNull();
+    expect(internalPath("javascript:alert(1)")).toBeNull();
+    expect(internalPath("/\\evil.example")).toBeNull();
+    expect(internalPath(undefined)).toBeNull();
+    expect(internalPath(["/calendario"])).toBeNull();
+  });
+});
+
+describe("withStatus", () => {
+  it("adds the message to a path, keeping its query", () => {
+    expect(withStatus("/calendario", "excluido")).toBe("/calendario?ok=excluido");
+    expect(withStatus("/calendario?vista=ano&ano=2027", "reativado")).toBe(
+      "/calendario?vista=ano&ano=2027&ok=reativado",
+    );
+  });
+
+  it("replaces an earlier message", () => {
+    expect(withStatus("/celebracoes?ok=reativado", "excluido")).toBe("/celebracoes?ok=excluido");
   });
 });

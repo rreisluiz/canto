@@ -38,7 +38,7 @@ async function EditEvent({ params }: Pick<PageProps<"/calendario/[id]/editar">, 
   if (!z.uuid().safeParse(id).success) notFound();
   const event = await loadEditableEvent(id);
   if (!event) notFound();
-  if (!canEditEvent(access, event.organizerId)) {
+  if (!canEditEvent(access, event.organizerId, event.fixed)) {
     return <RestrictedNotice title={t.eventForm.errors.notAllowedEdit} />;
   }
 
@@ -58,7 +58,12 @@ async function EditEvent({ params }: Pick<PageProps<"/calendario/[id]/editar">, 
         options={options}
         meId={person.id}
         backHref="/calendario"
-        edit={{ eventId: id, followingCount: following.length, organizerId: event.organizerId }}
+        edit={{
+          eventId: id,
+          followingCount: following.length,
+          organizerId: event.organizerId,
+          fixed: event.fixed,
+        }}
         initial={{
           title: row.title,
           categoryId: row.categoryId,
@@ -71,12 +76,19 @@ async function EditEvent({ params }: Pick<PageProps<"/calendario/[id]/editar">, 
           guestIds: event.guests.map((g) => g.id),
         }}
       />
-      {row.status === "scheduled" && (
+      {row.status === "scheduled" ? (
         <Link
           href={`/calendario/${id}/cancelar`}
           className="inline-flex min-h-11 items-center self-start text-[15px] font-medium text-wine underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
         >
-          {t.cancelEvent.title}
+          {event.fixed ? t.cancelEvent.noCelebration : t.cancelEvent.title}
+        </Link>
+      ) : (
+        <Link
+          href={`/calendario/${id}/reativar?voltar=${encodeURIComponent(`/calendario/${id}/editar`)}`}
+          className="inline-flex min-h-11 items-center self-start text-[15px] font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+        >
+          {t.reactivateEvent.title}
         </Link>
       )}
     </>

@@ -61,8 +61,9 @@ type ProgramItemRow = { id: string; position: number; startsAt: Date };
 
 /**
  * The event whose program I'm changing, with its items in program order, or
- * the error to show: only its organizer and admin change the structure
- * (`can_edit_event`; RLS too), and a cancelled event's program stays as it was.
+ * the error to show: only its organizer and admin change the structure, and
+ * any leader on a fixed celebration (`can_edit_event`; RLS too); a cancelled
+ * event's program stays as it was.
  */
 async function editableProgram(
   eventId: string,
@@ -75,12 +76,14 @@ async function editableProgram(
     getAccess(),
     supabase
       .from("events")
-      .select("organizer_id, status, starts_at, items:program_items(id, position, starts_at)")
+      .select(
+        "organizer_id, fixed_schedule_id, status, starts_at, items:program_items(id, position, starts_at)",
+      )
       .eq("id", eventId)
       .maybeSingle(),
   ]);
   if (loadError || !event) return { error: failed };
-  if (!canEditEvent(access, event.organizer_id)) {
+  if (!canEditEvent(access, event.organizer_id, event.fixed_schedule_id !== null)) {
     return { error: error(t.programEditor.errors.notAllowed) };
   }
   if (event.status === "cancelled") return { error: error(t.programEditor.errors.cancelled) };

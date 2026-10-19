@@ -10,8 +10,11 @@ import {
   applyEventEdit,
   buildNewEvents,
   cancelRows,
+  fixedCelebrationChange,
+  reactivateRows,
   type EventFields,
 } from "@/lib/domain/events";
+import { internalPath, withStatus } from "@/lib/domain/navigation";
 import { selectScope, seriesEndLimit } from "@/lib/domain/series";
 import { formatLocalDate, isLocalDate, localDayKey } from "@/lib/domain/time";
 import type { EditScope, LocalDate, RecurrenceRule } from "@/lib/domain/types";
@@ -42,6 +45,12 @@ export type EventFormInput = EventFields & {
 export type CreateEventsInput = EventFormInput & { rule: RecurrenceRule; until: LocalDate | null };
 export type UpdateEventsInput = EventFormInput & { eventId: string; scope: EditScope };
 export type CancelEventsInput = { eventId: string; scope: EditScope; reason: string };
+export type ReactivateEventInput = {
+  eventId: string;
+  backHref: string | null;
+  /** "Reativar mesmo assim": even when its place was taken meanwhile. */
+  confirmConflicts: boolean;
+};
 
 const localDate = z.string().refine(isLocalDate);
 const localTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -63,6 +72,11 @@ const createInput = formInput.extend({
 });
 const scope = z.enum(["this", "following"]);
 const updateInput = formInput.extend({ eventId: z.uuid(), scope });
+const reactivateInput = z.object({
+  eventId: z.uuid(),
+  backHref: z.string().nullable(),
+  confirmConflicts: z.boolean(),
+});
 const cancelInput = z.object({
   eventId: z.uuid(),
   scope,
@@ -147,7 +161,7 @@ export async function createEvents(raw: CreateEventsInput): Promise<SaveEventRes
 /** The events an edit or cancel of `eventId` reaches, if I may change them. */
 async function scopeOf(eventId: string, scopeChoice: EditScope) {
   const [access, event] = await Promise.all([getAccess(), loadEditableEvent(eventId)]);
-  if (!event || !canEditEvent(access, event.organizerId)) return null;
+  if (!event || !canEditEvent(access, event.organizerId, event.fixed)) return null;
   const series = event.series.map((row) => ({ ...row, seriesId: event.seriesId }));
   return { event, scopeEvents: selectScope(series, eventId, scopeChoice) };
 }
@@ -170,6 +184,13 @@ export async function updateEvents(raw: UpdateEventsInput): Promise<SaveEventRes
   const found = await scopeOf(input.eventId, input.scope);
   if (!found) return error(t.eventForm.errors.notAllowedEdit);
   const { event, scopeEvents } = found;
+
+  // A fixed celebration keeps its Saturday and its category: a Saturday
+  // without celebration is cancelled, never moved.
+  if (event.fixed) {
+    const change = fixedCelebrationChange(event.row, input);
+    if (change) return error(t.eventForm.errors.fixedKeeps);
+  }
 
   const supabase = await createClient();
   // Nothing becomes a Celebração here; a celebration keeps its category.
@@ -242,4 +263,37 @@ export async function cancelEvents(raw: CancelEventsInput): Promise<SaveEventRes
     if (saveError) return failed;
   }
   goToWeek(found.event.row.startsAt);
+}
+
+/**
+ * "Reativar": a cancelled event is scheduled again and its reason cleared,
+ * with the same rights as cancelling (organizer and admin; any leader on a
+ * fixed celebration; RLS too). Its escalas stayed, so they are as they
+ * were. Its place may have been taken meanwhile: warns first, unless
+ * `confirmConflicts`. Goes back to `backHref` (a page of this app; else the
+ * event's calendar week) with "Evento reativado".
+ */
+export async function reactivateEvent(raw: ReactivateEventInput): Promise<SaveEventResult> {
+  const parsed = reactivateInput.safeParse(raw);
+  if (!parsed.success) return failed;
+  const { eventId, backHref, confirmConflicts } = parsed.data;
+
+  const found = await scopeOf(eventId, "this");
+  if (!found) return error(t.eventForm.errors.notAllowedEdit);
+
+  const rows = reactivateRows(found.scopeEvents);
+  if (rows.length > 0) {
+    const supabase = await createClient();
+    if (!confirmConflicts) {
+      const days = await findConflicts(supabase, rows);
+      if (days.length > 0) return { status: "conflicts", days };
+    }
+    const { error: saveError } = await supabase.rpc("update_events", {
+      changes: rows.map(toChangeJson) as Json,
+    });
+    if (saveError) return failed;
+  }
+  refresh();
+  const week = `/calendario?vista=semana&semana=${weekStartOf(localDayKey(found.event.row.startsAt))}`;
+  redirect(withStatus(internalPath(backHref) ?? week, "reativado"));
 }

@@ -139,6 +139,8 @@ const toEventRow = (row: EventRowColumns): EventRow => ({
 export type EditableEvent = {
   row: EventRow;
   organizerId: string | null;
+  /** Made from the fixed Saturday schedule: any leader edits it; its date and category stay. */
+  fixed: boolean;
   seriesId: string | null;
   /** Every event of its series that I see (itself included), for "Este e os seguintes". */
   series: EventRow[];
@@ -152,7 +154,7 @@ export async function loadEditableEvent(id: string): Promise<EditableEvent | nul
     supabase
       .from("events")
       .select(
-        "id, title, category_id, location_id, starts_at, ends_at, visibility, visibility_ministry_id, status, cancel_reason, organizer_id, series_id",
+        "id, title, category_id, location_id, starts_at, ends_at, visibility, visibility_ministry_id, status, cancel_reason, organizer_id, series_id, fixed_schedule_id",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -181,6 +183,7 @@ export async function loadEditableEvent(id: string): Promise<EditableEvent | nul
   return {
     row: toEventRow(event),
     organizerId: event.organizer_id,
+    fixed: event.fixed_schedule_id !== null,
     seriesId: event.series_id,
     series,
     guests: guestsResult.data.flatMap(({ person }) =>

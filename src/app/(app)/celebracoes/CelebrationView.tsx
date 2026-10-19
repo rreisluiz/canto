@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FilePen, MapPin, Pencil } from "lucide-react";
+import { FilePen, MapPin, Pencil, RotateCcw } from "lucide-react";
 import { AnswerButtons } from "@/components/AnswerButtons";
 import { MyAssignmentCard } from "@/components/MyAssignmentCard";
 import { PrintButton } from "@/components/PrintButton";
@@ -24,9 +24,11 @@ const sectionTitle = "font-display text-lg leading-6 font-medium break-after-avo
 
 /**
  * One celebration: header, "Você está escalado", Cronograma with Agora / A
- * seguir, Equipe escalada and Músicas do dia. Shared by the "Celebração" tab
- * (/celebracoes) and /celebracoes/[id]. `agora` is the dev-only `?agora=HH:MM`;
- * `canEdit` shows "Editar programação" (`canEditProgram`). While the program
+ * seguir, Equipe escalada and Músicas do dia, on /celebracoes/[id] (opened
+ * from the Celebrações list, the calendar or Minhas escalas). `agora` is
+ * the dev-only `?agora=HH:MM`; `canEdit` shows "Editar programação"
+ * (`canEditProgram`); `canReactivate` shows "Reativar" on a cancelled one
+ * (`canEditEvent`). While the program
  * is a rascunho, people who may see it (`canViewProgram`, `programVisible`)
  * get a "Rascunho" banner; the others see "Programação em preparação"
  * instead of Cronograma, Equipe and Músicas.
@@ -36,6 +38,7 @@ export function CelebrationView({
   person,
   agora,
   canEdit,
+  canReactivate = false,
   programVisible,
   share = null,
 }: {
@@ -43,6 +46,7 @@ export function CelebrationView({
   person: Person;
   agora: string | string[] | undefined;
   canEdit: boolean;
+  canReactivate?: boolean;
   programVisible: boolean;
   /** Leaders: "Copiar p/ WhatsApp" and the team's wa.me links. */
   share?: ShareData | null;
@@ -117,6 +121,18 @@ export function CelebrationView({
             >
               <Pencil aria-hidden />
               {t.gestao.editProgram}
+            </Link>
+          )}
+          {cancelled && canReactivate && (
+            <Link
+              href={`/calendario/${event.id}/reativar?voltar=${encodeURIComponent(`/celebracoes/${event.id}`)}`}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "no-print h-11 bg-paper text-[15px] shadow-none",
+              )}
+            >
+              <RotateCcw aria-hidden />
+              {t.calendar.reactivate}
             </Link>
           )}
         </div>

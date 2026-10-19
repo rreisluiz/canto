@@ -14,6 +14,10 @@ export type CalendarEvent = EventCardData & {
   visibility: VisibilityLevel;
   ministryName: string | null;
   organizerId: string | null;
+  /** Made from the fixed Saturday schedule: any leader edits it, nobody deletes it. */
+  fixed: boolean;
+  categoryId: string;
+  visibilityMinistryId: string | null;
 };
 
 /** A line of the calendar: an event I see, or "Reservado" with its place's name. */
@@ -24,7 +28,7 @@ export type CalendarLine =
 // !inner changes nothing for the full list (every event has a category);
 // it lets the worship filter on the category drop the other events.
 const EVENT_COLUMNS =
-  `id, title, starts_at, ends_at, status, cancel_reason, visibility, organizer_id, category:event_categories!inner(is_worship), location:locations(name), ministry:ministries(name), ${HIGHLIGHT_COLUMNS}` as const;
+  `id, title, starts_at, ends_at, status, cancel_reason, visibility, visibility_ministry_id, organizer_id, fixed_schedule_id, category_id, category:event_categories!inner(is_worship), location:locations(name), ministry:ministries(name), ${HIGHLIGHT_COLUMNS}` as const;
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -56,6 +60,9 @@ async function loadEvents(
       visibility: row.visibility,
       ministryName: row.ministry?.name ?? null,
       organizerId: row.organizer_id,
+      fixed: row.fixed_schedule_id !== null,
+      categoryId: row.category_id,
+      visibilityMinistryId: row.visibility_ministry_id,
       highlights: highlightsOf(row),
     }),
   );

@@ -57,6 +57,28 @@ export function navGroups(access: Access | null): NavGroup[] {
   return groups;
 }
 
+/**
+ * A page of this app to go back to (`?voltar=` on Reativar and Excluir),
+ * or null: only a path on this site ("/calendario?vista=ano"), never
+ * another site ("//evil.example", "https://…") or a script.
+ */
+export function internalPath(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 500) return null;
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
+  return value;
+}
+
+/** The `?ok=` messages a page shows after an action sent it back ("Evento excluído"). */
+export type StatusKey = keyof typeof t.statusMessages;
+
+/** `href` with its `?ok=` message, keeping its own query: "/calendario?vista=ano&ok=excluido". */
+export function withStatus(href: string, key: StatusKey): string {
+  const [path, query = ""] = href.split("?");
+  const params = new URLSearchParams(query);
+  params.set("ok", key);
+  return `${path}?${params.toString()}`;
+}
+
 /** The Gestão page of a /gestao/… slug, or null for an unknown one. */
 export function findGestaoSection(slug: string): (NavItem & { adminOnly: boolean }) | null {
   for (const group of [management, areas, admin]) {

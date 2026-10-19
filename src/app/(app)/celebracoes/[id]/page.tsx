@@ -5,7 +5,7 @@ import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
 import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
-import { canEditProgram } from "@/lib/domain/access";
+import { canEditEvent, canEditProgram } from "@/lib/domain/access";
 import { canViewProgram } from "@/lib/domain/visibility";
 import { loadCelebrationShare } from "@/lib/queries/share";
 import { loadCelebration } from "@/lib/queries/celebration";
@@ -40,7 +40,8 @@ async function Celebration({ params, searchParams }: PageProps<"/celebracoes/[id
       celebration={celebration}
       person={person}
       agora={(await searchParams).agora}
-      canEdit={canEditProgram(access, celebration.organizerId)}
+      canEdit={canEditProgram(access, celebration.organizerId, celebration.fixed)}
+      canReactivate={canEditEvent(access, celebration.organizerId, celebration.fixed)}
       share={
         access.canManage && celebration.event.status === "scheduled"
           ? await loadCelebrationShare(celebration)
