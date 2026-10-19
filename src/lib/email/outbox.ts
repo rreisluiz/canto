@@ -61,7 +61,7 @@ export async function enqueue(emails: readonly OutboxEmail[]): Promise<number> {
       { onConflict: "dedupe_key", ignoreDuplicates: true },
     )
     .select("id");
-  if (error) throw new Error(`Outbox: ${error.message}`);
+  if (error) throw new Error(`Outbox: ${error.message} (${error.code ?? "no code"}${error.details ? `: ${error.details}` : ""})`);
   return data.length;
 }
 
@@ -79,9 +79,9 @@ export async function sentToday(now = new Date()): Promise<number> {
 }
 
 /**
- * Sends what is due (pending, scheduled until now, oldest first), at most
- * `limit` and never past today's budget (the rest waits for tomorrow's
- * run). Each email is claimed before it is sent (its try count goes up
+ * Sends what is due (pending, scheduled until this instant, oldest first:
+ * also what the same run queued a moment ago), at most `limit` and never
+ * past today's budget (`now`'s day; the rest waits for tomorrow's run). Each email is claimed before it is sent (its try count goes up
  * only if nobody else took it), so two runs at once never send it twice.
  * A failure waits 15 minutes and is tried again by a later run; after 3
  * tries it is "failed", with the error.
@@ -96,7 +96,7 @@ export async function sendPending(limit = 100, now = new Date()): Promise<SendRe
     .from("email_outbox")
     .select("id, to_email, subject, html, text, attempts")
     .eq("status", "pending")
-    .lte("scheduled_for", now.toISOString())
+    .lte("scheduled_for", new Date().toISOString())
     .order("scheduled_for")
     .limit(Math.max(1, limit));
   if (error) throw new Error(`Outbox: ${error.message}`);
