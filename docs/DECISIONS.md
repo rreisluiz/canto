@@ -2,6 +2,42 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Songs: Repertório and the song picker (Step 2.6)
+Built without a plan review (developer: review the whole slice at the end).
+- **Picker in the program editor.** Each item offers "Escolher música"
+  (straight to the picker) or, once it has songs, "Músicas": the item's
+  songs under its row, with ↑ ↓ for a medley and Editar (the day's key and
+  note, or "Remover desta programação"). Louvor leaders and admin get it on
+  any program, even one they don't organize: the structure stays read-only
+  for them ("… · Você escolhe as músicas (Louvor)").
+- **Search on the server** (`search_songs`, through a Server Action, 250 ms
+  after the last key press; an older answer is ignored), as CLAUDE.md says
+  for songs: only the server knows "última vez" and "×N". The empty search
+  lists the whole repertoire, so a leader can also browse.
+- **`search_songs` also returns notes and links** (new migration: a SQL
+  function's columns can't change with `create or replace`, so it is
+  dropped and created again). "Do repertório" and the edit form need them,
+  and one query is simpler than a second lookup.
+- **Nothing is created until "Adicionar música".** "Adicionar '…' ao
+  repertório" and "Usar '…' só neste dia" only choose; closing the dialog
+  leaves no song behind. Quick-create is hidden when a song with the same
+  title exists, accents and case ignored (`hasSongTitled`).
+- **The day's key is free text**, filled with the song's key: the mockups
+  use keys like "G→A" and "Em". It is saved as typed (empty = the song's
+  key).
+- **`set_song_order(item, ids)`**: a medley's ↑ ↓ in one statement, like
+  `set_program_order`.
+- **One accent:** the mockup's brass on "Adicionar … ao repertório" and on
+  the "Só deste dia" box became ink and a dashed neutral box (DESIGN rule 2:
+  brass is the focus ring there).
+- **Repertório:** the search is a plain GET form (`?q=`), so the server
+  searches and back/refresh keep it. "Nova música" and Editar open the form
+  in the list; links get "https://" when typed without it. `?editar=<id>`
+  opens one song's form (the picker's "Editar no repertório").
+- **Not built (later):** song tags (no table yet), "Salvar no repertório"
+  for an avulsa, attachments (Slice 6), highlighting the matched letters,
+  deleting songs (admin, SQL for now).
+
 ## 2026-10-18 — Program editor (Step 2.5)
 Approved with the Step 2.5 plan.
 - **↑ ↓ change the order, never the times.** Swapping times would go wrong

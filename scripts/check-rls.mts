@@ -132,9 +132,11 @@ async function must(request: PromiseLike<Answer>, what: string) {
   if (error) throw new Error(`Setup failed (${what}): ${error.message}`);
 }
 
-// Cascade removes the events' items, songs and assignments.
+// Cascade removes the events' items, songs and assignments; then the test
+// songs of the repertoire are no longer used and can go.
 async function cleanUp(admin: Client) {
   await must(admin.from("events").delete().like("title", `${MARK}%`), "delete test events");
+  await must(admin.from("songs").delete().like("title", `${MARK}%`), "delete test songs");
   await must(
     admin.from("unavailability").delete().like("note", `${MARK}%`),
     "delete test unavailability",
@@ -638,6 +640,55 @@ async function main() {
         .order("position");
       const order = data?.map((row) => row.id).join();
       return order === [draft.itemIds[1], draft.itemIds[0]].join() ? null : "order did not change";
+    });
+
+    // Step 2.6: the repertoire and the song picker.
+    console.log("\nSongs (Step 2.6)");
+    const songId = crypto.randomUUID();
+    await check("Beatriz adds a song to the repertoire and edits it", async () =>
+      allowed(
+        await beatriz.client.from("songs").insert({ id: songId, title: `${MARK} Música da Beatriz` }),
+      ) ??
+      someRows(
+        await beatriz.client.from("songs").update({ default_key: "G" }).eq("id", songId).select("id"),
+      ),
+    );
+    await check("Victor and Juliana cannot add songs to the repertoire", async () =>
+      refused(await victor.client.from("songs").insert({ title: `${MARK} Música do Victor` })) ??
+      refused(await juliana.client.from("songs").insert({ title: `${MARK} Música da Juliana` })),
+    );
+    await check("Juliana cannot edit a song of the repertoire", async () =>
+      noRows(
+        await juliana.client.from("songs").update({ default_key: "B" }).eq("id", songId).select("id"),
+      ),
+    );
+    await check("Victor finds it with search_songs, without the accent", async () => {
+      const { data, error } = await victor.client.rpc("search_songs", { q: "musica da beatriz" });
+      if (error) return describe(error);
+      return data.some((row) => row.id === songId) ? null : "not found";
+    });
+    const uses = await admin.client
+      .from("program_item_songs")
+      .select("id")
+      .eq("program_item_id", draft.itemIds[0])
+      .order("position");
+    const useIds = (uses.data ?? []).map((row) => row.id).reverse();
+    await check("Juliana cannot reorder a medley through set_song_order", async () =>
+      useIds.length < 2
+        ? "the draft item has fewer than 2 songs to test with"
+        : refused(await juliana.client.rpc("set_song_order", { item: draft.itemIds[0], ids: useIds })),
+    );
+    await check("Beatriz reorders it through set_song_order", async () => {
+      const problem = allowed(
+        await beatriz.client.rpc("set_song_order", { item: draft.itemIds[0], ids: useIds }),
+      );
+      if (problem) return problem;
+      const { data } = await admin.client
+        .from("program_item_songs")
+        .select("id")
+        .eq("program_item_id", draft.itemIds[0])
+        .order("position");
+      return data?.map((row) => row.id).join() === useIds.join() ? null : "order did not change";
     });
   } finally {
     await cleanUp(admin.client);

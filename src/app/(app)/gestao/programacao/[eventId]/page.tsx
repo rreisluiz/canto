@@ -60,6 +60,8 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
   const cancelled = event.status === "cancelled";
   const canEdit = canEditEvent(access, event.organizerId);
   const editable = canEdit && !cancelled;
+  // Songs belong to the Louvor area, whoever organizes the event.
+  const songsEditable = access.editsWorship && !cancelled;
 
   return (
     <>
@@ -121,6 +123,7 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
           {event.organizerName
             ? t.programEditor.readOnlyBy(event.organizerName)
             : t.programEditor.readOnlyAdmin}
+          {songsEditable && ` · ${t.songPicker.songsOnly}`}
         </p>
       )}
       {canEdit && cancelled && (
@@ -155,6 +158,7 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
             eventStartsAt={event.startsAt}
             items={items}
             editable={editable}
+            songsEditable={songsEditable}
             types={types}
             positions={positions}
             meId={person.id}

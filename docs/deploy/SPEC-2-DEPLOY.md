@@ -34,6 +34,7 @@ Apply them in this order. The table grows as steps add migrations.
 | `20261018214723_visibility_ministry.sql` | Step 2.4 | Adds the value `ministry` to `visibility_level` (alone: Postgres can't use a new enum value in the transaction that adds it) |
 | `20261018214727_private_events.sql` | Step 2.4 | `events.visibility_ministry_id` (+ CHECKs: `ministry` on events only); `event_guests` + RLS; helpers `belongs_to_ministry`, `is_guest_of`, `event_visible` (new `visibility_allows`, `can_view_event` and events read policy); view `event_slots` ("Reservado"); functions `create_events` and `update_events`. Changes no rows |
 | `20261018231100_program_order.sql` | Step 2.5 | Function `set_program_order` (the program editor's ↑ ↓ and "Adicionar item": an event's items renumbered in one statement, with the caller's rights). Changes no rows |
+| `20261018235000_song_picker.sql` | Step 2.6 | `search_songs` dropped and created again, now also returning `notes` and `links`; function `set_song_order` (a medley's ↑ ↓). Changes no rows |
 
 In PowerShell, in the repo folder:
 ```powershell
@@ -72,6 +73,15 @@ Never `--include-seed` on prod (the seed has fake people).
   select count(*) as program_order  -- 1
   from pg_proc where proname = 'set_program_order';
   ```
+- **Check** (Step 2.6, same SQL editor):
+  ```sql
+  select
+    (select count(*) from pg_proc where proname = 'set_song_order') as song_order,  -- 1
+    (select count(*) from information_schema.parameters p
+      join information_schema.routines r on r.specific_name = p.specific_name
+      where r.routine_name = 'search_songs'
+        and p.parameter_name in ('notes', 'links'))                  as search_columns; -- 2
+  ```
 
 ## 3. Code
 Only after item 2: the new code reads the new columns, so it must never
@@ -100,7 +110,11 @@ Log in with the email code as yourself (admin).
       in the SQL editor (no
       delete button by design; cascade removes its guests):
       `delete from public.events where title = 'Teste';` → `DELETE 1`.
-- Later steps add their checks here (e.g. `/gestao`).
+- [ ] `/gestao/louvor` → **Nova música**: add "Teste" with key G. It shows
+      in the list ("nunca cantada"); search `teste` finds it. Then delete
+      it in the SQL editor (songs have no delete button):
+      `delete from public.songs where title = 'Teste';` → `DELETE 1`.
+- Later steps add their checks here.
 
 ## 6. After the deploy
 - [ ] Tell Claude Code it is done, so `docs/STATUS.md` records the date and

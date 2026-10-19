@@ -3,7 +3,9 @@
 import { useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, CircleAlert, Music, Pencil, Plus, TriangleAlert, UserRoundX } from "lucide-react";
 import { PeopleNames } from "@/components/PersonName";
+import { ItemSongs } from "@/components/ItemSongs";
 import { ProgramItemForm, type ProgramItemValues } from "@/components/ProgramItemForm";
+import { SongPicker, type PickerTarget } from "@/components/SongPicker";
 import { VisibilityTag } from "@/components/VisibilityTag";
 import { Button } from "@/components/ui/button";
 import { moveProgramItem, type ProgramActionResult } from "@/lib/actions/program";
@@ -17,6 +19,9 @@ import { t } from "@/i18n/pt-BR";
 const columns = "md:grid-cols-[56px_minmax(0,1fr)_120px_96px_160px_148px]";
 const iconButton =
   "size-11 text-ink hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
+// Looks like a chip; ::after grows the touch area to 44 px.
+const songButton =
+  "relative inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-hairline px-2 py-0.5 text-xs leading-4 font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-3 hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
 const amberChip =
   "inline-flex shrink-0 items-center gap-1 rounded-[6px] bg-amber-tint px-2 py-0.5 text-xs leading-4 font-medium text-amber";
 
@@ -36,13 +41,16 @@ const valuesOf = (item: EditorItem): ProgramItemValues => ({
  * visibility, who does it (or "Vaga aberta"). With `editable` (organizer and
  * admin), ↑ ↓ change the order (not the times; an item now earlier than the
  * one above says so), Editar opens the item's form in its row, and "Adicionar
- * item" adds one at its time. One form open at a time.
+ * item" adds one at its time. With `songsEditable` (Louvor leaders and
+ * admin), each item offers "Escolher música" (the picker) or, once it has
+ * songs, "Músicas" (its songs under the row). One form open at a time.
  */
 export function ProgramEditor({
   eventId,
   eventStartsAt,
   items,
   editable,
+  songsEditable,
   types,
   positions,
   meId,
@@ -51,12 +59,15 @@ export function ProgramEditor({
   eventStartsAt: Date;
   items: EditorItem[];
   editable: boolean;
+  songsEditable: boolean;
   types: { id: string; name: string }[];
   positions: PositionGroup[];
   meId: string;
 }) {
-  // An item's id, "new" for "Adicionar item", or null: no form open.
+  // An item's id, "new" for "Adicionar item", "songs:" + an item's id for
+  // its songs, or null: nothing open.
   const [open, setOpen] = useState<string | null>(null);
+  const [picker, setPicker] = useState<PickerTarget | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const outOfOrder = timesOutOfOrder(items);
@@ -144,11 +155,11 @@ export function ProgramEditor({
                         .join(" · ")}
                     </span>
                   )}
-                  {(item.songs.length > 0 || item.missingSong) && (
+                  {(item.songs.length > 0 || item.missingSong || songsEditable) && (
                     <span className="flex flex-wrap gap-1.5">
-                      {item.songs.map((song, n) => (
+                      {item.songs.map((song) => (
                         <span
-                          key={n}
+                          key={song.id}
                           className="rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium text-ink"
                         >
                           {song.key ? `${song.title} · ${song.key}` : song.title}
@@ -159,6 +170,30 @@ export function ProgramEditor({
                           <Music aria-hidden className="size-3.5" />
                           {t.programEditor.noSong}
                         </span>
+                      )}
+                      {songsEditable && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            item.songs.length === 0
+                              ? setPicker({ mode: "add", itemId: item.id, itemTitle: item.title })
+                              : setOpen(open === `songs:${item.id}` ? null : `songs:${item.id}`)
+                          }
+                          aria-expanded={item.songs.length > 0 ? open === `songs:${item.id}` : undefined}
+                          aria-label={
+                            item.songs.length === 0
+                              ? t.songPicker.chooseFor(item.title)
+                              : t.songPicker.manageItem(item.title)
+                          }
+                          className={songButton}
+                        >
+                          {item.songs.length === 0 ? (
+                            <Plus aria-hidden className="size-3.5" />
+                          ) : (
+                            <Music aria-hidden className="size-3.5" />
+                          )}
+                          {item.songs.length === 0 ? t.songPicker.choose : t.songPicker.manage}
+                        </button>
                       )}
                     </span>
                   )}
@@ -229,6 +264,18 @@ export function ProgramEditor({
                 )}
               </div>
             )}
+            {open === `songs:${item.id}` && (
+              <ItemSongs
+                itemId={item.id}
+                itemTitle={item.title}
+                songs={item.songs}
+                onAdd={() => setPicker({ mode: "add", itemId: item.id, itemTitle: item.title })}
+                onEdit={(song) =>
+                  setPicker({ mode: "edit", itemId: item.id, itemTitle: item.title, use: song })
+                }
+                onClose={() => setOpen(null)}
+              />
+            )}
           </li>
         ))}
       </ol>
@@ -259,6 +306,8 @@ export function ProgramEditor({
           )}
         </div>
       )}
+
+      {picker && <SongPicker target={picker} onClose={() => setPicker(null)} />}
     </section>
   );
 }

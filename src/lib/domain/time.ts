@@ -23,6 +23,15 @@ export function formatDayMonth(utc: Date): string {
   return format(utc, "d 'de' MMMM", { locale: ptBR, in: inApp });
 }
 
+/**
+ * Short day and month in São Paulo time, e.g. "12 set"; with the year when
+ * it is not `now`'s year ("12 set 2025").
+ */
+export function formatShortDate(utc: Date, now: Date): string {
+  const sameYear = localDayKey(utc).slice(0, 4) === localDayKey(now).slice(0, 4);
+  return format(utc, sameYear ? "d MMM" : "d MMM yyyy", { locale: ptBR, in: inApp });
+}
+
 /** 24h time in São Paulo time, e.g. "10:03". */
 export function formatTime(utc: Date): string {
   return format(utc, "HH:mm", { in: inApp });

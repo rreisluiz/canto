@@ -10,7 +10,7 @@ import {
   type ReadinessIssue,
 } from "@/lib/domain/readiness";
 import { parseSongLinks, songOfTheDay } from "@/lib/domain/songs";
-import type { TeamAssignment, VisibilityLevel } from "@/lib/domain/types";
+import type { SongLink, TeamAssignment, VisibilityLevel } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
 
 /** An event of the Programação list, with its readiness badges. */
@@ -90,14 +90,36 @@ export type EditorItem = {
   visibility: VisibilityLevel;
   neededPositionId: string | null;
   needsSong: boolean;
-  /** "Tu és" in G: title and the day's key (else the song's own key). */
-  songs: { title: string; key: string | null }[];
+  /** The item's songs in order (a medley has several). */
+  songs: EditorSong[];
   /** Needs a song and has none (as in "Falta para sábado"). */
   missingSong: boolean;
   /** Who does it, declined left out. */
   people: { personId: string; personName: string }[];
   /** The needed position nobody fills yet: "Dízimos e Ofertas · Oração da oferta". */
   openPosition: string | null;
+};
+
+/** One song of a program item, as the editor and the song picker need it. */
+export type EditorSong = {
+  /** The `program_item_songs` row. */
+  id: string;
+  /** "Tu és", or an avulsa's free title. */
+  title: string;
+  /** What the chip shows: the day's key, else the song's own key. */
+  key: string | null;
+  /** The key saved for the day; null = the song's own key. */
+  dayKey: string | null;
+  /** "Só deste dia" note. */
+  notes: string | null;
+  /** The library song ("Do repertório"); null for an avulsa. */
+  song: {
+    id: string;
+    title: string;
+    defaultKey: string | null;
+    notes: string | null;
+    links: SongLink[];
+  } | null;
 };
 
 /** The positions of one ministry, for "Função necessária". */
@@ -139,7 +161,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       supabase
         .from("program_items")
         .select(
-          "id, position, title, description, type_id, starts_at, ends_at, visibility, needed_position_id, needs_song, type:program_item_types(name), songs:program_item_songs(position, free_title, key, song:songs(title, default_key, links))",
+          "id, position, title, description, type_id, starts_at, ends_at, visibility, needed_position_id, needs_song, type:program_item_types(name), songs:program_item_songs(id, position, created_at, free_title, key, notes, song:songs(id, title, default_key, notes, links))",
         )
         .eq("event_id", id)
         .order("position"),
@@ -241,18 +263,17 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       neededPositionId: item.needed_position_id,
       needsSong: item.needs_song,
       songs: [...item.songs]
-        .sort((a, b) => a.position - b.position)
-        .map((use) => {
-          const { title, key } = songOfTheDay({
-            freeTitle: use.free_title,
-            key: use.key,
-            song: use.song && {
-              title: use.song.title,
-              defaultKey: use.song.default_key,
-              links: parseSongLinks(use.song.links),
-            },
-          });
-          return { title, key };
+        .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
+        .map((use): EditorSong => {
+          const song = use.song && {
+            id: use.song.id,
+            title: use.song.title,
+            defaultKey: use.song.default_key,
+            notes: use.song.notes,
+            links: parseSongLinks(use.song.links),
+          };
+          const { title, key } = songOfTheDay({ freeTitle: use.free_title, key: use.key, song });
+          return { id: use.id, title, key, dayKey: use.key, notes: use.notes, song };
         }),
       missingSong: missingSongs.has(item.id),
       people: servingPeople(byItem.get(item.id) ?? []),

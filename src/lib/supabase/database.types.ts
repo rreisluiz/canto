@@ -926,12 +926,18 @@ export type Database = {
           hymnal_number: number
           id: string
           last_sung_at: string
+          links: Json
+          notes: string
           times_sung: number
           title: string
         }[]
       }
       set_program_order: {
         Args: { e: string; ids: string[] }
+        Returns: undefined
+      }
+      set_song_order: {
+        Args: { ids: string[]; item: string }
         Returns: undefined
       }
       update_events: {
