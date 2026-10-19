@@ -33,6 +33,8 @@ if (missing.length > 0) {
 const env = (name: (typeof NEEDED)[number]) => process.env[name] as string;
 
 const MARK = "[check-rls]";
+// A phone no one has (DDD 00): set on Victor and test people, then cleared.
+const TEST_PHONE = "(00) 90000-0000";
 // "new row violates row-level security policy" / "permission denied".
 const RLS_DENIED = "42501";
 
@@ -135,8 +137,18 @@ async function must(request: PromiseLike<Answer>, what: string) {
 // Cascade removes the events' items, songs and assignments; then the test
 // songs of the repertoire are no longer used and can go. Test items added to
 // a real (fixed) celebration go by their title.
-async function cleanUp(admin: Client) {
+async function cleanUp(admin: Client, photoPaths: string[]) {
   await must(admin.from("events").delete().like("title", `${MARK}%`), "delete test events");
+  // Slice 4: test people and groups (their memberships go with them), the
+  // test phone, Nicolas back to a plain active member, the test photos.
+  await must(admin.from("people").delete().like("name", `${MARK}%`), "delete test people");
+  await must(admin.from("ministries").delete().like("name", `${MARK}%`), "delete test groups");
+  await must(admin.from("people").update({ phone: null }).eq("phone", TEST_PHONE), "clear test phones");
+  await must(
+    admin.from("people").update({ role: "member", active: true }).eq("email", "nic@canto.test"),
+    "Nicolas back to member",
+  );
+  await admin.storage.from("fotos").remove(photoPaths);
   await must(
     admin.from("program_items").delete().like("title", `${MARK}%`),
     "delete test program items",
@@ -188,6 +200,7 @@ async function lookUp(admin: Client) {
     ensaio: category("Ensaio"),
     reuniao: category("Reunião"),
     louvor: ministry("Louvor"),
+    recepcaoMinistry: ministry("Recepção"),
     sala2: location("Sala 2"),
   };
 }
@@ -216,7 +229,9 @@ async function main() {
   const beatrizEventId = crypto.randomUUID();
   const unavailabilityId = crypto.randomUUID();
 
-  await cleanUp(admin.client);
+  // Slice 4's test photos, removed with the rest.
+  const photoPaths = [`${victor.personId}/check-rls`, `${beatriz.personId}/check-rls`];
+  await cleanUp(admin.client, photoPaths);
   try {
     // A public Celebração whose program is still a draft (program_published_at
     // stays null): the draft rule, not visibility, must hide its items.
@@ -1003,8 +1018,250 @@ async function main() {
         allowed(await admin.client.rpc("set_template_order", { template: templateId, ids: order }))
       );
     });
+
+    console.log("\nPeople and teams (Slice 4)");
+    // A registered person with no login, and a test group led by Beatriz
+    // with Andréa in it: the leader rules are checked there, never on a
+    // real ministry's leaders.
+    const testPersonId = crypto.randomUUID();
+    const teamGroupId = crypto.randomUUID();
+    const { data: andrea } = await admin.client
+      .from("people")
+      .select("id")
+      .eq("email", "dea@canto.test")
+      .single();
+    if (!andrea) throw new Error("Setup failed: Andréa (dea@canto.test) not found");
+    await must(
+      admin.client.from("people").insert({ id: testPersonId, name: `${MARK} Seu Antônio` }),
+      "test person",
+    );
+    await must(
+      admin.client.from("ministries").insert({ id: teamGroupId, name: `${MARK} Grupo` }),
+      "test group",
+    );
+    await must(
+      admin.client.from("ministry_members").insert([
+        { ministry_id: teamGroupId, person_id: beatriz.personId, is_leader: true },
+        { ministry_id: teamGroupId, person_id: andrea.id, is_leader: false },
+      ]),
+      "test group members",
+    );
+    const leaderOf = (personId: string, isLeader: boolean) =>
+      beatriz.client
+        .from("ministry_members")
+        .update({ is_leader: isLeader })
+        .eq("ministry_id", teamGroupId)
+        .eq("person_id", personId)
+        .select("id");
+
+    await check("anonymous reads no ministry_members", async () =>
+      noRows(await anon.from("ministry_members").select("id").limit(1)),
+    );
+    await check("Juliana (Recepção leader) cannot register a person", async () =>
+      refused(await juliana.client.from("people").insert({ name: `${MARK} Pessoa da Juliana` })),
+    );
+    await check("…but puts a registered person in Recepção, with its position", async () =>
+      allowed(
+        await juliana.client
+          .from("ministry_members")
+          .insert({ person_id: testPersonId, ministry_id: ids.recepcaoMinistry }),
+      ) ??
+      allowed(
+        await juliana.client
+          .from("person_positions")
+          .insert({ person_id: testPersonId, position_id: ids.recepcao }),
+      ),
+    );
+    await check("…cannot put them in Louvor, nor give them Louvor · Vocal", async () =>
+      refused(
+        await juliana.client
+          .from("ministry_members")
+          .insert({ person_id: testPersonId, ministry_id: ids.louvor }),
+      ) ??
+      refused(
+        await juliana.client
+          .from("person_positions")
+          .insert({ person_id: testPersonId, position_id: ids.vocal }),
+      ),
+    );
+    await check("…cannot edit a person's phone", async () =>
+      noRows(
+        await juliana.client
+          .from("people")
+          .update({ phone: TEST_PHONE })
+          .eq("id", testPersonId)
+          .select("id"),
+      ),
+    );
+    await check("…and removes them from Recepção with their position (remove_from_ministry)", async () =>
+      allowed(
+        await juliana.client.rpc("remove_from_ministry", {
+          person: testPersonId,
+          ministry: ids.recepcaoMinistry,
+        }),
+      ) ??
+      noRows(await admin.client.from("person_positions").select("id").eq("person_id", testPersonId)) ??
+      noRows(await admin.client.from("ministry_members").select("id").eq("person_id", testPersonId)),
+    );
+
+    await check("Beatriz, the group's only leader, cannot stop being Líder", async () =>
+      refused(await leaderOf(beatriz.personId, false)),
+    );
+    await check("…makes Andréa Líder, then can step down", async () =>
+      someRows(await leaderOf(andrea.id, true)) ?? someRows(await leaderOf(beatriz.personId, false)),
+    );
+    await check("Juliana cannot change the group's leaders", async () =>
+      noRows(
+        await juliana.client
+          .from("ministry_members")
+          .update({ is_leader: true })
+          .eq("ministry_id", teamGroupId)
+          .eq("person_id", beatriz.personId)
+          .select("id"),
+      ),
+    );
+
+    await check("Victor (member) cannot register a person", async () =>
+      refused(await victor.client.from("people").insert({ name: `${MARK} Pessoa do Victor` })),
+    );
+    await check("…updates his own phone (Meu perfil)", async () =>
+      someRows(
+        await victor.client
+          .from("people")
+          .update({ phone: TEST_PHONE })
+          .eq("id", victor.personId)
+          .select("id"),
+      ),
+    );
+    await check("…but not his own email, name or role", async () =>
+      refused(
+        await victor.client.from("people").update({ email: "outro@canto.test" }).eq("id", victor.personId),
+      ) ??
+      refused(await victor.client.from("people").update({ name: "Victor 2" }).eq("id", victor.personId)) ??
+      refused(await victor.client.from("people").update({ role: "admin" }).eq("id", victor.personId)),
+    );
+    await check("a leader cannot change roles or deactivate anyone", async () =>
+      noRows(
+        await beatriz.client.from("people").update({ role: "admin" }).eq("id", victor.personId).select("id"),
+      ) ??
+      noRows(
+        await beatriz.client.from("people").update({ active: false }).eq("id", testPersonId).select("id"),
+      ),
+    );
+    await check("Victor gets nothing from people_access()", async () =>
+      noRows(await victor.client.rpc("people_access")),
+    );
+
+    await check("the admin makes Nicolas Secretaria", async () =>
+      someRows(
+        await admin.client
+          .from("people")
+          .update({ role: "secretary" })
+          .eq("id", nicolas.personId)
+          .select("id"),
+      ),
+    );
+    await check("Secretaria registers a person and edits their contacts", async () => {
+      const id = crypto.randomUUID();
+      return (
+        allowed(
+          await nicolas.client
+            .from("people")
+            .insert({ id, name: `${MARK} Pessoa da secretaria`, email: "check-rls@canto.test" }),
+        ) ??
+        someRows(
+          await nicolas.client
+            .from("people")
+            .update({ phone: TEST_PHONE, notes: MARK })
+            .eq("id", id)
+            .select("id"),
+        )
+      );
+    });
+    await check("…but cannot give roles, deactivate, or change a login's email", async () =>
+      refused(await nicolas.client.from("people").update({ role: "admin" }).eq("id", victor.personId)) ??
+      refused(await nicolas.client.from("people").update({ active: false }).eq("id", testPersonId)) ??
+      refused(
+        await nicolas.client.from("people").update({ email: "outro@canto.test" }).eq("id", victor.personId),
+      ),
+    );
+    await check("…nor manage a team", async () =>
+      refused(
+        await nicolas.client
+          .from("ministry_members")
+          .insert({ person_id: testPersonId, ministry_id: ids.louvor }),
+      ),
+    );
+    await check("…and reads people_access(), never an email", async () => {
+      const { data, error } = await nicolas.client.rpc("people_access");
+      if (error) return describe(error);
+      if (data.length === 0) return "got no rows";
+      const columns = Object.keys(data[0]).sort().join(", ");
+      return columns === "last_sign_in_at, person_id" ? null : `columns: ${columns}`;
+    });
+    await check("a deactivated login loses access (Nicolas), and Reativar gives it back", async () => {
+      await must(
+        admin.client.from("people").update({ active: false }).eq("id", nicolas.personId),
+        "deactivate Nicolas",
+      );
+      const problem =
+        noRows(await nicolas.client.from("people_public").select("id").limit(1)) ??
+        noRows(await nicolas.client.from("events").select("id").eq("visibility", "members").limit(1));
+      await must(
+        admin.client.from("people").update({ active: true }).eq("id", nicolas.personId),
+        "reactivate Nicolas",
+      );
+      return problem ?? someRows(await nicolas.client.from("people_public").select("id").limit(1));
+    });
+
+    const photo = () => new Blob([new Uint8Array([82, 73, 70, 70])], { type: "image/webp" });
+    await check("Victor uploads his own photo; members see it, visitors don't", async () => {
+      const path = `${victor.personId}/check-rls`;
+      const upload = await victor.client.storage
+        .from("fotos")
+        .upload(path, photo(), { contentType: "image/webp" });
+      if (upload.error) return `upload: ${upload.error.message}`;
+      const member = await juliana.client.storage.from("fotos").download(path);
+      if (member.error) return `Juliana: ${member.error.message}`;
+      const visitor = await anon.storage.from("fotos").download(path);
+      return visitor.error ? null : "a visitor downloaded it";
+    });
+    await check("…and cannot upload into Beatriz's folder", async () => {
+      const upload = await victor.client.storage
+        .from("fotos")
+        .upload(`${beatriz.personId}/check-rls`, photo(), { contentType: "image/webp" });
+      return upload.error ? null : "was allowed";
+    });
+
+    await check("Beatriz archives a song: it leaves the search, stays under Arquivadas", async () => {
+      const id = crypto.randomUUID();
+      await must(admin.client.from("songs").insert({ id, title: `${MARK} Arquivável` }), "test song");
+      const archived = someRows(
+        await beatriz.client
+          .from("songs")
+          .update({ archived_at: new Date().toISOString() })
+          .eq("id", id)
+          .select("id"),
+      );
+      if (archived) return archived;
+      const active = await victor.client.rpc("search_songs", { q: "Arquivável" });
+      if (active.error) return describe(active.error);
+      if (active.data.some((song) => song.id === id)) return "still in the search";
+      const old = await victor.client.rpc("search_songs", { q: "Arquivável", archived: true });
+      if (old.error) return describe(old.error);
+      return old.data.some((song) => song.id === id) ? null : "missing from Arquivadas";
+    });
+    await check("Juliana cannot archive a song", async () =>
+      noRows(
+        await juliana.client
+          .from("songs")
+          .update({ archived_at: new Date().toISOString() })
+          .like("title", `${MARK}%`)
+          .select("id"),
+      ),
+    );
   } finally {
-    await cleanUp(admin.client);
+    await cleanUp(admin.client, photoPaths);
   }
 
   console.log(`\n${passed}/${passed + failed} ✓${failed > 0 ? ` · ${failed} ✗` : ""}`);
