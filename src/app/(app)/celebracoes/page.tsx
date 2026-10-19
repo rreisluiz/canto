@@ -5,6 +5,7 @@ import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditProgram } from "@/lib/domain/access";
 import { canViewProgram } from "@/lib/domain/visibility";
 import { currentOrNextCelebration } from "@/lib/domain/calendar";
+import { loadCelebrationShare } from "@/lib/queries/share";
 import { loadCelebration } from "@/lib/queries/celebration";
 import { loadUpcomingEvents } from "@/lib/queries/events";
 import { t } from "@/i18n/pt-BR";
@@ -25,7 +26,9 @@ export default function CurrentCelebrationPage({ searchParams }: PageProps<"/cel
   );
 }
 
-async function CurrentCelebration({ searchParams }: Pick<PageProps<"/celebracoes">, "searchParams">) {
+async function CurrentCelebration({
+  searchParams,
+}: Pick<PageProps<"/celebracoes">, "searchParams">) {
   const person = await requirePerson();
   // Celebrations I may see (RLS) from 00:00 today, 8 weeks ahead.
   const now = new Date();
@@ -58,6 +61,11 @@ async function CurrentCelebration({ searchParams }: Pick<PageProps<"/celebracoes
       person={person}
       agora={(await searchParams).agora}
       canEdit={canEditProgram(access, celebration.organizerId)}
+      share={
+        access.canManage && celebration.event.status === "scheduled"
+          ? await loadCelebrationShare(celebration)
+          : null
+      }
       programVisible={canViewProgram({
         published: celebration.programPublishedAt !== null,
         isAdmin: access.isAdmin,

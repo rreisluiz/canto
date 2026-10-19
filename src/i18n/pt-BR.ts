@@ -525,6 +525,14 @@ export const t = {
     unpublished: "Programação ainda não publicada",
   },
   whatsapp: {
+    copy: "Copiar p/ WhatsApp",
+    copied: "Copiado",
+    copiedHint: "Texto copiado. Cole na conversa do WhatsApp.",
+    manualTitle: "Texto para o WhatsApp",
+    manualBody: "Não deu para copiar sozinho. Selecione o texto abaixo e copie.",
+    openWhatsApp: "Abrir no WhatsApp",
+    close: "Fechar",
+    sendTo: (name: string) => `Enviar WhatsApp para ${name}`,
     confirmInApp: (url: string) => `Confirme no app: ${url}`,
     assignmentMessage: (name: string, roles: string, event: string, date: string, url: string) =>
       `Oi, ${name}! Você está escalado(a) em ${roles} na ${event} de ${date}. ` +

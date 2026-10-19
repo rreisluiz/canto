@@ -4,6 +4,7 @@ import { AnswerButtons } from "@/components/AnswerButtons";
 import { MyAssignmentCard } from "@/components/MyAssignmentCard";
 import { PrintButton } from "@/components/PrintButton";
 import { ProgramTimeline } from "@/components/ProgramTimeline";
+import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
 import { HighlightLines } from "@/components/HighlightLines";
 import { SongRow } from "@/components/SongRow";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -13,6 +14,7 @@ import type { Person } from "@/lib/auth";
 import { answerOptions, canAnswer } from "@/lib/domain/assignments";
 import { atLocalTime, formatDayMonth, formatTimeRange } from "@/lib/domain/time";
 import type { Celebration } from "@/lib/queries/celebration";
+import type { ShareData } from "@/lib/queries/share";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
@@ -35,12 +37,15 @@ export function CelebrationView({
   agora,
   canEdit,
   programVisible,
+  share = null,
 }: {
   celebration: Celebration;
   person: Person;
   agora: string | string[] | undefined;
   canEdit: boolean;
   programVisible: boolean;
+  /** Leaders: "Copiar p/ WhatsApp" and the team's wa.me links. */
+  share?: ShareData | null;
 }) {
   const { event, mine } = celebration;
   const cancelled = event.status === "cancelled";
@@ -78,7 +83,11 @@ export function CelebrationView({
           </p>
         )}
         {event.highlights && (
-          <HighlightLines highlights={event.highlights} meId={person.id} className="text-[15px] leading-[22px]" />
+          <HighlightLines
+            highlights={event.highlights}
+            meId={person.id}
+            className="text-[15px] leading-[22px]"
+          />
         )}
         {cancelled && (
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone">
@@ -88,6 +97,7 @@ export function CelebrationView({
         )}
         <div className="mt-2 flex flex-wrap gap-2">
           {programVisible && <PrintButton />}
+          {share && <CopyWhatsAppButton text={share.text} />}
           {canEdit && (
             <Link
               href={`/gestao/programacao/${event.id}`}
@@ -117,7 +127,9 @@ export function CelebrationView({
           <h2 className="font-display text-lg leading-6 font-medium">
             {t.celebrations.inPreparation}
           </h2>
-          <p className="text-[15px] leading-[22px] text-stone">{t.celebrations.inPreparationHint}</p>
+          <p className="text-[15px] leading-[22px] text-stone">
+            {t.celebrations.inPreparationHint}
+          </p>
         </section>
       )}
       {draft && programVisible && (
@@ -131,7 +143,13 @@ export function CelebrationView({
       )}
 
       {programVisible && (
-        <ProgramSections celebration={celebration} person={person} pretendNow={pretendNow} now={now} />
+        <ProgramSections
+          celebration={celebration}
+          person={person}
+          pretendNow={pretendNow}
+          now={now}
+          waLinks={share?.waLinks}
+        />
       )}
     </>
   );
@@ -143,11 +161,13 @@ function ProgramSections({
   person,
   pretendNow,
   now,
+  waLinks,
 }: {
   celebration: Celebration;
   person: Person;
   pretendNow: Date | null;
   now: Date;
+  waLinks?: Record<string, string>;
 }) {
   const cancelled = event.status === "cancelled";
   return (
@@ -177,7 +197,7 @@ function ProgramSections({
           {t.team.title}
         </h2>
         {team.length > 0 ? (
-          <TeamList groups={team} meId={person.id} />
+          <TeamList groups={team} meId={person.id} waLinks={waLinks} />
         ) : (
           <p className={emptyCard}>{t.team.empty}</p>
         )}

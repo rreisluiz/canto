@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CircleCheck, FilePen, Lock, MapPin } from "lucide-react";
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
+import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
 import { EventTeam } from "@/components/EventTeam";
 import { LinesEditor } from "@/components/LinesEditor";
 import { ProgramEditor, type AssignContext } from "@/components/ProgramEditor";
@@ -23,7 +24,10 @@ import {
   localDayKey,
   weekdayName,
 } from "@/lib/domain/time";
+import { songsLine } from "@/lib/domain/songs";
+import type { ShareItem } from "@/lib/domain/whatsapp";
 import { loadAssignOptions, loadProgramEditor } from "@/lib/queries/programacao";
+import { loadShareData } from "@/lib/queries/share";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
@@ -102,6 +106,29 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
   const showLines =
     event.isWorship || lines.highlights.message !== null || lines.highlights.worship !== null;
 
+  // "Copiar p/ WhatsApp" and the team's wa.me links (leaders read phones).
+  const share = cancelled
+    ? null
+    : await loadShareData(
+        {
+          title: event.title,
+          startsAt: event.startsAt,
+          endsAt: event.endsAt,
+          locationName: event.locationName,
+          highlights: lines.highlights,
+        },
+        items.map((item): ShareItem => ({
+          position: item.position,
+          title: item.title,
+          visibility: item.visibility,
+          startsAt: item.startsAt,
+          songs: songsLine(item.songs.map((song, i) => ({ position: i, ...song }))),
+          until: item.endsAt ? t.program.until(formatTime(item.endsAt)) : null,
+          people: item.people,
+        })),
+        team.flatMap((group) => group.people.flatMap((p) => p.assignments)),
+      );
+
   const yourPart = [songsEditable && t.songPicker.songsOnly, assign && t.songPicker.assignOnly]
     .filter(Boolean)
     .join(" ");
@@ -156,6 +183,7 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
               {t.programEditor.cancelEvent}
             </Link>
           )}
+          {share && <CopyWhatsAppButton text={share.text} />}
         </div>
       </header>
 
@@ -238,6 +266,7 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
             team={team}
             eventAssignments={eventAssignments}
             assign={assign}
+            waLinks={share?.waLinks}
             meId={person.id}
           />
         </aside>

@@ -1,4 +1,5 @@
 import { t } from "@/i18n/pt-BR";
+import { highlightLines, type EventHighlights } from "./highlights";
 import { firstName, joinNames } from "./people";
 import { formatDateLong, formatDayMonth, formatTime, formatTimeRange } from "./time";
 import type { TeamAssignment, VisibilityLevel } from "./types";
@@ -23,6 +24,8 @@ export type ShareEvent = {
   startsAt: Date;
   endsAt: Date;
   locationName: string | null;
+  /** "Mensagem com …" and "Louvor com …" (Step 2.8); none when not set. */
+  highlights?: EventHighlights;
 };
 
 const byName = (a: string, b: string) => a.localeCompare(b, "pt-BR");
@@ -76,9 +79,10 @@ function teamLines(team: readonly TeamAssignment[]): string[] {
 
 /**
  * The program as a WhatsApp message (`*text*` shows bold): title and date,
- * place and time (from the first public item to the event's end), the
- * Cronograma with public items only, the team by position, and the link to
- * confirm. A section with nothing to show is left out.
+ * place and time (from the first public item to the event's end),
+ * "Mensagem com …" and "Louvor com …" when set, the Cronograma with public
+ * items only, the team by position, and the link to confirm. A section with
+ * nothing to show is left out.
  */
 export function buildWhatsAppText(
   event: ShareEvent,
@@ -93,6 +97,7 @@ export function buildWhatsAppText(
   const lines = [
     `*${event.title} · ${formatDateLong(event.startsAt)}*`,
     [event.locationName, formatTimeRange(from, event.endsAt)].filter(Boolean).join(" · "),
+    ...(event.highlights ? highlightLines(event.highlights) : []),
   ];
   if (program.length > 0) {
     lines.push("", `*${t.program.title}*`, ...program.map(programLine));

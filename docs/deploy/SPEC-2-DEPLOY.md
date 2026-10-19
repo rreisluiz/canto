@@ -140,6 +140,10 @@ Log in with the email code as yourself (admin).
       Acústico". Then delete both in the SQL editor:
       `delete from public.events where title = 'Celebração' and starts_at > now();`
       and `delete from public.worship_groups where name = 'Teste';`.
+- [ ] Before deleting that Celebração, in its Programação press **Copiar
+      p/ WhatsApp** and paste into a chat with yourself: the last line must
+      be `Confirme no app: https://canto-epopeia.vercel.app/minhas-escalas`
+      (the prod host, not localhost).
 - Later steps add their checks here.
 
 ## 6. After the deploy

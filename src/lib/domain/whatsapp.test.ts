@@ -191,6 +191,29 @@ describe("buildWhatsAppText", () => {
       .toBe("*Celebração · sábado, 17 de outubro*\n09:30–12:25");
   });
 
+  it("adds Mensagem com and Louvor com under the place, only when set", () => {
+    const highlights = {
+      message: {
+        preachers: [{ personId: "alexandre", personName: "Alexandre" }],
+        theme: "A graça que sustenta",
+      },
+      worship: { group: "Ministério EON", format: "Acústico" },
+    };
+    const text = buildWhatsAppText({ ...event, highlights }, program, team, confirmUrl);
+    const lines = text.split("\n");
+    expect(lines.slice(0, 5)).toEqual([
+      "*Celebração · sábado, 17 de outubro*",
+      "Salão principal · 09:50–12:25",
+      "Mensagem com Alexandre — A graça que sustenta",
+      "Louvor com Ministério EON · Acústico",
+      "",
+    ]);
+    const none = { message: null, worship: null };
+    expect(buildWhatsAppText({ ...event, highlights: none }, program, team, confirmUrl)).toBe(
+      buildWhatsAppText(event, program, team, confirmUrl),
+    );
+  });
+
   it("follows program order, not the order received", () => {
     const reversed = [...program].reverse();
     expect(buildWhatsAppText(event, reversed, team, confirmUrl)).toBe(

@@ -2,6 +2,28 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Share on WhatsApp (Step 2.9)
+Built without a plan review (developer: review the whole slice at the end).
+- **The text is built on the server** (`buildWhatsAppText`, now with the
+  "Mensagem com …" and "Louvor com …" lines) and handed to the button, so
+  the editor and the celebration page share one builder. The confirm link
+  uses the request's host (`x-forwarded-host`/`host`), as the SPEC asks: no
+  new env var.
+- **"Copiar p/ WhatsApp"** on the editor and, for leaders and admin, on
+  the celebration page (not on cancelled events). It copies and says
+  "Copiado"; where the browser can't copy (the dev server opened by IP on a
+  phone is not HTTPS, so there is no clipboard), it shows the text
+  selected to copy by hand, with "Abrir no WhatsApp" (`wa.me/?text=…`, to
+  choose the chat).
+- **Personal links** in the team list (editor and celebration page, leaders
+  only): a WhatsApp icon after each person with a usable phone and
+  something left to confirm, opening `wa.me/<number>` with "Oi, {nome}!…".
+  Phones are read only by leaders and admin (RLS), so nobody else gets
+  them.
+- **No fake phones in the seed:** a made-up number may belong to a real
+  stranger. To check a link on dev, give a test person your own phone in
+  the SQL editor until the Pessoas screens exist (Slice 3).
+
 ## 2026-10-18 — "Mensagem com …" and "Louvor com …" built (Step 2.8)
 Built without a plan review (developer: review the whole slice at the end).
 - **One select fragment for every card** (`HIGHLIGHT_COLUMNS` +

@@ -12,9 +12,9 @@ import type { EditorAssignment } from "@/lib/queries/programacao";
 import { t } from "@/i18n/pt-BR";
 
 /**
- * The editor's "Equipe do evento": everyone assigned, by ministry, and for
- * leaders and admin "+ Pessoa" to staff the whole event (no program item:
- * Recepção, Epokids…).
+ * The editor's "Equipe do evento": everyone assigned, by ministry, each
+ * with their WhatsApp link when they have a phone, and for leaders and admin
+ * "+ Pessoa" to staff the whole event (no program item: Recepção, Epokids…).
  */
 export function EventTeam({
   eventId,
@@ -23,6 +23,7 @@ export function EventTeam({
   team,
   eventAssignments,
   assign,
+  waLinks,
   meId,
 }: {
   eventId: string;
@@ -31,6 +32,8 @@ export function EventTeam({
   team: TeamGroup<TeamAssignment>[];
   eventAssignments: EditorAssignment[];
   assign: AssignContext | null;
+  /** Person id → `wa.me` link with their personal message. */
+  waLinks?: Record<string, string>;
   meId: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -55,7 +58,7 @@ export function EventTeam({
         )}
       </div>
       {team.length > 0 ? (
-        <TeamList groups={team} meId={meId} />
+        <TeamList groups={team} meId={meId} waLinks={waLinks} />
       ) : (
         <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
           {t.programEditor.teamEmpty}
