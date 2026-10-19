@@ -48,3 +48,53 @@ Never `--include-seed` on prod.
     (select count(*) from public.people where email_prefs ->> 'escalas' = 'true')          as prefs_on, -- = people
     (select count(*) from public.people)                                                   as people;
   ```
+
+## 3. Environment variables (Vercel), before the code
+In Vercel → the project → Settings → Environment Variables, for
+**Production** only, each marked **Sensitive** where it says so:
+- [ ] `GMAIL_USER` = the community Gmail address (the same as Supabase's
+      SMTP username, `docs/PRODUCTION.md` item 4).
+- [ ] `GMAIL_APP_PASSWORD` (Sensitive) = an app password of that account:
+      the one Supabase uses, or a second one named "Canto app" (Google
+      Account → Security → 2-Step Verification → App passwords). 16 letters,
+      no spaces. Never in a chat or a file in the repo.
+- [ ] `EMAIL_MODE` = `smtp` (without it the app only writes emails to the
+      server log).
+- [ ] `SUPABASE_SECRET_KEY` is already there since Slice 4 (the outbox
+      needs it). If not: Slice 4's guide, item 4.
+
+## 4. Code
+Only after items 2 and 3.
+```powershell
+git checkout main
+git merge --no-ff slice-6 -m "Merge Slice 6: notifications"
+git push
+```
+Keep the branch until Slice 7 is merged too (`slice-7` starts from it).
+- [ ] Vercel builds `main`; the deployment must turn green.
+- [ ] Vercel → Settings → **Cron Jobs**: `/api/health` now says
+      `0 11 * * *` (08:00 in São Paulo; it came with `vercel.json`).
+
+## 5. Smoke test on prod (emails only to you)
+The app is still empty of real people: only you (admin) and the leaders of
+`people.sql` have logins, and nobody has escalas, so the morning job sends
+nobody anything yet.
+- [ ] Log in as yourself → **Meu perfil**: the section **Notificações**
+      with five switches (you lead nothing? then four) and "Os e-mails vão
+      para …". Turn **Lembretes** off and on: "Salvo" each time.
+- [ ] **Configurações → E-mails**: "Hoje: 0 de 400 enviados", "Os e-mails
+      saem pelo Gmail da comunidade." → **Enviar e-mail de teste para mim**
+      → within a minute the row says **Enviado**, and the email "Teste de
+      e-mail do Canto" arrives in your inbox (check spam; open it on the
+      phone in light and dark mode: it must be readable in both).
+- [ ] Open the email's "Mudar as notificações" link: Meu perfil opens at
+      Notificações.
+- [ ] Vercel → Cron Jobs → `/api/health` → **Run**. Its log answers
+      `"ok":true` with `"outbox":true` and zero emails (nobody has escalas).
+- If the test email says **Falhou** with `535`: the app password is wrong
+  (`docs/PRODUCTION.md` item 4); fix `GMAIL_APP_PASSWORD`, redeploy, and
+  "Reenviar".
+
+## 6. After the deploy
+- [ ] Tell Claude Code it is done, so `docs/STATUS.md` records the date and
+      this guide is marked as run.

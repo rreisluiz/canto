@@ -2,6 +2,43 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-19 — Slice 6 choices while building (Steps 6.0–6.7)
+- **Who may receive emails comes from `email_recipients()`**, a function
+  only the secret key can call (active people with a login and an email,
+  their preferences, last digest and last sign-in): one query instead of
+  paging through Supabase's users API.
+- **The escalas log has no foreign key** to the event or position (it must
+  outlive them) and keeps what the email says (title, times, "Louvor ·
+  Vocal"). A deleted event's escalas are logged by a before-delete trigger
+  on `events`: inside the cascade the event can't be read anymore.
+- **One morning email per person:** new and removed escalas plus "Amanhã
+  você serve" together (`digest`), or `reminder` when only tomorrow's.
+  Net changes only (`netChanges`: added and removed again says nothing).
+  After the run, everyone considered gets `last_digest_at = now`.
+- **Urgent emails:** the 72 hours count from the earlier of the old and
+  new start (moving tomorrow's rehearsal to next month is urgent), also
+  "Desmarcado" when an event is deleted; one per person, event, kind and
+  minute.
+- **The outbox claims an email before sending it** (its try count goes up
+  only if nobody else did), so the cron and an action running at once never
+  send it twice; a failure waits 15 minutes before the next try; "due"
+  means due at this instant, so what a run just queued goes in the same run
+  (a bug found on dev: the first version waited for the next run).
+- **`EMAIL_MODE=fail`** (dev only) besides `log` and `smtp`: it shows the
+  retries and "failed" after 3 tries without touching Gmail.
+- **Links in emails use the request's host** (the cron's and the action's),
+  like `confirmUrl` since Slice 2: no `APP_URL` variable to forget.
+- **Not even the admin changes someone's preferences** (`people_guard`):
+  they are the person's choice (LGPD); the admin sees only the outbox.
+- **Avisos by email reach the same people as the reading rule** (a
+  ministry's members and positions, an event's team and guests, the people
+  named), each once, only Ativo people with Avisos on; `emailed_at` keeps
+  an edit from sending it again.
+- **The leaders' summary** looks at each ministry with positions: items
+  that need one of its positions and have nobody, its pending answers, its
+  declines; only celebrations, two days ahead, never a draft nobody
+  touched; to each of its leaders with "Resumo para líderes" on.
+
 ## 2026-10-19 — Slice 5 choices while building (Steps 5.0–5.8)
 - **Stacked branches for Slices 5–7:** `slice-5` starts from `main`;
   `slice-6` will start from `slice-5` and `slice-7` from `slice-6`, because

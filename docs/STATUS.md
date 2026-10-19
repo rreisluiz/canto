@@ -1,11 +1,16 @@
-# Status — end of Slice 5 ("Communication")
+# Status — end of Slice 6 ("Notifications")
 
 Date: 2026-10-19. Specs: `docs/SPEC.md` (Slice 1), `docs/SPEC-1.5.md`,
 `docs/SPEC-2.md` (Steps 2.0–2.10), `docs/SPEC-3.md` (Steps 3.0–3.9),
-`docs/SPEC-4.md` (Steps 4.0–4.9) and `docs/SPEC-5.md` (Steps 5.0–5.8).
+`docs/SPEC-4.md` (Steps 4.0–4.9), `docs/SPEC-5.md` (Steps 5.0–5.8) and
+`docs/SPEC-6.md` (Steps 6.0–6.7).
 Decisions and their reasons: `docs/DECISIONS.md`. Production setup and
 everyday rules: `docs/PRODUCTION.md`. This file is the starting point for
 the next SPEC (see `docs/ROADMAP.md`, "Between slices").
+
+**Slice 6 is built on dev, not deployed yet,** on `slice-6` (from
+`slice-5`), Steps 6.0–6.7, the same day and the same way. Prod gets it
+with `docs/deploy/SPEC-6-DEPLOY.md`, after Slice 5's guide.
 
 **Slice 5 is built on dev, not deployed yet.** Steps 5.0–5.8 were built on
 2026-10-19 on `slice-5`, without plan reviews: the developer asked for
@@ -48,6 +53,27 @@ Refs only: never keys, passwords or connection strings.
   the developer's decision.
 
 ## What was built
+
+### Slice 6 — Notifications
+
+People learn about their escalas without opening the app: a morning email
+when they have new or removed escalas or serve tomorrow, an email at once
+when something they serve in within 72 hours is cancelled, moved,
+rescheduled, reactivated or deleted, and avisos by email when the
+communication team ticks the box. Leaders get "Falta para sábado" two days
+before. Everyone turns each kind off in Meu perfil. Cost stays R$ 0 (the
+community Gmail).
+
+| Step | What exists |
+| --- | --- |
+| 6.0 Schema | `20261019210000_notifications.sql`: `email_outbox` (+ enums `email_kind`, `email_status`; the admin reads, the secret key writes), `people.email_prefs` (all on) and `last_digest_at`, `people_guard` (prefs only by the person, the digest time only by the job), `email_recipients()` (secret key only), `announcements.send_email` / `emailed_at` (never on Público; `emailed_at` out of the API), `assignment_log` with its triggers, `position_label()` |
+| 6.1 Domain | `notifications.ts` (parseEmailPrefs, canReceive, netChanges, digestFor, digestKind, urgentFor, leaderSummaryFor, dailyBudget, dedupeKey), `emails.ts` (renderEmail, whenFromNow), `emailColors`. 606 tests in 27 files |
+| 6.2 Transport and outbox | `src/lib/email/transport.ts` (`EMAIL_MODE` log · smtp · fail; nodemailer to smtp.gmail.com:465), `outbox.ts` (enqueue with dedupe, sendPending: claimed, 3 tries 15 minutes apart, 400 a day), `.env.example` |
+| 6.3 Daily job | `/api/health` at `0 11 * * *`: fixed celebrations, digests, leaders' summaries, scheduled avisos, sending; each in its own try/catch; answers `{ ok, created, emails, sent, outbox, errors }` |
+| 6.4 Immediate emails | `notify.ts` (inside `after()`): `updateEvents` (new times or place), `cancelEvents`, `reactivateEvent`, `deleteEvents` (team read before the delete); "Também enviar por e-mail" in the avisos editor (Membros and Direcionado) |
+| 6.5 Preferences | Meu perfil › **Notificações** (`#notificacoes`): five switches that save on change ("Resumo para líderes" for leaders), "Os e-mails vão para …" |
+| 6.6 E-mails | `/gestao/configuracoes/emails` (a card on the hub, `SettingsCard`): the last 100 by status, one opened (sandboxed HTML and text), Reenviar, "Enviar e-mail de teste para mim", today's count of 400, the mode, a warning without the secret key |
+| 6.7 Polish | Docs, PRODUCTION.md (Gmail now also sends app emails; rotating the app password), deploy guide |
 
 ### Slice 5 — Communication
 
@@ -173,6 +199,25 @@ escalas in **Minhas escalas**. Data comes from the seed (dev) or SQL scripts
 | 8 Polish | Início home page, focus ring and tap-target fixes, pt-BR 404 page, docs |
 
 ## Differences from the SPECs
+
+### Slice 6
+- **`email_recipients()`** (not in the SPEC) gives the job and the actions
+  who may receive emails; **`position_label()`** writes "Louvor · Vocal" in
+  the log; the log's deleted-event rows come from a trigger on `events`.
+- **`EMAIL_MODE=fail`** (dev) besides log and smtp; failed emails wait 15
+  minutes between tries.
+- **The domain signatures** are `digestFor(added, removed, tomorrow, prefs,
+  now)` with `netChanges(log, current)` before it, `urgentFor(change,
+  statuses, now)` → boolean (the email is `renderEmail`), and
+  `leaderSummaryFor(positionIds, event, items, assignments)`.
+- **"Desmarcado" (deleted) is urgent too**, and the 72 hours count from the
+  earlier start (old or new).
+- **No `APP_URL`:** links come from the request's host.
+- **The admin's page is a list + a side panel** (filter by status, `?email=`
+  opens one), not a table.
+- **Checked on dev in log mode, not on a phone's mail app** (the SPEC's
+  "dark and light mode of the mail app"): the deploy guide's smoke test
+  does it with the one real test email.
 
 ### Slice 5
 - **Automatic avisos** (DECISIONS 2026-10-19): the 7-day rule also covers
@@ -342,7 +387,8 @@ escalas in **Minhas escalas**. Data comes from the seed (dev) or SQL scripts
 
 ## Current database
 
-Migrations (Slice 5, dev only until its deploy):
+Migrations (Slice 6, dev only until its deploy):
+`20261019210000_notifications.sql`. Slice 5:
 `20261019200000_announcements.sql`. Slice 4:
 `20261019120923_secretary_role.sql`, `20261019121000_people_and_teams.sql`.
 Before them:
@@ -357,6 +403,8 @@ Before them:
 - **Enums:** `app_role` (admin | secretary | member; `secretary` since Slice 4), `ministry_area` (worship | media),
   `audience` (public | members | targeted), `announcement_source` (manual | system),
   `system_kind` (cancelled | reactivated | rescheduled | moved | deleted) (Slice 5),
+  `email_kind` (digest | reminder | urgent | announcement | leader_summary | test),
+  `email_status` (pending | sent | failed | skipped) (Slice 6),
   `visibility_level` (public | members | team | ministry; `ministry` on
   events only), `event_status` (scheduled | cancelled), `assignment_status`
   (pending | confirmed | declined).
@@ -367,6 +415,7 @@ Before them:
   - Settings: `locations`, `event_categories` (+ `default_template_id`), `program_item_types`, `program_templates`, `program_template_items`, `worship_groups`, `worship_formats`, `fixed_schedules` (Slice 3: "Celebração de sábado").
   - Events and program: `events` (+ organizer, draft, private levels, theme, group, format; Slice 3: `fixed_schedule_id` + `fixed_date`, unique, and `program_edited_at`), `event_guests`, `program_items` (+ needed position, needs song), `songs`, `program_item_songs`, `assignments`.
   - Avisos (Slice 5): `announcements` (one automatic per event and kind: unique `(event_id, system_kind)` where system), `announcement_targets`; `people.announcements_seen_at`.
+  - Emails (Slice 6): `email_outbox`, `assignment_log`; `people.email_prefs`, `people.last_digest_at`; `announcements.send_email`, `emailed_at`.
 - **Views:** `people_public(id, name, photo_path)` (names and photos for members), `unavailability_dates` (dates without the note, leaders and admin), `event_slots` ("Reservado": time and place of scheduled events with a location).
 - **SQL helpers:** `current_person_id`, `is_member`, `is_admin`,
   `is_leader`, `is_leader_of`, `can_edit_ministry`, `can_edit_worship`,
@@ -391,7 +440,8 @@ Before them:
   definer, anon may call them): `public_events(from, to)`,
   `public_event(e)`, `public_slots(from, to)`, `public_program(e)`; and,
   callable by no one, `event_change_info`, `write_event_announcement`,
-  `write_deleted_announcement`.
+  `write_deleted_announcement`. Slice 6: `email_recipients()` (secret key
+  only), `position_label(pos)`.
 - **Policies on events (Slice 3):** "leaders edit fixed celebrations";
   "organizer deletes" (before the start, without answers); the restrictive
   "fixed celebrations are never deleted" (also admin).
@@ -405,7 +455,8 @@ Before them:
   - `ministry_members_guard` (Slice 4): a leader never takes away a ministry's last leader; memberships don't move.
   - `announcements_guard` (Slice 5): API inserts are manual (author = the poster); a manual aviso keeps its kind and author; a system one changes only `hidden_at` and `pinned`.
   - `events_system_announcements` (after update of status, times, place) and `events_deleted_announcement` (before delete): the automatic avisos (Slice 5).
-  - `people_guard` (Slice 5 change): `announcements_seen_at` only by the person.
+  - `people_guard` (Slice 5 change): `announcements_seen_at` only by the person; Slice 6: `email_prefs` only by the person, `last_digest_at` only by the job.
+  - `assignments_log` (after insert or delete on assignments) and `events_deleted_log` (before delete on events): the escalas log (Slice 6).
 - **Prod data:** reference rows, the developer (admin) and the leaders in
   `people.sql` (git-ignored). After the Slice 2 deploy also the template,
   the formats Acústico and Banda, and no worship groups (added in the
@@ -434,16 +485,17 @@ Before them:
 | `/gestao/louvor` | Louvor area (Slice 4): `?aba=escalas` (default; `periodo=dia\|mes\|ano`, `mes=`, `evento=`, `ano=`), `musicas` (`mes=`), `repertorio` (`q=`, `editar=`, `arquivadas=1`), `equipe` |
 | `/gestao/escalas` | Escalas gerais (Slice 4): `mes=`, `ministerio=` (several), `outros=1` |
 | `/gestao/pessoas` | Pessoas (Slice 4): `q=`, `ministerio=`, `acesso=`, `pessoa=`, `novo=1&nome=`; `aba=ministerios&ministerio=` |
-| `/perfil` | Meu perfil (Slice 4) |
+| `/perfil` | Meu perfil (Slice 4): photo, phone; Notificações (`#notificacoes`, Slice 6) |
 | `/fotos/[personId]/[photoId]` | A person's photo, members only (404 otherwise), cached by the browser |
-| `/gestao/configuracoes` | Admin: Modelo da Celebração and the lists still "Em breve" |
+| `/gestao/configuracoes` | Admin: Modelo da Celebração, E-mails (Slice 6) and the lists still "Em breve" |
+| `/gestao/configuracoes/emails` | Admin: the outbox (`?status=`, `?email=`), Reenviar, test email (Slice 6) |
 | `/gestao/configuracoes/celebracao` | Admin: Horário fixo, the template's program, "Aplicar às próximas celebrações" |
 | `/gestao/midia` | Mídia e Comunicação (Slice 5): `?aba=escalas` (default; `periodo=dia\|mes\|ano`, `mes=`, `evento=`, `ano=`, `outros=1`), `avisos`, `equipe`; `?ok=` messages |
 | `/gestao/midia/avisos/novo`, `/gestao/midia/avisos/[id]` | Novo aviso / Editar aviso (Mídia leaders and admin) |
 | `/agenda`, `/agenda/[id]` | Public agenda (Slice 5, no login, `noindex`, cached 5 min): `?local=` |
 | `/entrar` | Login by email code; password form in dev only |
 | `/sem-acesso` | Logged in, but not linked to a person |
-| `/api/health` | Daily cron: 401 without `Bearer ${CRON_SECRET}`, else runs `ensure_fixed_events()` and answers `{ ok: true, created }` |
+| `/api/health` | Daily cron at 11:00 UTC: 401 without `Bearer ${CRON_SECRET}`, else fixed celebrations, digests, leaders' summaries, scheduled avisos and sending; answers `{ ok, created, emails, sent, outbox, errors }` (Slice 6) |
 | `/manifest.webmanifest`, `/icons/*`, `/apple-icon.png`, `/favicon.ico` | PWA manifest and icons |
 | any other address | pt-BR "Página não encontrada" |
 
@@ -464,6 +516,8 @@ Server Actions (`src/lib/actions/`): `answerMyAssignments`, `addAssignment`,
 `renamePosition` (teams.ts); `invitePerson` (invites.ts);
 `markAnnouncementsSeen`, `saveAnnouncement`, `setAnnouncementHidden`,
 `setAnnouncementPinned`, `deleteAnnouncement` (announcements.ts, Slice 5);
+`saveEmailPrefs` (notifications.ts), `resendEmail`, `sendTestEmail`
+(emails.ts, Slice 6);
 plus the login actions in `src/app/entrar/`. Data loaders
 (`src/lib/queries/`): events, celebration, my-schedule, my-ministries,
 event-form, programacao (editor, list, `loadAssignOptions`), repertoire,
@@ -475,9 +529,37 @@ the event actions, server-only); Slice 4: people (`loadPeople`), schedule
 announcements (`loadAnnouncementFeed`, `loadUnreadCount`),
 announcement-editor (`loadEditorAnnouncements`, `loadAnnouncementForm`),
 agenda (`loadPublicAgenda`, `loadPublicEvent`, cached, through
-`createPublicClient`, `src/lib/supabase/public.ts`).
+`createPublicClient`, `src/lib/supabase/public.ts`). Slice 6, server-only
+in `src/lib/email/`: `transport.ts`, `outbox.ts`, `jobs.ts` (digests,
+summaries, avisos by email, urgent), `notify.ts` (inside `after()`).
 
 ## Checks
+
+### Slice 6 (2026-10-19)
+- `npm run lint`, `npm run typecheck`, `npm test` (606 tests in 27 files)
+  and `npm run build` pass. `scripts/check-rls.mts` prints 111/111 ✓ on dev
+  (8 new lines: preferences, the digest time, Secretaria, the outbox and
+  the log, `email_recipients`, `emailed_at`, no Público by email).
+- **On dev, log mode, with the dev secret key** (added by the developer,
+  2026-10-19), through the real Server Actions and the cron route:
+  - the test email shows in the server log and becomes "sent"; with
+    `EMAIL_MODE=fail` it is tried again and ends "failed" after 3 tries;
+    "Reenviar" (admin; Juliana refused) sends it;
+  - the cron twice in a row: the digest is queued once and sent in the
+    same run (after a fix), the second run queues none;
+  - Victor with Lembretes off: his digest lists 3 new escalas and no
+    "Amanhã você serve"; with it on, "Amanhã você serve" is there;
+  - cancelling tomorrow's rehearsal emails Victor at once ("Cancelado: …
+    (amanhã, 19:30)"); one 10 days ahead sends nothing;
+  - an aviso for Louvor with the box ticked goes once to its 5 people with
+    the app; saving an edit sends nothing more;
+  - a temporary celebration two days ahead: Andréa (Louvor's leader on dev)
+    gets "Falta para quarta-feira · Louvor" with the open item and
+    Victor's pending answer.
+  The test events, escalas and avisos were removed; the outbox rows stay
+  as examples on the E-mails page.
+- **For the developer:** the deploy guide's real test email, opened on a
+  phone in light and dark mode; the switches in Meu perfil in a browser.
 
 ### Slice 5 (2026-10-19)
 - `npm run lint`, `npm run typecheck`, `npm test` (579 tests in 26 files)
@@ -641,8 +723,6 @@ agenda (`loadPublicAgenda`, `loadPublicEvent`, cached, through
   coincidem"** (the Slice 2 overload rule: two positions at the same
   time). In Louvor that pair is normal; decide whether some positions
   should never warn together (it would be a new setting).
-- **No dev secret key yet:** `SUPABASE_SECRET_KEY` is not in `.env.local`,
-  so invites on dev answer "não configurados" until the developer adds it.
 - **An email typed wrong and already invited** can't be fixed in the app
   (the email of a login never changes): delete that user in Supabase →
   Authentication → Users, fix the email in Pessoas, invite again.
@@ -676,6 +756,12 @@ agenda (`loadPublicAgenda`, `loadPublicEvent`, cached, through
 - **A targeted aviso whose only target is deleted** (a ministry, an event)
   reaches nobody but the posters; its card says "destinatário removido" in
   the editor.
+- **Gmail's ~500 a day are shared with the login codes:** the app stops
+  at 400; what is left waits for the next morning's run (or the next
+  action). Fine for one community.
+- **The morning job runs once a day** (Hobby cron): a scheduled aviso
+  marked to email waits for the next morning (or the next action that
+  sends emails) to go out.
 - **The public agenda is cached 5 minutes:** a change shows to visitors
   within 5 minutes (the app's own pages refresh on save).
 - **Logins depend on one Gmail account:** if its password changes, every app

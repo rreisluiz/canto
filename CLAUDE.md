@@ -469,7 +469,9 @@ remaining slices to be built to the end and reviewed as a whole
 `slice-5`, `slice-7` from `slice-6`; each has its STATUS section and
 deploy guide (`docs/deploy/SPEC-N-DEPLOY.md`). **Slice 5**
 ("Communication": Mídia area, Avisos with automatic ones, public agenda)
-is built on dev (Steps 5.0–5.8). Next: **Slice 6** ("Notifications").
+is built on dev (Steps 5.0–5.8), and **Slice 6** ("Notifications":
+morning digest, urgent changes, avisos by email, leaders' summary,
+preferences) too (Steps 6.0–6.7). Next: **Slice 7** ("Comfort and launch").
 What exists and what differs from the SPECs: `docs/STATUS.md`.
 
 **Dev for testing, prod once per slice** (developer, 2026-10-18):
@@ -505,11 +507,23 @@ What exists and what differs from the SPECs: `docs/STATUS.md`.
 12. Announcements: `/avisos`, editor in `/gestao/midia`, audiences and targets, unread badge (`source = manual` only)
 13. Share: "copy as WhatsApp text" + per-person `wa.me` links
 
-### Phase 2 — email notifications
-Assignment email, day-before reminder, cancellation notice to assigned people,
-optional "também enviar por email" on announcements (targeted/members only).
-Runs from **one daily Vercel cron** (the Slice 1.5 `/api/health` job,
-extended), which also keeps Supabase from pausing.
+### Phase 2 — email notifications (Slice 6, built)
+Email only, through the community Gmail (`nodemailer`, `EMAIL_MODE=smtp`
+in prod; `log` in dev prints them; `fail` tests retries). Every email goes
+into `email_outbox` first (dedupe key, 3 tries, at most 400 a day because
+login codes share Gmail's ~500), written only by server code with the
+secret key. **One daily cron** (`/api/health`, 11:00 UTC = 08:00): fixed
+celebrations, the **morning digest** (new and removed escalas since the
+last one, from `assignment_log`, and "Amanhã você serve"; one email a day),
+the **leaders' summary** two days before a celebration ("Falta para
+sábado · Louvor"), scheduled avisos by email, then sending. **At once**
+(inside `after()`): an event someone serves in (not declined) is
+cancelled, moved, rescheduled, reactivated or deleted within 72 hours;
+avisos with "Também enviar por e-mail" (never Público), once
+(`emailed_at`). Only **Ativo** people (signed in once) and active get
+emails; each kind is turned off in Meu perfil › Notificações
+(`people.email_prefs`, only the person changes it). The admin sees the
+outbox in Configurações → E-mails (Reenviar, a test email).
 
 ### Phase 3 — web push (only if needed)
 Standard Web Push (service worker + VAPID). iPhone needs the PWA on the home
@@ -555,7 +569,10 @@ Version notes (check the installed versions' docs before relying on memory):
   Since Slice 4 the secret key exists only as the server env var
   `SUPABASE_SECRET_KEY`, read by one file (`src/lib/supabase/admin.ts`,
   `server-only`) for "Convidar para o app", after `can_invite()` checked
-  the caller with their own session.
+  the caller with their own session, and since Slice 6 for the email
+  outbox and its jobs (`src/lib/email/`), after the action's own checks or
+  the cron secret. Email env vars (server only): `EMAIL_MODE`,
+  `GMAIL_USER`, `GMAIL_APP_PASSWORD`.
 - **Database:** cloud dev project, linked with the Supabase CLI
   (`npx supabase login`, `npx supabase link`). Apply schema with
   `npx supabase db push`, schema + seed with `npx supabase db push --include-seed`.
@@ -714,6 +731,7 @@ src/
   lib/queries/         # server-only data loaders (map rows → domain types)
   lib/actions/         # Server Actions shared by pages
   lib/domain/          # pure business logic — the only place with unit tests
+  lib/email/           # server-only: transport, outbox, the jobs, after() notifications
   i18n/pt-BR.ts
 supabase/migrations/   # schema source of truth (+ seed.sql)
 supabase/prod/         # *.example.sql only; filled copies are git-ignored (real people)
@@ -778,8 +796,10 @@ the Músicas row, the Louvor year marks, the month WhatsApp text, the photo
 crop; Slice 5: who reads an aviso (audience, targets, event teams, expiry),
 their order and the unread count, the automatic avisos' audience (the
 7-day rule) and texts, the reach estimate, the editor's checks, the public
-agenda by week, markdown lite (escaping), the media year mark. No
-component or E2E tests.
+agenda by week, markdown lite (escaping), the media year mark; Slice 6:
+who receives each kind (Ativo, opt-out), the digest's net changes, the
+72-hour rule, the leaders' summary, the daily cap, the emails' text and
+escaping. No component or E2E tests.
 `lint` + `typecheck` must always pass.
 One exception: `scripts/check-rls.mts` signs in as the dev test users and
 checks the policies (✓/✗). It runs by hand on dev, never in `npm test`.

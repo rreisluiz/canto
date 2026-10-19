@@ -85,6 +85,19 @@ named "Canto".
   password while logged in to the **community** account (a private window
   helps), paste it with no spaces, and check that the username is that same
   full address (it happened on 2026-10-17).
+- **Since Slice 6 the same Gmail account also sends the app's own emails**
+  (digests, urgent changes, avisos, the leaders' summary), from Vercel with
+  `GMAIL_USER` and `GMAIL_APP_PASSWORD` (item 9). Changing the Google
+  password **revokes every app password**: login codes and app emails stop
+  together (`535`). Gmail allows about 500 emails a day for both; the app
+  stops at 400 and leaves the rest for the next morning.
+- **Rotating the app password** (a leak, or the Google password changed):
+  in the community account create a new app password, then, the same day,
+  paste it in **Supabase → Auth → SMTP Settings** (password field) and in
+  **Vercel → Settings → Environment Variables → `GMAIL_APP_PASSWORD`**
+  (Production) → Redeploy. Then delete the old app password in Google. Check:
+  `/entrar` sends a code, and Configurações → E-mails → "Enviar e-mail de
+  teste para mim" arrives.
 
 ### 5. Auth → Emails → Templates → Magic link
 Since 2026-10-18 this email carries the **login code**, not a link. Paste it
@@ -133,6 +146,11 @@ it in both projects too.
     Keys → publishable key (`sb_publishable_…`)
   - `CRON_SECRET` = a long random string:
     `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+  - `SUPABASE_SECRET_KEY` (Slice 4, Sensitive): prod Project Settings → API
+    Keys → secret key (`sb_secret_…`). Invites, and since Slice 6 the email
+    outbox.
+  - `GMAIL_USER`, `GMAIL_APP_PASSWORD` (Sensitive) and `EMAIL_MODE=smtp`
+    (Slice 6): the app's emails (item 4).
   - **Do not set** `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN`.
   `NEXT_PUBLIC_*` values are baked in at build time: after changing one,
   redeploy.
@@ -192,4 +210,11 @@ it in both projects too.
 - **Email templates** are changed in the files here first, then pasted by
   hand into the prod dashboard. Never `npx supabase config push`.
 - **Daily cron:** Vercel → Settings → Cron Jobs → `/api/health` once a day
-  (keeps the free Supabase project from pausing after 7 idle days).
+  at 11:00 UTC (08:00 in São Paulo; Hobby crons fire within that hour):
+  keeps the free Supabase project from pausing after 7 idle days, keeps a
+  celebration on every Saturday, and (Slice 6) sends the morning emails.
+  Its answer (Vercel → Logs) lists the emails queued and sent and any
+  errors; each task runs on its own, so one failure doesn't stop the rest.
+- **E-mails** (admin, Configurações → E-mails): every email the app sent
+  or will send, the failed ones with their error and "Reenviar", today's
+  count against the 400, and "Enviar e-mail de teste para mim".
