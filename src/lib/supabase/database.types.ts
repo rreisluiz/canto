@@ -891,6 +891,22 @@ export type Database = {
       }
     }
     Functions: {
+      assignments_on_day: {
+        Args: { day: string }
+        Returns: {
+          ends_at: string
+          event_id: string
+          event_status: Database["public"]["Enums"]["event_status"]
+          ministry_name: string
+          ministry_sort_order: number
+          person_id: string
+          position_id: string
+          position_name: string
+          position_sort_order: number
+          starts_at: string
+          status: Database["public"]["Enums"]["assignment_status"]
+        }[]
+      }
       belongs_to_ministry: { Args: { m: string }; Returns: boolean }
       can_edit_event: { Args: { e: string }; Returns: boolean }
       can_edit_ministry: { Args: { m: string }; Returns: boolean }

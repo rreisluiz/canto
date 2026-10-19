@@ -1,7 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, CircleAlert, Music, Pencil, Plus, TriangleAlert, UserRoundX } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CircleAlert,
+  Music,
+  Pencil,
+  Plus,
+  TriangleAlert,
+  UserRoundPlus,
+  UserRoundX,
+} from "lucide-react";
+import { AssignDialog } from "@/components/AssignDialog";
 import { PeopleNames } from "@/components/PersonName";
 import { ItemSongs } from "@/components/ItemSongs";
 import { ProgramItemForm, type ProgramItemValues } from "@/components/ProgramItemForm";
@@ -11,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { moveProgramItem, type ProgramActionResult } from "@/lib/actions/program";
 import { timesOutOfOrder } from "@/lib/domain/program";
 import { formatTime } from "@/lib/domain/time";
-import type { EditorItem, PositionGroup } from "@/lib/queries/programacao";
+import type { AssignOptions, EditorItem, PositionGroup } from "@/lib/queries/programacao";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
@@ -24,6 +35,14 @@ const songButton =
   "relative inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-hairline px-2 py-0.5 text-xs leading-4 font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-3 hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
 const amberChip =
   "inline-flex shrink-0 items-center gap-1 rounded-[6px] bg-amber-tint px-2 py-0.5 text-xs leading-4 font-medium text-amber";
+
+/** What "Escalar" needs; null when I lead no ministry with positions here. */
+export type AssignContext = {
+  /** Positions of the ministries I may staff (all of them for the admin). */
+  positions: PositionGroup[];
+  editableMinistryIds: string[];
+  options: AssignOptions;
+};
 
 const valuesOf = (item: EditorItem): ProgramItemValues => ({
   start: formatTime(item.startsAt),
@@ -43,7 +62,9 @@ const valuesOf = (item: EditorItem): ProgramItemValues => ({
  * one above says so), Editar opens the item's form in its row, and "Adicionar
  * item" adds one at its time. With `songsEditable` (Louvor leaders and
  * admin), each item offers "Escolher música" (the picker) or, once it has
- * songs, "Músicas" (its songs under the row). One form open at a time.
+ * songs, "Músicas" (its songs under the row). With `assign` (leaders of a
+ * ministry with positions, and admin), "+ Pessoa" opens "Escalar" for the
+ * item. One form open at a time.
  */
 export function ProgramEditor({
   eventId,
@@ -51,6 +72,7 @@ export function ProgramEditor({
   items,
   editable,
   songsEditable,
+  assign,
   types,
   positions,
   meId,
@@ -60,6 +82,7 @@ export function ProgramEditor({
   items: EditorItem[];
   editable: boolean;
   songsEditable: boolean;
+  assign: AssignContext | null;
   types: { id: string; name: string }[];
   positions: PositionGroup[];
   meId: string;
@@ -68,6 +91,10 @@ export function ProgramEditor({
   // its songs, or null: nothing open.
   const [open, setOpen] = useState<string | null>(null);
   const [picker, setPicker] = useState<PickerTarget | null>(null);
+  // The item whose "Escalar" is open; read from the props on each render, so
+  // the dialog shows each new assignment as soon as the page refreshes.
+  const [assigning, setAssigning] = useState<string | null>(null);
+  const assigningItem = items.find((item) => item.id === assigning);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const outOfOrder = timesOutOfOrder(items);
@@ -224,6 +251,17 @@ export function ProgramEditor({
                       <span className="text-xs leading-4 text-stone">{item.openPosition}</span>
                     </>
                   )}
+                  {assign && (
+                    <button
+                      type="button"
+                      onClick={() => setAssigning(item.id)}
+                      aria-label={t.assign.addPersonTo(item.title)}
+                      className={cn(songButton, "mt-1")}
+                    >
+                      <UserRoundPlus aria-hidden className="size-3.5" />
+                      {t.assign.addPerson}
+                    </button>
+                  )}
                 </div>
 
                 {editable && (
@@ -308,6 +346,24 @@ export function ProgramEditor({
       )}
 
       {picker && <SongPicker target={picker} onClose={() => setPicker(null)} />}
+      {assign && assigningItem && (
+        <AssignDialog
+          eventId={eventId}
+          target={{
+            itemId: assigningItem.id,
+            title: assigningItem.title,
+            startsAt: assigningItem.startsAt,
+            endsAt: assigningItem.effectiveEndsAt,
+            neededPositionId: assigningItem.neededPositionId,
+            assignments: assigningItem.assignments,
+          }}
+          positions={assign.positions}
+          editableMinistryIds={assign.editableMinistryIds}
+          options={assign.options}
+          meId={meId}
+          onClose={() => setAssigning(null)}
+        />
+      )}
     </section>
   );
 }

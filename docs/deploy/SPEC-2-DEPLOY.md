@@ -35,6 +35,7 @@ Apply them in this order. The table grows as steps add migrations.
 | `20261018214727_private_events.sql` | Step 2.4 | `events.visibility_ministry_id` (+ CHECKs: `ministry` on events only); `event_guests` + RLS; helpers `belongs_to_ministry`, `is_guest_of`, `event_visible` (new `visibility_allows`, `can_view_event` and events read policy); view `event_slots` ("Reservado"); functions `create_events` and `update_events`. Changes no rows |
 | `20261018231100_program_order.sql` | Step 2.5 | Function `set_program_order` (the program editor's ↑ ↓ and "Adicionar item": an event's items renumbered in one statement, with the caller's rights). Changes no rows |
 | `20261018235000_song_picker.sql` | Step 2.6 | `search_songs` dropped and created again, now also returning `notes` and `links`; function `set_song_order` (a medley's ↑ ↓). Changes no rows |
+| `20261019000000_assignments_on_day.sql` | Step 2.7 | Function `assignments_on_day(day)`: everyone's assignments of one day with times, ministry and position (leaders and admin only; no titles, no contacts), for the overload warning. Changes no rows |
 
 In PowerShell, in the repo folder:
 ```powershell
@@ -82,6 +83,11 @@ Never `--include-seed` on prod (the seed has fake people).
       where r.routine_name = 'search_songs'
         and p.parameter_name in ('notes', 'links'))                  as search_columns; -- 2
   ```
+- **Check** (Step 2.7, same SQL editor):
+  ```sql
+  select count(*) as assignments_on_day  -- 1
+  from pg_proc where proname = 'assignments_on_day' and prosecdef;
+  ```
 
 ## 3. Code
 Only after item 2: the new code reads the new columns, so it must never
@@ -114,6 +120,8 @@ Log in with the email code as yourself (admin).
       in the list ("nunca cantada"); search `teste` finds it. Then delete
       it in the SQL editor (songs have no delete button):
       `delete from public.songs where title = 'Teste';` → `DELETE 1`.
+- [ ] `/minhas-escalas` → **Marcar indisponibilidade**: tomorrow to the
+      day after; it shows in the list; **Remover** takes it away.
 - Later steps add their checks here.
 
 ## 6. After the deploy

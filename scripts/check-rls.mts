@@ -690,6 +690,35 @@ async function main() {
         .order("position");
       return data?.map((row) => row.id).join() === useIds.join() ? null : "order did not change";
     });
+
+    // Step 2.7: assignments in the editor. The draft celebration (3 Jan 2099)
+    // has Beatriz in Vocal, Juliana in Recepção and Fotografia.
+    console.log("\nAssignments (Step 2.7)");
+    await check("Juliana cannot assign Louvor · Vocal", async () =>
+      refused(
+        await juliana.client.from("assignments").insert({
+          event_id: draft.eventId,
+          position_id: ids.vocal,
+          person_id: victor.personId,
+        }),
+      ),
+    );
+    await check("Beatriz reads everyone's assignments of the day (assignments_on_day)", async () => {
+      const { data, error } = await beatriz.client.rpc("assignments_on_day", { day: "2099-01-03" });
+      if (error) return describe(error);
+      return data.length >= 3 ? null : `got ${data.length} row(s)`;
+    });
+    await check("…with the event's start for an event-wide assignment", async () => {
+      const { data, error } = await admin.client.rpc("assignments_on_day", { day: "2099-01-03" });
+      if (error) return describe(error);
+      const vocal = data.find((row) => row.person_id === beatriz.personId);
+      return vocal?.starts_at && new Date(vocal.starts_at).toISOString() === "2099-01-03T12:30:00.000Z"
+        ? null
+        : `got ${vocal?.starts_at}`;
+    });
+    await check("Victor (member) gets nothing from assignments_on_day", async () =>
+      noRows(await victor.client.rpc("assignments_on_day", { day: "2099-01-03" })),
+    );
   } finally {
     await cleanUp(admin.client);
   }

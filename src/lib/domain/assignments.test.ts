@@ -3,6 +3,7 @@ import {
   answerOptions,
   assignmentStatusLabel,
   canAnswer,
+  candidatePeople,
   eventsAwaitingAnswer,
   combinedStatus,
   groupTeamByMinistry,
@@ -315,5 +316,38 @@ describe("eventsAwaitingAnswer", () => {
   it("is 0 when everything is answered or there is nothing", () => {
     expect(eventsAwaitingAnswer([event(["confirmed", "declined"])], friday)).toBe(0);
     expect(eventsAwaitingAnswer([], friday)).toBe(0);
+  });
+});
+
+describe("candidatePeople", () => {
+  const people = [
+    { id: "victor", name: "Victor" },
+    { id: "andrea", name: "Andréa" },
+    { id: "kadu", name: "Kadu" },
+    { id: "ruan", name: "Ruan" },
+  ];
+  // Vocal (person_positions): Kadu, Andréa, Victor
+  const vocal = ["kadu", "andrea", "victor"];
+  const ids = (list: { id: string }[]) => list.map((p) => p.id);
+
+  it("lists the people who fill the position, alphabetically (accents too)", () => {
+    expect(ids(candidatePeople(people, vocal, false, []))).toEqual(["andrea", "kadu", "victor"]);
+  });
+
+  it("lists everyone with Mostrar todas as pessoas", () => {
+    expect(ids(candidatePeople(people, vocal, true, []))).toEqual([
+      "andrea",
+      "kadu",
+      "ruan",
+      "victor",
+    ]);
+  });
+
+  it("leaves out only who is already in this position here", () => {
+    expect(ids(candidatePeople(people, vocal, false, ["kadu"]))).toEqual(["andrea", "victor"]);
+  });
+
+  it("is empty when nobody fills the position", () => {
+    expect(candidatePeople(people, [], false, [])).toEqual([]);
   });
 });

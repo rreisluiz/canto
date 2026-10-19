@@ -116,6 +116,21 @@ export function formatLocalDate(day: LocalDate): string {
   return format(noon, "d 'de' MMMM 'de' yyyy", { locale: ptBR, in: inApp });
 }
 
+/**
+ * Two São Paulo dates, short, both included: "20 a 27 out", "30 out a 2
+ * nov", "20 out" for one day, and with the years when they differ.
+ */
+export function formatLocalDateRange(first: LocalDate, last: LocalDate): string {
+  const [from, to] = [first, last].map((day) => atLocalDateTime(day, "12:00") ?? new Date(Number.NaN));
+  const fmt = (date: Date, pattern: string) => format(date, pattern, { locale: ptBR, in: inApp });
+  if (first === last) return fmt(from, "d MMM");
+  if (first.slice(0, 4) !== last.slice(0, 4)) {
+    return `${fmt(from, "d MMM yyyy")} a ${fmt(to, "d MMM yyyy")}`;
+  }
+  if (first.slice(0, 7) !== last.slice(0, 7)) return `${fmt(from, "d MMM")} a ${fmt(to, "d MMM")}`;
+  return `${fmt(from, "d")} a ${fmt(to, "d MMM")}`;
+}
+
 /** The weekday of a São Paulo date, e.g. "sábado". */
 export function weekdayName(day: LocalDate): string {
   const noon = atLocalDateTime(day, "12:00") ?? new Date(Number.NaN);

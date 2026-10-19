@@ -6,6 +6,8 @@ import {
   formatDateLong,
   formatDayMonth,
   formatLocalDate,
+  formatLocalDateRange,
+  formatShortDate,
   formatTime,
   formatTimeRange,
   formatWeekRange,
@@ -156,5 +158,36 @@ describe("formatWeekRange", () => {
     expect(formatWeekRange("2026-12-27", "2027-01-02")).toBe(
       "27 de dezembro de 2026 – 2 de janeiro de 2027",
     );
+  });
+});
+
+describe("formatShortDate", () => {
+  const now = new Date("2026-10-18T15:00:00-03:00");
+
+  it("shows day and short month this year, and the year otherwise", () => {
+    expect(formatShortDate(new Date("2026-09-12T10:00:00-03:00"), now)).toBe("12 set");
+    expect(formatShortDate(new Date("2025-12-27T10:00:00-03:00"), now)).toBe("27 dez 2025");
+  });
+
+  it("uses the São Paulo day", () => {
+    expect(formatShortDate(saturdayNight, now)).toBe("17 out");
+  });
+});
+
+describe("formatLocalDateRange", () => {
+  it("shortens a range inside one month", () => {
+    expect(formatLocalDateRange("2026-10-20", "2026-10-27")).toBe("20 a 27 out");
+  });
+
+  it("names both months when the range crosses one", () => {
+    expect(formatLocalDateRange("2026-10-30", "2026-11-02")).toBe("30 out a 2 nov");
+  });
+
+  it("adds the years when they differ", () => {
+    expect(formatLocalDateRange("2026-12-28", "2027-01-03")).toBe("28 dez 2026 a 3 jan 2027");
+  });
+
+  it("shows one day once", () => {
+    expect(formatLocalDateRange("2026-10-31", "2026-10-31")).toBe("31 out");
   });
 });

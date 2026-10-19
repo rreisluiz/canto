@@ -5,16 +5,16 @@ import { notFound } from "next/navigation";
 import { CircleCheck, FilePen, Lock, MapPin } from "lucide-react";
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
-import { ProgramEditor } from "@/components/ProgramEditor";
+import { EventTeam } from "@/components/EventTeam";
+import { ProgramEditor, type AssignContext } from "@/components/ProgramEditor";
 import { PublishProgramButton } from "@/components/PublishProgramButton";
 import { ReadinessPanel } from "@/components/ReadinessPanel";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
 import { StatusBadge } from "@/components/StatusBadge";
-import { TeamList } from "@/components/TeamList";
 import { VisibilityTag } from "@/components/VisibilityTag";
 import { buttonVariants } from "@/components/ui/button";
 import { getAccess, requirePerson } from "@/lib/auth";
-import { canEditEvent } from "@/lib/domain/access";
+import { canEditEvent, canEditMinistry } from "@/lib/domain/access";
 import {
   formatDateLong,
   formatTime,
@@ -22,7 +22,7 @@ import {
   localDayKey,
   weekdayName,
 } from "@/lib/domain/time";
-import { loadProgramEditor } from "@/lib/queries/programacao";
+import { loadAssignOptions, loadProgramEditor } from "@/lib/queries/programacao";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
@@ -56,12 +56,25 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
   const data = await loadProgramEditor(eventId);
   if (!data) notFound();
 
-  const { event, items, team, issues, types, positions } = data;
+  const { event, items, eventAssignments, team, issues, types, positions } = data;
   const cancelled = event.status === "cancelled";
   const canEdit = canEditEvent(access, event.organizerId);
   const editable = canEdit && !cancelled;
-  // Songs belong to the Louvor area, whoever organizes the event.
+  // Songs belong to the Louvor area and assignments to each ministry,
+  // whoever organizes the event.
   const songsEditable = access.editsWorship && !cancelled;
+  const assignPositions = cancelled ? [] : positions.filter((g) => canEditMinistry(access, g.ministryId));
+  const assign: AssignContext | null =
+    assignPositions.length > 0
+      ? {
+          positions: assignPositions,
+          editableMinistryIds: assignPositions.map((g) => g.ministryId),
+          options: await loadAssignOptions(event.startsAt),
+        }
+      : null;
+  const yourPart = [songsEditable && t.songPicker.songsOnly, assign && t.songPicker.assignOnly]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <>
@@ -117,14 +130,16 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
       </header>
 
       {!canEdit && (
-        <p className="flex items-center gap-2 text-sm leading-5 text-stone">
-          <Lock aria-hidden className="size-4 shrink-0" />
-          {t.programEditor.readOnly} ·{" "}
-          {event.organizerName
-            ? t.programEditor.readOnlyBy(event.organizerName)
-            : t.programEditor.readOnlyAdmin}
-          {songsEditable && ` · ${t.songPicker.songsOnly}`}
-        </p>
+        <div className="flex flex-col gap-1 text-sm leading-5 text-stone">
+          <p className="flex items-center gap-2">
+            <Lock aria-hidden className="size-4 shrink-0" />
+            {t.programEditor.readOnly} ·{" "}
+            {event.organizerName
+              ? t.programEditor.readOnlyBy(event.organizerName)
+              : t.programEditor.readOnlyAdmin}
+          </p>
+          {yourPart && <p>{yourPart}</p>}
+        </div>
       )}
       {canEdit && cancelled && (
         <p className="text-sm leading-5 text-stone">{t.programEditor.cancelled}</p>
@@ -159,6 +174,7 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
             items={items}
             editable={editable}
             songsEditable={songsEditable}
+            assign={assign}
             types={types}
             positions={positions}
             meId={person.id}
@@ -169,18 +185,15 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
           {!cancelled && (
             <ReadinessPanel issues={issues} weekday={weekdayName(localDayKey(event.startsAt))} />
           )}
-          <section aria-labelledby="equipe" className="flex flex-col gap-3">
-            <h2 id="equipe" className={sectionTitle}>
-              {t.programEditor.teamTitle}
-            </h2>
-            {team.length > 0 ? (
-              <TeamList groups={team} meId={person.id} />
-            ) : (
-              <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
-                {t.programEditor.teamEmpty}
-              </p>
-            )}
-          </section>
+          <EventTeam
+            eventId={event.id}
+            startsAt={event.startsAt}
+            endsAt={event.endsAt}
+            team={team}
+            eventAssignments={eventAssignments}
+            assign={assign}
+            meId={person.id}
+          />
         </aside>
       </div>
     </>

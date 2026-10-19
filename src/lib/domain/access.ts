@@ -49,6 +49,17 @@ export function canEditEvent(
 }
 
 /**
+ * Whether I manage a ministry's part of any event (its assignments): its
+ * leaders and admin, like `can_edit_ministry`.
+ */
+export function canEditMinistry(
+  access: Pick<Access, "isAdmin" | "leads">,
+  ministryId: string,
+): boolean {
+  return access.isAdmin || access.leads.includes(ministryId);
+}
+
+/**
  * Whether I can change something in an event's program, so I see "Editar
  * programação": its organizer and admin (structure), Louvor leaders (songs).
  */

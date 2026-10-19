@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { checkOverload, checkUnavailable, type AssignmentSlot } from "./warnings";
+import {
+  assignmentWarnings,
+  checkOverload,
+  checkUnavailable,
+  warningText,
+  type AssignmentSlot,
+} from "./warnings";
 import type { AssignmentStatus, BusyAssignment, EventStatus } from "./types";
 
 // São Paulo times, written with their -03:00 offset
@@ -160,5 +166,61 @@ describe("checkUnavailable", () => {
   it("ignores other people and works without rows", () => {
     expect(checkUnavailable("beatriz", at("2026-10-24T09:30"), rows)).toBeNull();
     expect(checkUnavailable("victor", at("2026-10-24T09:30"), [])).toBeNull();
+  });
+});
+
+describe("assignmentWarnings and warningText", () => {
+  // 31 Oct: Kadu films the whole celebration and sings at the afternoon Ensaio.
+  const d = "2026-10-31";
+  const labeled = (b: Busy, label: string) => ({ ...b, label });
+  const busyDay = [
+    labeled(busy("kadu", "cel", "midia-filmagem", `${d}T09:30`, `${d}T12:25`), "Mídia · Filmagem"),
+    labeled(busy("kadu", "ensaio", "louvor-vocal", `${d}T15:00`, `${d}T17:00`), "Louvor · Vocal"),
+    labeled(busy("kadu", "ensaio2", "louvor-vocal", `${d}T18:00`, `${d}T19:00`), "Louvor · Vocal"),
+    labeled(busy("ruan", "cel", "recepcao", `${d}T09:30`, `${d}T12:25`, "declined"), "Recepção"),
+  ];
+  const louvor2 = slot("cel", "louvor-vocal", `${d}T10:09`, `${d}T10:15`);
+  const away = [{ personId: "victor", startsOn: "2026-10-20", endsOn: "2026-10-31" }];
+
+  it("Kadu in Vocal on Louvor 2: times overlap with Filmagem, same day as the Ensaio", () => {
+    const warnings = assignmentWarnings("kadu", louvor2, busyDay, []);
+    expect(warnings).toEqual([
+      { kind: "overlapping", labels: ["Mídia · Filmagem"] },
+      { kind: "same_day", labels: ["Louvor · Vocal"] },
+    ]);
+    expect(warnings.map(warningText)).toEqual([
+      "Horários coincidem · Mídia · Filmagem",
+      "Já escalado neste dia · Louvor · Vocal",
+    ]);
+  });
+
+  it("only same day when no time overlaps", () => {
+    const afternoon = slot("outro", "audio", `${d}T13:00`, `${d}T14:00`);
+    expect(assignmentWarnings("kadu", afternoon, busyDay, []).map(warningText)).toEqual([
+      "Já escalado neste dia · Mídia · Filmagem, Louvor · Vocal",
+    ]);
+  });
+
+  it("warns about an unavailability covering the day, with the range", () => {
+    const warnings = assignmentWarnings("victor", louvor2, busyDay, away);
+    expect(warnings).toEqual([{ kind: "unavailable", startsOn: "2026-10-20", endsOn: "2026-10-31" }]);
+    expect(warningText(warnings[0])).toBe("Indisponível de 20 a 31 out");
+  });
+
+  it("says a one-day unavailability with em", () => {
+    const one = [{ personId: "victor", startsOn: d, endsOn: d }];
+    expect(assignmentWarnings("victor", louvor2, [], one).map(warningText)).toEqual([
+      "Indisponível em 31 out",
+    ]);
+  });
+
+  it("nothing for a free person, a declined assignment, or the same job", () => {
+    expect(assignmentWarnings("andrea", louvor2, busyDay, away)).toEqual([]);
+    expect(assignmentWarnings("ruan", slot("cel", "audio", `${d}T09:30`, `${d}T12:25`), busyDay, [])).toEqual([]);
+    // Filmagem again on the same celebration (e.g. on one item): one job
+    const filmagem = slot("cel", "midia-filmagem", `${d}T10:25`, `${d}T11:10`);
+    expect(assignmentWarnings("kadu", filmagem, busyDay, []).map(warningText)).toEqual([
+      "Já escalado neste dia · Louvor · Vocal",
+    ]);
   });
 });

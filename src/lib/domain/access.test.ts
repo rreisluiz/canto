@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { accessOf, canEditEvent, canEditProgram } from "./access";
+import { accessOf, canEditEvent, canEditMinistry, canEditProgram } from "./access";
 
 // Test people and ministries as seeded (docs/SEED.md)
 const victor = { id: "victor", role: "member" as const };
@@ -101,5 +101,21 @@ describe("canEditEvent", () => {
   it("refuses everyone but admin when the event has no organizer", () => {
     expect(canEditEvent(accessOf(beatriz, [louvor]), null)).toBe(false);
     expect(canEditEvent(accessOf(victor, []), null)).toBe(false);
+  });
+});
+
+describe("canEditMinistry", () => {
+  it("lets a leader manage only the ministry they lead", () => {
+    const juliana = accessOf({ id: "juliana", role: "member" }, [recepcao]);
+    expect(canEditMinistry(juliana, "recepcao")).toBe(true);
+    expect(canEditMinistry(juliana, "louvor")).toBe(false);
+  });
+
+  it("lets the admin manage every ministry", () => {
+    expect(canEditMinistry(accessOf(luiz, []), "louvor")).toBe(true);
+  });
+
+  it("gives a member nothing, even one serving in the ministry", () => {
+    expect(canEditMinistry(accessOf(victor, []), "louvor")).toBe(false);
   });
 });

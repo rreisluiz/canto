@@ -2,6 +2,37 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Assignments in the editor and unavailability (Step 2.7)
+Built without a plan review (developer: review the whole slice at the end).
+- **"+ Pessoa" on each item and on "Equipe do evento"** opens "Escalar":
+  who is assigned there (status, warnings, Remover with a question), then
+  a position and a person. Choosing a person saves at once, as Pendente,
+  and the dialog stays open for the next one (a Saturday has several
+  vocals). Each ministry staffs its own positions on any event, whoever
+  organizes it; the read-only line says "Você escala as funções do seu
+  ministério".
+- **Only my ministries' positions are listed** (all for the admin), with a
+  line saying the others belong to their leaders: DESIGN rule 3 hides what
+  isn't available instead of disabling it. So Juliana sees only Recepção.
+- **People:** who fills the position (`person_positions`), alphabetical,
+  or everyone with "Mostrar todas as pessoas"; people without login are
+  listed with "sem acesso ao app". Only people already in that very
+  position there are left out. Warnings never hide or reorder anyone.
+- **`assignments_on_day(day)`** (SQL, security definer, leaders and
+  admin): the overload warning must also see assignments on events the
+  leader can't see (another ministry's private meeting), whose times RLS
+  hides. It returns only person, position, ministry and times (an item's
+  end as in `itemEndTimes`), never titles or contacts, like "Reservado"
+  already shows a time and place.
+- **Warning text:** "Horários coincidem · Mídia · Filmagem" (times
+  overlap), "Já escalado neste dia · Louvor · Vocal" (same day),
+  "Indisponível de 20 a 27 out" / "Indisponível em 31 out", amber with an
+  icon, next to each person in the list and on each assigned person.
+- **Indisponibilidade in Minhas escalas**, at the end of both tabs: dates
+  from today on (one day is fine, at most 366 days), an optional note only
+  the person and the admin see, Remover without a question (cheap to
+  redo).
+
 ## 2026-10-18 — Songs: Repertório and the song picker (Step 2.6)
 Built without a plan review (developer: review the whole slice at the end).
 - **Picker in the program editor.** Each item offers "Escolher música"

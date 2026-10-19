@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { Check, CircleAlert, Music, PenLine, Plus, TriangleAlert, X } from "lucide-react";
+import { sheetContent } from "@/components/sheet";
 import { SongLinkChips } from "@/components/SongLinkChips";
 import { SongKey } from "@/components/SongRow";
 import { Button } from "@/components/ui/button";
@@ -155,11 +156,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
           event.preventDefault();
           (editing ? keyRef : searchRef).current?.focus();
         }}
-        className={cn(
-          "flex max-h-[85dvh] flex-col gap-0 overflow-hidden rounded-[12px] border-hairline bg-paper p-0 text-ink shadow-none sm:max-w-lg",
-          // Phones: a sheet from the bottom, full width.
-          "max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[92dvh] max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-[16px]",
-        )}
+        className={sheetContent}
       >
         <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-4">
           <DialogTitle className="font-display text-lg leading-6 font-medium">{title}</DialogTitle>

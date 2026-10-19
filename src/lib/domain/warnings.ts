@@ -1,6 +1,7 @@
 import { areIntervalsOverlapping } from "date-fns";
-import { localDayKey } from "./time";
-import type { BusyAssignment, Unavailability } from "./types";
+import { formatLocalDateRange, localDayKey } from "./time";
+import type { BusyAssignment, LocalDate, Unavailability } from "./types";
+import { t } from "@/i18n/pt-BR";
 
 /** "Já escalado neste dia" (same_day) or, stronger, "Horários coincidem" (overlapping). */
 export type OverloadLevel = "none" | "same_day" | "overlapping";
@@ -62,4 +63,59 @@ export function checkUnavailable<U extends Unavailability>(
     rows.find((row) => row.personId === personId && row.startsOn <= day && day <= row.endsOn) ??
     null
   );
+}
+
+/** A warning next to a person when assigning (it never blocks or hides anyone). */
+export type AssignmentWarning =
+  | { kind: "overlapping"; labels: string[] }
+  | { kind: "same_day"; labels: string[] }
+  | { kind: "unavailable"; startsOn: LocalDate; endsOn: LocalDate };
+
+/**
+ * Everything to warn about assigning this person to this slot: their other
+ * assignments whose times overlap ("Horários coincidem"), the others on the
+ * same day ("Já escalado neste dia"), each as "Mídia · Filmagem" once, and
+ * an unavailability covering the day. Same rules as `checkOverload` and
+ * `checkUnavailable`.
+ */
+export function assignmentWarnings(
+  personId: string,
+  slot: AssignmentSlot,
+  busy: readonly (BusyAssignment & { label: string })[],
+  unavailability: readonly Unavailability[],
+): AssignmentWarning[] {
+  const { clashes } = checkOverload(personId, slot, busy);
+  const overlapping = [...new Set(clashes.filter((c) => c.overlaps).map((c) => c.label))];
+  const sameDay = [
+    ...new Set(
+      clashes.filter((c) => !c.overlaps && !overlapping.includes(c.label)).map((c) => c.label),
+    ),
+  ];
+  const away = checkUnavailable(personId, slot.startsAt, unavailability);
+
+  const warnings: AssignmentWarning[] = [];
+  if (overlapping.length > 0) warnings.push({ kind: "overlapping", labels: overlapping });
+  if (sameDay.length > 0) warnings.push({ kind: "same_day", labels: sameDay });
+  if (away) warnings.push({ kind: "unavailable", startsOn: away.startsOn, endsOn: away.endsOn });
+  return warnings;
+}
+
+/**
+ * A warning as the picker says it: "Horários coincidem · Mídia · Filmagem",
+ * "Já escalado neste dia · Louvor · Vocal", "Indisponível de 20 a 27 out".
+ */
+export function warningText(warning: AssignmentWarning): string {
+  const { assignWarnings } = t;
+  switch (warning.kind) {
+    case "overlapping":
+      return assignWarnings.overlapping(warning.labels.join(", "));
+    case "same_day":
+      return assignWarnings.sameDay(warning.labels.join(", "));
+    case "unavailable": {
+      const range = formatLocalDateRange(warning.startsOn, warning.endsOn);
+      return warning.startsOn === warning.endsOn
+        ? assignWarnings.unavailableOn(range)
+        : assignWarnings.unavailable(range);
+    }
+  }
 }

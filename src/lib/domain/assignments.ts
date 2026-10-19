@@ -104,6 +104,24 @@ export function servingPeople(
 }
 
 /**
+ * Who the assignment picker lists for a position: the people who fill it
+ * (`person_positions`), or everyone with "Mostrar todas as pessoas", in
+ * alphabetical order; people without login like anyone. Warnings never
+ * hide or reorder anyone: only people already in this very position here
+ * are left out (they are listed as assigned).
+ */
+export function candidatePeople<P extends { id: string; name: string }>(
+  people: readonly P[],
+  fillers: readonly string[],
+  showAll: boolean,
+  alreadyHere: readonly string[],
+): P[] {
+  return people
+    .filter((p) => (showAll || fillers.includes(p.id)) && !alreadyHere.includes(p.id))
+    .sort((a, b) => byName(a.name, b.name));
+}
+
+/**
  * Which answers would change something for my assignments in an event:
  * Confirmar while any is not confirmed, Recusar while any is not declined.
  */

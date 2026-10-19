@@ -2,6 +2,7 @@ import "server-only";
 import type { EventCardData } from "@/components/EventCard";
 import { groupTeamByMinistry, servingPeople, type TeamGroup } from "@/lib/domain/assignments";
 import { calendarWindow } from "@/lib/domain/calendar";
+import { itemEndTimes } from "@/lib/domain/program";
 import {
   programReadiness,
   readinessBadges,
@@ -10,7 +11,15 @@ import {
   type ReadinessIssue,
 } from "@/lib/domain/readiness";
 import { parseSongLinks, songOfTheDay } from "@/lib/domain/songs";
-import type { SongLink, TeamAssignment, VisibilityLevel } from "@/lib/domain/types";
+import type {
+  BusyAssignment,
+  SongLink,
+  TeamAssignment,
+  Unavailability,
+  VisibilityLevel,
+} from "@/lib/domain/types";
+import { localDayKey } from "@/lib/domain/time";
+import { positionLabel } from "@/lib/domain/whatsapp";
 import { createClient } from "@/lib/supabase/server";
 
 /** An event of the Programação list, with its readiness badges. */
@@ -87,6 +96,8 @@ export type EditorItem = {
   startsAt: Date;
   /** Explicit end; null = until the next item. */
   endsAt: Date | null;
+  /** When it really ends (`itemEndTimes`): the slot of its assignments. */
+  effectiveEndsAt: Date;
   visibility: VisibilityLevel;
   neededPositionId: string | null;
   needsSong: boolean;
@@ -96,8 +107,22 @@ export type EditorItem = {
   missingSong: boolean;
   /** Who does it, declined left out. */
   people: { personId: string; personName: string }[];
+  /** Its assignments, declined too (for "Escalar"). */
+  assignments: EditorAssignment[];
   /** The needed position nobody fills yet: "Dízimos e Ofertas · Oração da oferta". */
   openPosition: string | null;
+};
+
+/** One assignment as the "Escalar" dialog lists it. */
+export type EditorAssignment = {
+  id: string;
+  personId: string;
+  personName: string;
+  positionId: string;
+  ministryId: string;
+  /** "Louvor · Vocal", or "Recepção" (`positionLabel`). */
+  label: string;
+  status: TeamAssignment["status"];
 };
 
 /** One song of a program item, as the editor and the song picker need it. */
@@ -122,8 +147,12 @@ export type EditorSong = {
   } | null;
 };
 
-/** The positions of one ministry, for "Função necessária". */
-export type PositionGroup = { ministry: string; positions: { id: string; name: string }[] };
+/** The positions of one ministry, for "Função necessária" and "Escalar". */
+export type PositionGroup = {
+  ministryId: string;
+  ministry: string;
+  positions: { id: string; name: string }[];
+};
 
 export type ProgramEditorData = {
   event: EventCardData & {
@@ -135,6 +164,8 @@ export type ProgramEditorData = {
     publishedAt: Date | null;
   };
   items: EditorItem[];
+  /** Assignments for the whole event (no program item). */
+  eventAssignments: EditorAssignment[];
   team: TeamGroup<TeamAssignment>[];
   /** "Falta para sábado". */
   issues: ReadinessIssue[];
@@ -168,13 +199,13 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       supabase
         .from("assignments")
         .select(
-          "person_id, program_item_id, position_id, status, person:people_public(name), position:positions(name, sort_order, ministry:ministries(id, name, sort_order))",
+          "id, person_id, program_item_id, position_id, status, person:people_public(name), position:positions(name, sort_order, ministry:ministries(id, name, sort_order))",
         )
         .eq("event_id", id),
       supabase.from("program_item_types").select("id, name").order("sort_order").order("name"),
       supabase
         .from("ministries")
-        .select("name, positions(id, name, sort_order)")
+        .select("id, name, positions(id, name, sort_order)")
         .order("sort_order")
         .order("name"),
     ]);
@@ -185,7 +216,8 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
   if (!row) return null;
 
   const assignments = (assignmentsResult.data ?? []).map(
-    (a): TeamAssignment & ReadinessAssignment => ({
+    (a): TeamAssignment & ReadinessAssignment & { id: string } => ({
+      id: a.id,
       itemId: a.program_item_id,
       positionId: a.position_id,
       personId: a.person_id,
@@ -203,12 +235,23 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     assignments.filter((a) => a.itemId),
     (a) => a.itemId,
   );
+  const forDialog = (list: readonly (typeof assignments)[number][]): EditorAssignment[] =>
+    list.map((a) => ({
+      id: a.id,
+      personId: a.personId,
+      personName: a.personName,
+      positionId: a.positionId,
+      ministryId: a.ministry.id,
+      label: positionLabel(a),
+      status: a.status,
+    }));
 
   const positions: PositionGroup[] = (ministriesResult.data ?? []).flatMap((m) =>
     m.positions.length === 0
       ? [] // a group: no positions, never in escalas
       : [
           {
+            ministryId: m.id,
             ministry: m.name,
             positions: [...m.positions]
               .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "pt-BR"))
@@ -249,6 +292,19 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     return positionId ? (positionLabels.get(positionId) ?? "") : null;
   };
 
+  const eventEndsAt = new Date(row.ends_at);
+  const endOf = new Map(
+    itemEndTimes(
+      rawItems.map((item) => ({
+        id: item.id,
+        position: item.position,
+        startsAt: new Date(item.starts_at),
+        endsAt: item.ends_at ? new Date(item.ends_at) : null,
+      })),
+      eventEndsAt,
+    ).map((item) => [item.id, item.effectiveEndsAt] as const),
+  );
+
   const items = rawItems.map(
     (item): EditorItem => ({
       id: item.id,
@@ -259,6 +315,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       typeName: item.type?.name ?? null,
       startsAt: new Date(item.starts_at),
       endsAt: item.ends_at ? new Date(item.ends_at) : null,
+      effectiveEndsAt: endOf.get(item.id) ?? eventEndsAt,
       visibility: item.visibility,
       neededPositionId: item.needed_position_id,
       needsSong: item.needs_song,
@@ -277,6 +334,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
         }),
       missingSong: missingSongs.has(item.id),
       people: servingPeople(byItem.get(item.id) ?? []),
+      assignments: forDialog(byItem.get(item.id) ?? []),
       openPosition: openPosition(item.id),
     }),
   );
@@ -299,9 +357,80 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       publishedAt: row.program_published_at ? new Date(row.program_published_at) : null,
     },
     items,
+    eventAssignments: forDialog(assignments.filter((a) => a.itemId === null)),
     team: groupTeamByMinistry(assignments),
     issues,
     types: typesResult.data ?? [],
     positions,
+  };
+}
+
+/** Someone the "Escalar" picker lists. */
+export type AssignPerson = { id: string; name: string; hasLogin: boolean };
+
+/** Another assignment of the day, for the overload warning: "Mídia · Filmagem". */
+export type BusyEntry = BusyAssignment & { label: string };
+
+/** What the "Escalar" dialog needs besides the event's own assignments. */
+export type AssignOptions = {
+  /** Active people, with or without login. */
+  people: AssignPerson[];
+  /** Position id → the people who fill it (`person_positions`). */
+  fillers: Record<string, string[]>;
+  /** Everyone's assignments on the event's day (`assignments_on_day`). */
+  busy: BusyEntry[];
+  /** Unavailability covering the event's day (dates only). */
+  unavailability: Unavailability[];
+};
+
+/**
+ * The picker's data for one event day: who can be assigned, who fills which
+ * position, everyone's assignments that day (also on events I can't see:
+ * person, position and times only) and who is unavailable. Leaders and
+ * admin only (RLS: `people`, `unavailability_dates`, `assignments_on_day`).
+ */
+export async function loadAssignOptions(eventStartsAt: Date): Promise<AssignOptions> {
+  const supabase = await createClient();
+  const day = localDayKey(eventStartsAt);
+  const [people, fillers, busy, unavailability] = await Promise.all([
+    supabase.from("people").select("id, name, user_id").eq("active", true).order("name"),
+    supabase.from("person_positions").select("person_id, position_id"),
+    supabase.rpc("assignments_on_day", { day }),
+    supabase
+      .from("unavailability_dates")
+      .select("person_id, starts_on, ends_on")
+      .lte("starts_on", day)
+      .gte("ends_on", day),
+  ]);
+  for (const result of [people, fillers, busy, unavailability]) {
+    if (result.error) throw new Error(`Assign options: ${result.error.message}`);
+  }
+
+  const fillersOf: Record<string, string[]> = {};
+  for (const { person_id, position_id } of fillers.data ?? []) {
+    (fillersOf[position_id] ??= []).push(person_id);
+  }
+  return {
+    people: (people.data ?? []).map((p) => ({ id: p.id, name: p.name, hasLogin: p.user_id !== null })),
+    fillers: fillersOf,
+    busy: (busy.data ?? []).map((b) => ({
+      personId: b.person_id,
+      eventId: b.event_id,
+      positionId: b.position_id,
+      status: b.status,
+      eventStatus: b.event_status,
+      startsAt: new Date(b.starts_at),
+      endsAt: new Date(b.ends_at),
+      label: positionLabel({
+        ministry: { id: "", name: b.ministry_name, sortOrder: b.ministry_sort_order },
+        position: { name: b.position_name, sortOrder: b.position_sort_order },
+      }),
+    })),
+    // The view's columns are never null; the generated types can't tell.
+    unavailability: (unavailability.data ?? []).flatMap((u) =>
+      u.person_id && u.starts_on && u.ends_on
+        ? [{ personId: u.person_id, startsOn: u.starts_on, endsOn: u.ends_on }]
+        : [],
+    ),
   };
 }
