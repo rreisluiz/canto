@@ -32,11 +32,11 @@ from (values
   ('Victor', 'victor@canto.test', 'member'),
   ('Abimael', null, 'member'),
   ('Manu', null, 'member'),
-  ('Juliana', 'juliana@canto.test', 'member'),
+  ('Juliana', 'jul@canto.test', 'member'),
   ('Ruan', null, 'member'),
   ('Adilza', null, 'member'),
   ('Pedro', null, 'member'),
-  ('Débora', 'debora@canto.test', 'member'),
+  ('Débora', 'deb@canto.test', 'member'),
   ('Alice', null, 'member'),
   ('Nicolas', 'nic@canto.test', 'member') -- plain member, no ministry
 ) as v (name, email, role)
@@ -125,10 +125,14 @@ where not exists (select 1 from public.songs s where s.title = v.title);
 -- Events (fixed ids: the last digit is the event number in SEED.md)
 -- ============================================================================
 
+-- Published, so the demo programs are visible to every member (new events
+-- start as rascunho).
 insert into public.events
-  (id, title, category_id, location_id, starts_at, ends_at, visibility, status, cancel_reason)
+  (id, title, category_id, location_id, starts_at, ends_at, visibility, status, cancel_reason,
+   program_published_at)
 select v.id::uuid, v.title, c.id, l.id, v.starts_at::timestamptz, v.ends_at::timestamptz,
-       v.visibility::public.visibility_level, v.status::public.event_status, v.cancel_reason
+       v.visibility::public.visibility_level, v.status::public.event_status, v.cancel_reason,
+       now()
 from (values
   ('00000000-0000-4000-8008-000000000001', 'Celebração', 'Celebração', 'Salão principal',
    '2026-10-17 09:30 America/Sao_Paulo', '2026-10-17 12:25 America/Sao_Paulo', 'public', 'scheduled', null),
@@ -144,6 +148,40 @@ from (values
 join public.event_categories c on c.name = v.category
 join public.locations l on l.name = v.location
 on conflict do nothing;
+
+-- Beatriz (Louvor leader) organizes 24 Oct: tests organizer edits. The other
+-- demo events have no organizer, so only admin edits them.
+update public.events e
+set organizer_id = p.id
+from public.people p
+where p.name = 'Beatriz'
+  and e.id = '00000000-0000-4000-8008-000000000004'
+  and e.organizer_id is null;
+
+-- "Louvor com …" groups (Step 2.8): the community's own, a visiting
+-- ministry and an invited group with no members in the app.
+insert into public.worship_groups (name, sort_order)
+select v.name, v.sort_order
+from (values
+  ('Ministério de Louvor Epopeia', 1),
+  ('Ministério EON', 2),
+  ('Vocal Livre', 3)
+) as v (name, sort_order)
+where not exists (select 1 from public.worship_groups g where lower(g.name) = lower(v.name));
+
+-- 17 Oct: the community's group with the band; 24 Oct: a theme and a
+-- visiting group, acoustic. Only where nothing was set yet.
+update public.events e
+set message_theme = v.theme, worship_group_id = g.id, worship_format_id = f.id
+from (values
+  ('00000000-0000-4000-8008-000000000001', null, 'Ministério de Louvor Epopeia', 'Banda'),
+  ('00000000-0000-4000-8008-000000000004', 'A graça que sustenta', 'Ministério EON', 'Acústico')
+) as v (id, theme, worship_group, worship_format)
+join public.worship_groups g on g.name = v.worship_group
+join public.worship_formats f on f.name = v.worship_format
+where e.id = v.id::uuid
+  and e.worship_group_id is null
+  and e.message_theme is null;
 
 -- ============================================================================
 -- Program: written once, inserted for both Celebrações (24 Oct is a copy)
@@ -180,6 +218,19 @@ join public.events e
 join public.program_item_types t on t.name = i.type_name
 where not exists (
   select 1 from public.program_items pi where pi.event_id = e.id and pi.position = i.position);
+
+-- What each item needs ("Falta para sábado"), from the template in the
+-- Slice 2 migration, by position. Items already marked are left alone.
+update public.program_items pi
+set needed_position_id = ti.needed_position_id,
+    needs_song = ti.needs_song
+from public.program_template_items ti
+join public.program_templates pt on pt.id = ti.template_id
+where pt.name = 'Sábado — Celebração'
+  and ti.position = pi.position
+  and pi.event_id in ('00000000-0000-4000-8008-000000000001', '00000000-0000-4000-8008-000000000004')
+  and pi.needed_position_id is null
+  and not pi.needs_song;
 
 -- Songs per item. A library song (song) or an ad hoc entry (free_title);
 -- position orders a medley inside one item; key is the key for that day.

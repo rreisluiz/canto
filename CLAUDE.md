@@ -31,12 +31,16 @@ The app must be **flexible without being rigid**. Rule of thumb:
 
 - **Configurable (data in tables, edited in Settings):** event categories,
   program templates and their items/times, program item types, ministries,
-  positions, ministry guidelines, locations, song tags, default visibility per category.
+  positions, ministry guidelines, locations, song tags, default visibility per
+  category, worship groups and formats ("Grupos de louvor", "Formato").
 - **Fixed (code, enums):** user roles, visibility levels, assignment status,
   event status, recurrence options. These change behavior and permissions, so
   they stay in code.
 - Only **one behavior flag** exists on categories: `is_worship`. Do not add new
-  behavior flags without asking the developer.
+  behavior flags without asking the developer. Approved settings elsewhere:
+  `ministries.area`, `program_items.needed_position_id` / `needs_song`, and
+  `positions.is_sermon` (the position whose assignee is "Mensagem com …",
+  Step 2.8; approved by the developer, 2026-10-18).
 - Pickers are **search + select, never a dead end**: if the item does not exist,
   offer "Adicionar '…'" to quick-create it (title only, details later).
   Free text is allowed where a library item makes no sense (e.g. "(Instrumental)").
@@ -78,20 +82,40 @@ Any leader can create events. Global role is only `admin` | `member`; leadership
 
 ## Visibility (public / private)
 
-Three fixed levels, used by events, program items and attachments:
+Fixed levels (enum `visibility_level`). Admin always sees everything, and
+an event's organizer always sees it:
 
-| Code      | UI (pt-BR) | Who sees it                                                  |
-| --------- | ---------- | ------------------------------------------------------------ |
-| `public`  | Público    | Everyone, no login                                           |
-| `members` | Membros    | Any logged-in member                                         |
-| `team`    | Equipe     | Only people assigned to that event + leaders + admin         |
+| Code       | UI (pt-BR)          | Who sees it                                                | Used by |
+| ---------- | ------------------- | ---------------------------------------------------------- | ------- |
+| `public`   | Público             | Everyone, no login                                         | events, items, attachments |
+| `members`  | Membros             | Any logged-in member                                       | events, items, attachments |
+| `team`     | **Liderança** on events, **Equipe** on items and attachments | Leaders of any ministry + admin + people assigned to that event + its guests | events, items, attachments |
+| `ministry` | Ministério (chip: the ministry's name) | That ministry's members and leaders + admin + people assigned + guests (`events.visibility_ministry_id`) | **events only**, from Step 2.4 |
 
+- Members normally see every event; the organizer makes one private when
+  needed (developer, 2026-10-18). "Members of a ministry" = `ministry_members`
+  or a position in it (`person_positions`).
+- **Assigned vs guests:** assigned people have a job on the event
+  (`assignments`); **guests** ("Convidados", `event_guests`, from Step 2.4)
+  are people called to one private event only, e.g. a leadership meeting:
+  no position, no job, no confirm/decline, just allowed to see it.
+- **Seeing is not managing:** being on the team or in the ministry only lets
+  you see the event. Creating stays with leaders + admin; editing, moving
+  and cancelling with the organizer + admin.
 - Each category has a **default visibility**; it can be changed per event.
 - **Program items** can be more restricted than their event: preparation items
   (gates, sound check, team prayer) are `team`, so the public program starts at
   the celebration itself.
-- **Public agenda** always shows that a location is busy. Non-public events
-  appear only as **"Reservado"** with time and location (no title, no people).
+- **"Reservado":** a location is always shown as busy. Members see the
+  events they can't see as **"Reservado"** in `/calendario` (time and
+  location; no title, category or people), from the `event_slots` view
+  (scheduled events only). The public agenda does the same for every
+  non-public event. Cancelled events free the place and are not shown.
+- **One exception (developer, 2026-10-18):** on a **public** event, the
+  preacher's name ("Mensagem com …"), the theme and the worship group may be
+  shown to visitors, to draw people (e.g. a well-known guest preacher). Only
+  through a view with exactly those columns, built with the public pages
+  (Slice 4).
 - **People's names, phones and emails are never public** (LGPD). Phones are
   visible only to leaders, admin and the member themself.
 - Comments are always `members`-only. Attachments default to `members`.
@@ -105,10 +129,32 @@ Three fixed levels, used by events, program items and attachments:
   (`is_worship = true`), Ensaio, Reunião, Evento extra, Uso externo.
   The UI always says **"Celebração"** (never "Culto").
 - **Events** (`events`) — title, category, location, start/end, organizer,
-  notes, visibility, status `scheduled` | `cancelled` (+ `cancel_reason`), `series_id`.
+  notes, visibility (+ `visibility_ministry_id` for `ministry`), status
+  `scheduled` | `cancelled` (+ `cancel_reason`), `series_id`.
+- **"Mensagem com …" and "Louvor com …"** (Step 2.8) — identification lines
+  on the event card and the celebration header, never a replacement for
+  assignments: "Mensagem com Alexandre — {tema}" and "Louvor com Ministério
+  EON · Acústico". The preacher is **read from the assignments** (not
+  declined) in the sermon position (`positions.is_sermon`); a guest
+  preacher is a person with just a name. The theme is
+  `events.message_theme`; the group and format are `events.worship_group_id`
+  → `worship_groups` (e.g. Ministério de Louvor Epopeia, Ministério EON, the
+  invited Vocal Livre) and `events.worship_format_id` → `worship_formats`
+  (Acústico, Banda). Edit: organizer + admin; the theme also by the sermon
+  ministry's leaders, group and format also by Louvor leaders (guard
+  trigger: each changes only their own columns).
 - **Program** (`program_items`) — optional ordered items of any event: title,
   type, start time, optional end time (default: the next item's start),
-  description, visibility. **Required for worship events.**
+  description, visibility. **Required for worship events.** Two optional
+  expectations, copied from the template and editable per event, feed
+  "Falta para sábado": `needed_position_id` (who should do it, e.g. Oração
+  da oferta → Dízimos e Ofertas · Oração da oferta) and `needs_song`.
+  Approved by the developer (DECISIONS 2026-10-18); no other per-item
+  behavior settings without asking.
+- **Rascunho / publicada** — `events.program_published_at` (null =
+  rascunho). Events created from a template start as rascunho; outside the
+  team, leaders and admin, a draft shows only "Programação em preparação"
+  (`can_view_program`). Changes after publishing show right away.
 - **Program item types** (`program_item_types`) — configurable labels used to
   tag and filter items. Seed: Preparação, Ambientação, Abertura, Louvor,
   Ofertório, Oração, Mensagem, Momento CASA, Vem pra Poltrona, Encerramento.
@@ -135,8 +181,11 @@ Three fixed levels, used by events, program items and attachments:
     for the Louvor leader and admin, with the warning "Altera esta música em
     todas as programações".
 - **Program templates** (`program_templates`, `program_template_items`) —
-  configurable. Creating an event from a category copies its template into
-  `program_items`; after that each event's program is edited freely.
+  configurable. A category points to its template
+  (`event_categories.default_template_id`); template items store minutes
+  from the event start. Creating an event from a category copies its
+  template into `program_items`; after that each event's program is edited
+  freely. Moving an event moves its items by the same amount.
   Seed template "Sábado — Celebração" (from the reference app; confirm with the developer):
 
   | Time  | Item                                 | Type             | Visibility |
@@ -238,20 +287,40 @@ Three fixed levels, used by events, program items and attachments:
 
 ### Search
 
-Song and member pickers search **accent-insensitively** ("acao" finds "Ação")
-using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
+Song and member pickers search **accent-insensitively** ("acao" finds "Ação").
+Songs: Postgres `unaccent` + `ILIKE` (`search_songs`), also by hymnal number
+and tags. People: the list is small (tens), so the picker loads it once and
+filters in the browser (`matchesSearch` in `src/lib/domain/people.ts`).
+Pickers use shadcn **Command** (`cmdk`), filtering off, so our search decides.
 
 ## Pages
+
+**Navigation (developer, 2026-10-18):** one **navbar on the left of every
+app page**, filtered by access (`navGroups` in `src/lib/domain/navigation.ts`):
+everyone gets Início, Celebração, Calendário, Minhas escalas; leaders and
+admin also **Gestão** (Programação, Escalas gerais, Pessoas) and **Áreas**
+(Louvor, Mídia e Comunicação); admin also **Admin** (Configurações). Gestão
+is not a separate menu or hub: no `/gestao` home page, no Gestão link in
+the header. ☰ in the header: on desktop it switches the navbar between
+icons + names and icons only (cookie `nav`); on phones it opens the navbar
+as a drawer. Phones keep the **bottom nav** (the 4 members' pages); the
+Avisos tab is hidden until Slice 4.
 
 **Everyone (members):**
 - `/` — **Início**, the first tab: "Olá, Nome" (+ Administrador), my
   ministries and positions (+ Líder), escalas waiting for my answer, the next
   event (any category), then the latest Avisos (an empty state until Slice 4).
-  Bottom nav: Início, Celebração, Calendário, Minhas escalas; the Avisos tab
-  is hidden until Slice 4.
-- `/calendario` — month + week/day lists; filters: location, category. No "só
-  os meus" filter: my own assignments live in `/minhas-escalas`; calendar cards
-  show my part ("Você: Louvor · Vocal")
+- `/calendario` — **one calendar for everyone** (developer, 2026-10-18):
+  **Lista** (next 8 weeks) | **Semana** (`?vista=semana&semana=…`, Sunday to
+  Saturday, wide); month view and filters (location, category) later.
+  Events I can't see show as **"Reservado"** (time + place). Leaders and
+  admin also create events here (**+ Novo evento** → `/calendario/novo`);
+  the organizer and admin get **Editar · Cancelar** on the card
+  (`/calendario/[id]/editar`, `/calendario/[id]/cancelar`; "Só este
+  evento" / "Este e os seguintes"). There is no `/gestao/calendario`. No
+  "só os meus" filter: my own assignments live in `/minhas-escalas`;
+  calendar cards show my part ("Você: Louvor · Vocal", "Você:
+  Convidado(a)")
 - `/avisos` — announcements I can see; targeted ones marked **"Para você"**
   and listed first; pinned on top; expired hidden. Latest ones also on Início.
 - `/celebracoes` — the **Celebração** tab: today's celebration (all day,
@@ -263,10 +332,10 @@ using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
 - `/minhas-escalas` — my upcoming assignments + my ministry's guidelines, confirm/decline
 - `/agenda` — **public**, no login: location occupancy + public announcements
 
-**Management (`/gestao`, leaders and admin):**
-- `/gestao/calendario` — **high level**, like a regular calendar: month/week
-  views of all events and locations; create, edit, move, cancel events;
-  recurrence; conflict warnings; external use. Clicking an event opens its Programação.
+**Management (`/gestao/…`, leaders and admin; items of the same navbar):**
+- Events (create, edit, move, cancel; recurrence; conflict warnings;
+  external use) are managed on `/calendario` itself, see above. Clicking an
+  event opens its Programação.
 - `/gestao/programacao/[eventId]` — **one event in detail**: what happens, in
   order (program items with times, descriptions, visibility), the team assigned
   to each item, songs with keys, attachments and comments.
@@ -307,21 +376,39 @@ using Postgres `unaccent` + `ILIKE`; songs also match by hymnal number and tags.
     and ministries only, never contacts.
 - `/gestao/configuracoes` — admin only: categories, program templates, item
   types, locations, ministries/positions/guidelines (definitions), general
-  reminders, song tags, storage used
+  reminders, song tags, worship groups and formats, storage used
 
 ## Scope, in build order
 
 ### Current milestone — Slice 2: "Planning a celebration" (see `docs/SPEC-2.md`)
 
-Slices 1 ("Celebração end to end") and 1.5 ("Online") are done; what exists,
-what differs from their SPECs and what is still to check: `docs/STATUS.md`.
-The app is live (`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by
-email code). Slice 2 lets a leader plan next Saturday inside the app: create
-the event (or a weekly series), the program from the template, songs with
-keys, assignments with warnings, rascunho / publicada, WhatsApp text. Before
-Step 2.0, check `docs/SPEC-2.md` against the code (ROADMAP, "Between slices",
-step 5). Then build exactly what it lists, step by step (`/feature 2.N`).
-Every new migration also goes to prod (`docs/PRODUCTION.md`, Part B).
+Slices 1 ("Celebração end to end") and 1.5 ("Online") are done and live
+(`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by email code).
+**Slice 2 is built** (Steps 2.0–2.10, branch `slice-2`, 2026-10-18): a
+leader plans next Saturday inside the app (event or weekly series, program
+from the template, songs with keys, assignments with warnings, rascunho /
+publicada, "Mensagem com …" / "Louvor com …", WhatsApp text). What exists,
+what differs from `docs/SPEC-2.md` and what is still to check:
+`docs/STATUS.md`. Next: the developer reviews the slice and runs
+`docs/deploy/SPEC-2-DEPLOY.md`; then Slice 3 gets its SPEC (ROADMAP,
+"Between slices").
+
+**Dev for testing, prod once per slice** (developer, 2026-10-18):
+- All testing happens in **dev**. Prod gets **no real data** (people,
+  invites, events) until the whole roadmap is done and the app is empty but
+  working.
+- Prod is deployed **only at the end of each slice**, by the developer,
+  following `docs/deploy/SPEC-N-DEPLOY.md`. Whenever a step needs anything
+  in prod (a migration, an env var, a dashboard setting, a template to
+  paste), add it to that slice's guide in the same commit.
+- **One branch per slice** (developer, 2026-10-18): a slice starts with
+  `git checkout -b slice-N` from `main`, and every commit of the slice goes
+  there. When the slice is complete, its deploy guide merges it into `main`
+  (`git merge --no-ff slice-N`) and pushes. So `main` is always what runs in
+  prod. Never commit to `main` directly.
+- A push to `main` is a prod deploy, and a pushed branch gets a Vercel
+  preview build, so nothing is pushed during a slice unless the developer
+  asks. Never push `main` before the guide's migrations have run on prod.
 
 ### Phase 1 — MVP (one item at a time)
 
@@ -329,7 +416,7 @@ Every new migration also goes to prod (`docs/PRODUCTION.md`, Part B).
 2. People (with/without login), ministries and groups (with guidelines), positions, leaders: `/gestao/pessoas`
 3. Settings: locations, event categories, item types, program templates (seeded)
 4. Calendário: events create/edit, recurrence, this/this-and-following, cancel, visibility, conflict warning
-5. Calendar views (members + `/gestao/calendario`) + public agenda
+5. Calendar view (one `/calendario`, management actions for leaders) + public agenda
 6. Programação: event program (required for worship), item visibility, team per item + `/celebracoes` with "Agora / A seguir" and print view
 7. Repertoire: songs library with search and quick-create
 8. Songs in program items (with key, medleys), attachments, comments
@@ -377,6 +464,11 @@ Version notes (check the installed versions' docs before relying on memory):
 - **Next.js 16:** the old `middleware.ts` is now **`proxy.ts`** exporting
   `proxy()`. Use it only to refresh the Supabase session cookie; check
   authorization again inside every Server Component / Server Action.
+- **Browser page cache:** `experimental.staleTimes.dynamic = 300` in
+  `next.config.ts` keeps visited pages in memory for 5 minutes. So **every
+  Server Action that writes ends with `refresh()`** (it clears that cache);
+  other people's changes show within 5 minutes. Realtime and offline mode
+  stay out of scope (DECISIONS 2026-10-18).
 - **Supabase keys:** env vars `NEXT_PUBLIC_SUPABASE_URL` and
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the publishable key, not the old
   "anon" name). Client libs: `@supabase/supabase-js` + `@supabase/ssr`.
@@ -385,15 +477,18 @@ Version notes (check the installed versions' docs before relying on memory):
   (`npx supabase login`, `npx supabase link`). Apply schema with
   `npx supabase db push`, schema + seed with `npx supabase db push --include-seed`.
   No Docker required. **Production** (`canto-prod`) is never linked: a
-  migration reaches it only with `--db-url`, after dev, run by the developer
-  (`docs/PRODUCTION.md`). Never `--include-seed` or `config push` there.
+  migration reaches it only with `--db-url`, at the end of the slice, run by
+  the developer (`docs/deploy/SPEC-N-DEPLOY.md`, `docs/PRODUCTION.md`).
+  Never `--include-seed` or `config push` there.
 - **Login in development:** Supabase's built-in email only sends to the
   project's team members, about 2 emails per hour. So the login page offers
   the **email code** (the only login in production: no links, see DECISIONS
   2026-10-18) **and**, only when `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`, email +
   password for test users created in the Supabase dashboard (Auth → Users →
   Add user, "Auto confirm"). Never in a production build, whatever the flag
-  says (`passwordLoginAllowed` also checks `NODE_ENV`). A database trigger links a new auth user to the
+  says (`passwordLoginAllowed` also checks `NODE_ENV`). So the password form
+  shows only under `npm run dev`: `npm start` serves the production build
+  and hides it (seen 2026-10-18). A database trigger links a new auth user to the
   `people` row with the same email. Test logins, passwords and what each
   user is good for: `.claude/test-users.local.md` (gitignored, never commit).
 - **Auth in pages:** every app page (in `src/app/(app)/`) calls
@@ -405,6 +500,18 @@ Version notes (check the installed versions' docs before relying on memory):
   components that read the URL (`usePathname`, `useSearchParams`) also sit
   behind `<Suspense>` with a fallback, or dynamic routes fail the build. In RLS, "member" means `is_member()`
   (login linked to a person), never just "logged in".
+- **Access in pages:** `getAccess()` (next to `requirePerson()`, cached
+  per request) says what I may manage: `isAdmin`, `leads`, `canManage`
+  (sees the Gestão items), `editsWorship`, `editsMedia`; the rules are in
+  `src/lib/domain/access.ts`. Gestão pages (`src/app/(app)/gestao/`) check
+  it themselves and show "Área restrita às lideranças", never a redirect.
+  Navbar items not built yet fall to the catch-all `gestao/[...slug]` ("Em
+  breve"); a real page takes over its URL as soon as its folder exists.
+  Every app page may use up to **1440 px** on desktop (`<main>` in
+  `(app)/layout.tsx`); each page lays its parts out in columns (DESIGN rule
+  8). The app header comes from `(app)/layout.tsx` (with ☰) or from the
+  page itself (`/entrar`, `/sem-acesso`, 404: plain), not from the root
+  layout.
 
 ## Language rules
 
@@ -446,7 +553,10 @@ Version notes (check the installed versions' docs before relying on memory):
 | Cancelado                  | `status = cancelled`  |
 | Local                      | `location`            |
 | Agenda pública             | `/agenda`             |
-| Público / Membros / Equipe | `public` / `members` / `team` |
+| Público / Membros / Liderança (events) or Equipe (items) / Ministério | `public` / `members` / `team` / `ministry` |
+| Convidado(a)               | `event_guests` (sees one private event, no job) |
+| Mensagem com … — {tema}    | sermon assignment (`positions.is_sermon`) + `events.message_theme` |
+| Grupo de louvor / Formato  | `worship_groups` / `worship_formats` (Louvor com …) |
 | Reservado                  | non-public event on the public agenda |
 | Minhas escalas             | `/minhas-escalas`     |
 | Ministério / Função        | `ministry` / `position` |
@@ -501,6 +611,14 @@ users "Membros", lock "Equipe"). Wherever names are listed, the logged-in
 person's own name is highlighted (`PersonName`, DESIGN.md rule 11). Tokens
 defined once; never hardcode hex in components.
 
+**Layout and motion (developer, 2026-10-18):** on desktop, pages use the
+width with columns (lists as 2–3 column grids, detail pages main + side
+column, forms two columns), never stretched elements. **Always animate,
+quietly**, also in new screens: page fade-in, `stagger` lists, presses,
+icon nudges, sliding tabs, `Disclosure` accordions for secondary parts and
+options, sheets sliding up on phones; "reduce motion" turns it off. Rules
+and helpers: `docs/DESIGN.md` → "Motion".
+
 ## Project structure (target)
 
 ```
@@ -517,6 +635,7 @@ supabase/migrations/   # schema source of truth (+ seed.sql)
 supabase/prod/         # *.example.sql only; filled copies are git-ignored (real people)
 supabase/templates/    # auth emails with the login/invite code, pasted by hand in the dashboards
 docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md  PRODUCTION.md
+docs/deploy/           # SPEC-N-DEPLOY.md: what prod needs from slice N, run at its end
 design/tokens.css      # the token CSS to copy into src/app/globals.css
 scripts/make-icons.mjs # writes the app icons (public/icons/, src/app/apple-icon.png, favicon.ico)
 .claude/skills/        # feature, migration, domain-test, canto-ui
@@ -535,33 +654,48 @@ npm run db:types     # regenerate src/lib/supabase/database.types.ts (after each
 npx supabase db push                 # apply new migrations to the cloud dev DB
 npx supabase db push --include-seed  # same + seed.sql (first time only; a changed seed is not re-run)
 npx supabase db query --linked -f supabase/seed.sql  # re-run a changed seed on dev (idempotent)
-npx supabase db push --db-url $env:PROD_DB_URL --dry-run  # production, after dev; the developer runs it (docs/PRODUCTION.md)
+npx supabase db push --db-url $env:PROD_DB_URL --dry-run  # production, at the end of the slice; the developer runs it (docs/deploy/)
 node scripts/make-icons.mjs  # regenerate the app icons (needs internet: downloads the Fraunces "C")
+node --env-file=.env.local scripts/check-rls.mts  # RLS check on dev, run after any policy change (RLS_TEST_* in .env.local)
 ```
 
 Dev helper: `?agora=10:05` on `/celebracoes` or `/celebracoes/[id]` overrides
 the clock for "Agora / A seguir" (only when `NODE_ENV !== 'production'`).
 
+Testing on a phone (dev): open `http://<PC's IP>:3000` on the same Wi-Fi.
+`allowedDevOrigins: ["192.168.*.*"]` in `next.config.ts` lets the phone load
+Next's dev files (without it the page never becomes interactive); restart
+`npm run dev` after changing it. Installing the app (PWA) needs HTTPS or
+`localhost`, so over the IP Chrome offers only "Create shortcut": test
+installing on prod, or connect the phone by USB and run
+`adb reverse tcp:3000 tcp:3000`, then open `http://localhost:3000` on it.
+
 ## Testing (minimal)
 
 Vitest **only** for pure functions in `src/lib/domain/`: series generation
-(weekly / biweekly / monthly nth weekday), "this and following" selection,
-location overlap (ignoring cancelled), unavailability check, overload check
+(weekly / biweekly / monthly nth weekday), "this and following" selection
+and edits (only the changed fields), location overlap (ignoring cancelled;
+"Reservado" slots too), calendar entries and the week grid layout,
+unavailability check, overload check
 (same day vs overlapping times, across ministries, ignoring declined and
 cancelled), visibility rules,
 template → program copy, item end time (next item's start), current/next item,
 derived setlist order, song references merge (day-specific first, then
-library; ad hoc entries), ministry edit permission (`can_edit_ministry`:
-own ministry or admin), person access state (sem acesso / convidado /
-ativo), announcement audience matching (who sees it, expiry),
-WhatsApp text builder. No component or E2E tests.
+library; ad hoc entries), song form and "última vez · ×N" line, ministry
+edit permission (`can_edit_ministry`: own ministry or admin), assignment
+warning texts, unavailability form, "Mensagem com …" / "Louvor com …"
+lines, person access state (sem acesso / convidado / ativo), announcement
+audience matching (who sees it, expiry), WhatsApp text builder. No component or E2E tests.
 `lint` + `typecheck` must always pass.
+One exception: `scripts/check-rls.mts` signs in as the dev test users and
+checks the policies (✓/✗). It runs by hand on dev, never in `npm test`.
 
 ## How to work in this repo (instructions for Claude)
 
 1. **Plan before coding** anything bigger than a small fix; list files and wait
    for approval. For a SPEC step, follow the `feature` skill.
-2. **One feature at a time**, in phase order. Small Conventional Commits.
+2. **One feature at a time**, in phase order. Small Conventional Commits, on
+   the slice's branch (`slice-N`), never on `main`.
 3. **Schema only via new files in `supabase/migrations/`**; every table gets RLS
    in the same migration. Public agenda reads from a view with safe columns only.
 4. **Business rules in `src/lib/domain/`** as pure, tested functions.
@@ -572,4 +706,6 @@ WhatsApp text builder. No component or E2E tests.
    *why* in clear, simple English and point out English mistakes in their
    messages with a short explanation.
 9. **At the end of each slice, write `docs/STATUS.md`**: what was built,
-   differences from the SPEC, current tables and routes, open problems.
+   differences from the SPEC, current tables and routes, open problems. Then
+   check that `docs/deploy/SPEC-N-DEPLOY.md` is complete; the developer runs
+   it on prod.

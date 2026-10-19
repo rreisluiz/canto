@@ -1,0 +1,799 @@
+// Checks the Row Level Security policies on the dev project: signs in as each
+// test user and prints ✓ / ✗ for what they can and cannot do. Run it by hand
+// after any policy change (it is not part of npm test):
+//
+//   node --env-file=.env.local scripts/check-rls.mts
+//
+// Node 22 runs TypeScript itself (it strips the types), so no tsx. Needs in
+// .env.local (never commit): RLS_TEST_ADMIN_EMAIL and RLS_TEST_ADMIN_PASSWORD
+// (your dev admin login), RLS_TEST_PASSWORD (the dashboard logins of Beatriz,
+// Victor, Juliana, Débora and Nicolas, emails from seed.sql). Dev only: prod has no
+// test users, so sign-in fails there before anything is written.
+//
+// Everything it writes is marked "[check-rls]", dated 2099, and deleted at
+// the end (leftovers of a run that crashed are deleted at the start).
+import { createClient } from "@supabase/supabase-js";
+import type { PostgrestError } from "@supabase/supabase-js";
+// Type-only: Node erases it, so this path is never loaded at runtime.
+import type { Database } from "../src/lib/supabase/database.types";
+
+const NEEDED = [
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "RLS_TEST_ADMIN_EMAIL",
+  "RLS_TEST_ADMIN_PASSWORD",
+  "RLS_TEST_PASSWORD",
+] as const;
+
+const missing = NEEDED.filter((name) => !process.env[name]);
+if (missing.length > 0) {
+  console.error(`Missing in .env.local: ${missing.join(", ")} (see .env.example)`);
+  process.exit(1);
+}
+const env = (name: (typeof NEEDED)[number]) => process.env[name] as string;
+
+const MARK = "[check-rls]";
+// "new row violates row-level security policy" / "permission denied".
+const RLS_DENIED = "42501";
+
+// ============================================================================
+// Clients and sign-in
+// ============================================================================
+
+function newClient() {
+  return createClient<Database>(
+    env("NEXT_PUBLIC_SUPABASE_URL"),
+    env("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+}
+type Client = ReturnType<typeof newClient>;
+type User = { client: Client; personId: string };
+
+// A login not linked to a person counts as a stranger in RLS, so every "can"
+// check would fail for the wrong reason: stop with a clear message instead.
+async function signIn(label: string, email: string, password: string): Promise<User> {
+  const client = newClient();
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error) {
+    throw new Error(
+      `Cannot sign in as ${label} (${email}): ${error.message}. Create the dev login ` +
+        "(Auth → Users → Add user, Auto confirm) and check the RLS_TEST_* passwords.",
+    );
+  }
+  const { data: person } = await client
+    .from("people")
+    .select("id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+  if (!person) {
+    throw new Error(`${label}'s login is not linked to a person (people.email must match).`);
+  }
+  return { client, personId: person.id };
+}
+
+// ============================================================================
+// Checks: each returns null when the statement holds, else what happened
+// ============================================================================
+
+type Problem = string | null;
+type Answer = { error: PostgrestError | null };
+type Rows = Answer & { data: unknown[] | null };
+
+let passed = 0;
+let failed = 0;
+
+async function check(statement: string, run: () => Promise<Problem>) {
+  let problem: Problem;
+  try {
+    problem = await run();
+  } catch (error) {
+    problem = error instanceof Error ? error.message : String(error);
+  }
+  if (problem === null) {
+    passed++;
+    console.log(`  ✓ ${statement}`);
+  } else {
+    failed++;
+    console.log(`  ✗ ${statement}\n      ${problem}`);
+  }
+}
+
+const describe = (error: PostgrestError) => `error ${error.code}: ${error.message}`;
+
+function allowed({ error }: Answer): Problem {
+  return error ? describe(error) : null;
+}
+
+// Only the RLS error counts: any other error (a typo, a foreign key) is a
+// bug in this script, not a passing check.
+function refused({ error }: Answer): Problem {
+  if (!error) return "was allowed";
+  return error.code === RLS_DENIED ? null : describe(error);
+}
+
+// RLS hides rows from reads, updates and deletes without an error.
+function noRows({ data, error }: Rows): Problem {
+  if (error) return error.code === RLS_DENIED ? null : describe(error);
+  return data && data.length > 0 ? `got ${data.length} row(s)` : null;
+}
+
+function someRows({ data, error }: Rows): Problem {
+  if (error) return describe(error);
+  return data && data.length > 0 ? null : "got no rows";
+}
+
+// ============================================================================
+// Setup and clean-up (as admin)
+// ============================================================================
+
+async function must(request: PromiseLike<Answer>, what: string) {
+  const { error } = await request;
+  if (error) throw new Error(`Setup failed (${what}): ${error.message}`);
+}
+
+// Cascade removes the events' items, songs and assignments; then the test
+// songs of the repertoire are no longer used and can go.
+async function cleanUp(admin: Client) {
+  await must(admin.from("events").delete().like("title", `${MARK}%`), "delete test events");
+  await must(admin.from("songs").delete().like("title", `${MARK}%`), "delete test songs");
+  await must(
+    admin.from("worship_groups").delete().like("name", `${MARK}%`),
+    "delete test worship groups",
+  );
+  await must(
+    admin.from("unavailability").delete().like("note", `${MARK}%`),
+    "delete test unavailability",
+  );
+}
+
+async function lookUp(admin: Client) {
+  const [ministries, positions, categories, locations] = await Promise.all([
+    admin.from("ministries").select("id, name"),
+    admin.from("positions").select("id, name, ministry_id"),
+    admin.from("event_categories").select("id, name"),
+    admin.from("locations").select("id, name"),
+  ]);
+  const ministry = (name: string) => {
+    const m = ministries.data?.find((row) => row.name === name);
+    if (!m) throw new Error(`Setup failed: ministry ${name} not found`);
+    return m.id;
+  };
+  const location = (name: string) => {
+    const l = locations.data?.find((row) => row.name === name);
+    if (!l) throw new Error(`Setup failed: location ${name} not found`);
+    return l.id;
+  };
+  const position = (ministry: string, name: string) => {
+    const m = ministries.data?.find((row) => row.name === ministry);
+    const p = positions.data?.find((row) => row.ministry_id === m?.id && row.name === name);
+    if (!p) throw new Error(`Setup failed: position ${ministry} · ${name} not found`);
+    return p.id;
+  };
+  const category = (name: string) => {
+    const c = categories.data?.find((row) => row.name === name);
+    if (!c) throw new Error(`Setup failed: category ${name} not found`);
+    return c.id;
+  };
+  return {
+    vocal: position("Louvor", "Vocal"),
+    recepcao: position("Recepção", "Recepção"),
+    fotografia: position("Mídia e Comunicação", "Fotografia"),
+    celebracao: category("Celebração"),
+    ensaio: category("Ensaio"),
+    reuniao: category("Reunião"),
+    louvor: ministry("Louvor"),
+    sala2: location("Sala 2"),
+  };
+}
+
+// ============================================================================
+// Run
+// ============================================================================
+
+async function main() {
+  const anon = newClient();
+  const admin = await signIn("admin", env("RLS_TEST_ADMIN_EMAIL"), env("RLS_TEST_ADMIN_PASSWORD"));
+  const password = env("RLS_TEST_PASSWORD");
+  const beatriz = await signIn("Beatriz", "bea@canto.test", password);
+  const victor = await signIn("Victor", "victor@canto.test", password);
+  const juliana = await signIn("Juliana", "jul@canto.test", password);
+  const debora = await signIn("Débora", "deb@canto.test", password);
+  const nicolas = await signIn("Nicolas", "nic@canto.test", password);
+
+  const ids = await lookUp(admin.client);
+  const draft = {
+    eventId: crypto.randomUUID(),
+    itemIds: [crypto.randomUUID(), crypto.randomUUID()],
+    songUseId: crypto.randomUUID(),
+    assignmentId: crypto.randomUUID(),
+  };
+  const beatrizEventId = crypto.randomUUID();
+  const unavailabilityId = crypto.randomUUID();
+
+  await cleanUp(admin.client);
+  try {
+    // A public Celebração whose program is still a draft (program_published_at
+    // stays null): the draft rule, not visibility, must hide its items.
+    // UTC times; 12:30Z is 09:30 in São Paulo.
+    await must(
+      admin.client.from("events").insert({
+        id: draft.eventId,
+        title: `${MARK} Celebração em rascunho`,
+        category_id: ids.celebracao,
+        starts_at: "2099-01-03T12:30:00Z",
+        ends_at: "2099-01-03T15:25:00Z",
+        visibility: "public",
+      }),
+      "draft event",
+    );
+    // A bulk insert sends null for a column one row leaves out (not its
+    // default), so both rows list the same columns.
+    await must(
+      admin.client.from("program_items").insert([
+        {
+          id: draft.itemIds[0],
+          event_id: draft.eventId,
+          position: 1,
+          title: "Louvor 1",
+          starts_at: "2099-01-03T13:03:00Z",
+          needs_song: true,
+        },
+        {
+          id: draft.itemIds[1],
+          event_id: draft.eventId,
+          position: 2,
+          title: "Mensagem",
+          starts_at: "2099-01-03T13:25:00Z",
+          needs_song: false,
+        },
+      ]),
+      "draft items",
+    );
+    await must(
+      admin.client.from("program_item_songs").insert({
+        id: draft.songUseId,
+        program_item_id: draft.itemIds[0],
+        free_title: "(Instrumental)",
+        position: 1,
+      }),
+      "draft song",
+    );
+    await must(
+      admin.client.from("assignments").insert({
+        id: draft.assignmentId,
+        event_id: draft.eventId,
+        position_id: ids.vocal,
+        person_id: beatriz.personId,
+      }),
+      "Beatriz's assignment",
+    );
+
+    console.log("Anonymous (no login)");
+    await check("reads public events", async () =>
+      someRows(await anon.from("events").select("id").eq("visibility", "public").limit(1)),
+    );
+    await check("cannot read people (table or names view)", async () =>
+      noRows(await anon.from("people").select("id").limit(1)) ??
+      noRows(await anon.from("people_public").select("id").limit(1)),
+    );
+    await check("cannot read non-public events", async () => {
+      const existing = await admin.client.from("events").select("id").neq("visibility", "public");
+      if (!existing.data?.length) return "no non-public event exists to test with";
+      return noRows(await anon.from("events").select("id").neq("visibility", "public"));
+    });
+
+    console.log("\nVictor (member)");
+    await check("cannot create an event", async () =>
+      refused(
+        await victor.client.from("events").insert({
+          title: `${MARK} Evento do Victor`,
+          category_id: ids.ensaio,
+          starts_at: "2099-01-02T22:00:00Z",
+          ends_at: "2099-01-02T23:30:00Z",
+        }),
+      ),
+    );
+    await check("cannot change Beatriz's assignment", async () => {
+      const seen = await victor.client.from("assignments").select("id").eq("id", draft.assignmentId);
+      if (someRows(seen)) return "cannot even see the assignment to test with";
+      return noRows(
+        await victor.client
+          .from("assignments")
+          .update({ status: "confirmed" })
+          .eq("id", draft.assignmentId)
+          .select("id"),
+      );
+    });
+    await check("sees the draft celebration, not its program items", async () =>
+      someRows(await victor.client.from("events").select("id").eq("id", draft.eventId)) ??
+      noRows(await victor.client.from("program_items").select("id").eq("event_id", draft.eventId)),
+    );
+    await check("marks his own unavailability", async () =>
+      allowed(
+        await victor.client.from("unavailability").insert({
+          id: unavailabilityId,
+          person_id: victor.personId,
+          starts_on: "2099-02-01",
+          ends_on: "2099-02-07",
+          note: `${MARK} nota privada`,
+        }),
+      ),
+    );
+
+    console.log("\nBeatriz (Louvor leader)");
+    await check("creates an event (as its organizer)", async () =>
+      allowed(
+        await beatriz.client.from("events").insert({
+          id: beatrizEventId,
+          title: `${MARK} Ensaio da Beatriz`,
+          category_id: ids.ensaio,
+          starts_at: "2099-01-02T22:00:00Z",
+          ends_at: "2099-01-02T23:30:00Z",
+          visibility: "members",
+        }),
+      ),
+    );
+    await check("edits the event she organizes", async () =>
+      someRows(
+        await beatriz.client
+          .from("events")
+          .update({ title: `${MARK} Ensaio da Beatriz (editado)` })
+          .eq("id", beatrizEventId)
+          .select("id"),
+      ),
+    );
+    await check("cannot delete an event (admin only)", async () =>
+      noRows(await beatriz.client.from("events").delete().eq("id", beatrizEventId).select("id")),
+    );
+    await check("sees the draft's program items (leader)", async () =>
+      someRows(
+        await beatriz.client.from("program_items").select("id").eq("event_id", draft.eventId),
+      ),
+    );
+    await check("adds a song to a program item", async () =>
+      allowed(
+        await beatriz.client.from("program_item_songs").insert({
+          program_item_id: draft.itemIds[0],
+          free_title: "Tu és",
+          position: 2,
+          key: "G",
+        }),
+      ),
+    );
+    await check("cannot assign Recepção", async () =>
+      refused(
+        await beatriz.client.from("assignments").insert({
+          event_id: draft.eventId,
+          position_id: ids.recepcao,
+          person_id: beatriz.personId,
+        }),
+      ),
+    );
+    await check("sees Victor's unavailability dates, not his note", async () =>
+      someRows(
+        await beatriz.client.from("unavailability_dates").select("id").eq("id", unavailabilityId),
+      ) ??
+      noRows(await beatriz.client.from("unavailability").select("note").eq("id", unavailabilityId)),
+    );
+
+    console.log("\nJuliana (Recepção leader)");
+    await check("assigns Recepção", async () =>
+      allowed(
+        await juliana.client.from("assignments").insert({
+          event_id: draft.eventId,
+          position_id: ids.recepcao,
+          person_id: juliana.personId,
+        }),
+      ),
+    );
+    await check("cannot change songs", async () => {
+      const seen = await juliana.client
+        .from("program_item_songs")
+        .select("id")
+        .eq("id", draft.songUseId);
+      if (someRows(seen)) return "cannot even see the song to test with";
+      return noRows(
+        await juliana.client
+          .from("program_item_songs")
+          .update({ key: "B" })
+          .eq("id", draft.songUseId)
+          .select("id"),
+      );
+    });
+    await check("cannot edit an event she does not organize", async () => {
+      const seen = await juliana.client.from("events").select("id").eq("id", beatrizEventId);
+      if (someRows(seen)) return "cannot even see the event to test with";
+      return noRows(
+        await juliana.client
+          .from("events")
+          .update({ title: `${MARK} Ensaio (editado pela Juliana)` })
+          .eq("id", beatrizEventId)
+          .select("id"),
+      );
+    });
+
+    console.log("\nDébora (Mídia e Comunicação leader)");
+    await check("assigns Mídia · Fotografia", async () =>
+      allowed(
+        await debora.client.from("assignments").insert({
+          event_id: draft.eventId,
+          position_id: ids.fotografia,
+          person_id: juliana.personId,
+        }),
+      ),
+    );
+    await check("cannot assign Louvor", async () =>
+      refused(
+        await debora.client.from("assignments").insert({
+          event_id: draft.eventId,
+          position_id: ids.vocal,
+          person_id: debora.personId,
+        }),
+      ),
+    );
+
+    console.log("\nAfter publishing the draft");
+    await must(
+      admin.client
+        .from("events")
+        .update({ program_published_at: new Date().toISOString() })
+        .eq("id", draft.eventId),
+      "publish the draft",
+    );
+    await check("Victor reads the program items", async () =>
+      someRows(
+        await victor.client.from("program_items").select("id").eq("event_id", draft.eventId),
+      ),
+    );
+
+    // Step 2.4: private events. Beatriz creates an Ensaio private to Louvor
+    // (Victor is in Louvor, Juliana leads Recepção, Nicolas is in no
+    // ministry), and the admin a Liderança meeting.
+    const privateEvent = (title: string, day: string, extra: Record<string, unknown>) => ({
+      title: `${MARK} ${title}`,
+      location_id: ids.sala2,
+      starts_at: `2099-01-${day}T22:00:00Z`,
+      ends_at: `2099-01-${day}T23:30:00Z`,
+      visibility_ministry_id: null,
+      draft: false,
+      items: [],
+      ...extra,
+    });
+    let ensaioId = "";
+    // The full row update_events expects, for the Ensaio.
+    const ensaioRow =(title: string, startsAt: string, endsAt: string) => ({
+      id: ensaioId,
+      title: `${MARK} ${title}`,
+      category_id: ids.ensaio,
+      location_id: ids.sala2,
+      starts_at: startsAt,
+      ends_at: endsAt,
+      visibility: "ministry",
+      visibility_ministry_id: ids.louvor,
+      status: "scheduled",
+      cancel_reason: null,
+    });
+
+    console.log("\nPrivate events (Step 2.4)");
+    await check("Beatriz creates a Louvor-only Ensaio through create_events", async () => {
+      const { data, error } = await beatriz.client.rpc("create_events", {
+        new_events: [
+          privateEvent("Ensaio só do Louvor", "05", {
+            category_id: ids.ensaio,
+            visibility: "ministry",
+            visibility_ministry_id: ids.louvor,
+          }),
+        ],
+      });
+      if (error) return describe(error);
+      ensaioId = data[0];
+      return null;
+    });
+    const created = await admin.client.rpc("create_events", {
+      new_events: [
+        privateEvent("Reunião de liderança", "06", {
+          category_id: ids.reuniao,
+          visibility: "team",
+        }),
+      ],
+    });
+    if (created.error) throw new Error(`Setup failed (meeting): ${created.error.message}`);
+    const meetingId = created.data[0];
+
+    await check("Victor cannot call create_events (not a leader)", async () =>
+      refused(
+        await victor.client.rpc("create_events", {
+          new_events: [
+            privateEvent("Evento do Victor", "07", { category_id: ids.ensaio, visibility: "members" }),
+          ],
+        }),
+      ),
+    );
+    await check("Victor (in Louvor) and the admin read the Louvor-only Ensaio", async () =>
+      someRows(await victor.client.from("events").select("id").eq("id", ensaioId)) ??
+      someRows(await admin.client.from("events").select("id").eq("id", ensaioId)),
+    );
+    await check("Nicolas (no ministry) cannot read the Ensaio, but reads its slot", async () =>
+      noRows(await nicolas.client.from("events").select("id").eq("id", ensaioId)) ??
+      someRows(await nicolas.client.from("event_slots").select("id").eq("id", ensaioId)),
+    );
+    await check(
+      "Juliana (leader of another ministry) cannot read the Ensaio, but reads its slot",
+      async () =>
+        noRows(await juliana.client.from("events").select("id").eq("id", ensaioId)) ??
+        someRows(await juliana.client.from("event_slots").select("id").eq("id", ensaioId)),
+    );
+    await check("a slot has no title", async () => {
+      // The cast only quiets the types: the view really has no such column.
+      const { error } = await nicolas.client
+        .from("event_slots")
+        .select("title" as "id")
+        .limit(1);
+      if (!error) return "selecting the title worked";
+      return error.code === "42703" ? null : describe(error); // undefined_column
+    });
+    await check("anonymous cannot read slots", async () =>
+      noRows(await anon.from("event_slots").select("id").limit(1)),
+    );
+    await check("Juliana cannot edit Beatriz's Ensaio through update_events", async () =>
+      refused(
+        await juliana.client.rpc("update_events", {
+          changes: [
+            ensaioRow("Ensaio (editado pela Juliana)", "2099-01-05T22:00:00Z", "2099-01-05T23:30:00Z"),
+          ],
+        }),
+      ),
+    );
+    await check("Beatriz moves her Ensaio through update_events", async () =>
+      allowed(
+        await beatriz.client.rpc("update_events", {
+          changes: [ensaioRow("Ensaio só do Louvor", "2099-01-05T22:30:00Z", "2099-01-06T00:00:00Z")],
+        }),
+      ),
+    );
+
+    await check("Victor and Nicolas cannot read the Liderança meeting; Juliana can", async () =>
+      noRows(await victor.client.from("events").select("id").eq("id", meetingId)) ??
+      noRows(await nicolas.client.from("events").select("id").eq("id", meetingId)) ??
+      someRows(await juliana.client.from("events").select("id").eq("id", meetingId)),
+    );
+    await must(
+      admin.client.rpc("update_events", {
+        changes: [],
+        guest_event_ids: [meetingId],
+        guest_ids: [victor.personId],
+      }),
+      "add Victor as a guest",
+    );
+    await check("Victor, added as a guest, reads the Liderança meeting and its guests", async () =>
+      someRows(await victor.client.from("events").select("id").eq("id", meetingId)) ??
+      someRows(
+        await victor.client.from("event_guests").select("person_id").eq("event_id", meetingId),
+      ),
+    );
+    await check("Victor cannot add guests himself", async () =>
+      refused(
+        await victor.client
+          .from("event_guests")
+          .insert({ event_id: meetingId, person_id: nicolas.personId }),
+      ) ??
+      refused(
+        await victor.client.rpc("update_events", {
+          changes: [],
+          guest_event_ids: [meetingId],
+          guest_ids: [victor.personId, nicolas.personId],
+        }),
+      ),
+    );
+    await check("Nicolas, not a guest, still cannot read the meeting", async () =>
+      noRows(await nicolas.client.from("events").select("id").eq("id", meetingId)),
+    );
+
+    // Step 2.5: the program editor. The draft celebration is the admin's
+    // (its organizer); the Ensaio is Beatriz's.
+    console.log("\nProgram editor (Step 2.5)");
+    await check("Juliana cannot add an item to a celebration she does not organize", async () =>
+      refused(
+        await juliana.client.from("program_items").insert({
+          event_id: draft.eventId,
+          position: 3,
+          title: `${MARK} Item da Juliana`,
+          starts_at: "2099-01-03T14:00:00Z",
+        }),
+      ),
+    );
+    await check("Juliana cannot reorder it through set_program_order", async () =>
+      refused(
+        await juliana.client.rpc("set_program_order", {
+          e: draft.eventId,
+          ids: [draft.itemIds[1], draft.itemIds[0]],
+        }),
+      ),
+    );
+    await check("Beatriz adds an item to her own Ensaio", async () =>
+      allowed(
+        await beatriz.client.from("program_items").insert({
+          event_id: ensaioId,
+          position: 1,
+          title: `${MARK} Aquecimento`,
+          starts_at: "2099-01-05T22:00:00Z",
+        }),
+      ),
+    );
+    await check("set_program_order refuses an item of another event", async () =>
+      refused(
+        await admin.client.rpc("set_program_order", {
+          e: ensaioId,
+          ids: [draft.itemIds[0]],
+        }),
+      ),
+    );
+    await check("the admin reorders the celebration through set_program_order", async () => {
+      const problem = allowed(
+        await admin.client.rpc("set_program_order", {
+          e: draft.eventId,
+          ids: [draft.itemIds[1], draft.itemIds[0]],
+        }),
+      );
+      if (problem) return problem;
+      const { data } = await admin.client
+        .from("program_items")
+        .select("id")
+        .eq("event_id", draft.eventId)
+        .order("position");
+      const order = data?.map((row) => row.id).join();
+      return order === [draft.itemIds[1], draft.itemIds[0]].join() ? null : "order did not change";
+    });
+
+    // Step 2.6: the repertoire and the song picker.
+    console.log("\nSongs (Step 2.6)");
+    const songId = crypto.randomUUID();
+    await check("Beatriz adds a song to the repertoire and edits it", async () =>
+      allowed(
+        await beatriz.client.from("songs").insert({ id: songId, title: `${MARK} Música da Beatriz` }),
+      ) ??
+      someRows(
+        await beatriz.client.from("songs").update({ default_key: "G" }).eq("id", songId).select("id"),
+      ),
+    );
+    await check("Victor and Juliana cannot add songs to the repertoire", async () =>
+      refused(await victor.client.from("songs").insert({ title: `${MARK} Música do Victor` })) ??
+      refused(await juliana.client.from("songs").insert({ title: `${MARK} Música da Juliana` })),
+    );
+    await check("Juliana cannot edit a song of the repertoire", async () =>
+      noRows(
+        await juliana.client.from("songs").update({ default_key: "B" }).eq("id", songId).select("id"),
+      ),
+    );
+    await check("Victor finds it with search_songs, without the accent", async () => {
+      const { data, error } = await victor.client.rpc("search_songs", { q: "musica da beatriz" });
+      if (error) return describe(error);
+      return data.some((row) => row.id === songId) ? null : "not found";
+    });
+    const uses = await admin.client
+      .from("program_item_songs")
+      .select("id")
+      .eq("program_item_id", draft.itemIds[0])
+      .order("position");
+    const useIds = (uses.data ?? []).map((row) => row.id).reverse();
+    await check("Juliana cannot reorder a medley through set_song_order", async () =>
+      useIds.length < 2
+        ? "the draft item has fewer than 2 songs to test with"
+        : refused(await juliana.client.rpc("set_song_order", { item: draft.itemIds[0], ids: useIds })),
+    );
+    await check("Beatriz reorders it through set_song_order", async () => {
+      const problem = allowed(
+        await beatriz.client.rpc("set_song_order", { item: draft.itemIds[0], ids: useIds }),
+      );
+      if (problem) return problem;
+      const { data } = await admin.client
+        .from("program_item_songs")
+        .select("id")
+        .eq("program_item_id", draft.itemIds[0])
+        .order("position");
+      return data?.map((row) => row.id).join() === useIds.join() ? null : "order did not change";
+    });
+
+    // Step 2.7: assignments in the editor. The draft celebration (3 Jan 2099)
+    // has Beatriz in Vocal, Juliana in Recepção and Fotografia.
+    console.log("\nAssignments (Step 2.7)");
+    await check("Juliana cannot assign Louvor · Vocal", async () =>
+      refused(
+        await juliana.client.from("assignments").insert({
+          event_id: draft.eventId,
+          position_id: ids.vocal,
+          person_id: victor.personId,
+        }),
+      ),
+    );
+    await check("Beatriz reads everyone's assignments of the day (assignments_on_day)", async () => {
+      const { data, error } = await beatriz.client.rpc("assignments_on_day", { day: "2099-01-03" });
+      if (error) return describe(error);
+      return data.length >= 3 ? null : `got ${data.length} row(s)`;
+    });
+    await check("…with the event's start for an event-wide assignment", async () => {
+      const { data, error } = await admin.client.rpc("assignments_on_day", { day: "2099-01-03" });
+      if (error) return describe(error);
+      const vocal = data.find((row) => row.person_id === beatriz.personId);
+      return vocal?.starts_at && new Date(vocal.starts_at).toISOString() === "2099-01-03T12:30:00.000Z"
+        ? null
+        : `got ${vocal?.starts_at}`;
+    });
+    await check("Victor (member) gets nothing from assignments_on_day", async () =>
+      noRows(await victor.client.rpc("assignments_on_day", { day: "2099-01-03" })),
+    );
+
+    // Step 2.8: "Mensagem com …" and "Louvor com …". The draft celebration is
+    // the admin's: Beatriz (Louvor) may set its group, never its theme or
+    // title; Juliana (Recepção) neither.
+    console.log("\nMensagem com / Louvor com (Step 2.8)");
+    const groupId = crypto.randomUUID();
+    await check("Beatriz adds a worship group; Juliana cannot", async () =>
+      allowed(
+        await beatriz.client.from("worship_groups").insert({ id: groupId, name: `${MARK} Vocal Livre` }),
+      ) ??
+      refused(await juliana.client.from("worship_groups").insert({ name: `${MARK} Grupo da Juliana` })),
+    );
+    await check("Beatriz sets the group of an event she does not organize", async () =>
+      someRows(
+        await beatriz.client
+          .from("events")
+          .update({ worship_group_id: groupId })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ),
+    );
+    await check("…but not its theme, nor its title", async () =>
+      refused(
+        await beatriz.client
+          .from("events")
+          .update({ message_theme: "Tema da Beatriz" })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ) ??
+      refused(
+        await beatriz.client
+          .from("events")
+          .update({ title: `${MARK} Celebração (editada pela Beatriz)`, worship_group_id: null })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ),
+    );
+    await check("Juliana can set neither the group nor the theme", async () =>
+      noRows(
+        await juliana.client
+          .from("events")
+          .update({ worship_group_id: null })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ) ??
+      noRows(
+        await juliana.client
+          .from("events")
+          .update({ message_theme: "Tema da Juliana" })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ),
+    );
+    await check("the admin writes the theme", async () =>
+      someRows(
+        await admin.client
+          .from("events")
+          .update({ message_theme: "A graça que sustenta" })
+          .eq("id", draft.eventId)
+          .select("id"),
+      ),
+    );
+  } finally {
+    await cleanUp(admin.client);
+  }
+
+  console.log(`\n${passed}/${passed + failed} ✓${failed > 0 ? ` · ${failed} ✗` : ""}`);
+  process.exitCode = failed > 0 ? 1 : 0;
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

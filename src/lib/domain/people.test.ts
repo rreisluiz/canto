@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { firstName, joinNameParts, joinNames } from "./people";
+import {
+  firstName,
+  joinNameParts,
+  joinNames,
+  matchesSearch,
+  searchKey,
+  searchPeople,
+} from "./people";
 
 describe("firstName", () => {
   it("takes the first word of a full name", () => {
@@ -52,5 +59,31 @@ describe("joinNameParts", () => {
   it("keeps a single name as one piece and gives no pieces for none", () => {
     expect(joinNameParts(["Luiz"])).toEqual([{ text: "Luiz", nameIndex: 0 }]);
     expect(joinNameParts([])).toEqual([]);
+  });
+});
+
+describe("person search", () => {
+  it("ignores accents and case both ways", () => {
+    expect(searchKey(" Débora ")).toBe("debora");
+    expect(matchesSearch("Débora", "debora")).toBe(true);
+    expect(matchesSearch("Debora", "DÉBORA")).toBe(true);
+    expect(matchesSearch("Andréa", "andre")).toBe(true);
+  });
+
+  it("finds a part of the name and every typed word", () => {
+    expect(matchesSearch("Ana Lúcia Souza", "luc")).toBe(true);
+    expect(matchesSearch("Ana Lúcia Souza", "ana sou")).toBe(true);
+    expect(matchesSearch("Ana Lúcia Souza", "ana pedro")).toBe(false);
+  });
+
+  it("matches everyone with a blank search", () => {
+    expect(matchesSearch("Kadu", "")).toBe(true);
+    expect(matchesSearch("Kadu", "   ")).toBe(true);
+  });
+
+  it("lists the matches in pt-BR alphabetical order", () => {
+    const people = [{ name: "Victor" }, { name: "Ágata" }, { name: "Alice" }, { name: "Abimael" }];
+    expect(searchPeople(people, "a").map((p) => p.name)).toEqual(["Abimael", "Ágata", "Alice"]);
+    expect(searchPeople(people, "")).toHaveLength(4);
   });
 });

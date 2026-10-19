@@ -1,12 +1,16 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requirePerson } from "@/lib/auth";
+import { getAccess, requirePerson } from "@/lib/auth";
+import { canEditProgram } from "@/lib/domain/access";
+import { canViewProgram } from "@/lib/domain/visibility";
 import { currentOrNextCelebration } from "@/lib/domain/calendar";
+import { loadCelebrationShare } from "@/lib/queries/share";
 import { loadCelebration } from "@/lib/queries/celebration";
 import { loadUpcomingEvents } from "@/lib/queries/events";
 import { t } from "@/i18n/pt-BR";
 import { CelebrationView } from "./CelebrationView";
+import { Loading } from "@/components/Loading";
 
 export const metadata: Metadata = { title: `${t.celebrations.detailTitle} · ${t.app.name}` };
 
@@ -16,18 +20,23 @@ export const metadata: Metadata = { title: `${t.celebrations.detailTitle} · ${t
 export default function CurrentCelebrationPage({ searchParams }: PageProps<"/celebracoes">) {
   return (
     <div className="flex flex-col gap-6 print:gap-4">
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <CurrentCelebration searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function CurrentCelebration({ searchParams }: Pick<PageProps<"/celebracoes">, "searchParams">) {
+async function CurrentCelebration({
+  searchParams,
+}: Pick<PageProps<"/celebracoes">, "searchParams">) {
   const person = await requirePerson();
   // Celebrations I may see (RLS) from 00:00 today, 8 weeks ahead.
   const now = new Date();
-  const { events } = await loadUpcomingEvents(person, now, { worshipOnly: true });
+  const [{ events }, access] = await Promise.all([
+    loadUpcomingEvents(person, now, { worshipOnly: true }),
+    getAccess(),
+  ]);
   const shown = currentOrNextCelebration(events, now);
   const celebration = shown && (await loadCelebration(shown.id, person));
 
@@ -52,6 +61,18 @@ async function CurrentCelebration({ searchParams }: Pick<PageProps<"/celebracoes
       celebration={celebration}
       person={person}
       agora={(await searchParams).agora}
+      canEdit={canEditProgram(access, celebration.organizerId)}
+      share={
+        access.canManage && celebration.event.status === "scheduled"
+          ? await loadCelebrationShare(celebration)
+          : null
+      }
+      programVisible={canViewProgram({
+        published: celebration.programPublishedAt !== null,
+        isAdmin: access.isAdmin,
+        isLeader: access.leads.length > 0,
+        isAssigned: celebration.mine.length > 0,
+      })}
     />
   );
 }

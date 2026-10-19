@@ -1,6 +1,17 @@
 import { describe, it, expect } from "vitest";
-import { currentAndNext, deriveSetlist, itemEndTimes, programMoments } from "./program";
-import type { ProgramItemTimes } from "./types";
+import {
+  currentAndNext,
+  deriveSetlist,
+  insertionIndex,
+  instantiateTemplate,
+  itemEndTimes,
+  itemTimesOnDay,
+  moveInOrder,
+  programMoments,
+  timesOutOfOrder,
+} from "./program";
+import { formatTime } from "./time";
+import type { ProgramItemTimes, TemplateItem, VisibilityLevel } from "./types";
 
 // Saturday 17 Oct 2026, São Paulo time (docs/SEED.md)
 const at = (hhmm: string) => new Date(`2026-10-17T${hhmm}:00-03:00`);
@@ -271,5 +282,217 @@ describe("deriveSetlist", () => {
   it("returns an empty setlist for an empty program or a program without songs", () => {
     expect(deriveSetlist([])).toEqual([]);
     expect(deriveSetlist([{ position: 1, title: "Mensagem", songs: [] }])).toEqual([]);
+  });
+});
+
+describe("instantiateTemplate", () => {
+  // "Sábado — Celebração" as in the Slice 2 migration: minutes from 09:30
+  const row = (
+    position: number,
+    offsetMinutes: number,
+    durationMinutes: number | null,
+    title: string,
+    visibility: VisibilityLevel = "public",
+    neededPositionId: string | null = null,
+    needsSong = false,
+  ): TemplateItem => ({
+    position,
+    offsetMinutes,
+    durationMinutes,
+    title,
+    typeId: `type-${position}`,
+    visibility,
+    description: null,
+    neededPositionId,
+    needsSong,
+  });
+  const template: TemplateItem[] = [
+    row(1, 0, null, "Abertura dos portões e passagem de som", "team", "audio-som"),
+    row(2, 10, null, "Preparação da celebração", "team"),
+    row(3, 20, null, "Ambientação instrumental"),
+    row(4, 30, null, "Abertura com oração", "public", "mensagem-oracao"),
+    row(5, 33, null, "Louvor 1", "public", null, true),
+    row(6, 39, null, "Louvor 2", "public", null, true),
+    row(7, 45, null, "Louvor 3", "public", null, true),
+    row(8, 46, null, "Ofertório", "public", "dizimos-responsavel"),
+    row(9, 50, null, "Música do ofertório", "public", null, true),
+    row(10, 53, null, "Oração da oferta", "public", "dizimos-oracao"),
+    row(11, 55, null, "Mensagem", "public", "mensagem-mensagem"),
+    row(12, 100, null, "Louvor de apelo", "public", null, true),
+    row(13, 105, null, "Oração final", "public", "mensagem-oracao"),
+    row(14, 107, 18, "Momento CASA"),
+    row(15, 126, 44, "Vem pra Poltrona", "public", "poltrona-conducao"),
+    row(16, 175, null, "Fim da celebração"),
+  ];
+
+  const oct31 = (hhmm: string) => new Date(`2026-10-31T${hhmm}:00-03:00`);
+  const program = instantiateTemplate(template, oct31("09:30"));
+  const find = (title: string) => program.find((i) => i.title === title)!;
+
+  it("places the 16 items of a Saturday at their real times", () => {
+    expect(program).toHaveLength(16);
+    expect(program.map((i) => formatTime(i.startsAt))).toEqual([
+      "09:30", "09:40", "09:50", "10:00", "10:03", "10:09", "10:15", "10:16",
+      "10:20", "10:23", "10:25", "11:10", "11:15", "11:17", "11:36", "12:25",
+    ]);
+    expect(find("Louvor 1").startsAt).toEqual(oct31("10:03"));
+  });
+
+  it("gives an end only to items with a duration", () => {
+    expect(find("Momento CASA").endsAt).toEqual(oct31("11:35"));
+    expect(find("Vem pra Poltrona").endsAt).toEqual(oct31("12:20"));
+    expect(find("Louvor 1").endsAt).toBeNull();
+  });
+
+  it("copies what each item needs, its type and its visibility", () => {
+    expect(find("Oração da oferta")).toMatchObject({
+      neededPositionId: "dizimos-oracao",
+      needsSong: false,
+      typeId: "type-10",
+      visibility: "public",
+      description: null,
+    });
+    expect(find("Louvor 3")).toMatchObject({ neededPositionId: null, needsSong: true });
+    expect(find("Abertura dos portões e passagem de som").visibility).toBe("team");
+  });
+
+  it("follows the event's start: an evening event moves every item", () => {
+    const evening = instantiateTemplate(template, oct31("19:00"));
+    expect(formatTime(evening[0].startsAt)).toBe("19:00");
+    expect(formatTime(evening[4].startsAt)).toBe("19:33");
+    expect(evening.find((i) => i.title === "Momento CASA")?.endsAt).toEqual(oct31("21:05"));
+  });
+
+  it("numbers positions 1…n in template order, whatever the order received", () => {
+    const gaps = [
+      row(30, 33, null, "Louvor 1"),
+      row(10, 0, null, "Abertura"),
+      row(20, 20, null, "Ambientação"),
+    ];
+    expect(instantiateTemplate(gaps, oct31("09:30")).map((i) => [i.position, i.title])).toEqual([
+      [1, "Abertura"],
+      [2, "Ambientação"],
+      [3, "Louvor 1"],
+    ]);
+    expect(gaps.map((i) => i.position)).toEqual([30, 10, 20]);
+  });
+
+  it("gives an empty program for an empty template", () => {
+    expect(instantiateTemplate([], oct31("09:30"))).toEqual([]);
+  });
+});
+
+describe("itemTimesOnDay", () => {
+  const eventStartsAt = at("09:30");
+
+  it("puts the times on the event's São Paulo day", () => {
+    expect(itemTimesOnDay(eventStartsAt, "11:17", "11:35")).toEqual({
+      startsAt: at("11:17"),
+      endsAt: at("11:35"),
+    });
+  });
+
+  it("leaves the end empty: until the next item", () => {
+    expect(itemTimesOnDay(eventStartsAt, "10:20", null)).toEqual({
+      startsAt: at("10:20"),
+      endsAt: null,
+    });
+  });
+
+  it("uses the São Paulo day even when it is another day in UTC", () => {
+    // 22:00 in São Paulo is already Sunday 01:00 UTC.
+    const lateEvent = new Date("2026-10-17T22:00:00-03:00");
+    expect(itemTimesOnDay(lateEvent, "23:30", null)?.startsAt).toEqual(
+      new Date("2026-10-17T23:30:00-03:00"),
+    );
+  });
+
+  it("refuses an end that is not after the start", () => {
+    expect(itemTimesOnDay(eventStartsAt, "11:35", "11:17")).toBeNull();
+    expect(itemTimesOnDay(eventStartsAt, "11:17", "11:17")).toBeNull();
+  });
+
+  it("refuses times that are not valid", () => {
+    expect(itemTimesOnDay(eventStartsAt, "25:00", null)).toBeNull();
+    expect(itemTimesOnDay(eventStartsAt, "", null)).toBeNull();
+    expect(itemTimesOnDay(eventStartsAt, "10:00", "10h30")).toBeNull();
+  });
+});
+
+describe("insertionIndex", () => {
+  it("puts a 10:21 item between Música do ofertório and Oração da oferta", () => {
+    // Música do ofertório (10:20) is the 9th item: the new one is the 10th.
+    expect(insertionIndex(saturday, at("10:21"))).toBe(9);
+  });
+
+  it("puts an item at the same time as another after it", () => {
+    expect(insertionIndex(saturday, at("10:20"))).toBe(9);
+  });
+
+  it("puts an item before the first one first, and after the last one last", () => {
+    expect(insertionIndex(saturday, at("09:00"))).toBe(0);
+    expect(insertionIndex(saturday, at("12:30"))).toBe(16);
+  });
+
+  it("puts the first item of an empty program first", () => {
+    expect(insertionIndex([], at("10:00"))).toBe(0);
+  });
+
+  it("follows program order when the times disagree with it", () => {
+    // Louvor 2 was moved up above Louvor 1 without changing its time.
+    const moved = [item(1, "10:00", "Abertura"), item(2, "10:09", "Louvor 2"), item(3, "10:03", "Louvor 1")];
+    // After the last item (in program order) starting at or before 10:05.
+    expect(insertionIndex(moved, at("10:05"))).toBe(3);
+    expect(insertionIndex([...moved].reverse(), at("10:05"))).toBe(3);
+  });
+});
+
+describe("moveInOrder", () => {
+  const ids = ["a", "b", "c"];
+
+  it("swaps an item with the one above (↑) or below (↓)", () => {
+    expect(moveInOrder(ids, "b", "up")).toEqual(["b", "a", "c"]);
+    expect(moveInOrder(ids, "b", "down")).toEqual(["a", "c", "b"]);
+  });
+
+  it("does nothing past the edges", () => {
+    expect(moveInOrder(ids, "a", "up")).toBeNull();
+    expect(moveInOrder(ids, "c", "down")).toBeNull();
+  });
+
+  it("does nothing for an item that is not in the program", () => {
+    expect(moveInOrder(ids, "x", "up")).toBeNull();
+    expect(moveInOrder([], "a", "down")).toBeNull();
+  });
+
+  it("does not change the list it was given", () => {
+    moveInOrder(ids, "b", "up");
+    expect(ids).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("timesOutOfOrder", () => {
+  const withId = (items: Item[]) => items.map((i) => ({ ...i, id: i.title }));
+
+  it("finds nothing in the Saturday program", () => {
+    expect(timesOutOfOrder(withId(saturday)).size).toBe(0);
+  });
+
+  it("flags an item that starts before the item above it", () => {
+    // ↑ on Louvor 2: it now comes first, with its 10:09.
+    const moved = withId([item(1, "10:09", "Louvor 2"), item(2, "10:03", "Louvor 1"), item(3, "10:15", "Louvor 3")]);
+    expect([...timesOutOfOrder(moved)]).toEqual(["Louvor 1"]);
+  });
+
+  it("accepts two items at the same time", () => {
+    expect(timesOutOfOrder(withId([item(1, "10:00", "A"), item(2, "10:00", "B")])).size).toBe(0);
+  });
+
+  it("reads the items in program order", () => {
+    expect(timesOutOfOrder(withId([...saturday].reverse())).size).toBe(0);
+  });
+
+  it("finds nothing in an empty program", () => {
+    expect(timesOutOfOrder([]).size).toBe(0);
   });
 });

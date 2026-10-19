@@ -29,7 +29,8 @@ escalas). Plan for about 4–6 hours. Each part says *what* to do and *why*.
    - your real email → you will be **admin**
    - `bea@canto.test` (Beatriz) → Louvor leader
    - `dea@canto.test` (Andréa) → Louvor member
-   - `juliana@canto.test` → Recepção leader
+   - `jul@canto.test` (Juliana) → Recepção leader
+   - `deb@canto.test` (Débora) → Mídia e Comunicação leader
    - `nic@canto.test` (Nicolas) → plain member with no ministry
    - `victor@canto.test` → plain member (not a leader), to test what
      non-team people see

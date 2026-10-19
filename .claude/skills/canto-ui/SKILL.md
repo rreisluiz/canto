@@ -20,6 +20,13 @@ reference (layout and content), not code to paste.
       the logged-in person's name is highlighted (DESIGN.md rule 11).
 - [ ] Headings `font-display font-medium`; times `tabular`.
 - [ ] Mobile at 360 px: `px-4`, targets `min-h-11` (44 px), no horizontal scroll.
+- [ ] Desktop uses the width (up to 1440 px) with columns, never by
+      stretching one element: lists as grids (`DaySection`, 2–3 columns),
+      detail pages main + side column, forms two columns (DESIGN rule 8).
+- [ ] Motion like the rest of the app, quiet (DESIGN "Motion"): `stagger`
+      on lists, `Disclosure` for secondary parts and options,
+      `animate-fade-down` for panels that open in place, `animate-pop` for a
+      success check; nothing showy; works with "reduce motion".
 - [ ] Real elements: `<button>`, `<a>`, `<label>` + `<input>`; icon-only
       buttons have `aria-label`; focus ring visible (`ring-brass`).
 - [ ] All text from `src/i18n/pt-BR.ts`; dates via `formatDate`, times via

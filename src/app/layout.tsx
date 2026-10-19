@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
-import { AppHeader } from "@/components/AppHeader";
 import { brandColors } from "@/lib/brand-colors";
 import { t } from "@/i18n/pt-BR";
 import "./globals.css";
@@ -25,14 +24,13 @@ export const viewport: Viewport = {
   themeColor: brandColors.chrome,
 };
 
-// The bottom nav lives in (app)/layout.tsx: /entrar and /sem-acesso don't show it.
+// The header comes from each part: (app)/layout.tsx adds the ☰, the navbar
+// and the bottom nav; /entrar, /sem-acesso and the 404 page show the plain
+// header.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${fraunces.variable} ${inter.variable} h-full`}>
-      <body className="flex min-h-full flex-col">
-        <AppHeader />
-        {children}
-      </body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

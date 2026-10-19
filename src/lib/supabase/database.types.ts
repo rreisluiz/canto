@@ -50,6 +50,13 @@ export type Database = {
             foreignKeyName: "assignments_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: false
+            referencedRelation: "event_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
             referencedRelation: "events"
             referencedColumns: ["id"]
           },
@@ -86,6 +93,7 @@ export type Database = {
       event_categories: {
         Row: {
           created_at: string
+          default_template_id: string | null
           default_visibility: Database["public"]["Enums"]["visibility_level"]
           id: string
           is_worship: boolean
@@ -93,6 +101,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          default_template_id?: string | null
           default_visibility?: Database["public"]["Enums"]["visibility_level"]
           id?: string
           is_worship?: boolean
@@ -100,55 +109,149 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          default_template_id?: string | null
           default_visibility?: Database["public"]["Enums"]["visibility_level"]
           id?: string
           is_worship?: boolean
           name?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "event_categories_default_template_id_fkey"
+            columns: ["default_template_id"]
+            isOneToOne: false
+            referencedRelation: "program_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_guests: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          event_id: string
+          person_id: string
+        }
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          event_id: string
+          person_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          event_id?: string
+          person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_guests_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_guests_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_guests_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "event_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_guests_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_guests_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_guests_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       events: {
         Row: {
           cancel_reason: string | null
           category_id: string
           created_at: string
+          created_by: string | null
           ends_at: string
           id: string
           location_id: string | null
+          message_theme: string | null
           notes: string | null
+          organizer_id: string | null
+          program_published_at: string | null
           series_id: string | null
           starts_at: string
           status: Database["public"]["Enums"]["event_status"]
           title: string
           visibility: Database["public"]["Enums"]["visibility_level"]
+          visibility_ministry_id: string | null
+          worship_format_id: string | null
+          worship_group_id: string | null
         }
         Insert: {
           cancel_reason?: string | null
           category_id: string
           created_at?: string
+          created_by?: string | null
           ends_at: string
           id?: string
           location_id?: string | null
+          message_theme?: string | null
           notes?: string | null
+          organizer_id?: string | null
+          program_published_at?: string | null
           series_id?: string | null
           starts_at: string
           status?: Database["public"]["Enums"]["event_status"]
           title: string
           visibility?: Database["public"]["Enums"]["visibility_level"]
+          visibility_ministry_id?: string | null
+          worship_format_id?: string | null
+          worship_group_id?: string | null
         }
         Update: {
           cancel_reason?: string | null
           category_id?: string
           created_at?: string
+          created_by?: string | null
           ends_at?: string
           id?: string
           location_id?: string | null
+          message_theme?: string | null
           notes?: string | null
+          organizer_id?: string | null
+          program_published_at?: string | null
           series_id?: string | null
           starts_at?: string
           status?: Database["public"]["Enums"]["event_status"]
           title?: string
           visibility?: Database["public"]["Enums"]["visibility_level"]
+          visibility_ministry_id?: string | null
+          worship_format_id?: string | null
+          worship_group_id?: string | null
         }
         Relationships: [
           {
@@ -159,10 +262,59 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "events_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "events_location_id_fkey"
             columns: ["location_id"]
             isOneToOne: false
             referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_organizer_id_fkey"
+            columns: ["organizer_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_organizer_id_fkey"
+            columns: ["organizer_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_visibility_ministry_id_fkey"
+            columns: ["visibility_ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_worship_format_id_fkey"
+            columns: ["worship_format_id"]
+            isOneToOne: false
+            referencedRelation: "worship_formats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_worship_group_id_fkey"
+            columns: ["worship_group_id"]
+            isOneToOne: false
+            referencedRelation: "worship_groups"
             referencedColumns: ["id"]
           },
         ]
@@ -347,6 +499,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_sermon: boolean
           ministry_id: string
           name: string
           sort_order: number
@@ -354,6 +507,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          is_sermon?: boolean
           ministry_id: string
           name: string
           sort_order?: number
@@ -361,6 +515,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          is_sermon?: boolean
           ministry_id?: string
           name?: string
           sort_order?: number
@@ -451,6 +606,8 @@ export type Database = {
           ends_at: string | null
           event_id: string
           id: string
+          needed_position_id: string | null
+          needs_song: boolean
           position: number
           starts_at: string
           title: string
@@ -463,6 +620,8 @@ export type Database = {
           ends_at?: string | null
           event_id: string
           id?: string
+          needed_position_id?: string | null
+          needs_song?: boolean
           position: number
           starts_at: string
           title: string
@@ -475,6 +634,8 @@ export type Database = {
           ends_at?: string | null
           event_id?: string
           id?: string
+          needed_position_id?: string | null
+          needs_song?: boolean
           position?: number
           starts_at?: string
           title?: string
@@ -486,7 +647,21 @@ export type Database = {
             foreignKeyName: "program_items_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: false
+            referencedRelation: "event_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "program_items_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "program_items_needed_position_id_fkey"
+            columns: ["needed_position_id"]
+            isOneToOne: false
+            referencedRelation: "positions"
             referencedColumns: ["id"]
           },
           {
@@ -497,6 +672,91 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      program_template_items: {
+        Row: {
+          created_at: string
+          description: string | null
+          duration_minutes: number | null
+          id: string
+          needed_position_id: string | null
+          needs_song: boolean
+          offset_minutes: number
+          position: number
+          template_id: string
+          title: string
+          type_id: string | null
+          visibility: Database["public"]["Enums"]["visibility_level"]
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          needed_position_id?: string | null
+          needs_song?: boolean
+          offset_minutes: number
+          position: number
+          template_id: string
+          title: string
+          type_id?: string | null
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          needed_position_id?: string | null
+          needs_song?: boolean
+          offset_minutes?: number
+          position?: number
+          template_id?: string
+          title?: string
+          type_id?: string | null
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "program_template_items_needed_position_id_fkey"
+            columns: ["needed_position_id"]
+            isOneToOne: false
+            referencedRelation: "positions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "program_template_items_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "program_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "program_template_items_type_id_fkey"
+            columns: ["type_id"]
+            isOneToOne: false
+            referencedRelation: "program_item_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      program_templates: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
       }
       songs: {
         Row: {
@@ -531,8 +791,127 @@ export type Database = {
         }
         Relationships: []
       }
+      unavailability: {
+        Row: {
+          created_at: string
+          ends_on: string
+          id: string
+          note: string | null
+          person_id: string
+          starts_on: string
+        }
+        Insert: {
+          created_at?: string
+          ends_on: string
+          id?: string
+          note?: string | null
+          person_id: string
+          starts_on: string
+        }
+        Update: {
+          created_at?: string
+          ends_on?: string
+          id?: string
+          note?: string | null
+          person_id?: string
+          starts_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unavailability_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unavailability_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      worship_formats: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      worship_groups: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
+      event_slots: {
+        Row: {
+          ends_at: string | null
+          id: string | null
+          location_id: string | null
+          starts_at: string | null
+        }
+        Insert: {
+          ends_at?: string | null
+          id?: string | null
+          location_id?: string | null
+          starts_at?: string | null
+        }
+        Update: {
+          ends_at?: string | null
+          id?: string | null
+          location_id?: string | null
+          starts_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       people_public: {
         Row: {
           id: string | null
@@ -548,17 +927,118 @@ export type Database = {
         }
         Relationships: []
       }
+      unavailability_dates: {
+        Row: {
+          ends_on: string | null
+          id: string | null
+          person_id: string | null
+          starts_on: string | null
+        }
+        Insert: {
+          ends_on?: string | null
+          id?: string | null
+          person_id?: string | null
+          starts_on?: string | null
+        }
+        Update: {
+          ends_on?: string | null
+          id?: string | null
+          person_id?: string | null
+          starts_on?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unavailability_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unavailability_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
+      assignments_on_day: {
+        Args: { day: string }
+        Returns: {
+          ends_at: string
+          event_id: string
+          event_status: Database["public"]["Enums"]["event_status"]
+          ministry_name: string
+          ministry_sort_order: number
+          person_id: string
+          position_id: string
+          position_name: string
+          position_sort_order: number
+          starts_at: string
+          status: Database["public"]["Enums"]["assignment_status"]
+        }[]
+      }
+      belongs_to_ministry: { Args: { m: string }; Returns: boolean }
+      can_edit_event: { Args: { e: string }; Returns: boolean }
       can_edit_ministry: { Args: { m: string }; Returns: boolean }
+      can_edit_sermon: { Args: never; Returns: boolean }
+      can_edit_worship: { Args: never; Returns: boolean }
       can_view_event: { Args: { e: string }; Returns: boolean }
       can_view_item: { Args: { i: string }; Returns: boolean }
+      can_view_program: { Args: { e: string }; Returns: boolean }
+      create_events: {
+        Args: { guest_ids?: string[]; new_events: Json }
+        Returns: string[]
+      }
       current_person_id: { Args: never; Returns: string }
+      event_visible: {
+        Args: {
+          e: string
+          ministry: string
+          organizer: string
+          v: Database["public"]["Enums"]["visibility_level"]
+        }
+        Returns: boolean
+      }
       is_admin: { Args: never; Returns: boolean }
       is_assigned_to: { Args: { e: string }; Returns: boolean }
+      is_guest_of: { Args: { e: string }; Returns: boolean }
       is_leader: { Args: never; Returns: boolean }
       is_leader_of: { Args: { m: string }; Returns: boolean }
       is_member: { Args: never; Returns: boolean }
+      search_songs: {
+        Args: { q?: string }
+        Returns: {
+          artist: string
+          default_key: string
+          hymnal_number: number
+          id: string
+          last_sung_at: string
+          links: Json
+          notes: string
+          times_sung: number
+          title: string
+        }[]
+      }
+      set_program_order: {
+        Args: { e: string; ids: string[] }
+        Returns: undefined
+      }
+      set_song_order: {
+        Args: { ids: string[]; item: string }
+        Returns: undefined
+      }
+      update_events: {
+        Args: {
+          changes: Json
+          guest_event_ids?: string[]
+          guest_ids?: string[]
+        }
+        Returns: undefined
+      }
       visibility_allows: {
         Args: { e: string; v: Database["public"]["Enums"]["visibility_level"] }
         Returns: boolean
@@ -569,7 +1049,7 @@ export type Database = {
       assignment_status: "pending" | "confirmed" | "declined"
       event_status: "scheduled" | "cancelled"
       ministry_area: "worship" | "media"
-      visibility_level: "public" | "members" | "team"
+      visibility_level: "public" | "members" | "team" | "ministry"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -701,7 +1181,7 @@ export const Constants = {
       assignment_status: ["pending", "confirmed", "declined"],
       event_status: ["scheduled", "cancelled"],
       ministry_area: ["worship", "media"],
-      visibility_level: ["public", "members", "team"],
+      visibility_level: ["public", "members", "team", "ministry"],
     },
   },
 } as const

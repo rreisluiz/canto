@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { accessOf, type Access } from "@/lib/domain/access";
 import { createClient } from "@/lib/supabase/server";
 
 export type Person = {
@@ -51,3 +52,29 @@ export async function requirePerson(): Promise<Person> {
   if (user.kind === "no-access") redirect("/sem-acesso");
   return user.person;
 }
+
+/**
+ * What I may manage (admin, ministries I lead, the Louvor / Mídia areas),
+ * read once per request. It decides what the UI offers; RLS still guards
+ * every write. Redirects like requirePerson(), so call it only for a person.
+ */
+export const getAccess = cache(async (): Promise<Access> => {
+  const person = await requirePerson();
+  const supabase = await createClient();
+  // RLS lets members read ministry_members and positions.
+  const [{ data, error }, sermon] = await Promise.all([
+    supabase
+      .from("ministry_members")
+      .select("ministry_id, ministry:ministries(area)")
+      .eq("person_id", person.id)
+      .eq("is_leader", true),
+    supabase.from("positions").select("ministry_id").eq("is_sermon", true).maybeSingle(),
+  ]);
+  if (error) throw new Error(`Access: ${error.message}`);
+  if (sermon.error) throw new Error(`Access: ${sermon.error.message}`);
+  return accessOf(
+    person,
+    data.map((row) => ({ ministryId: row.ministry_id, area: row.ministry.area })),
+    sermon.data?.ministry_id ?? null,
+  );
+});

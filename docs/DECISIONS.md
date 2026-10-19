@@ -2,6 +2,429 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-18 — Desktop uses the width; quiet motion everywhere
+- **What (developer):** on desktop the screens were "too centralized, too
+  much blank space"; and the app felt rigid. Now every app page uses up to
+  1440 px, and the app animates, simply and elegantly, also in future
+  screens.
+- **Width by columns, not stretching:** day lists are an agenda (the date
+  on the left, staying in view; cards in 2 columns, 3 on very wide
+  screens); Início puts the next event beside my ministries and Avisos;
+  the celebration page puts the Cronograma beside my card, the team and
+  the songs; Minhas escalas keeps Indisponibilidade in a right column; the
+  event form has two columns; Repertório rows become columns (song,
+  links, key). Notices and small forms keep a readable width. Phones are
+  unchanged: one column, in the same order (the side column uses
+  `display: contents` and `order` on phones, so nothing is duplicated).
+- **Motion in one place:** `globals.css` holds the easing, the keyframes
+  and the global rules (presses, icon nudges by lucide class, messages
+  sliding in, `stagger`), so new code gets them without remembering.
+  `Disclosure` (Radix Collapsible, already in `radix-ui`; the height
+  animation comes from `tw-animate-css`, already installed) replaces the
+  plain `<details>`. No new dependency.
+- **Accordions** for secondary parts and options only: Orientações,
+  Responder por função, Indisponibilidade (open when something is
+  marked), Repetição in the event form (open when the event repeats),
+  Mensagem e louvor in the editor (open while nothing is set). Never for
+  the Cronograma, Equipe or Músicas, which must print.
+- **Accessibility:** "reduce motion" turns every animation off; print has
+  none; animations only start from a hidden state (`backwards`), so no
+  transform stays on the page.
+
+## 2026-10-18 — End of Slice 2 (Step 2.10)
+- **Editor layout:** the program and the "Falta para… / Equipe" panel sit
+  side by side only from 1280 px (`xl`). From 1024 px the navbar takes
+  about 220 px, and the table's desktop columns need about 680 px next to
+  the 300 px panel, so at `lg` the table spilled over the panel. Below
+  `xl` the panel goes under the program, and the table's own box scrolls
+  sideways if it is ever narrower than its columns (never the page).
+- **Steps 2.6–2.10 were built without plan reviews**, by the developer's
+  choice; the developer reviews the whole slice before the deploy.
+- **Pages were checked as each test user** against a production build
+  (`next start`), not the running `next dev`, which kept an old copy of a
+  changed module ("songMeta is not a function"; restarting `npm run dev`
+  fixes it).
+
+## 2026-10-18 — Share on WhatsApp (Step 2.9)
+Built without a plan review (developer: review the whole slice at the end).
+- **The text is built on the server** (`buildWhatsAppText`, now with the
+  "Mensagem com …" and "Louvor com …" lines) and handed to the button, so
+  the editor and the celebration page share one builder. The confirm link
+  uses the request's host (`x-forwarded-host`/`host`), as the SPEC asks: no
+  new env var.
+- **"Copiar p/ WhatsApp"** on the editor and, for leaders and admin, on
+  the celebration page (not on cancelled events). It copies and says
+  "Copiado"; where the browser can't copy (the dev server opened by IP on a
+  phone is not HTTPS, so there is no clipboard), it shows the text
+  selected to copy by hand, with "Abrir no WhatsApp" (`wa.me/?text=…`, to
+  choose the chat).
+- **Personal links** in the team list (editor and celebration page, leaders
+  only): a WhatsApp icon after each person with a usable phone and
+  something left to confirm, opening `wa.me/<number>` with "Oi, {nome}!…".
+  Phones are read only by leaders and admin (RLS), so nobody else gets
+  them.
+- **No fake phones in the seed:** a made-up number may belong to a real
+  stranger. To check a link on dev, give a test person your own phone in
+  the SQL editor until the Pessoas screens exist (Slice 3).
+
+## 2026-10-18 — "Mensagem com …" and "Louvor com …" built (Step 2.8)
+Built without a plan review (developer: review the whole slice at the end).
+- **One select fragment for every card** (`HIGHLIGHT_COLUMNS` +
+  `highlightsOf`): theme, group, format and the event's assignments,
+  filtered to the sermon position in TypeScript. Calendário, Início, Minhas
+  escalas, Programação and the celebration header all use it, so the lines
+  can't disagree. Preachers are in the order they were assigned.
+- **`editsSermon`** joins `getAccess()` (leaders of the sermon position's
+  ministry + admin), mirroring the SQL `can_edit_sermon()`.
+- **Guard trigger `events_guard_lines`:** a leader who is not the organizer
+  may change only their columns; anything else (even the title in the same
+  update) is refused. It compares the whole row as JSON, so a column added
+  later is protected without touching the trigger.
+- **"Mensagem e louvor" in the editor** of celebrations (and of any event
+  that already has a line): the preacher read from the escala, with
+  "Escalar" opening the Mensagem item's Escalar for those who staff it; the
+  theme; group and format as selects. The group list is short, so a select
+  with "Outro grupo…" (name + "Adicionar '…'") replaces a search picker:
+  still never a dead end. Only Louvor leaders and admin add groups.
+- **Drafts:** the lines show on the card like the title (identification),
+  also while the program is a rascunho.
+- **Seed (dev):** the SPEC asked for a theme and group on 31 Oct, but the
+  seed has no 31 Oct event, so 24 Oct gets "A graça que sustenta" with
+  Ministério EON · Acústico, and 17 Oct Ministério de Louvor Epopeia ·
+  Banda (its preacher, Alexandre, comes from the escala).
+
+## 2026-10-18 — Assignments in the editor and unavailability (Step 2.7)
+Built without a plan review (developer: review the whole slice at the end).
+- **"+ Pessoa" on each item and on "Equipe do evento"** opens "Escalar":
+  who is assigned there (status, warnings, Remover with a question), then
+  a position and a person. Choosing a person saves at once, as Pendente,
+  and the dialog stays open for the next one (a Saturday has several
+  vocals). Each ministry staffs its own positions on any event, whoever
+  organizes it; the read-only line says "Você escala as funções do seu
+  ministério".
+- **Only my ministries' positions are listed** (all for the admin), with a
+  line saying the others belong to their leaders: DESIGN rule 3 hides what
+  isn't available instead of disabling it. So Juliana sees only Recepção.
+- **People:** who fills the position (`person_positions`), alphabetical,
+  or everyone with "Mostrar todas as pessoas"; people without login are
+  listed with "sem acesso ao app". Only people already in that very
+  position there are left out. Warnings never hide or reorder anyone.
+- **`assignments_on_day(day)`** (SQL, security definer, leaders and
+  admin): the overload warning must also see assignments on events the
+  leader can't see (another ministry's private meeting), whose times RLS
+  hides. It returns only person, position, ministry and times (an item's
+  end as in `itemEndTimes`), never titles or contacts, like "Reservado"
+  already shows a time and place.
+- **Warning text:** "Horários coincidem · Mídia · Filmagem" (times
+  overlap), "Já escalado neste dia · Louvor · Vocal" (same day),
+  "Indisponível de 20 a 27 out" / "Indisponível em 31 out", amber with an
+  icon, next to each person in the list and on each assigned person.
+- **Indisponibilidade in Minhas escalas**, at the end of both tabs: dates
+  from today on (one day is fine, at most 366 days), an optional note only
+  the person and the admin see, Remover without a question (cheap to
+  redo).
+
+## 2026-10-18 — Songs: Repertório and the song picker (Step 2.6)
+Built without a plan review (developer: review the whole slice at the end).
+- **Picker in the program editor.** Each item offers "Escolher música"
+  (straight to the picker) or, once it has songs, "Músicas": the item's
+  songs under its row, with ↑ ↓ for a medley and Editar (the day's key and
+  note, or "Remover desta programação"). Louvor leaders and admin get it on
+  any program, even one they don't organize: the structure stays read-only
+  for them ("… · Você escolhe as músicas (Louvor)").
+- **Search on the server** (`search_songs`, through a Server Action, 250 ms
+  after the last key press; an older answer is ignored), as CLAUDE.md says
+  for songs: only the server knows "última vez" and "×N". The empty search
+  lists the whole repertoire, so a leader can also browse.
+- **`search_songs` also returns notes and links** (new migration: a SQL
+  function's columns can't change with `create or replace`, so it is
+  dropped and created again). "Do repertório" and the edit form need them,
+  and one query is simpler than a second lookup.
+- **Nothing is created until "Adicionar música".** "Adicionar '…' ao
+  repertório" and "Usar '…' só neste dia" only choose; closing the dialog
+  leaves no song behind. Quick-create is hidden when a song with the same
+  title exists, accents and case ignored (`hasSongTitled`).
+- **The day's key is free text**, filled with the song's key: the mockups
+  use keys like "G→A" and "Em". It is saved as typed (empty = the song's
+  key).
+- **`set_song_order(item, ids)`**: a medley's ↑ ↓ in one statement, like
+  `set_program_order`.
+- **One accent:** the mockup's brass on "Adicionar … ao repertório" and on
+  the "Só deste dia" box became ink and a dashed neutral box (DESIGN rule 2:
+  brass is the focus ring there).
+- **Repertório:** the search is a plain GET form (`?q=`), so the server
+  searches and back/refresh keep it. "Nova música" and Editar open the form
+  in the list; links get "https://" when typed without it. `?editar=<id>`
+  opens one song's form (the picker's "Editar no repertório").
+- **Not built (later):** song tags (no table yet), "Salvar no repertório"
+  for an avulsa, attachments (Slice 6), highlighting the matched letters,
+  deleting songs (admin, SQL for now).
+
+## 2026-10-18 — Program editor (Step 2.5)
+Approved with the Step 2.5 plan.
+- **↑ ↓ change the order, never the times.** Swapping times would go wrong
+  for items with a fixed end (Momento CASA 11:17–11:35). When the order and
+  the times disagree, the row says "Horário antes do item anterior" in
+  amber (`timesOutOfOrder`), and the leader fixes the time.
+- **A new item goes in at its time** (`insertionIndex`: after the last item
+  starting at or before it). Editing an item's time keeps it in its place:
+  positions change only when someone asks (↑ ↓ or add), so nothing jumps
+  while you edit.
+- **`set_program_order(e, ids)`** (SQL, caller's rights): renumbers an
+  event's items in one statement. Supabase's client can't write `position =
+  position + 1`, and one update per item could stop halfway. It fails if RLS
+  keeps even one row from changing.
+- **Each row saves on its own** (Editar opens the item's form in the row;
+  one open at a time), so there is no page-wide "Salvar". "Publicar
+  programação" is the page's one primary button; the form's buttons are
+  secondary. Remover asks first: the item's songs and linked assignments
+  go with it (the database cascades).
+- **Read-only for other leaders:** the same page with a lock, "Somente
+  leitura · organizado por Beatriz". A cancelled event's program stays as
+  it was (no editing, no "Falta para…").
+- **Draft on the celebration page:** people who may see a rascunho
+  (`canViewProgram`: admin, leaders, assigned) get a "Rascunho" banner; the
+  others get "Programação em preparação" instead of Cronograma, Equipe and
+  Músicas (assignments stay readable by RLS for overload warnings, so the
+  page hides Equipe itself).
+- **"Programação" on calendar cards** for leaders and admin; in the week
+  grid an event that is not a celebration opens its Programação.
+
+## 2026-10-18 — Events on `/calendario` (Step 2.4)
+Approved with the Step 2.4 plan.
+- **Forms are pages:** `/calendario/novo`, `/calendario/[id]/editar`,
+  `/calendario/[id]/cancelar`. They work well on phones, the back button
+  works, and there is room for the scope choice. The organizer and admin
+  get **Editar · Cancelar** on the calendar card; a celebration card still
+  opens `/celebracoes/[id]` for everyone (members are most users).
+- **Location conflicts are checked on save:** the form shows the amber list
+  ("… · Reservado (15:00–17:00)") and "Salvar mesmo assim"; any change hides
+  it again. The check uses exactly what will be saved, a series may cover 12
+  months, and it costs one server call, not one per key press.
+- **"Este e os seguintes" changes only the fields you changed**
+  (`applyEventEdit`), so a date moved by hand or another place on one date
+  stays. A new time goes onto each event's own day; the date changes only
+  with "Só este evento". An event ends on the day it starts.
+- **All or nothing:** `create_events` and `update_events` (SQL, caller's
+  rights, so RLS decides) write a whole series in one transaction;
+  `update_events` also moves each event's program items by the same amount
+  and fails if RLS blocks even one row. Cancel uses it too.
+- **`event_visible(level, ministry, organizer, event)`** holds the whole
+  visibility rule and reads the row's own columns, so the events policy
+  works inside `INSERT … RETURNING`; `visibility_allows` and
+  `can_view_event` call it.
+- **`event_slots` only for events with a location:** "Reservado" means a
+  place is taken; an event without a place reserves nothing.
+- **People search in the browser:** the picker loads the active people once
+  (tens of rows) and filters with `matchesSearch` (accents and case
+  ignored), instead of a Postgres search per key press. It uses shadcn
+  **Command** (`cmdk`, new dependency, named in the stack): keyboard and
+  screen-reader support, reused by the song picker (Step 2.6). It notes
+  "já vê o evento" (`canSeeEvent`) without hiding anyone.
+- **Week view:** Sunday to Saturday, the page widens (`data-wide`) and the
+  grid scrolls inside its own box on phones. Overlapping events sit side by
+  side (`layoutDay`).
+- **Test people corrected:** the SPEC had Victor as "not in Louvor" and
+  Débora as a plain member; in the seed Victor is in Louvor and Débora leads
+  Mídia. Nicolas (no ministry) and Juliana (a leader of another ministry)
+  check "Reservado" instead.
+- **Not built (later, if asked):** month view, location and category
+  filters, conflict borders in the week grid, "Reativar" a cancelled event,
+  an Observações field.
+
+## 2026-10-18 — "Mensagem com …" and "Louvor com …" on the event card
+- **What (developer):** cards and the celebration header show who brings
+  the sermon and its theme, "Mensagem com Alexandre — {tema}", and who leads
+  the worship and how, "Louvor com Ministério EON · Acústico" (Slice 2, Step
+  2.8). Identification only: assignments by position stay as they are.
+- **Preacher read from the assignment (developer):** never typed twice, so
+  the card, Equipe, Minhas escalas and the WhatsApp text can't disagree. To
+  know which assignment is the sermon, one setting: `positions.is_sermon`
+  (seed: Mensagem · Mensagem); code never depends on a position's name. A
+  guest preacher is a person with just a name. A new behavior setting,
+  approved by the developer.
+- **Groups and formats** are configurable lists (`worship_groups`,
+  `worship_formats`), not ministries: an invited group like Vocal Livre has
+  no members in the app and must not appear in escalas or as an avisos
+  target.
+- **Public (developer):** on public events the preacher's name, the theme
+  and the group may be shown to visitors, to draw people to a well-known
+  guest: the one exception to "names are never public", through a view with
+  only those columns (Slice 4).
+
+## 2026-10-18 — Dev server open to phones on the home network
+`allowedDevOrigins: ["192.168.*.*"]` in `next.config.ts`. Next 16 refuses
+its dev files (403) to any origin but `localhost`, so a phone opening
+`http://<PC's IP>:3000` saw the page but nothing interactive worked (☰,
+buttons). The wildcard covers only home-network addresses and only
+`next dev`; production is not affected. Installing the PWA still needs
+HTTPS (prod) or `localhost` (USB + `adb reverse`), see CLAUDE.md.
+
+## 2026-10-18 — One calendar for everyone; private events show as "Reservado"
+- **What (developer):** no separate `/gestao/calendario`: `/calendario` is
+  the only calendar, and leaders and admin create, edit, move and cancel
+  events there (Step 2.4). Members may normally see every event; the
+  organizer can make one private, and members outside it see only that the
+  time and place are taken ("Reservado", no details).
+- **Levels:** "private to the leadership" turned out to be exactly today's
+  `team` (all leaders + admin + people assigned), so it stays one code,
+  shown as **"Liderança"** on events and still "Equipe" on program items
+  (there the assigned team is what matters: gates, sound check). One new
+  level, **`ministry`** (events only): that ministry's members and
+  leaders + admin. Admin and the event's organizer always see it.
+- **Guests (developer):** at both private levels, besides the people
+  assigned (who have a job), the organizer can add **guests**
+  ("Convidados", table `event_guests`): someone called to one ministry or
+  leadership meeting as an exception. Kept small: guests only gain sight of
+  the event; no confirm/decline, no notification, not in Minhas escalas.
+- **Seeing is not managing:** being on the team or in the ministry only
+  lets you see the event; management stays with leaders (create) and the
+  organizer + admin (edit, cancel).
+- **Why:** management is not a separate world: everyone looks at the same
+  calendar, and what each person can do or see depends on their access.
+  Knowing that a room is taken matters even when the event is private, so
+  the `event_slots` view gives members time and place, never details. Two
+  levels with the same people would only confuse whoever picks one.
+
+## 2026-10-18 — One navbar for every page, filtered by access
+- **What (developer):** no separate Gestão menu, hub or header link. Every
+  app page has the same **navbar on the left**: the members' pages for
+  everyone, plus "Gestão" (Programação, Escalas gerais, Pessoas), "Áreas"
+  (Louvor, Mídia e Comunicação) for leaders and admin, and "Admin"
+  (Configurações) for admins (`navGroups`, tested). ☰ in the header:
+  desktop = icons + names ↔ icons only, remembered in the `nav` cookie
+  (read by the layout); phones = a drawer from the left (native `<dialog>`,
+  slides in with CSS `@starting-style`). Phones keep the bottom nav: most
+  people are members who only read, and one tap is easier with one hand.
+  Navbar items not built yet open one catch-all page, `gestao/[...slug]`
+  ("Em breve"); a member who opens a Gestão URL sees "Área restrita às
+  lideranças".
+- **Why:** one place to find everything, and each person sees only what
+  their access allows (RLS still guards the data). The header moved from
+  the root layout into `(app)/layout.tsx`, so only app pages get ☰.
+  Gestão pages widen to 1200 px with CSS only (`data-wide` + the `wide:`
+  variant, `:has()`). The catch-all means no link is ever broken (also
+  "Editar programação" before Step 2.5), and a real page replaces it on its
+  own, because Next.js prefers the more specific route.
+
+## 2026-10-18 — RLS is checked by a script, by hand, on dev
+- **What:** `scripts/check-rls.mts` (Step 2.2) signs in as the admin and
+  the dev test users (Beatriz, Victor, Juliana, Débora) and prints ✓/✗ for
+  about 20 statements: who can create and edit events, assign each
+  ministry, change songs, see a draft program, read unavailability notes,
+  and what anonymous visitors cannot read. Run it after any policy change:
+  `node --env-file=.env.local scripts/check-rls.mts`.
+- **Why:** Slice 2 adds the first writes by leaders, and RLS is the real
+  guard, so a policy mistake would let a leader edit another ministry. It
+  is an exception to "Vitest only for domain functions": it needs a real
+  database and real logins, so it is not part of `npm test`.
+- **How:** Node 22 runs TypeScript itself (no `tsx`, no new dependency).
+  Passwords come from `RLS_TEST_*` in `.env.local`, never committed. A
+  "cannot" line passes only on the RLS error (42501) or 0 rows, so a typo
+  shows ✗, not a false ✓. Everything it writes is marked `[check-rls]`,
+  dated 2099 and deleted at the end. Prod has no test users, so it stops at
+  sign-in there.
+
+## 2026-10-18 — WhatsApp text: everyone serving is in the team
+"Equipe escalada" in the WhatsApp text lists **every** assignment not
+declined, item-linked ones too (Mensagem: Alexandre), like the team list in
+the app. Otherwise a person on a team-only item (Alice, gates and sound
+check) would appear nowhere, since the Cronograma shows public items only.
+Phones for `wa.me`: digits only; DDD + number gets 55; a number with "+",
+or 55 + DDD + number, is kept; a number without DDD gets no link.
+
+## 2026-10-18 — Overload: the same position on the same event is one job
+`checkOverload` never warns about another assignment in the **same
+position on the same event**: Victor as Teclado for the whole event and
+also on "Ambientação", or Alexandre's Oração at the opening and at the end.
+That is one job, so "Horários coincidem" would be a false alarm on almost
+every celebration. Other positions (Kadu: Vocal and Filmagem) and other
+events the same day (the afternoon Ensaio) still warn. Declined
+assignments and cancelled events never count. Approved with the Step 2.1 plan.
+
+## 2026-10-18 — A series is cut at 12 months, never refused
+`generateSeries` stops 12 months after the first date, also when the "até"
+date is later or missing; the first date is always created. The new-event
+form (Step 2.4) still checks the date and explains the limit: the cut in
+the domain is only a safety net, so a wrong date never creates years of
+events. Dates are computed in São Paulo time, so every date keeps 09:30.
+
+## 2026-10-18 — Visited pages stay in the browser for 5 minutes
+- **What:** `experimental.staleTimes.dynamic = 300` in `next.config.ts`.
+  Every page reads the session, so Next.js treats it as dynamic, and by
+  default (0 s) each tap on a tab asked the server again, even for a page
+  seen a second before. Now a page visited in the last 5 minutes opens
+  instantly from the browser's memory.
+- **Trade-off (accepted by the developer):** a save clears that memory at
+  once (every Server Action that writes ends with `refresh()`), so you
+  always see your own change. A change made by **someone else** shows up
+  within 5 minutes, or on a reload. The memory is lost when the app closes.
+- **Not now: realtime and offline mode.** Both are **add-ons** on top of
+  this design, not rewrites, so they cost about the same after the roadmap
+  as now. Realtime = a small client component that listens to Supabase
+  Realtime (RLS applies) and calls `router.refresh()` (about 1–2 days for
+  the main screens). Read-only offline = a service worker that keeps the
+  last pages seen (about 2–4 days, with care for logout and old schedules).
+  Offline **editing** is much more work and not planned. What keeps them
+  cheap later: server-rendered pages, writes only through Server Actions,
+  no app data in `localStorage`.
+
+## 2026-10-18 — One git branch per slice, merged when the slice is complete
+Each slice is built on `slice-N`, created from `main` when the slice starts.
+Its deploy guide merges it into `main` (`git merge --no-ff`, one merge commit
+per slice) after the prod migrations, then pushes. So `main` always equals
+what runs in prod, and a half-built slice can never be deployed by accident.
+Developer's rule. Slice 2's first three commits were moved from local `main`
+to `slice-2` the same day (nothing had been pushed).
+
+## 2026-10-18 — Dev for testing; prod deployed once per slice, real data after the roadmap
+- **What:** all testing happens in dev. Prod is deployed only at the **end of
+  each slice**, by the developer, following `docs/deploy/SPEC-N-DEPLOY.md`
+  (one guide per slice; Claude Code adds each prod task to it as the steps
+  are built). Prod gets **no real data** (people, invites, events) until the
+  whole roadmap is done and the app is empty but working. The Slice 1.5 rows
+  (developer + leaders) stay as they are.
+- **Why:** the developer wants to test freely in dev, deploy in a few
+  planned moments, and open the app to the community only when it is
+  complete. One guide per slice means no prod task is lost between steps.
+- **How:** a push to `main` is a prod deploy (Vercel), so commits stay local
+  during a slice and are pushed by the guide, after its migrations ran on
+  prod. Replaces "migration to prod after each step" (SPEC-2, Step 2.0
+  note) and ROADMAP's "use it on a real Saturday" between slices.
+
+## 2026-10-18 — Program items say what they need (`needed_position_id`, `needs_song`)
+- **What:** template items and program items get an optional needed
+  position and a "needs a song" flag, copied from the template and editable
+  per event. "Falta para sábado" and the "Vaga aberta" / "Falta música"
+  badges read them. A needed position is filled by someone not declined in
+  that position, on the item or event-wide (Louvor items are usually covered
+  by the event-wide team).
+- **Why:** the SPEC asked for "item with an empty position", but nothing in
+  the schema said an item needs a person. Rules in code (e.g. "type Louvor
+  needs a song", found by name) would break when a type is renamed in
+  Settings, and could not see "Oração da oferta sem responsável" when nobody
+  was ever assigned. A new per-item setting, so the developer chose it
+  (CLAUDE.md asks before new behavior settings).
+
+## 2026-10-18 — WhatsApp team text grouped by position
+One line per position, in ministry then position order (`Louvor · Vocal:
+Andréa, Kadu, Rennan`; just `Recepção: Juliana` when the position has the
+ministry's name). The SPEC's "Banda" line matched no ministry or position;
+the developer chose positions so people see their exact role.
+
+## 2026-10-18 — RLS check script, outside `npm test`
+Slice 2 brings the first writes by leaders, so `scripts/check-rls.mts`
+signs in as test users on the **dev** project and prints ✓/✗ per rule. An
+exception to "Vitest only for domain functions": RLS lives in Postgres and
+can only be checked against a real database. Run by hand after any policy
+change, never in `npm test` or CI (it needs `.env.local` passwords).
+
+## 2026-10-18 — TypeScript scripts run on Node itself, not `tsx`
+Node 22.18+ strips TypeScript types on its own, so `node
+--env-file=.env.local scripts/check-rls.mts` needs no new dependency (the
+SPEC said `npx tsx`). Rules: `.mts` (an ES module, no "type" warning),
+`import type` for types, no enums or other syntax that needs compiling.
+
 ## 2026-10-18 — Login by email code only (no links)
 - **Why:** on the iPhone the home-screen app keeps its own cookies, apart
   from Safari. A login link always opens in Safari, so Safari logged in and

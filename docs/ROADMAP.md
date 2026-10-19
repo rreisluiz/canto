@@ -9,7 +9,7 @@ detail: real use changes the plan.
 | --- | --- | --- | --- |
 | **1 — Celebração end to end** | Login, calendar list, celebration with Agora/A seguir, Minhas escalas | Members (read + confirm) | 1 day ✔ |
 | **1.5 — Online** (`docs/SPEC-1.5.md`) | Deploy to Vercel + production Supabase + Gmail SMTP for login codes + daily health cron + home-screen icon | Everyone can open it on the phone | 1–2 h ✔ |
-| **2 — Planning a celebration** (`docs/SPEC-2.md`) | Create events (with recurrence), edit the program, pick songs, assign people with warnings, copy for WhatsApp | Leaders, weekly | 1–2 days |
+| **2 — Planning a celebration** (`docs/SPEC-2.md`) | One navbar by access; one calendar where leaders create events (recurrence, private events, guests); edit the program, pick songs, assign people with warnings; "Mensagem com …" / "Louvor com …" on the card; copy for WhatsApp | Leaders, weekly | 2–3 days ✔ (built, deploy pending) |
 | **3 — Ministry areas** | Louvor area (month/year grid, repertoire, team), Escalas gerais grid, Pessoas + Ministérios e grupos | Louvor and other leaders, admin | 2 days |
 | **4 — Communication** | Mídia e Comunicação area, Avisos (targeted), public Agenda with "Reservado" | Comms team, visitors | 1–2 days |
 | **5 — Notifications** | Assignment and day-before emails, cancellation notices (extends the 1.5 daily cron) | Everyone | 1 day |
@@ -17,19 +17,25 @@ detail: real use changes the plan.
 
 ## Between slices (the routine)
 
-1. **Finish:** all "Done when" checks pass; `lint`, `typecheck`, `test`,
-   `build` green; committed.
+1. **Finish:** all "Done when" checks pass on dev; `lint`, `typecheck`,
+   `test`, `build` green; everything committed on the slice's branch
+   `slice-N` (nothing is pushed during a slice).
 2. **Status:** in Claude Code: *"Write docs/STATUS.md: what was built, what
    differs from the SPEC, current tables and routes, open problems."*
-3. **Use it:** at least one real Saturday (or a test with 2–3 leaders). Write
-   down what felt wrong.
-4. **Next SPEC (in the Claude project chat):** bring `docs/STATUS.md`,
+3. **Deploy:** run `docs/deploy/SPEC-N-DEPLOY.md` (migrations on prod, then
+   merge `slice-N` into `main` and push, then the smoke test). Prod stays
+   empty of real data until the last slice.
+4. **Use it in dev:** plan a test Saturday with the test users, in their
+   roles (leader, member, admin). Write down what felt wrong. Real use, with
+   real people in prod, starts when the whole roadmap is done.
+5. **Next SPEC (in the Claude project chat):** bring `docs/STATUS.md`,
    `CLAUDE.md` and your notes; answer that slice's open questions below; the
    new `docs/SPEC-N.md` is written from what really exists.
-5. **Check the SPEC against the code (in Claude Code, plan mode):** *"Read
+6. **Check the SPEC against the code (in Claude Code, plan mode):** *"Read
    docs/SPEC-N.md and check it against the code; list anything that doesn't
-   fit before we start."* Fix the SPEC, update "Current milestone" in
-   `CLAUDE.md`, then `/feature N.0`.
+   fit before we start."* Create the slice's branch from `main` (`git
+   checkout main`, `git pull`, `git checkout -b slice-N`), fix the SPEC
+   there, update "Current milestone" in `CLAUDE.md`, then `/feature N.0`.
 
 The repository is the **single source of truth**. Copies elsewhere (the
 Claude project) are refreshed at step 4.
@@ -72,6 +78,12 @@ with the community before real use:
 **Slice 6 — Comfort**
 - Default theme for new users: Claro, or follow the phone (Sistema)?
 - Is 1 GB of file storage enough, or should audio always be a link?
+
+**After the roadmap (only if real use asks for it)**
+- **Realtime refresh** (others' changes appear without waiting up to 5
+  minutes) and **read-only offline** (last pages seen, without signal). Both
+  are add-ons on top of the current design; estimates in DECISIONS
+  2026-10-18. Offline editing is not planned.
 
 ## Why this order
 - **1.5 before 2:** the app is only useful when people can open it on their

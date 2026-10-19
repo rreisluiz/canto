@@ -2,27 +2,43 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { DaySection } from "@/components/EventDayList";
 import { MyScheduleCard } from "@/components/MyScheduleCard";
+import { UnavailabilityPanel } from "@/components/UnavailabilityPanel";
+import { Loading } from "@/components/Loading";
 import { requirePerson } from "@/lib/auth";
+import { localDayKey } from "@/lib/domain/time";
+import { upcomingUnavailability } from "@/lib/domain/unavailability";
 import { loadMySchedule } from "@/lib/queries/my-schedule";
+import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
 import { PeriodTabs, PeriodTabsFallback } from "./PeriodTabs";
 
 export const metadata: Metadata = { title: `${t.mySchedules.title} · ${t.app.name}` };
 
-// The title and tabs show at once; the session, ?anteriores=1 and the query
-// stream in behind this page's own Suspense (as in /calendario).
+// The title and tabs show at once; the session, ?anteriores=1 and the
+// queries stream in behind this page's own Suspense (as in /calendario).
+// "Indisponibilidade" closes the page on phones, in both tabs; on wide
+// screens it stays in a column on the right.
 export default function MySchedulesPage({ searchParams }: PageProps<"/minhas-escalas">) {
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">
-        {t.mySchedules.title}
-      </h1>
-      <Suspense fallback={<PeriodTabsFallback />}>
-        <PeriodTabs />
-      </Suspense>
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
-        <MySchedule searchParams={searchParams} />
-      </Suspense>
+      <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.mySchedules.title}</h1>
+      <div className="sm:max-w-sm">
+        <Suspense fallback={<PeriodTabsFallback />}>
+          <PeriodTabs />
+        </Suspense>
+      </div>
+      <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-8">
+        <div className="flex flex-col gap-4">
+          <Suspense fallback={<Loading />}>
+            <MySchedule searchParams={searchParams} />
+          </Suspense>
+        </div>
+        <aside className="xl:sticky xl:top-20">
+          <Suspense fallback={null}>
+            <MyUnavailability />
+          </Suspense>
+        </aside>
+      </div>
     </div>
   );
 }
@@ -56,4 +72,26 @@ async function MySchedule({ searchParams }: Pick<PageProps<"/minhas-escalas">, "
       ))}
     </>
   );
+}
+
+async function MyUnavailability() {
+  const person = await requirePerson();
+  const supabase = await createClient();
+  // RLS: only my own rows (and the admin's view of everyone).
+  const { data, error } = await supabase
+    .from("unavailability")
+    .select("id, starts_on, ends_on, note")
+    .eq("person_id", person.id);
+  if (error) throw new Error(`Unavailability: ${error.message}`);
+  const today = localDayKey(new Date());
+  const rows = upcomingUnavailability(
+    data.map((row) => ({
+      id: row.id,
+      startsOn: row.starts_on,
+      endsOn: row.ends_on,
+      note: row.note,
+    })),
+    today,
+  );
+  return <UnavailabilityPanel rows={rows} today={today} />;
 }

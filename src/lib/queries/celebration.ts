@@ -7,6 +7,7 @@ import { deriveSetlist, itemEndTimes } from "@/lib/domain/program";
 import { parseSongLinks, songOfTheDay, songsLine } from "@/lib/domain/songs";
 import { formatTime } from "@/lib/domain/time";
 import type { SongLink, TeamAssignment } from "@/lib/domain/types";
+import { HIGHLIGHT_COLUMNS, highlightsOf } from "@/lib/queries/highlights";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
 
@@ -31,6 +32,10 @@ export type SetlistEntry = {
 
 export type Celebration = {
   event: EventCardData;
+  /** Who organizes it (edits its program with the admin); null for older events. */
+  organizerId: string | null;
+  /** When its program was published; null = rascunho. */
+  programPublishedAt: Date | null;
   items: TimelineItem[];
   team: TeamGroup<CelebrationAssignment>[];
   setlist: SetlistEntry[];
@@ -49,7 +54,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     supabase
       .from("events")
       .select(
-        "id, title, starts_at, ends_at, status, cancel_reason, category:event_categories(is_worship), location:locations(name)",
+        `id, title, starts_at, ends_at, status, cancel_reason, organizer_id, program_published_at, category:event_categories(is_worship), location:locations(name), ${HIGHLIGHT_COLUMNS}` as const,
       )
       .eq("id", id)
       .maybeSingle(),
@@ -83,6 +88,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     cancelReason: row.cancel_reason,
     isWorship: true,
     locationName: row.location?.name ?? null,
+    highlights: highlightsOf(row),
   };
 
   const program = itemsResult.data.map((item) => ({
@@ -151,6 +157,8 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
 
   return {
     event,
+    organizerId: row.organizer_id,
+    programPublishedAt: row.program_published_at ? new Date(row.program_published_at) : null,
     items,
     team: groupTeamByMinistry(assignments),
     setlist,

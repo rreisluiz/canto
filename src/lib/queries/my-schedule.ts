@@ -3,6 +3,7 @@ import type { EventCardData } from "@/components/EventCard";
 import type { Person } from "@/lib/auth";
 import { historyStart, splitUpcomingAndPast, type DayGroup } from "@/lib/domain/calendar";
 import type { TeamAssignment } from "@/lib/domain/types";
+import { HIGHLIGHT_COLUMNS, highlightsOf } from "@/lib/queries/highlights";
 import { createClient } from "@/lib/supabase/server";
 
 /** One of my assignments in "Minhas escalas". */
@@ -30,7 +31,7 @@ export async function loadMySchedule(
   const { data, error } = await supabase
     .from("events")
     .select(
-      "id, title, starts_at, ends_at, status, cancel_reason, category:event_categories(is_worship), location:locations(name), assignments!inner(id, status, item:program_items(title), position:positions(name, sort_order, ministry:ministries(id, name, sort_order, guidelines)))",
+      `id, title, starts_at, ends_at, status, cancel_reason, category:event_categories(is_worship), location:locations(name), assignments!inner(id, status, item:program_items(title), position:positions(name, sort_order, ministry:ministries(id, name, sort_order, guidelines))), ${HIGHLIGHT_COLUMNS}` as const,
     )
     .eq("assignments.person_id", person.id)
     .gte("ends_at", historyStart(now).toISOString())
@@ -47,6 +48,7 @@ export async function loadMySchedule(
       cancelReason: row.cancel_reason,
       isWorship: row.category.is_worship,
       locationName: row.location?.name ?? null,
+      highlights: highlightsOf(row),
       mine: row.assignments.map(
         (a): MyScheduleAssignment => ({
           id: a.id,

@@ -1,39 +1,162 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { EventDayList } from "@/components/EventDayList";
-import { requirePerson } from "@/lib/auth";
-import { groupByDay } from "@/lib/domain/calendar";
-import { loadUpcomingEvents } from "@/lib/queries/events";
+import { eventHref, type EventCardActions } from "@/components/EventCard";
+import { SegmentedLinks } from "@/components/SegmentedLinks";
+import { Button } from "@/components/ui/button";
+import { WeekGrid } from "@/components/WeekGrid";
+import { Loading } from "@/components/Loading";
+import { getAccess, requirePerson } from "@/lib/auth";
+import { canEditEvent } from "@/lib/domain/access";
+import {
+  calendarWindow,
+  groupByDay,
+  weekDays,
+  weekRange,
+  weekStartOf,
+} from "@/lib/domain/calendar";
+import { addLocalDays, formatWeekRange, isLocalDate, localDayKey } from "@/lib/domain/time";
+import type { LocalDate } from "@/lib/domain/types";
+import { loadCalendar, type CalendarEvent } from "@/lib/queries/events";
 import { t } from "@/i18n/pt-BR";
 
 export const metadata: Metadata = { title: `${t.calendar.title} · ${t.app.name}` };
 
-// The title shows at once; the session and the query stream in behind this
-// page's own Suspense. My own escalas live in /minhas-escalas; the cards here
-// still show my part ("Você: Louvor · Vocal").
-export default function CalendarPage() {
+// The title shows at once; the session, the URL and the query stream in
+// behind this page's own Suspense. One calendar for everyone: leaders and
+// admin also create events here, and organizers edit and cancel theirs. My
+// own escalas live in /minhas-escalas; the cards still show my part.
+export default function CalendarPage({ searchParams }: PageProps<"/calendario">) {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.calendar.title}</h1>
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
-        <CalendarEvents />
+      <Suspense fallback={<Loading />}>
+        <Calendar searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-/** Events in the next 8 weeks, by day, with my part in each. */
-async function CalendarEvents() {
-  const person = await requirePerson();
-  const { events, mine } = await loadUpcomingEvents(person, new Date());
-  const days = groupByDay(events);
+const secondaryLink =
+  "h-11 border border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
 
-  if (days.length === 0) {
-    return (
-      <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
-        {t.calendar.empty}
-      </p>
-    );
-  }
-  return <EventDayList days={days} mine={mine} />;
+/**
+ * "Lista": the next 8 weeks by day. "Semana" (`?vista=semana&semana=…`, the
+ * week's Sunday): the week grid. Both show "Reservado" for places taken by
+ * events I can't see.
+ */
+async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "searchParams">) {
+  const [person, access, params] = await Promise.all([requirePerson(), getAccess(), searchParams]);
+  const now = new Date();
+  const today = localDayKey(now);
+  const week = params.vista === "semana";
+  const asked = typeof params.semana === "string" && isLocalDate(params.semana) ? params.semana : today;
+  const sunday = weekStartOf(asked);
+
+  const { lines, mine, guestOf } = await loadCalendar(
+    person,
+    week ? weekRange(sunday) : calendarWindow(now),
+  );
+
+  // Leaders and admin open any event's Programação; its organizer and admin
+  // also edit and cancel it.
+  const canEdit = (event: CalendarEvent) => canEditEvent(access, event.organizerId);
+  const programHref = (event: CalendarEvent) => `/gestao/programacao/${event.id}`;
+  const editHref = (event: CalendarEvent) => `/calendario/${event.id}/editar`;
+  const actionsFor = (event: CalendarEvent): EventCardActions | undefined =>
+    access.canManage || canEdit(event)
+      ? {
+          programHref: access.canManage ? programHref(event) : null,
+          editHref: canEdit(event) ? editHref(event) : null,
+          cancelHref:
+            canEdit(event) && event.status === "scheduled"
+              ? `/calendario/${event.id}/cancelar`
+              : null,
+        }
+      : undefined;
+
+  const weekHref = (day: LocalDate) => `/calendario?vista=semana&semana=${day}`;
+  const days = weekDays(sunday);
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="w-full sm:w-56">
+          <SegmentedLinks
+            label={t.calendar.viewLabel}
+            items={[
+              { href: "/calendario", label: t.calendar.list, active: !week },
+              {
+                href: week ? weekHref(sunday) : "/calendario?vista=semana",
+                label: t.calendar.week,
+                active: week,
+              },
+            ]}
+          />
+        </div>
+        {access.canManage && (
+          <Button asChild className="h-11 w-full text-[15px] sm:ml-auto sm:w-auto">
+            <Link href="/calendario/novo">
+              <Plus aria-hidden />
+              {t.calendar.newEvent}
+            </Link>
+          </Button>
+        )}
+      </div>
+
+      {week ? (
+        <section aria-labelledby="semana" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2
+              id="semana"
+              className="grow font-display text-[22px] leading-7 font-medium"
+            >
+              {formatWeekRange(days[0], days[6])}
+            </h2>
+            <nav aria-label={t.calendar.weekLabel} className="flex gap-1">
+              <Button asChild variant="outline" className={`${secondaryLink} w-11 px-0`}>
+                <Link href={weekHref(addLocalDays(sunday, -7))} aria-label={t.calendar.previousWeek}>
+                  <ChevronLeft aria-hidden />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className={secondaryLink}>
+                <Link href="/calendario?vista=semana">{t.calendar.today}</Link>
+              </Button>
+              <Button asChild variant="outline" className={`${secondaryLink} w-11 px-0`}>
+                <Link href={weekHref(addLocalDays(sunday, 7))} aria-label={t.calendar.nextWeek}>
+                  <ChevronRight aria-hidden />
+                </Link>
+              </Button>
+            </nav>
+          </div>
+          {lines.length === 0 && (
+            <p className="text-[15px] leading-[22px] text-stone">{t.calendar.weekEmpty}</p>
+          )}
+          <WeekGrid
+            days={days}
+            lines={lines}
+            today={today}
+            hrefFor={(event) =>
+              eventHref(event) ??
+              (access.canManage ? programHref(event) : canEdit(event) ? editHref(event) : undefined)
+            }
+          />
+        </section>
+      ) : lines.length === 0 ? (
+        <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+          {t.calendar.empty}
+        </p>
+      ) : (
+        <EventDayList
+          days={groupByDay(lines)}
+          mine={mine}
+          guestOf={guestOf}
+          actionsFor={actionsFor}
+          meId={person.id}
+        />
+      )}
+    </>
+  );
 }

@@ -1,0 +1,84 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { BackLink } from "@/components/BackLink";
+import { EventForm } from "@/components/EventForm";
+import { RestrictedNotice } from "@/components/RestrictedNotice";
+import { Loading } from "@/components/Loading";
+import { getAccess, requirePerson } from "@/lib/auth";
+import { canEditEvent } from "@/lib/domain/access";
+import { selectScope } from "@/lib/domain/series";
+import { formatDateLong, formatTime, localDayKey } from "@/lib/domain/time";
+import { loadEditableEvent, loadEventFormOptions } from "@/lib/queries/event-form";
+import { t } from "@/i18n/pt-BR";
+
+export const metadata: Metadata = { title: `${t.eventForm.editTitle} · ${t.app.name}` };
+
+// "Editar" on a calendar card (organizer and admin). The title shows at once;
+// the session, the URL and the queries stream in behind this page's own
+// Suspense.
+export default function EditEventPage({ params }: PageProps<"/calendario/[id]/editar">) {
+  return (
+    <div className="flex flex-col gap-4">
+      <BackLink fallbackHref="/calendario" />
+      <h1 className="font-display text-[32px] leading-[38px] font-medium">
+        {t.eventForm.editTitle}
+      </h1>
+      <Suspense fallback={<Loading />}>
+        <EditEvent params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function EditEvent({ params }: Pick<PageProps<"/calendario/[id]/editar">, "params">) {
+  const [person, access, { id }] = await Promise.all([requirePerson(), getAccess(), params]);
+  if (!z.uuid().safeParse(id).success) notFound();
+  const event = await loadEditableEvent(id);
+  if (!event) notFound();
+  if (!canEditEvent(access, event.organizerId)) {
+    return <RestrictedNotice title={t.eventForm.errors.notAllowedEdit} />;
+  }
+
+  const options = await loadEventFormOptions();
+  const { row } = event;
+  const following = selectScope(
+    event.series.map((r) => ({ ...r, seriesId: event.seriesId })),
+    id,
+    "following",
+  );
+  return (
+    <>
+      <p className="-mt-2 text-[15px] leading-[22px] text-stone first-letter:uppercase">
+        {row.title} · {formatDateLong(row.startsAt)}
+      </p>
+      <EventForm
+        options={options}
+        meId={person.id}
+        backHref="/calendario"
+        edit={{ eventId: id, followingCount: following.length, organizerId: event.organizerId }}
+        initial={{
+          title: row.title,
+          categoryId: row.categoryId,
+          locationId: row.locationId,
+          date: localDayKey(row.startsAt),
+          startTime: formatTime(row.startsAt),
+          endTime: formatTime(row.endsAt),
+          visibility: row.visibility,
+          visibilityMinistryId: row.visibilityMinistryId,
+          guestIds: event.guests.map((g) => g.id),
+        }}
+      />
+      {row.status === "scheduled" && (
+        <Link
+          href={`/calendario/${id}/cancelar`}
+          className="inline-flex min-h-11 items-center self-start text-[15px] font-medium text-wine underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+        >
+          {t.cancelEvent.title}
+        </Link>
+      )}
+    </>
+  );
+}

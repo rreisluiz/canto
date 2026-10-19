@@ -7,8 +7,11 @@ export type AssignmentStatus = "pending" | "confirmed" | "declined";
 /** Whether an event still happens (DB enum `event_status`). */
 export type EventStatus = "scheduled" | "cancelled";
 
-/** Who sees an event, program item or attachment (DB enum `visibility_level`). */
-export type VisibilityLevel = "public" | "members" | "team";
+/**
+ * Who sees an event, program item or attachment (DB enum `visibility_level`).
+ * "ministry" is for events only (a CHECK refuses it on items).
+ */
+export type VisibilityLevel = "public" | "members" | "team" | "ministry";
 
 /** One of my assignments, by event (the calendar card's "Você:" line). */
 export type MyAssignment = { eventId: string; status: AssignmentStatus };
@@ -34,6 +37,9 @@ export type SongLink = { label: string; url: string };
 /** A ministry or group as lists show it: short name, sort order. */
 export type MinistryRef = { id: string; name: string; sortOrder: number };
 
+/** A ministry with its own management area (DB enum `ministry_area`): Louvor, Mídia. */
+export type MinistryArea = "worship" | "media";
+
 /** One of my ministries or groups (`ministry_members`), and whether I lead it. */
 export type MyMembership = { ministry: MinistryRef; isLeader: boolean };
 
@@ -48,3 +54,65 @@ export type TeamAssignment = {
   position: { name: string; sortOrder: number };
   ministry: { id: string; name: string; sortOrder: number };
 };
+
+/**
+ * A day without a time, in São Paulo, e.g. "2026-10-31": the format of
+ * `localDayKey` and of Postgres `date` columns, so days compare as strings.
+ */
+export type LocalDate = string;
+
+/** How an event repeats when created: Não repete, Semanal, Quinzenal, Mensal. */
+export type RecurrenceRule = "none" | "weekly" | "biweekly" | "monthly_nth_weekday";
+
+/** Which events of a series an edit reaches: "Só este evento" / "Este e os seguintes". */
+export type EditScope = "this" | "following";
+
+/** One item of a program template (`program_template_items`). */
+export type TemplateItem = {
+  /** Order inside the program. */
+  position: number;
+  /** Minutes from the event start. */
+  offsetMinutes: number;
+  /** Null = until the next item starts. */
+  durationMinutes: number | null;
+  title: string;
+  typeId: string | null;
+  visibility: VisibilityLevel;
+  description: string | null;
+  neededPositionId: string | null;
+  needsSong: boolean;
+};
+
+/** A program item made from a template item, ready to insert into `program_items`. */
+export type NewProgramItem = {
+  position: number;
+  startsAt: Date;
+  endsAt: Date | null;
+  title: string;
+  typeId: string | null;
+  visibility: VisibilityLevel;
+  description: string | null;
+  neededPositionId: string | null;
+  needsSong: boolean;
+};
+
+/** Where and when someone serves: the overload rule's view of an assignment. */
+export type BusyAssignment = {
+  personId: string;
+  eventId: string;
+  positionId: string;
+  status: AssignmentStatus;
+  eventStatus: EventStatus;
+  /** When the person is busy: the item's times, or the whole event for an event-wide assignment. */
+  startsAt: Date;
+  endsAt: Date;
+};
+
+/** A time of day in São Paulo, 24h, e.g. "09:30" (the format of `<input type="time">`). */
+export type LocalTime = string;
+
+/** When and where an event happens, as the `event_slots` view gives it ("Reservado"). */
+export type Slot = { id: string; startsAt: Date; endsAt: Date; locationId: string | null };
+
+/** Days a person can't serve ("Marcar indisponibilidade"), both days included. */
+export type Unavailability = { personId: string; startsOn: LocalDate; endsOn: LocalDate };

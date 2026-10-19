@@ -3,7 +3,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
-import { requirePerson } from "@/lib/auth";
+import { Loading } from "@/components/Loading";
+import { getAccess, requirePerson } from "@/lib/auth";
+import { canEditProgram } from "@/lib/domain/access";
+import { canViewProgram } from "@/lib/domain/visibility";
+import { loadCelebrationShare } from "@/lib/queries/share";
 import { loadCelebration } from "@/lib/queries/celebration";
 import { t } from "@/i18n/pt-BR";
 import { CelebrationView } from "../CelebrationView";
@@ -17,7 +21,7 @@ export default function CelebrationPage({ params, searchParams }: PageProps<"/ce
   return (
     <div className="flex flex-col gap-6 print:gap-4">
       <BackLink fallbackHref="/calendario" />
-      <Suspense fallback={<p className="text-sm text-stone">{t.common.loading}</p>}>
+      <Suspense fallback={<Loading />}>
         <Celebration params={params} searchParams={searchParams} />
       </Suspense>
     </div>
@@ -29,13 +33,25 @@ async function Celebration({ params, searchParams }: PageProps<"/celebracoes/[id
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const celebration = await loadCelebration(id, person);
+  const [celebration, access] = await Promise.all([loadCelebration(id, person), getAccess()]);
   if (!celebration) notFound();
   return (
     <CelebrationView
       celebration={celebration}
       person={person}
       agora={(await searchParams).agora}
+      canEdit={canEditProgram(access, celebration.organizerId)}
+      share={
+        access.canManage && celebration.event.status === "scheduled"
+          ? await loadCelebrationShare(celebration)
+          : null
+      }
+      programVisible={canViewProgram({
+        published: celebration.programPublishedAt !== null,
+        isAdmin: access.isAdmin,
+        isLeader: access.leads.length > 0,
+        isAssigned: celebration.mine.length > 0,
+      })}
     />
   );
 }
