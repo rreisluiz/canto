@@ -337,6 +337,8 @@ async function main() {
   const photoPaths = [`${victor.personId}/check-rls`, `${beatriz.personId}/check-rls`];
   await cleanUp(admin.client, photoPaths);
   const testLogins = { beatriz, victor, juliana, debora, nicolas };
+  // Slice 7's test files in the bucket "anexos", removed at the end.
+  const filePaths: string[] = [];
   await setSeedTeams(admin.client, testLogins);
   try {
     // A public Celebração whose program is still a draft (program_published_at
@@ -1655,7 +1657,228 @@ async function main() {
       if (!error) return "was allowed";
       return error.code === "23514" ? null : describe(error); // check_violation
     });
+
+    // ========================================================================
+    // Slice 7: files, comments, settings
+    // ========================================================================
+    console.log("\nFiles, comments and settings (Slice 7)");
+    const fileSongId = crypto.randomUUID();
+    await must(
+      admin.client.from("songs").insert({ id: fileSongId, title: `${MARK} Música com cifra` }),
+      "test song",
+    );
+    const pdf = () => new Blob([new Uint8Array([37, 80, 68, 70, 45])], { type: "application/pdf" });
+    const songFileId = crypto.randomUUID();
+    const songFilePath = `${songFileId}/cifra.pdf`;
+    filePaths.push(songFilePath);
+    await check("Beatriz (Louvor leader) adds a cifra PDF to a song", async () => {
+      const row = await beatriz.client.from("attachments").insert({
+        id: songFileId,
+        song_id: fileSongId,
+        kind: "file",
+        label: `${MARK} Cifra`,
+        storage_path: songFilePath,
+        size_bytes: 5,
+        mime_type: "application/pdf",
+      });
+      if (row.error) return describe(row.error);
+      const upload = await beatriz.client.storage
+        .from("anexos")
+        .upload(songFilePath, pdf(), { contentType: "application/pdf" });
+      return upload.error ? `upload: ${upload.error.message}` : null;
+    });
+    await check("Juliana (Recepção leader) cannot add a file to a song", async () =>
+      refused(
+        await juliana.client.from("attachments").insert({
+          song_id: fileSongId,
+          kind: "link",
+          label: `${MARK} Link da Juliana`,
+          url: "https://example.com",
+        }),
+      ),
+    );
+    await check("Victor opens the song's Membros cifra; a visitor gets nothing from anexos", async () => {
+      const member = await victor.client.storage.from("anexos").download(songFilePath);
+      if (member.error) return `Victor: ${member.error.message}`;
+      const visitor = await anon.storage.from("anexos").download(songFilePath);
+      if (!visitor.error) return "a visitor downloaded it";
+      return noRows(await anon.from("attachments").select("id").eq("id", songFileId));
+    });
+    const teamFileId = crypto.randomUUID();
+    const teamFilePath = `${teamFileId}/roteiro.pdf`;
+    filePaths.push(teamFilePath);
+    await check("Victor cannot open an Equipe file of an event he isn't on", async () => {
+      await must(
+        admin.client.from("attachments").insert({
+          id: teamFileId,
+          event_id: draft.eventId,
+          kind: "file",
+          label: `${MARK} Roteiro da equipe`,
+          storage_path: teamFilePath,
+          size_bytes: 5,
+          mime_type: "application/pdf",
+          visibility: "team",
+        }),
+        "team file",
+      );
+      const upload = await admin.client.storage
+        .from("anexos")
+        .upload(teamFilePath, pdf(), { contentType: "application/pdf" });
+      if (upload.error) return `upload: ${upload.error.message}`;
+      const download = await victor.client.storage.from("anexos").download(teamFilePath);
+      if (!download.error) return "Victor downloaded it";
+      return noRows(await victor.client.from("attachments").select("id").eq("id", teamFileId));
+    });
+
+    const commentId = crypto.randomUUID();
+    await check("Victor comments on an event he sees and edits it", async () =>
+      allowed(
+        await victor.client
+          .from("comments")
+          .insert({ id: commentId, event_id: draft.eventId, body: `${MARK} Levo o teclado.` }),
+      ) ??
+      someRows(
+        await victor.client
+          .from("comments")
+          .update({ body: `${MARK} Levo o teclado e o pedal.` })
+          .eq("id", commentId)
+          .select("id"),
+      ),
+    );
+    const secretKey = process.env.SUPABASE_SECRET_KEY;
+    await check("…cannot edit his comment after 15 minutes", async () => {
+      if (!secretKey) return null; // needs the secret key to write an older comment
+      const service = createClient<Database>(env("NEXT_PUBLIC_SUPABASE_URL"), secretKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const oldId = crypto.randomUUID();
+      await must(
+        service.from("comments").insert({
+          id: oldId,
+          event_id: draft.eventId,
+          person_id: victor.personId,
+          body: `${MARK} Antigo`,
+          created_at: new Date(Date.now() - 16 * 60 * 1000).toISOString(),
+        }),
+        "older comment",
+      );
+      return refused(
+        await victor.client.from("comments").update({ body: `${MARK} Mudado` }).eq("id", oldId),
+      );
+    });
+    const beatrizComment = crypto.randomUUID();
+    await check("…removes his own, not Beatriz's; the admin removes Beatriz's", async () => {
+      await must(
+        beatriz.client
+          .from("comments")
+          .insert({ id: beatrizComment, event_id: draft.eventId, body: `${MARK} Da Beatriz` }),
+        "Beatriz's comment",
+      );
+      const now = new Date().toISOString();
+      return (
+        someRows(
+          await victor.client
+            .from("comments")
+            .update({ deleted_at: now })
+            .eq("id", commentId)
+            .select("id"),
+        ) ??
+        noRows(
+          await victor.client
+            .from("comments")
+            .update({ deleted_at: now })
+            .eq("id", beatrizComment)
+            .select("id"),
+        ) ??
+        someRows(
+          await admin.client
+            .from("comments")
+            .update({ deleted_at: now })
+            .eq("id", beatrizComment)
+            .select("id"),
+        )
+      );
+    });
+    await check("…and nobody reads the comments of an event they can't see", async () => {
+      const id = crypto.randomUUID();
+      await must(
+        admin.client.from("events").insert({
+          id,
+          title: `${MARK} Reunião da liderança`,
+          category_id: ids.reuniao,
+          starts_at: "2099-03-01T22:00:00Z",
+          ends_at: "2099-03-01T23:00:00Z",
+          visibility: "team",
+        }),
+        "private meeting",
+      );
+      await must(
+        admin.client.from("comments").insert({ event_id: id, body: `${MARK} Privado` }),
+        "private comment",
+      );
+      return (
+        noRows(await victor.client.from("comments").select("id").eq("event_id", id)) ??
+        refused(await victor.client.from("comments").insert({ event_id: id, body: `${MARK} Intruso` }))
+      );
+    });
+
+    await check("a leader cannot edit the locations; the admin can", async () => {
+      const { data } = await admin.client.from("locations").select("id, sort_order").limit(1);
+      const place = data?.[0];
+      if (!place) return "no location to test with";
+      return (
+        noRows(
+          await juliana.client
+            .from("locations")
+            .update({ sort_order: place.sort_order })
+            .eq("id", place.id)
+            .select("id"),
+        ) ??
+        someRows(
+          await admin.client
+            .from("locations")
+            .update({ sort_order: place.sort_order })
+            .eq("id", place.id)
+            .select("id"),
+        )
+      );
+    });
+    await check("Beatriz edits Louvor's Orientações, not its name, not Recepção's", async () => {
+      const { data: louvor } = await admin.client
+        .from("ministries")
+        .select("guidelines")
+        .eq("id", ids.louvor)
+        .single();
+      const guidelines = louvor?.guidelines ?? null;
+      const problem =
+        someRows(
+          await beatriz.client
+            .from("ministries")
+            .update({ guidelines: `${guidelines ?? ""}\n- ${MARK}` })
+            .eq("id", ids.louvor)
+            .select("id"),
+        ) ??
+        refused(await beatriz.client.from("ministries").update({ name: "Louvor 2" }).eq("id", ids.louvor)) ??
+        noRows(
+          await beatriz.client
+            .from("ministries")
+            .update({ guidelines: "x" })
+            .eq("id", ids.recepcaoMinistry)
+            .select("id"),
+        );
+      await must(
+        admin.client.from("ministries").update({ guidelines }).eq("id", ids.louvor),
+        "Louvor's guidelines back",
+      );
+      return problem;
+    });
+    await check("members read the general reminders; only the admin writes them", async () =>
+      allowed(await victor.client.from("general_reminders").select("id").limit(1)) ??
+      refused(await juliana.client.from("general_reminders").insert({ title: `${MARK} Lembrete` })),
+    );
   } finally {
+    // Files first: removing one needs its attachment row (storage policy).
+    await admin.client.storage.from("anexos").remove(filePaths);
     await cleanUp(admin.client, photoPaths);
     await restoreTeams(admin.client, Object.values(testLogins).map((u) => u.personId));
   }
