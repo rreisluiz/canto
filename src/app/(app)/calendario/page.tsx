@@ -23,6 +23,7 @@ import { addLocalDays, formatWeekRange, isLocalDate, localDayKey } from "@/lib/d
 import type { LocalDate } from "@/lib/domain/types";
 import { loadCalendar, type CalendarEvent } from "@/lib/queries/events";
 import { t } from "@/i18n/pt-BR";
+import { YearCalendar } from "./YearCalendar";
 
 export const metadata: Metadata = { title: `${t.calendar.title} · ${t.app.name}` };
 
@@ -33,7 +34,9 @@ export const metadata: Metadata = { title: `${t.calendar.title} · ${t.app.name}
 export default function CalendarPage({ searchParams }: PageProps<"/calendario">) {
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.calendar.title}</h1>
+      <h1 className="font-display text-[32px] leading-[38px] font-medium print:hidden">
+        {t.calendar.title}
+      </h1>
       <Suspense fallback={<Loading />}>
         <Calendar searchParams={searchParams} />
       </Suspense>
@@ -46,14 +49,50 @@ const secondaryLink =
 
 /**
  * "Lista": the next 8 weeks by day. "Semana" (`?vista=semana&semana=…`, the
- * week's Sunday): the week grid. Both show "Reservado" for places taken by
- * events I can't see.
+ * week's Sunday): the week grid. "Ano" (`?vista=ano&ano=…`): the whole year
+ * (`YearCalendar`). All show "Reservado" for places taken by events I can't
+ * see.
  */
 async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "searchParams">) {
   const [person, access, params] = await Promise.all([requirePerson(), getAccess(), searchParams]);
   const now = new Date();
   const today = localDayKey(now);
   const week = params.vista === "semana";
+  const year = params.vista === "ano";
+  const toolbar = (
+    <>
+      <StatusMessage params={params} />
+      <div className="no-print flex flex-wrap items-center gap-2">
+        <div className="w-full sm:w-72">
+          <SegmentedLinks
+            label={t.calendar.viewLabel}
+            items={[
+              { href: "/calendario", label: t.calendar.list, active: !week && !year },
+              { href: "/calendario?vista=semana", label: t.calendar.week, active: week },
+              { href: "/calendario?vista=ano", label: t.year.view, active: year },
+            ]}
+          />
+        </div>
+        {access.canManage && (
+          <Button asChild className="h-11 w-full text-[15px] sm:ml-auto sm:w-auto">
+            <Link href="/calendario/novo">
+              <Plus aria-hidden />
+              {t.calendar.newEvent}
+            </Link>
+          </Button>
+        )}
+      </div>
+    </>
+  );
+  if (year) {
+    return (
+      <>
+        {toolbar}
+        <YearCalendar access={access} params={params} today={today} />
+      </>
+    );
+  }
+
   const asked = typeof params.semana === "string" && isLocalDate(params.semana) ? params.semana : today;
   const sunday = weekStartOf(asked);
 
@@ -95,30 +134,7 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
 
   return (
     <>
-      <StatusMessage params={params} />
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="w-full sm:w-56">
-          <SegmentedLinks
-            label={t.calendar.viewLabel}
-            items={[
-              { href: "/calendario", label: t.calendar.list, active: !week },
-              {
-                href: week ? weekHref(sunday) : "/calendario?vista=semana",
-                label: t.calendar.week,
-                active: week,
-              },
-            ]}
-          />
-        </div>
-        {access.canManage && (
-          <Button asChild className="h-11 w-full text-[15px] sm:ml-auto sm:w-auto">
-            <Link href="/calendario/novo">
-              <Plus aria-hidden />
-              {t.calendar.newEvent}
-            </Link>
-          </Button>
-        )}
-      </div>
+      {toolbar}
 
       {week ? (
         <section aria-labelledby="semana" className="flex flex-col gap-3">

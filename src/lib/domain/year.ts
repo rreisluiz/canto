@@ -33,19 +33,19 @@ export const NO_YEAR_FILTERS: YearFilters = {
   hideCelebrations: false,
 };
 
-/** A line of a month: an event I see, or "Reservado" (time and place). */
-export type YearLine<E> =
+/** A line of a month: an event I see, or "Reservado" (time and place, the slot's fields). */
+export type YearLine<E, S extends Slot = Slot> =
   | { kind: "event"; id: string; startsAt: Date; endsAt: Date; event: E }
-  | { kind: "reserved"; id: string; startsAt: Date; endsAt: Date; locationId: string | null };
+  | ({ kind: "reserved" } & S);
 
 /** One month of the year view. */
-export type YearMonth<E> = {
+export type YearMonth<E, S extends Slot = Slot> = {
   /** "2027-01" */
   month: string;
   /** One mark per fixed celebration, by date. */
   celebrations: { day: LocalDate; event: E }[];
   /** The other events by date, each day's in time order. */
-  days: { day: LocalDate; lines: YearLine<E>[] }[];
+  days: { day: LocalDate; lines: YearLine<E, S>[] }[];
 };
 
 /**
@@ -58,12 +58,12 @@ export type YearMonth<E> = {
  * assigned; "Ocultar celebrações" drops the row and any celebration line.
  * "Reservado" has no category or ministry, so either filter drops it.
  */
-export function yearAgenda<E extends YearEvent>(
+export function yearAgenda<E extends YearEvent, S extends Slot = Slot>(
   events: readonly E[],
-  slots: readonly Slot[],
+  slots: readonly S[],
   year: number,
   filters: YearFilters = NO_YEAR_FILTERS,
-): YearMonth<E>[] {
+): YearMonth<E, S>[] {
   const keeps = (event: E) =>
     (filters.categoryId === null || event.categoryId === filters.categoryId) &&
     (filters.ministryId === null ||
@@ -73,7 +73,7 @@ export function yearAgenda<E extends YearEvent>(
   const filtered = filters.categoryId !== null || filters.ministryId !== null;
 
   const months = new Map(
-    monthsOf(year).map((month): [string, YearMonth<E>] => [
+    monthsOf(year).map((month): [string, YearMonth<E, S>] => [
       month,
       { month, celebrations: [], days: [] },
     ]),
