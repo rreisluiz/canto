@@ -1,5 +1,9 @@
 # Deploy guide — Slice 2 ("Planning a celebration")
 
+**Run on 2026-10-19** by the developer: migrations on prod, merge `4ae46d2`
+pushed, Vercel green, smoke test passed. Kept as the record of what prod got
+from Slice 2; the next slice gets its own guide.
+
 Everything production needs from Slice 2, in the order to do it. Run it
 **once, at the end of the slice**, after every check in `docs/SPEC-2.md`
 passes on dev. Claude Code adds a line here whenever a step needs something

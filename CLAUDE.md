@@ -384,14 +384,13 @@ Avisos tab is hidden until Slice 4.
 
 Slices 1 ("Celebração end to end") and 1.5 ("Online") are done and live
 (`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by email code).
-**Slice 2 is built** (Steps 2.0–2.10, branch `slice-2`, 2026-10-18): a
+**Slice 2 is done and live** (Steps 2.0–2.10, deployed 2026-10-19): a
 leader plans next Saturday inside the app (event or weekly series, program
 from the template, songs with keys, assignments with warnings, rascunho /
-publicada, "Mensagem com …" / "Louvor com …", WhatsApp text). What exists,
-what differs from `docs/SPEC-2.md` and what is still to check:
-`docs/STATUS.md`. Next: the developer reviews the slice and runs
-`docs/deploy/SPEC-2-DEPLOY.md`; then Slice 3 gets its SPEC (ROADMAP,
-"Between slices").
+publicada, "Mensagem com …" / "Louvor com …", WhatsApp text). What exists
+and what differs from `docs/SPEC-2.md`: `docs/STATUS.md`. **Next: Slice 3**
+("Ministry areas"): its SPEC is written from STATUS.md and the developer's
+notes (ROADMAP, "Between slices"), on the branch `slice-3`.
 
 **Dev for testing, prod once per slice** (developer, 2026-10-18):
 - All testing happens in **dev**. Prod gets **no real data** (people,

@@ -6,9 +6,12 @@ Date: 2026-10-18. Specs: `docs/SPEC.md` (Slice 1), `docs/SPEC-1.5.md` and
 This file is the starting point for the next SPEC (see `docs/ROADMAP.md`,
 "Between slices").
 
-**Slice 2 is built on the branch `slice-2` and not deployed yet.** Steps
-2.6–2.10 were built without plan reviews (developer's request): the
-developer reviews the whole slice, then runs `docs/deploy/SPEC-2-DEPLOY.md`.
+**Slice 2 is live.** Deployed to prod on **2026-10-19** by the developer with
+`docs/deploy/SPEC-2-DEPLOY.md`: the 7 migrations, then `slice-2` merged into
+`main` (`4ae46d2`) and pushed; Vercel built it and the smoke test passed.
+Steps 2.6–2.10 were built without plan reviews (developer's request) and
+reviewed as a whole before the deploy; the review added the desktop layout
+and the motion system (DESIGN.md rule 8 and "Motion").
 
 ## Environments
 
@@ -170,7 +173,7 @@ escalas in **Minhas escalas**. Data comes from the seed (dev) or SQL scripts
 
 ## Current database
 
-Migrations (dev; prod has the first three until the Slice 2 deploy):
+Migrations (applied to dev and prod):
 `20261016180255_slice1_core.sql`, `20261016183206_require_linked_person.sql`,
 `20261017020111_reference_data.sql`, then Slice 2:
 `20261018174708_slice2_planning.sql`, `20261018214723_visibility_ministry.sql`,
@@ -291,8 +294,6 @@ highlights (`HIGHLIGHT_COLUMNS`), share (WhatsApp text and `wa.me` links).
 
 ## Open problems
 
-- **Slice 2 not deployed:** prod still runs Slice 1.5 until the developer
-  runs `docs/deploy/SPEC-2-DEPLOY.md` (migrations, then merge and push).
 - **People, ministries and contacts only through SQL:** Pessoas, Escalas
   gerais and the rest of the Louvor area come in Slice 3. Until then a
   phone for `wa.me` is set in SQL.
