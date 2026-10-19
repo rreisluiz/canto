@@ -12,7 +12,7 @@ detail: real use changes the plan.
 | **2 — Planning a celebration** (`docs/SPEC-2.md`) | One navbar by access; one calendar where leaders create events (recurrence, private events, guests); edit the program, pick songs, assign people with warnings; "Mensagem com …" / "Louvor com …" on the card; copy for WhatsApp | Leaders, weekly | 2–3 days ✔ |
 | **3 — Celebrações and the year** (`docs/SPEC-3.md`) | A celebration on every Saturday from a configurable template (no manual creation); Celebrações list with history; Modelo da Celebração; year view of all events (print); delete an event created by mistake; reactivate a cancelled one | Leaders, admin, members | 2 days ✔ |
 | **4 — People and ministry areas** (`docs/SPEC-4.md`) | Pessoas (with or without login, contacts later, invites from the app) + Ministérios e grupos; Louvor area (month grid, year overview, songs per Saturday, team); Escalas gerais grid; WhatsApp text per month | Leaders, admin | 2–3 days ✔ |
-| **5 — Communication** (`docs/SPEC-5.md`) | Mídia e Comunicação area, Avisos (targeted and automatic), public Agenda with "Reservado" | Comms team, members, visitors | 2 days |
+| **5 — Communication** (`docs/SPEC-5.md`) | Mídia e Comunicação area, Avisos (targeted and automatic), public Agenda with "Reservado" | Comms team, members, visitors | 2 days ✔ |
 | **6 — Notifications** (`docs/SPEC-6.md`) | Morning digest (new escalas, tomorrow's), urgent changes, avisos by email, leaders' summary, preferences (extends the 1.5 daily cron) | Everyone | 1–2 days |
 | **7 — Comfort and launch** (`docs/SPEC-7.md`) | Attachments upload, comments, dark mode switch, settings screens, launch checklist (`docs/LAUNCH.md`) | Everyone | 2 days |
 

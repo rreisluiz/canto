@@ -2,6 +2,66 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-19 — Slice 5 choices while building (Steps 5.0–5.8)
+- **Stacked branches for Slices 5–7:** `slice-5` starts from `main`;
+  `slice-6` will start from `slice-5` and `slice-7` from `slice-6`, because
+  the developer reviews and deploys only after all three are built. Each
+  deploy guide still merges its own branch into `main` (merging `slice-6`
+  brings `slice-5` along if it wasn't merged yet).
+- **Automatic avisos, the details the SPEC left open:**
+  - The 7-day "everyone who sees it" rule also covers **moved** and
+    **reactivated** (the SPEC named cancelled and rescheduled): a new place
+    or a "it is on again" sends people to the right place just the same.
+  - A change of **times and place in one edit** is one "Horário alterado"
+    that says the new place (one aviso per event and kind).
+  - **Cancelling hides** the event's other automatic avisos (an old
+    "Horário alterado" is out of date); reactivating hides "Cancelado".
+    **Deleting removes** them and writes one "Desmarcado" by person to the
+    people with escalas **and its guests** (the SPEC: escalas only; a guest
+    could go to a deleted meeting too).
+  - **Nothing for an event that already ended**: nobody can go to it.
+  - The trigger keeps the old and new values (with the places' names) in
+    `change`; the app writes the text. Titles use a prefix ("Cancelado:
+    Ensaio do louvor", "Horário alterado: …", "Desmarcado: …") so the
+    words never depend on the event's grammatical gender.
+  - `apply_template_to_untouched` now **moves the events before replacing
+    their items**: halfway through, a draft would look like an event with no
+    program and tell everyone.
+- **Who reads what:** posters (Mídia leaders, admin) may read every aviso
+  (the editor needs scheduled, hidden and expired ones), but `/avisos`,
+  Início and the dot use the reading rule (`announcementVisibleTo`), so a
+  poster isn't told about avisos meant for others. One's own avisos never
+  count as new.
+- **The admin may delete an automatic aviso** (RLS); the screens offer
+  Excluir only on manual ones (an automatic one is hidden). The RLS check
+  cleans its test avisos this way.
+- **Avisos in the navbar** (after Minhas escalas), not in the bottom nav
+  (4 tabs, as decided); the dot is on the navbar's Avisos and on the
+  bottom nav's Início, whose page lists the latest 3. Opening `/avisos`
+  marks everything as seen from the browser, once; the page keeps showing
+  which ones were new when it opened.
+- **Mídia's "Incluir outros eventos"** = the **public events** plus any
+  event that needs or already uses a media position. A new public event
+  (Noite jovem) has no media escalas yet, and "uses Mídia" alone would
+  never show it; meetings and rehearsals stay out.
+- **Public agenda:** a draft public event is listed (the Saturday happens
+  anyway) and its page says "Programação em preparação"; the Mensagem /
+  Louvor lines show **once its program is published** (or it has none),
+  so a preacher not yet confirmed isn't announced. "Reservado" for
+  visitors comes from a new `public_slots` (time and place, no id),
+  because `event_slots` is members-only. The places in the filter come
+  from the weeks shown (the locations table is members-only). Eight whole
+  weeks, Sunday to Saturday, the first from today. Public avisos show no
+  author (names are never public). Header: navy with "Entrar", like
+  `/entrar`.
+- **`scripts/check-rls.mts` sets the seed's teams** for its five test
+  logins and puts the developer's own back at the end (a git-ignored backup
+  on disk survives a crash). The developer reshaped the dev teams while
+  testing Slice 4 (Andréa leads Louvor, Nicolas is in Louvor and leads
+  Mídia), which made 12 old checks fail for data reasons.
+- **The seed matches people by name or email**, so a renamed test person
+  ("Beatriz Lopes") doesn't stop it.
+
 ## 2026-10-19 — Specs for Slices 5–7 written at once; their defaults
 - **What (developer):** write every remaining SPEC now (5, 6 and 7), build
   to the end, and refine the app after testing it working ("I can think

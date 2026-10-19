@@ -51,3 +51,47 @@ Never `--include-seed` on prod (the seed has fake people and avisos).
     (select count(*) from public.announcements)                          as avisos,       -- 0
     (select count(*) from public.public_events(now(), now() + interval '56 days')) >= 0 as agenda_ok; -- true
   ```
+
+## 3. Code
+Only after item 2: the new code reads the new tables, so it must never
+reach prod before the migrations.
+```powershell
+git checkout main
+git merge --no-ff slice-5 -m "Merge Slice 5: communication"
+git push
+```
+Keep the branch `slice-5` until Slices 6 and 7 are merged too: `slice-6`
+starts from it (DECISIONS 2026-10-19). Delete it after the last merge
+(`git branch -d slice-5`).
+- [ ] Vercel builds `main`; the deployment must turn green (Vercel →
+      Deployments).
+
+## 4. Dashboards and environment variables
+- Nothing new: Slice 5 needs no env var, no dashboard setting and no email
+  template.
+
+## 5. Smoke test on prod (empty app)
+Log in with the email code as yourself (admin). Everything you create is
+named "Teste" and removed in the test itself (prod stays without real
+data).
+- [ ] The navbar has **Avisos** (empty: "Nenhum aviso por enquanto.") and
+      **Áreas › Mídia e Comunicação** opens (Escalas with this month's
+      Saturdays; Avisos; Equipe).
+- [ ] Mídia › Avisos → **Novo aviso**: title "Teste", text
+      "**Olá**", Público → **Publicar** → "Aviso publicado." The card shows
+      "Olá" in bold.
+- [ ] In a **private window** (no login), open
+      `https://canto-epopeia.vercel.app/agenda`: "Agenda", the Saturdays'
+      celebrations, and the "Teste" aviso. It can take up to 5 minutes to
+      appear (the agenda is cached). The page source has
+      `<meta name="robots" content="noindex, nofollow">`.
+- [ ] Back in the app: **Excluir** on "Teste" → "Excluir aviso" → "Aviso
+      excluído."
+- [ ] Clean up check in the SQL editor:
+      ```sql
+      select count(*) as avisos from public.announcements;  -- 0
+      ```
+
+## 6. After the deploy
+- [ ] Tell Claude Code it is done, so `docs/STATUS.md` records the date and
+      this guide is marked as run.
