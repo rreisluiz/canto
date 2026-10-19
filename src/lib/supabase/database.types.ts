@@ -91,6 +91,7 @@ export type Database = {
           change: Json | null
           created_at: string
           created_by: string | null
+          emailed_at: string | null
           event_id: string | null
           event_title_snapshot: string | null
           expires_at: string | null
@@ -98,6 +99,7 @@ export type Database = {
           id: string
           pinned: boolean
           publish_at: string
+          send_email: boolean
           source: Database["public"]["Enums"]["announcement_source"]
           system_kind: Database["public"]["Enums"]["system_kind"] | null
           title: string
@@ -109,6 +111,7 @@ export type Database = {
           change?: Json | null
           created_at?: string
           created_by?: string | null
+          emailed_at?: string | null
           event_id?: string | null
           event_title_snapshot?: string | null
           expires_at?: string | null
@@ -116,6 +119,7 @@ export type Database = {
           id?: string
           pinned?: boolean
           publish_at?: string
+          send_email?: boolean
           source?: Database["public"]["Enums"]["announcement_source"]
           system_kind?: Database["public"]["Enums"]["system_kind"] | null
           title: string
@@ -127,6 +131,7 @@ export type Database = {
           change?: Json | null
           created_at?: string
           created_by?: string | null
+          emailed_at?: string | null
           event_id?: string | null
           event_title_snapshot?: string | null
           expires_at?: string | null
@@ -134,6 +139,7 @@ export type Database = {
           id?: string
           pinned?: boolean
           publish_at?: string
+          send_email?: boolean
           source?: Database["public"]["Enums"]["announcement_source"]
           system_kind?: Database["public"]["Enums"]["system_kind"] | null
           title?: string
@@ -166,6 +172,60 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assignment_log: {
+        Row: {
+          action: string
+          at: string
+          event_ends_at: string
+          event_id: string
+          event_starts_at: string
+          event_title: string
+          id: string
+          person_id: string
+          position_id: string
+          position_label: string
+        }
+        Insert: {
+          action: string
+          at?: string
+          event_ends_at: string
+          event_id: string
+          event_starts_at: string
+          event_title: string
+          id?: string
+          person_id: string
+          position_id: string
+          position_label: string
+        }
+        Update: {
+          action?: string
+          at?: string
+          event_ends_at?: string
+          event_id?: string
+          event_starts_at?: string
+          event_title?: string
+          id?: string
+          person_id?: string
+          position_id?: string
+          position_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignment_log_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignment_log_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
             referencedColumns: ["id"]
           },
         ]
@@ -242,6 +302,72 @@ export type Database = {
             columns: ["program_item_id"]
             isOneToOne: false
             referencedRelation: "program_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          dedupe_key: string
+          html: string
+          id: string
+          kind: Database["public"]["Enums"]["email_kind"]
+          last_error: string | null
+          person_id: string | null
+          scheduled_for: string
+          sent_at: string | null
+          status: Database["public"]["Enums"]["email_status"]
+          subject: string
+          text: string
+          to_email: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          dedupe_key: string
+          html: string
+          id?: string
+          kind: Database["public"]["Enums"]["email_kind"]
+          last_error?: string | null
+          person_id?: string | null
+          scheduled_for?: string
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_status"]
+          subject: string
+          text: string
+          to_email: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          dedupe_key?: string
+          html?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["email_kind"]
+          last_error?: string | null
+          person_id?: string | null
+          scheduled_for?: string
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_status"]
+          subject?: string
+          text?: string
+          to_email?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_outbox_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_outbox_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
             referencedColumns: ["id"]
           },
         ]
@@ -658,8 +784,10 @@ export type Database = {
           announcements_seen_at: string | null
           created_at: string
           email: string | null
+          email_prefs: Json
           id: string
           invited_at: string | null
+          last_digest_at: string | null
           name: string
           notes: string | null
           phone: string | null
@@ -672,8 +800,10 @@ export type Database = {
           announcements_seen_at?: string | null
           created_at?: string
           email?: string | null
+          email_prefs?: Json
           id?: string
           invited_at?: string | null
+          last_digest_at?: string | null
           name: string
           notes?: string | null
           phone?: string | null
@@ -686,8 +816,10 @@ export type Database = {
           announcements_seen_at?: string | null
           created_at?: string
           email?: string | null
+          email_prefs?: Json
           id?: string
           invited_at?: string | null
+          last_digest_at?: string | null
           name?: string
           notes?: string | null
           phone?: string | null
@@ -1272,6 +1404,17 @@ export type Database = {
       }
       current_person_id: { Args: never; Returns: string }
       delete_events: { Args: { ids: string[] }; Returns: undefined }
+      email_recipients: {
+        Args: never
+        Returns: {
+          email: string
+          email_prefs: Json
+          last_digest_at: string
+          last_sign_in_at: string
+          name: string
+          person_id: string
+        }[]
+      }
       ensure_fixed_events: { Args: { until?: string }; Returns: number }
       event_change_info: {
         Args: {
@@ -1304,6 +1447,7 @@ export type Database = {
           person_id: string
         }[]
       }
+      position_label: { Args: { pos: string }; Returns: string }
       public_event: {
         Args: { e: string }
         Returns: {
@@ -1423,6 +1567,14 @@ export type Database = {
       app_role: "admin" | "member" | "secretary"
       assignment_status: "pending" | "confirmed" | "declined"
       audience: "public" | "members" | "targeted"
+      email_kind:
+        | "digest"
+        | "reminder"
+        | "urgent"
+        | "announcement"
+        | "leader_summary"
+        | "test"
+      email_status: "pending" | "sent" | "failed" | "skipped"
       event_status: "scheduled" | "cancelled"
       ministry_area: "worship" | "media"
       system_kind:
@@ -1563,6 +1715,15 @@ export const Constants = {
       app_role: ["admin", "member", "secretary"],
       assignment_status: ["pending", "confirmed", "declined"],
       audience: ["public", "members", "targeted"],
+      email_kind: [
+        "digest",
+        "reminder",
+        "urgent",
+        "announcement",
+        "leader_summary",
+        "test",
+      ],
+      email_status: ["pending", "sent", "failed", "skipped"],
       event_status: ["scheduled", "cancelled"],
       ministry_area: ["worship", "media"],
       system_kind: [
