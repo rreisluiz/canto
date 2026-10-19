@@ -162,6 +162,29 @@ export const t = {
     keepsHistory:
       "O evento continua no calendário, riscado, e libera o local. As escalas ficam guardadas.",
   },
+  deleteEvent: {
+    summary: {
+      // "Serão excluídos", "Será excluído", "Serão excluídas"…
+      intro: (plural: boolean, masculine: boolean) =>
+        `${plural ? "Serão" : "Será"} ${masculine ? "excluído" : "excluída"}${plural ? "s" : ""}: `,
+      events: (count: number) => `${count} eventos`,
+      items: (count: number) =>
+        count === 1 ? "1 item da programação" : `${count} itens da programação`,
+      songs: (count: number) => (count === 1 ? "1 música" : `${count} músicas`),
+      assignments: (count: number) => (count === 1 ? "1 escala" : `${count} escalas`),
+      guests: (count: number) => (count === 1 ? "1 convidado" : `${count} convidados`),
+      and: "e",
+      answered: (count: number, all: boolean) =>
+        all
+          ? count === 1
+            ? "já respondida"
+            : "todas já respondidas"
+          : count === 1
+            ? "1 já respondida"
+            : `${count} já respondidas`,
+      nothingElse: "Só o evento é excluído: ele não tem programação, músicas, escalas nem convidados.",
+    },
+  },
   celebrations: {
     empty: "Nenhuma celebração marcada nas próximas semanas.",
     detailTitle: "Celebração",
