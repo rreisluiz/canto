@@ -14,10 +14,12 @@ import {
   reactivateRows,
   type EventFields,
 } from "@/lib/domain/events";
+import { mayDelete } from "@/lib/domain/deletion";
 import { internalPath, withStatus } from "@/lib/domain/navigation";
 import { selectScope, seriesEndLimit } from "@/lib/domain/series";
 import { formatLocalDate, isLocalDate, localDayKey } from "@/lib/domain/time";
 import type { EditScope, LocalDate, RecurrenceRule } from "@/lib/domain/types";
+import { loadDeletion } from "@/lib/queries/deletion";
 import { loadEditableEvent, loadTemplateItems } from "@/lib/queries/event-form";
 import {
   findConflicts,
@@ -45,6 +47,7 @@ export type EventFormInput = EventFields & {
 export type CreateEventsInput = EventFormInput & { rule: RecurrenceRule; until: LocalDate | null };
 export type UpdateEventsInput = EventFormInput & { eventId: string; scope: EditScope };
 export type CancelEventsInput = { eventId: string; scope: EditScope; reason: string };
+export type DeleteEventsInput = { eventId: string; scope: EditScope; backHref: string | null };
 export type ReactivateEventInput = {
   eventId: string;
   backHref: string | null;
@@ -72,6 +75,7 @@ const createInput = formInput.extend({
 });
 const scope = z.enum(["this", "following"]);
 const updateInput = formInput.extend({ eventId: z.uuid(), scope });
+const deleteInput = z.object({ eventId: z.uuid(), scope, backHref: z.string().nullable() });
 const reactivateInput = z.object({
   eventId: z.uuid(),
   backHref: z.string().nullable(),
@@ -296,4 +300,37 @@ export async function reactivateEvent(raw: ReactivateEventInput): Promise<SaveEv
   refresh();
   const week = `/calendario?vista=semana&semana=${weekStartOf(localDayKey(found.event.row.startsAt))}`;
   redirect(withStatus(internalPath(backHref) ?? week, "reativado"));
+}
+
+/**
+ * "Excluir definitivamente": this event, or this and the following ones of
+ * its series, with everything under them (program, songs used, escalas,
+ * guests), in one transaction (`delete_events`). Only where
+ * `canDeleteEvent` allows each one (RLS too): never a fixed celebration;
+ * the organizer before it starts and while nobody answered; the admin
+ * always. Goes back to `backHref` (a page of this app that isn't one of the
+ * deleted events; else the calendar) with "Evento excluído".
+ */
+export async function deleteEvents(raw: DeleteEventsInput): Promise<SaveEventResult> {
+  const parsed = deleteInput.safeParse(raw);
+  if (!parsed.success) return failed;
+  const { eventId, scope: scopeChoice, backHref } = parsed.data;
+
+  const access = await getAccess();
+  const deletion = await loadDeletion(eventId, access, new Date());
+  if (!deletion) return failed;
+  const target =
+    scopeChoice === "following" && deletion.following ? deletion.following : deletion.this;
+  const { verdict } = target;
+  if (verdict.kind === "fixed") return error(t.deleteEvent.fixed);
+  if (verdict.kind === "not_allowed") return error(t.deleteEvent.refused[verdict.reason]);
+  if (!mayDelete(verdict)) return failed;
+
+  const supabase = await createClient();
+  const { error: deleteError } = await supabase.rpc("delete_events", { ids: target.ids });
+  if (deleteError) return failed;
+  refresh();
+  const back = internalPath(backHref);
+  const safe = back && !target.ids.some((id) => back.includes(id)) ? back : "/calendario";
+  redirect(withStatus(safe, target.ids.length > 1 ? "excluidos" : "excluido"));
 }

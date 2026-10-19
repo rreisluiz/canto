@@ -5,11 +5,13 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { EventDayList } from "@/components/EventDayList";
 import { eventHref, type EventCardActions } from "@/components/EventCard";
 import { SegmentedLinks } from "@/components/SegmentedLinks";
+import { StatusMessage } from "@/components/StatusMessage";
 import { Button } from "@/components/ui/button";
 import { WeekGrid } from "@/components/WeekGrid";
 import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
+import { canDeleteEvent, mayDelete } from "@/lib/domain/deletion";
 import {
   calendarWindow,
   groupByDay,
@@ -82,6 +84,9 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
             canEdit(event) && event.status === "cancelled"
               ? `/calendario/${event.id}/reativar?voltar=${encodeURIComponent(here)}`
               : null,
+          deleteHref: mayDelete(canDeleteEvent(access, event, event.answeredCount, now))
+            ? `/calendario/${event.id}/excluir?voltar=${encodeURIComponent(here)}`
+            : null,
         }
       : undefined;
 
@@ -90,6 +95,7 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
 
   return (
     <>
+      <StatusMessage params={params} />
       <div className="flex flex-wrap items-center gap-2">
         <div className="w-full sm:w-56">
           <SegmentedLinks

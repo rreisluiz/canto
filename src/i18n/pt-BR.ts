@@ -250,6 +250,27 @@ export const t = {
     reativado: "Evento reativado: ele voltou ao calendário.",
   },
   deleteEvent: {
+    title: "Excluir evento",
+    intro:
+      "Para um evento criado por engano. Não dá para desfazer: para só desmarcar, cancele o evento, que fica no calendário, riscado.",
+    question: (title: string, date: string) => `Excluir “${title}” de ${date}?`,
+    questionMany: (title: string, count: number) =>
+      `Excluir “${title}” e os seguintes (${count} eventos)?`,
+    adminOnly: "Só a administração pode excluir este evento:",
+    started: "ele já começou ou já aconteceu.",
+    answered: (count: number) =>
+      count === 1 ? "1 escala já foi respondida." : `${count} escalas já foram respondidas.`,
+    confirm: "Excluir definitivamente",
+    deleting: "Excluindo…",
+    fixed:
+      "Uma celebração de sábado não é excluída: o calendário a criaria de novo. Para um sábado sem celebração, use “Sem celebração neste sábado”.",
+    refused: {
+      not_organizer: "Só quem organiza o evento e a administração podem excluí-lo.",
+      started: "Este evento já começou ou já aconteceu: só a administração pode excluí-lo.",
+      answered:
+        "Alguém já respondeu a uma escala deste evento: só a administração pode excluí-lo.",
+    },
+    cancelInstead: "Cancelar evento",
     summary: {
       // "Serão excluídos", "Será excluído", "Serão excluídas"…
       intro: (plural: boolean, masculine: boolean) =>

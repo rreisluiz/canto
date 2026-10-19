@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CircleCheck, FilePen, Lock, MapPin, Repeat, RotateCcw } from "lucide-react";
+import { CircleCheck, FilePen, Lock, MapPin, Repeat, RotateCcw, Trash2 } from "lucide-react";
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
 import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
@@ -18,6 +18,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditEvent, canEditMinistry } from "@/lib/domain/access";
+import { canDeleteEvent, mayDelete } from "@/lib/domain/deletion";
 import {
   formatDateLong,
   formatTime,
@@ -104,6 +105,11 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
             assignments: eventAssignments,
           }
       : null;
+  // Excluir: an event created by mistake (never a fixed celebration).
+  const answeredCount = [...items.flatMap((item) => item.assignments), ...eventAssignments].filter(
+    (a) => a.status !== "pending",
+  ).length;
+  const canDelete = mayDelete(canDeleteEvent(access, event, answeredCount, new Date()));
   const showLines =
     event.isWorship || lines.highlights.message !== null || lines.highlights.worship !== null;
 
@@ -194,6 +200,15 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
             </Link>
           )}
           {share && <CopyWhatsAppButton text={share.text} />}
+          {canDelete && (
+            <Link
+              href={`/calendario/${event.id}/excluir?voltar=${encodeURIComponent("/gestao/programacao")}`}
+              className={cn(secondaryLink, "text-wine hover:text-wine")}
+            >
+              <Trash2 aria-hidden />
+              {t.calendar.delete}
+            </Link>
+          )}
         </div>
       </header>
 

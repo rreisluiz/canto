@@ -29,6 +29,11 @@ export type ProgramListEvent = EventCardData & {
   visibility: VisibilityLevel;
   ministryName: string | null;
   badges: ReadinessBadge[];
+  organizerId: string | null;
+  /** Made from the fixed Saturday schedule: never deleted. */
+  fixed: boolean;
+  /** Escalas already confirmed or declined: deleting is then the admin's. */
+  answeredCount: number;
 };
 
 /**
@@ -41,7 +46,7 @@ export async function loadProgramList(now: Date): Promise<ProgramListEvent[]> {
   const { data, error } = await supabase
     .from("events")
     .select(
-      `id, title, starts_at, ends_at, status, cancel_reason, visibility, program_published_at, category:event_categories(is_worship), location:locations(name), ministry:ministries(name), items:program_items(id, position, title, needs_song, needed_position_id, songs:program_item_songs(id)), assignments(program_item_id, position_id, person_id, status), ${HIGHLIGHT_COLUMNS}` as const,
+      `id, title, starts_at, ends_at, status, cancel_reason, visibility, organizer_id, fixed_schedule_id, program_published_at, category:event_categories(is_worship), location:locations(name), ministry:ministries(name), items:program_items(id, position, title, needs_song, needed_position_id, songs:program_item_songs(id)), assignments(program_item_id, position_id, person_id, status), ${HIGHLIGHT_COLUMNS}` as const,
     )
     .gte("starts_at", from.toISOString())
     .lt("starts_at", to.toISOString())
@@ -84,6 +89,9 @@ export async function loadProgramList(now: Date): Promise<ProgramListEvent[]> {
       ministryName: row.ministry?.name ?? null,
       highlights: highlightsOf(row),
       badges: readinessBadges(issues),
+      organizerId: row.organizer_id,
+      fixed: row.fixed_schedule_id !== null,
+      answeredCount: row.assignments.filter((a) => a.status !== "pending").length,
     };
   });
 }
