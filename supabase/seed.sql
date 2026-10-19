@@ -40,7 +40,8 @@ from (values
   ('Alice', null, 'member'),
   ('Nicolas', 'nic@canto.test', 'member') -- plain member, no ministry
 ) as v (name, email, role)
-where not exists (select 1 from public.people p where p.name = v.name);
+-- Also by email: a test person renamed on dev ("Beatriz Lopes") keeps it.
+where not exists (select 1 from public.people p where p.name = v.name or p.email = v.email);
 
 insert into public.ministry_members (person_id, ministry_id, is_leader)
 select p.id, m.id, v.is_leader
@@ -330,6 +331,32 @@ on conflict do nothing;
 insert into public.person_positions (person_id, position_id)
 select distinct a.person_id, a.position_id
 from public.assignments a
+on conflict do nothing;
+
+-- ============================================================================
+-- Avisos (Slice 5): one of each audience, posted by Débora (Mídia leader)
+-- ============================================================================
+
+-- Público (pinned: also on the public agenda), Membros, and Direcionado to
+-- Louvor (Victor sees it "Para você", Nicolas and Juliana don't).
+insert into public.announcements (title, body, audience, pinned, created_by)
+select v.title, v.body, v.audience::public.audience, v.pinned, p.id
+from (values
+  ('Celebração de batismo — 31 de outubro',
+   E'Convide sua família. Haverá **almoço de confraternização** depois do Vem pra Poltrona.', 'public', true),
+  ('Reunião de líderes remarcada',
+   'Nova data no calendário: quarta, 28 de outubro, às 19:30, na Sala 2.', 'members', false),
+  ('Ensaio geral depois da celebração',
+   E'No Salão principal, às 14:30.\n\n- Tragam as cifras impressas\n- Chegar 10 minutos antes', 'targeted', false)
+) as v (title, body, audience, pinned)
+join public.people p on p.name = 'Débora'
+where not exists (select 1 from public.announcements a where a.title = v.title);
+
+insert into public.announcement_targets (announcement_id, ministry_id)
+select a.id, m.id
+from public.announcements a
+join public.ministries m on m.name = 'Louvor'
+where a.title = 'Ensaio geral depois da celebração'
 on conflict do nothing;
 
 -- ============================================================================

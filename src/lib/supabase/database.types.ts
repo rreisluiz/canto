@@ -14,6 +14,162 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcement_targets: {
+        Row: {
+          announcement_id: string
+          created_at: string
+          event_id: string | null
+          id: string
+          ministry_id: string | null
+          person_id: string | null
+        }
+        Insert: {
+          announcement_id: string
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          ministry_id?: string | null
+          person_id?: string | null
+        }
+        Update: {
+          announcement_id?: string
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          ministry_id?: string | null
+          person_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_targets_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_targets_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "event_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_targets_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_targets_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_targets_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_targets_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcements: {
+        Row: {
+          audience: Database["public"]["Enums"]["audience"]
+          body: string
+          change: Json | null
+          created_at: string
+          created_by: string | null
+          event_id: string | null
+          event_title_snapshot: string | null
+          expires_at: string | null
+          hidden_at: string | null
+          id: string
+          pinned: boolean
+          publish_at: string
+          source: Database["public"]["Enums"]["announcement_source"]
+          system_kind: Database["public"]["Enums"]["system_kind"] | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          audience?: Database["public"]["Enums"]["audience"]
+          body?: string
+          change?: Json | null
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          event_title_snapshot?: string | null
+          expires_at?: string | null
+          hidden_at?: string | null
+          id?: string
+          pinned?: boolean
+          publish_at?: string
+          source?: Database["public"]["Enums"]["announcement_source"]
+          system_kind?: Database["public"]["Enums"]["system_kind"] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: Database["public"]["Enums"]["audience"]
+          body?: string
+          change?: Json | null
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          event_title_snapshot?: string | null
+          expires_at?: string | null
+          hidden_at?: string | null
+          id?: string
+          pinned?: boolean
+          publish_at?: string
+          source?: Database["public"]["Enums"]["announcement_source"]
+          system_kind?: Database["public"]["Enums"]["system_kind"] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "people_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "event_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assignments: {
         Row: {
           created_at: string
@@ -499,6 +655,7 @@ export type Database = {
       people: {
         Row: {
           active: boolean
+          announcements_seen_at: string | null
           created_at: string
           email: string | null
           id: string
@@ -512,6 +669,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          announcements_seen_at?: string | null
           created_at?: string
           email?: string | null
           id?: string
@@ -525,6 +683,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          announcements_seen_at?: string | null
           created_at?: string
           email?: string | null
           id?: string
@@ -1057,6 +1216,17 @@ export type Database = {
       }
     }
     Functions: {
+      announcement_targets_me: { Args: { a: string }; Returns: boolean }
+      announcement_visible: {
+        Args: {
+          a: string
+          aud: Database["public"]["Enums"]["audience"]
+          expires: string
+          hidden: string
+          published: string
+        }
+        Returns: boolean
+      }
       apply_template_to_untouched: {
         Args: { schedule: string }
         Returns: {
@@ -1087,6 +1257,8 @@ export type Database = {
       can_edit_sermon: { Args: never; Returns: boolean }
       can_edit_worship: { Args: never; Returns: boolean }
       can_invite: { Args: { p: string }; Returns: boolean }
+      can_post_announcement: { Args: never; Returns: boolean }
+      can_view_announcement: { Args: { a: string }; Returns: boolean }
       can_view_event: { Args: { e: string }; Returns: boolean }
       can_view_item: { Args: { i: string }; Returns: boolean }
       can_view_program: { Args: { e: string }; Returns: boolean }
@@ -1101,6 +1273,13 @@ export type Database = {
       current_person_id: { Args: never; Returns: string }
       delete_events: { Args: { ids: string[] }; Returns: undefined }
       ensure_fixed_events: { Args: { until?: string }; Returns: number }
+      event_change_info: {
+        Args: {
+          ev: Database["public"]["Tables"]["events"]["Row"]
+          old_ev: Database["public"]["Tables"]["events"]["Row"]
+        }
+        Returns: Json
+      }
       event_visible: {
         Args: {
           e: string
@@ -1123,6 +1302,64 @@ export type Database = {
         Returns: {
           last_sign_in_at: string
           person_id: string
+        }[]
+      }
+      public_event: {
+        Args: { e: string }
+        Returns: {
+          cancel_reason: string
+          ends_at: string
+          id: string
+          is_worship: boolean
+          location_id: string
+          location_name: string
+          message_theme: string
+          preachers: string[]
+          published: boolean
+          starts_at: string
+          status: Database["public"]["Enums"]["event_status"]
+          title: string
+          worship_format: string
+          worship_group: string
+        }[]
+      }
+      public_events: {
+        Args: { from_at: string; to_at: string }
+        Returns: {
+          cancel_reason: string
+          ends_at: string
+          id: string
+          is_worship: boolean
+          location_id: string
+          location_name: string
+          message_theme: string
+          preachers: string[]
+          published: boolean
+          starts_at: string
+          status: Database["public"]["Enums"]["event_status"]
+          title: string
+          worship_format: string
+          worship_group: string
+        }[]
+      }
+      public_program: {
+        Args: { e: string }
+        Returns: {
+          ends_at: string
+          id: string
+          position: number
+          songs: Json
+          starts_at: string
+          title: string
+        }[]
+      }
+      public_slots: {
+        Args: { from_at: string; to_at: string }
+        Returns: {
+          ends_at: string
+          location_id: string
+          location_name: string
+          starts_at: string
         }[]
       }
       remove_from_ministry: {
@@ -1168,12 +1405,32 @@ export type Database = {
         Args: { e: string; v: Database["public"]["Enums"]["visibility_level"] }
         Returns: boolean
       }
+      write_deleted_announcement: {
+        Args: { ev: Database["public"]["Tables"]["events"]["Row"] }
+        Returns: undefined
+      }
+      write_event_announcement: {
+        Args: {
+          ev: Database["public"]["Tables"]["events"]["Row"]
+          kind: Database["public"]["Enums"]["system_kind"]
+          old_ev: Database["public"]["Tables"]["events"]["Row"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
+      announcement_source: "manual" | "system"
       app_role: "admin" | "member" | "secretary"
       assignment_status: "pending" | "confirmed" | "declined"
+      audience: "public" | "members" | "targeted"
       event_status: "scheduled" | "cancelled"
       ministry_area: "worship" | "media"
+      system_kind:
+        | "cancelled"
+        | "reactivated"
+        | "rescheduled"
+        | "moved"
+        | "deleted"
       visibility_level: "public" | "members" | "team" | "ministry"
     }
     CompositeTypes: {
@@ -1302,10 +1559,19 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      announcement_source: ["manual", "system"],
       app_role: ["admin", "member", "secretary"],
       assignment_status: ["pending", "confirmed", "declined"],
+      audience: ["public", "members", "targeted"],
       event_status: ["scheduled", "cancelled"],
       ministry_area: ["worship", "media"],
+      system_kind: [
+        "cancelled",
+        "reactivated",
+        "rescheduled",
+        "moved",
+        "deleted",
+      ],
       visibility_level: ["public", "members", "team", "ministry"],
     },
   },
