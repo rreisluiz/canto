@@ -84,24 +84,47 @@ git branch -d slice-3   # the merge commit keeps the slice's history
       Deployments).
 
 ## 4. Dashboards and environment variables
-- Nothing new so far in Slice 3.
+- Nothing new in Slice 3: the daily cron and `CRON_SECRET` are the ones of
+  Slice 1.5 (the route does more, the schedule is the same).
 - Never add the `RLS_TEST_*` variables to Vercel: they are dev passwords for
   the RLS check script, used only on your computer.
 
 ## 5. Smoke test on prod (empty app)
 Log in with the email code as yourself (admin). Everything you create is
-named "Teste" and deleted in the last item; the generated celebrations stay.
+named "Teste" and deleted in the test itself; the Saturday you cancel is
+reactivated. The generated celebrations stay.
 - [ ] Início opens and shows "Administrador".
-- [ ] `/calendario` shows a Celebração (Rascunho) on every Saturday.
 - [ ] Vercel → the project → Settings → Cron Jobs → `/api/health` → **Run**:
       the log shows 200. The route now also runs `ensure_fixed_events()`
       (Step 3.3) and answers `{ "ok": true, "created": 0 }` (0: the
       migration already made every Saturday; on 1 January it makes the
       new year's).
-- [ ] **+ Novo evento**: the category list has no Celebração.
-- [ ] Clean up in the SQL editor (only what this test created):
+- [ ] **Celebração** tab (`/celebracoes`): next Saturday on top with the
+      chip "Falta gente", then 8 more and "Ver mais"; Anteriores says
+      "Nenhuma celebração anterior ainda.". You see **+ Celebração extra**.
+- [ ] Open next Saturday's **Editar programação**: the line "Celebração
+      fixa · criada a partir do modelo…", the 16 items as Rascunho, and the
+      buttons "Sem celebração neste sábado" and no "Excluir".
+- [ ] `/calendario` → **Ano**: 12 months with the Saturdays as marks (all 52
+      in 2027 with ›); "Imprimir ano" shows two landscape pages in the
+      print preview (cancel it).
+- [ ] `/gestao/configuracoes` → **Modelo da Celebração**: the 16 items
+      from 09:30, "Todo sábado", and "Aplicar às próximas celebrações"
+      counting every future Saturday (none altered yet). Don't apply.
+- [ ] **+ Novo evento**: the category list has no Celebração. Create
+      "Teste" (Reunião, tomorrow, no place). On its card, **Excluir** →
+      "Só o evento é excluído…" → **Excluir definitivamente**: back on the
+      calendar with "Evento excluído", and the card is gone.
+- [ ] The last Saturday of 2027 (Ano → dezembro → its mark → Editar
+      programação → **Sem celebração neste sábado**): reason "Teste".
+      The mark shows Cancelada. Then **Reativar** on its page → back with
+      "Evento reativado"; the mark is a Rascunho again.
+- [ ] Check in the SQL editor that nothing was left behind:
       ```sql
-      -- filled in by the later steps of Slice 3
+      select
+        (select count(*) from public.events where title = 'Teste')      as test_events,   -- 0
+        (select count(*) from public.events
+          where fixed_schedule_id is not null and status = 'cancelled') as cancelled_sat;  -- 0
       ```
 
 ## 6. After the deploy

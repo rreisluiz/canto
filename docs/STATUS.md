@@ -1,10 +1,15 @@
-# Status — end of Slice 2 ("Planning a celebration")
+# Status — end of Slice 3 ("Celebrações and the year")
 
-Date: 2026-10-18. Specs: `docs/SPEC.md` (Slice 1), `docs/SPEC-1.5.md` and
-`docs/SPEC-2.md` (Steps 2.0–2.10). Decisions and their reasons:
-`docs/DECISIONS.md`. Production setup and everyday rules: `docs/PRODUCTION.md`.
-This file is the starting point for the next SPEC (see `docs/ROADMAP.md`,
-"Between slices").
+Date: 2026-10-19. Specs: `docs/SPEC.md` (Slice 1), `docs/SPEC-1.5.md`,
+`docs/SPEC-2.md` (Steps 2.0–2.10) and `docs/SPEC-3.md` (Steps 3.0–3.9).
+Decisions and their reasons: `docs/DECISIONS.md`. Production setup and
+everyday rules: `docs/PRODUCTION.md`. This file is the starting point for
+the next SPEC (see `docs/ROADMAP.md`, "Between slices").
+
+**Slice 3 is built on dev, not deployed yet.** Steps 3.0–3.9 were built in
+one go on 2026-10-19 without plan reviews (developer's request: "I will
+review all at the end"), one commit per step on `slice-3`. Prod gets it
+with `docs/deploy/SPEC-3-DEPLOY.md`, run by the developer after the review.
 
 **Slice 2 is live.** Deployed to prod on **2026-10-19** by the developer with
 `docs/deploy/SPEC-2-DEPLOY.md`: the 7 migrations, then `slice-2` merged into
@@ -35,6 +40,28 @@ Refs only: never keys, passwords or connection strings.
   the developer's decision.
 
 ## What was built
+
+### Slice 3 — Celebrações and the year
+
+The Celebração is always there: every Saturday through 31 Dec of next year
+has its celebration, made from the Modelo da Celebração as a rascunho,
+without anyone creating it. Any leader adjusts one Saturday's program and
+staffs it, then publishes. The Celebração tab lists them (upcoming and
+past by year), the calendar shows the whole year (and prints it), and an
+event created by mistake can be deleted.
+
+| Step | What exists |
+| --- | --- |
+| 3.0 Schema | `fixed_schedules` ("Celebração de sábado": Saturday 09:30–12:25, Salão principal, Público, template "Sábado — Celebração"); `events.fixed_schedule_id` + `fixed_date` (unique) and `program_edited_at` ("touched", set by triggers on items, songs and escalas); `ensure_fixed_events()` (idempotent, capped at 31 Dec of next year, callable without login for the cron); `apply_template_to_untouched()` (admin); `delete_events()`; any leader edits a fixed celebration (`can_edit_event`, a new update policy, `events_guard_lines`); `events_guard_fixed` keeps the schedule columns out of the API; delete policies (organizer before the start and without answers, admin always, a restrictive one: never a fixed celebration). The migration linked 17, 24 and 31 Oct and made 60 more Saturdays on dev |
+| 3.1 Domain | `celebrations.ts` (fixedDates, isProgramTouched, splitForTemplateUpdate, celebrationState, celebrationList), `deletion.ts` (canDeleteEvent, scopeDeleteVerdict, deletionSummary), `year.ts` (yearAgenda), `template.ts` (clock times ↔ minutes from the start), `reactivateRows`, `fixedCelebrationChange`, `internalPath` / `withStatus`; `canEditEvent` lets leaders edit fixed celebrations. 452 tests in 21 files (80 new) |
+| 3.2 RLS script | 13 new lines (fixed celebrations, schedule columns, deleting, template order, the cron's anonymous call); "Beatriz cannot delete an event" became "Juliana cannot delete Beatriz's event". 66/66 ✓ on dev |
+| 3.3 Daily generation | `/api/health` (the daily cron) runs `ensure_fixed_events()` and answers `{ ok, created }`; the seed links its 17 and 24 Oct celebrations to the schedule (after removing an untouched generated copy) and finds them by id; "+ Novo evento" no longer offers Celebração (form and server) |
+| 3.4 Celebrações | `/celebracoes` is a list: today's or the next one large, the next 8 ("Ver mais"), the past ones by year and month; leaders see the state chip and "Editar programação", members "Programação em preparação" on a draft; admin "+ Celebração extra" (`/celebracoes/nova`) |
+| 3.5 Editing a celebration | every leader edits, publishes, cancels ("Sem celebração neste sábado") and reactivates a fixed celebration; its date and category stay; the editor says "Celebração fixa · criada a partir do modelo…"; Reativar (`/calendario/[id]/reativar`) for any cancelled event, with the location warning |
+| 3.6 Modelo da Celebração | `/gestao/configuracoes` (the first real Configurações page) and `/gestao/configuracoes/celebracao`: Horário fixo, the template's program (the program's item form, ↑ ↓ with `set_template_order`), "Aplicar às próximas celebrações" with the counts and the skipped dates |
+| 3.7 Excluir | "Excluir" on calendar cards, Programação list cards and the editor, where `canDeleteEvent` allows; `/calendario/[id]/excluir` with "Só este evento" / "Este e os seguintes", the loss ("Serão excluídos: …") and "Excluir definitivamente"; back with "Evento excluído" |
+| 3.8 Year view | `/calendario?vista=ano`: 12 months, Saturday marks (state for leaders), the other events by day, "Reservado"; filters for leaders; "+" on days and months; "Imprimir ano" (A4 landscape) |
+| 3.9 Polish | docs, the deploy guide's smoke test, a last RLS run |
 
 ### Slice 2 — Planning a celebration
 
@@ -93,6 +120,38 @@ escalas in **Minhas escalas**. Data comes from the seed (dev) or SQL scripts
 | 8 Polish | Início home page, focus ring and tap-target fixes, pt-BR 404 page, docs |
 
 ## Differences from the SPECs
+
+### Slice 3
+- **Extra celebrations are ordinary events** (developer's answer in 3.0):
+  only the fixed Saturdays are open to every leader; an extra one is edited
+  by its organizer (the admin) and admin, and can be deleted.
+- **Linking the Slice 2 celebrations, any time of the Saturday** (SPEC: at
+  the schedule's start time): dev's 31 Oct was at 10:00, and the SPEC's rule
+  would have made a second 31 Oct. Linked ones count as touched. On dev the
+  migration made **60** Saturdays (the SPEC said about 62: 24 and 31 Oct
+  were linked instead).
+- **The states are English in code** (`published`, `draft`,
+  `missing_people`, `missing_songs`, `cancelled`), Portuguese on screen (the
+  SPEC wrote them in Portuguese): code identifiers stay English. One state
+  per celebration, Falta gente before Falta música before Rascunho.
+- **`splitForTemplateUpdate(events, now)` and `deletionSummary(counts)`**
+  take what they need (the SPEC: `(events)` and `(event, counts)`); the
+  delete summary also counts guests and, for a series, the events.
+- **More than the SPEC:** the "Sábado" badge says "Celebração" on other
+  days; a fixed celebration keeps its date and category; Reativar warns about
+  the location; "+ Novo evento" takes `?data=`; `?ok=` messages after
+  Excluir and Reativar; `set_template_order` (a second, small migration);
+  `/gestao/configuracoes` became a page; the admin's extra celebration can
+  have its own title.
+- **Year view:** "+ Novo evento" is on each day that has events and on each
+  month (the SPEC: "on a day"; empty days have no row). Marks are for fixed
+  celebrations only; an extra celebration is a line. A category or ministry
+  filter hides "Reservado".
+- **Reativar is for one event** (no "Este e os seguintes").
+- **Not checked by Claude Code:** the print preview of the year (no browser
+  on this computer), and the screens at 360 px. Pages were fetched as the
+  test users against a production build, and the delete action was called
+  like the browser does.
 
 ### Slice 2
 - **Forms are pages** (`/calendario/novo`, `…/editar`, `…/cancelar`), and
@@ -179,7 +238,8 @@ Migrations (applied to dev and prod):
 `20261018174708_slice2_planning.sql`, `20261018214723_visibility_ministry.sql`,
 `20261018214727_private_events.sql`, `20261018231100_program_order.sql`,
 `20261018235000_song_picker.sql`, `20261019000000_assignments_on_day.sql`,
-`20261019010000_event_highlights.sql`.
+`20261019010000_event_highlights.sql`. Slice 3 (dev only until its deploy):
+`20261019035638_fixed_celebrations.sql`, `20261019105857_template_order.sql`.
 
 - **Enums:** `app_role` (admin | member), `ministry_area` (worship | media),
   `visibility_level` (public | members | team | ministry; `ministry` on
@@ -187,50 +247,72 @@ Migrations (applied to dev and prod):
   (pending | confirmed | declined).
 - **Tables:**
   - People and ministries: `people`, `ministries`, `positions` (+ `is_sermon`), `ministry_members`, `person_positions`, `unavailability`.
-  - Settings: `locations`, `event_categories` (+ `default_template_id`), `program_item_types`, `program_templates`, `program_template_items`, `worship_groups`, `worship_formats`.
-  - Events and program: `events` (+ organizer, draft, private levels, theme, group, format), `event_guests`, `program_items` (+ needed position, needs song), `songs`, `program_item_songs`, `assignments`.
+  - Settings: `locations`, `event_categories` (+ `default_template_id`), `program_item_types`, `program_templates`, `program_template_items`, `worship_groups`, `worship_formats`, `fixed_schedules` (Slice 3: "Celebração de sábado").
+  - Events and program: `events` (+ organizer, draft, private levels, theme, group, format; Slice 3: `fixed_schedule_id` + `fixed_date`, unique, and `program_edited_at`), `event_guests`, `program_items` (+ needed position, needs song), `songs`, `program_item_songs`, `assignments`.
 - **Views:** `people_public(id, name)` (names for members), `unavailability_dates` (dates without the note, leaders and admin), `event_slots` ("Reservado": time and place of scheduled events with a location).
 - **SQL helpers:** `current_person_id`, `is_member`, `is_admin`,
   `is_leader`, `is_leader_of`, `can_edit_ministry`, `can_edit_worship`,
   `can_edit_sermon`, `can_edit_event`, `is_assigned_to`, `is_guest_of`,
   `belongs_to_ministry`, `event_visible`, `visibility_allows`,
-  `can_view_event`, `can_view_item`, `can_view_program`.
+  `can_view_event`, `can_view_item`, `can_view_program`,
+  `has_answered_assignments` (Slice 3). `can_edit_event` also lets any
+  leader edit a fixed celebration.
 - **Functions (caller's rights unless noted):** `create_events`,
   `update_events` (a series in one transaction), `set_program_order`,
   `set_song_order`, `search_songs`, `assignments_on_day` (security definer,
-  leaders and admin).
+  leaders and admin). Slice 3: `ensure_fixed_events` (security definer,
+  anyone, idempotent, capped at 31 Dec of next year), `apply_template_to_untouched`
+  (security definer, admin), `delete_events`, `set_template_order`, and the
+  internal `copy_schedule_template` (no one may call it).
+- **Policies on events (Slice 3):** "leaders edit fixed celebrations";
+  "organizer deletes" (before the start, without answers); the restrictive
+  "fixed celebrations are never deleted" (also admin).
 - **Triggers:**
   - `assignments_guard_update`: a person answering may change only `status` and `responded_at`.
-  - `events_guard_lines`: a leader who is not the organizer may change only the theme (sermon leaders) or the worship group and format (Louvor leaders).
+  - `events_guard_lines`: a leader who is not the organizer may change only the theme (sermon leaders) or the worship group and format (Louvor leaders); on a fixed celebration any leader is a full editor (Slice 3).
+  - `events_guard_fixed` (Slice 3): only privileged code sets `fixed_schedule_id`, `fixed_date` and `program_edited_at` (it checks `current_user`, not `auth.uid()`).
+  - `program_items_touch_event`, `program_item_songs_touch_event`, `assignments_touch_event` (Slice 3): mark the event touched (`program_edited_at`).
   - `on_auth_user_created`: links a new login to the `people` row with the same email.
 - **Prod data:** reference rows, the developer (admin) and the leaders in
   `people.sql` (git-ignored). After the Slice 2 deploy also the template,
   the formats Acústico and Banda, and no worship groups (added in the
-  editor).
+  editor). After the Slice 3 deploy: the fixed schedule and a rascunho
+  celebration on every Saturday from the deploy day through 31 Dec 2027
+  (structural, no people).
+- **Dev data (2026-10-19):** 63 fixed celebrations (17, 24 and 31 Oct
+  linked and touched, 60 generated and untouched); the cancelled Slice 2
+  test "Celebração das Crianças" (24 Oct, 08:00) stays a normal event.
 
 ## Current routes
 
 | Route | What |
 | --- | --- |
 | `/` | Início: "Olá, Nome", my ministries (+ Líder / Administrador), escalas waiting for my answer, next event (with "Mensagem com …"), Avisos (empty) |
-| `/celebracoes` | Today's or the next celebration (`?agora=HH:MM` in dev); for leaders "Copiar p/ WhatsApp" and the team's `wa.me` links |
-| `/celebracoes/[id]` | One celebration, "‹ Voltar"; "Programação em preparação" on a draft for people outside the team |
-| `/calendario` | Lista (8 weeks) or Semana (`?vista=semana&semana=…`); "Reservado" for events I can't see; "+ Novo evento", Programação, Editar · Cancelar by access |
-| `/calendario/novo`, `/calendario/[id]/editar`, `/calendario/[id]/cancelar` | Event forms (leaders create; organizer and admin edit and cancel) |
+| `/celebracoes` | The list (Slice 3): today's or the next celebration, the next 8 (`?proximas=`), the past ones by year (`?ano=`); state chips and "Editar programação" for leaders; "+ Celebração extra" for the admin |
+| `/celebracoes/nova` | "+ Celebração extra" (admin): title, date, times; place, visibility and program from the Modelo |
+| `/celebracoes/[id]` | One celebration, "‹ Voltar" (`?agora=HH:MM` in dev); "Programação em preparação" on a draft for people outside the team; for leaders "Copiar p/ WhatsApp" and the team's `wa.me` links; "Reativar" on a cancelled one |
+| `/calendario` | Lista (8 weeks), Semana (`?vista=semana&semana=…`) or Ano (`?vista=ano&ano=…`, filters `categoria`, `ministerio`, `semCelebracoes`); "Reservado" for events I can't see; "+ Novo evento", Programação, Editar · Cancelar · Reativar · Excluir by access; `?ok=` messages |
+| `/calendario/novo` (`?data=`), `/calendario/[id]/editar`, `/calendario/[id]/cancelar` | Event forms (leaders create, never a Celebração; organizer and admin, any leader on a fixed celebration, edit and cancel) |
+| `/calendario/[id]/reativar`, `/calendario/[id]/excluir` | Reativar a cancelled event; Excluir one created by mistake (`?voltar=`) |
 | `/minhas-escalas` | My escalas (`?anteriores=1`: last 3 months) and Indisponibilidade |
-| `/gestao/programacao` | Next 8 weeks with Rascunho / Falta música / Vaga aberta |
+| `/gestao/programacao` | Next 8 weeks with Rascunho / Falta música / Vaga aberta, and Excluir where allowed |
 | `/gestao/programacao/[eventId]` | The program editor: items, songs, Escalar, "Mensagem e louvor", "Falta para…", Publicar, Copiar p/ WhatsApp |
 | `/gestao/louvor` | Louvor area, Repertório tab (`?q=` search, `?editar=<id>`) |
-| `/gestao/escalas`, `/gestao/pessoas`, `/gestao/midia`, `/gestao/configuracoes` | "Em breve" (catch-all `gestao/[...slug]`) |
+| `/gestao/configuracoes` | Admin: Modelo da Celebração and the lists still "Em breve" |
+| `/gestao/configuracoes/celebracao` | Admin: Horário fixo, the template's program, "Aplicar às próximas celebrações" |
+| `/gestao/escalas`, `/gestao/pessoas`, `/gestao/midia` | "Em breve" (catch-all `gestao/[...slug]`) |
 | `/entrar` | Login by email code; password form in dev only |
 | `/sem-acesso` | Logged in, but not linked to a person |
-| `/api/health` | Daily cron: 401 without `Bearer ${CRON_SECRET}`, else `{ ok: true }` |
+| `/api/health` | Daily cron: 401 without `Bearer ${CRON_SECRET}`, else runs `ensure_fixed_events()` and answers `{ ok: true, created }` |
 | `/manifest.webmanifest`, `/icons/*`, `/apple-icon.png`, `/favicon.ico` | PWA manifest and icons |
 | any other address | pt-BR "Página não encontrada" |
 
 Server Actions (`src/lib/actions/`): `answerMyAssignments`, `addAssignment`,
 `removeAssignment` (assignments.ts); `createEvents`, `updateEvents`,
-`cancelEvents` (events.ts); `saveProgramItem`, `moveProgramItem`,
+`cancelEvents`, `reactivateEvent`, `deleteEvents` (events.ts);
+`createExtraCelebration` (celebrations.ts); `saveFixedSchedule`,
+`saveTemplateItem`, `moveTemplateItem`, `removeTemplateItem`,
+`applyTemplate` (template.ts); `saveProgramItem`, `moveProgramItem`,
 `removeProgramItem`, `publishProgram` (program.ts); `searchSongs`,
 `saveSong`, `addSongToItem`, `updateSongUse`, `removeSongUse`, `moveSongUse`
 (songs.ts); `markUnavailability`, `removeUnavailability`
@@ -238,9 +320,50 @@ Server Actions (`src/lib/actions/`): `answerMyAssignments`, `addAssignment`,
 plus the login actions in `src/app/entrar/`. Data loaders
 (`src/lib/queries/`): events, celebration, my-schedule, my-ministries,
 event-form, programacao (editor, list, `loadAssignOptions`), repertoire,
-highlights (`HIGHLIGHT_COLUMNS`), share (WhatsApp text and `wa.me` links).
+highlights (`HIGHLIGHT_COLUMNS`), share (WhatsApp text and `wa.me` links);
+Slice 3: celebrations (list, `loadFixedSchedule`), template, deletion,
+year, and `event-writes` (location conflicts and the row mappers shared by
+the event actions, server-only).
 
 ## Checks
+
+### Slice 3 (2026-10-19)
+- `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
+  `scripts/check-rls.mts` prints 66/66 ✓ on dev.
+- **Database, on dev:** the migration linked 3 celebrations and made 60
+  Saturdays through 25 Dec 2027 (all 52 of 2027), no duplicate day; a second
+  `ensure_fixed_events()` returns 0; 20 permission and trigger checks as the
+  test users in a rolled-back transaction (leaders edit fixed ones, nobody
+  deletes them, a Louvor leader adding a song and a member answering still
+  work, deleting cascades).
+- **The cron route** (production build with a test secret): deleting the
+  untouched 25 Dec 2027 in SQL and calling `/api/health` brought it back
+  (`created: 1`, 16 items), a second call `created: 0`, a wrong secret 401.
+- **The seed** runs again without duplicates, and on a simulated fresh
+  database (rolled back) it replaces the generator's 24 Oct with its own.
+- **Modelo:** as the admin through the API, a new template item applied
+  reached the 60 untouched Saturdays and skipped 24 and 31 Oct; undone after.
+- **Excluir, called like the browser does** (the Server Action with its
+  id): Juliana is refused; Beatriz "Este e os seguintes" from the 2nd of a
+  3-meeting series deletes 2 and goes back to `/calendario?ok=excluidos`.
+  Test meetings removed after.
+- **Pages fetched as the test users** (production build): the Celebrações
+  list (Victor: "Programação em preparação"; Beatriz and the admin: states,
+  "Editar programação"; the admin: "+ Celebração extra"), past year,
+  "Ver mais"; Juliana's editor on 31 Oct (editable, "Celebração fixa",
+  "Sem celebração neste sábado"); the calendar's Editar · Cancelar ·
+  Excluir by user; Reativar and Excluir pages; the Configurações hub and
+  Modelo (Beatriz: "Área restrita à administração"); the year 2027 (52
+  marks), the Reunião filter, Victor's "Reservado".
+- **For the developer, in a browser** (not possible here): the year's print
+  preview (2 A4 pages, landscape); the new screens at 360 px; the dialogs
+  ("Aplicar", Remover item on the template); clicking "+ Celebração extra",
+  "Reativar", "Excluir definitivamente" and "Salvar horário". The SPEC's
+  "Done when" lines: Juliana changes an item's time on 31 Oct; cancel 7 Nov
+  with "acampamento" and reactivate it; add an item to the Modelo and apply
+  it (31 Oct listed as skipped); delete a test meeting.
+- **The dev server on port 3000 kept an old compile** of the editor while
+  files changed fast: restart `npm run dev` before checking.
 
 ### Slice 2 (2026-10-18)
 - `npm run lint`, `npm run typecheck`, `npm test` (372 tests in 17 files)
@@ -295,23 +418,41 @@ highlights (`HIGHLIGHT_COLUMNS`), share (WhatsApp text and `wa.me` links).
 ## Open problems
 
 - **People, ministries and contacts only through SQL:** Pessoas, Escalas
-  gerais and the rest of the Louvor area come in Slice 3. Until then a
+  gerais and the rest of the Louvor area come in Slice 4. Until then a
   phone for `wa.me` is set in SQL.
-- **Lists without a settings screen:** templates, worship groups and
-  formats, locations and categories change by SQL or migration (groups can
-  be added in the editor) until Slice 6. Deleting songs or groups is SQL.
-- **Avisos has no data:** the `announcements` table and editor come in Slice 4;
+- **Lists without a settings screen:** worship groups and formats,
+  locations, categories and item types change by SQL or migration (groups
+  can be added in the editor) until Slice 7; the Modelo da Celebração has
+  its screen since Slice 3. Deleting songs or groups is SQL.
+- **One fixed schedule on screen:** the table supports several, and the
+  weekday stays Saturday; another fixed event (e.g. a weekly prayer
+  meeting) would need the screen to list them.
+- **"Aplicar às próximas" overwrites the place** of an untouched
+  celebration whose place was changed by hand (only items, songs and escalas
+  count as touched), and leaves its visibility as it was (the SPEC: times
+  and place only).
+- **The year view loads the whole year with every item and escala** (about
+  60 events × 16 items) on each visit, for the states. Fine for one
+  community; narrow it if it gets slow.
+- **The year's print and the 360 px layouts were not seen in a browser** by
+  Claude Code (see Checks).
+- **Dev keeps a Slice 2 test event,** the cancelled "Celebração das
+  Crianças" (24 Oct, 08:00): delete it with Excluir as admin when it gets in
+  the way.
+- **Avisos has no data:** the `announcements` table and editor come in Slice 5;
   the Avisos section stays on Início until then.
 - **Logins depend on one Gmail account:** if its password changes, every app
   password stops working and no code is sent (Gmail `535`, see PRODUCTION.md
   item 4). Gmail also caps sending at about 500 emails a day, which is plenty
   for now.
 - **Reference rows and template times are still the seed's values:** the
-  real locations, categories and Saturday times need confirming with the
-  community (ROADMAP open questions).
+  real locations, categories, Saturday times and template items need
+  confirming with the community (ROADMAP open questions). Since Slice 3 the
+  admin changes the Saturday ones in the Modelo da Celebração and applies
+  them.
 - **Início loads 3 months of history** (`loadMySchedule`) to count the escalas
   waiting for an answer. Fine for ~10 users; narrow the query if it gets slow.
 - **The editor loads everything for Escalar** (all active people, who fills
   which position, the day's assignments) on each visit by a leader. Small
   today (tens of rows).
-- **Dark mode is ready in the tokens but has no switch** (Slice 6).
+- **Dark mode is ready in the tokens but has no switch** (Slice 7).

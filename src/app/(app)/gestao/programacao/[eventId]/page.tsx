@@ -12,6 +12,7 @@ import { ProgramEditor, type AssignContext } from "@/components/ProgramEditor";
 import { PublishProgramButton } from "@/components/PublishProgramButton";
 import { ReadinessPanel } from "@/components/ReadinessPanel";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
+import { StatusMessage } from "@/components/StatusMessage";
 import { CelebrationBadge, StatusBadge } from "@/components/StatusBadge";
 import { VisibilityTag } from "@/components/VisibilityTag";
 import { buttonVariants } from "@/components/ui/button";
@@ -45,19 +46,27 @@ const sectionTitle = "font-display text-lg leading-6 font-medium";
 // The back link shows at once; the session, the URL and the queries stream
 // in behind this page's own Suspense. Leaders and admin see it; only the
 // organizer and admin change it, the others read it.
-export default function ProgramEditorPage({ params }: PageProps<"/gestao/programacao/[eventId]">) {
+export default function ProgramEditorPage({
+  params,
+  searchParams,
+}: PageProps<"/gestao/programacao/[eventId]">) {
   return (
     <>
       <BackLink fallbackHref="/gestao/programacao" />
       <Suspense fallback={<Loading />}>
-        <Editor params={params} />
+        <Editor params={params} searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]">, "params">) {
-  const [person, access, { eventId }] = await Promise.all([requirePerson(), getAccess(), params]);
+async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[eventId]">) {
+  const [person, access, { eventId }, query] = await Promise.all([
+    requirePerson(),
+    getAccess(),
+    params,
+    searchParams,
+  ]);
   if (!access.canManage) return <RestrictedNotice title={t.gestao.restrictedLeaders} />;
   if (!z.uuid().safeParse(eventId).success) notFound();
   const data = await loadProgramEditor(eventId);
@@ -142,6 +151,7 @@ async function Editor({ params }: Pick<PageProps<"/gestao/programacao/[eventId]"
 
   return (
     <>
+      <StatusMessage params={query} />
       <header className="flex flex-col gap-1.5">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {event.isWorship && <CelebrationBadge startsAt={event.startsAt} />}

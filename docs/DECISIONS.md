@@ -2,6 +2,50 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-19 — Slice 3 choices while building (Steps 3.1–3.8)
+- **One state per celebration, in the order a leader works:** Cancelada,
+  else Falta gente (a needed position nobody fills), else Falta música,
+  else Rascunho (ready but not published), else Publicada. Pending answers
+  don't count: someone is there. Why: a single chip must say what to do
+  next; staffing comes before songs, publishing last.
+- **The top of Celebrações:** today's (all day) or the next one, but a
+  scheduled celebration wins over a cancelled one of the same day (dev had
+  a cancelled 08:00 "Celebração das Crianças" before the 09:30 one). A
+  cancelled Saturday alone stays on top, struck through.
+- **"Sábado" badge → "Celebração" on other days:** an extra celebration on
+  a Monday is not a Saturday. Same brass mark.
+- **A fixed celebration keeps its date and category:** moving it would leave
+  its Saturday empty (the generator sees the date as filled). A Saturday
+  without celebration is cancelled ("Sem celebração neste sábado"). The edit
+  form locks both and says why; the action refuses them too.
+- **Celebração leaves "+ Novo evento"** (form and server): the Saturdays come
+  from the schedule, extra ones from "+ Celebração extra" (admin, an
+  ordinary event with the admin as organizer; the title can change, e.g.
+  "Celebração de batismo").
+- **Reativar is a page, like Cancelar** (`/calendario/[id]/reativar`), for
+  one event at a time, and **warns about the place** ("Reativar mesmo
+  assim"): a cancelled event freed it, and something may have taken it.
+- **Excluir is a page too** (`/calendario/[id]/excluir`): the question, the
+  loss and "Excluir definitivamente" (the second click). It goes back to
+  `?voltar=` only when that is a path of this app and not one of the
+  deleted events' own pages; else `/calendario`. `internalPath` refuses
+  other sites (`//…`, `https://…`), so the link can't send anyone away.
+- **`?ok=` messages** ("Evento excluído", "Evento reativado") on the page
+  the action goes back to, from a fixed list in pt-BR (`StatusMessage`).
+- **Year view:** the marks row is for fixed celebrations only; an extra one
+  is a line of its day. A category or ministry filter hides "Reservado"
+  (it has neither), and says so. "+" on each day row and month (leaders) opens
+  "+ Novo evento" with that date. Print: A4 landscape through a `@page` rule
+  that exists only while the year view is on the page, 6 months per page.
+- **Modelo da Celebração reuses the program's item form** with a `target`
+  (event or template). Times show as clock times from the schedule's start
+  and are stored as minutes from it, so moving the start moves every item.
+  ↑ ↓ use a new `set_template_order` (one statement, like the program's).
+- **Configurações is a page now** (the Modelo da Celebração and the lists
+  still "Em breve"), instead of the catch-all.
+- **The daily cron calls `ensure_fixed_events`** instead of reading
+  `locations`: one request does both jobs (keep-alive and new Saturdays).
+
 ## 2026-10-19 — Fixed celebrations in the database (Step 3.0)
 - **What:** `fixed_schedules` ("Celebração de sábado", 09:30–12:25) and
   `ensure_fixed_events()` keep a real event for every Saturday through 31

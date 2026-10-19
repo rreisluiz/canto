@@ -819,7 +819,7 @@ async function main() {
         .order("starts_at")
         .limit(1)
         .maybeSingle(),
-      admin.client.from("fixed_schedules").select("id, name").limit(1).maybeSingle(),
+      admin.client.from("fixed_schedules").select("id, name, template_id").limit(1).maybeSingle(),
     ]);
     if (!touched.data || !untouched.data || !schedule.data) {
       throw new Error(
@@ -830,6 +830,7 @@ async function main() {
     const fixedRow = untouched.data;
     const scheduleId = schedule.data.id;
     const scheduleName = schedule.data.name;
+    const templateId = schedule.data.template_id;
 
     await check("anonymous runs ensure_fixed_events (the cron) and it creates nothing new", async () => {
       const { data, error } = await anon.rpc("ensure_fixed_events");
@@ -987,6 +988,20 @@ async function main() {
       return counts && counts.updated >= 0 && counts.skipped >= 0
         ? null
         : `got ${JSON.stringify(data)}`;
+    });
+    await check("only the admin reorders the template (set_template_order)", async () => {
+      if (!templateId) return "the fixed schedule has no template to test with";
+      const { data: items } = await admin.client
+        .from("program_template_items")
+        .select("id")
+        .eq("template_id", templateId)
+        .order("position");
+      // The same order again: allowed for the admin, and nothing moves.
+      const order = (items ?? []).map((item) => item.id);
+      return (
+        refused(await beatriz.client.rpc("set_template_order", { template: templateId, ids: order })) ??
+        allowed(await admin.client.rpc("set_template_order", { template: templateId, ids: order }))
+      );
     });
   } finally {
     await cleanUp(admin.client);
