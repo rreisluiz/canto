@@ -20,11 +20,11 @@ and ask Claude Code before going on. In particular, never push the code
 (item 3) if the migrations (item 2) failed.
 
 ## 1. Before you start
-- [ ] Every "Done when" check of `docs/SPEC-2.md` passes on dev.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
-- [ ] `node --env-file=.env.local scripts/check-rls.mts` prints only ✓ (dev).
-- [ ] You are on the branch `slice-2` and `git status` is clean.
-- [ ] `git log --oneline main..slice-2` lists the slice's commits, and
+- [x] Every "Done when" check of `docs/SPEC-2.md` passes on dev.
+- [x] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
+- [x] `node --env-file=.env.local scripts/check-rls.mts` prints only ✓ (dev).
+- [x] You are on the branch `slice-2` and `git status` is clean.
+- [x] `git log --oneline main..slice-2` lists the slice's commits, and
       `main` matches GitHub (`git status` on `main` says "up to date with
       'origin/main'").
 
@@ -124,13 +124,13 @@ git branch -d slice-2   # the merge commit keeps the slice's history
 ## 5. Smoke test on prod (empty app)
 Log in with the email code as yourself (admin). Everything you create is
 named "Teste" and deleted in the last item.
-- [ ] Início opens and shows "Administrador".
-- [ ] `/celebracoes` and `/calendario` open (empty states are fine).
-- [ ] `/calendario` → **+ Novo evento**: "Teste" (Reunião, a place,
+- [x] Início opens and shows "Administrador".
+- [x] `/celebracoes` and `/calendario` open (empty states are fine).
+- [x] `/calendario` → **+ Novo evento**: "Teste" (Reunião, a place,
       tomorrow, Liderança). The week view opens on its week and shows it;
       in **Lista** its card has the lock chip "Liderança". Its
       **Programação** has no "Mensagem e louvor" (not a celebration).
-- [ ] **+ Novo evento** again: "Teste celebração" (category Celebração, a
+- [x] **+ Novo evento** again: "Teste celebração" (category Celebração, a
       day next week). In its Programação, the 16 template items are there
       as **Rascunho**. Then:
   - **Equipe do evento → + Pessoa**: assign yourself to any position. It
@@ -141,11 +141,11 @@ named "Teste" and deleted in the last item.
   - **Copiar p/ WhatsApp**, paste into a chat with yourself: the last line
     is `Confirme no app: https://canto-epopeia.vercel.app/minhas-escalas`
     (the prod host, not localhost).
-- [ ] `/gestao/louvor` → **Nova música**: "Teste" with key G. It shows in
+- [x] `/gestao/louvor` → **Nova música**: "Teste" with key G. It shows in
       the list ("nunca cantada"); search `teste` finds it.
-- [ ] `/minhas-escalas` → **Marcar indisponibilidade**: tomorrow to the
+- [x] `/minhas-escalas` → **Marcar indisponibilidade**: tomorrow to the
       day after; it shows in the list; **Remover** takes it away.
-- [ ] Clean up in the SQL editor (no delete buttons by design; deleting an
+- [x] Clean up in the SQL editor (no delete buttons by design; deleting an
       event also removes its items, assignments and guests):
       ```sql
       delete from public.events where title in ('Teste', 'Teste celebração'); -- DELETE 2

@@ -18,13 +18,15 @@ and ask Claude Code before going on. In particular, never push the code
 (item 3) if the migrations (item 2) failed.
 
 ## 1. Before you start
-- [ ] Every "Done when" check of `docs/SPEC-3.md` passes on dev.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
-- [ ] `node --env-file=.env.local scripts/check-rls.mts` prints only ✓ (dev).
-- [ ] You are on the branch `slice-3` and `git status` is clean.
-- [ ] `git log --oneline main..slice-3` lists the slice's commits, and
-      `main` matches GitHub (`git status` on `main` says "up to date with
-      'origin/main'").
+Checked by Claude Code on 2026-10-19, after your review of the slice:
+- [x] Every "Done when" check of `docs/SPEC-3.md` passes on dev.
+- [x] `npm run lint`, `npm run typecheck`, `npm test` (452) and
+      `npm run build` pass.
+- [x] `node --env-file=.env.local scripts/check-rls.mts` prints only ✓
+      (66/66, dev).
+- [x] `git status` is clean on `slice-3`.
+- [x] `git log --oneline main..slice-3` lists the slice's commits, and
+      `main` matched GitHub (`origin/main` = `4ae46d2`) before the merge.
 
 ## 2. Database migrations (prod)
 
@@ -74,11 +76,15 @@ Never `--include-seed` on prod (the seed has fake people).
 ## 3. Code
 Only after item 2: the new code reads the new columns, so it must never
 reach prod before the migrations.
+
+Claude Code already made the merge commit on your local `main` (not
+pushed) and now works on `slice-4`, which starts from it. So **don't
+check out any branch**: pushing `main` by name works from any branch and
+leaves the working folder alone.
 ```powershell
-git checkout main
-git merge --no-ff slice-3 -m "Merge Slice 3: celebrações and the year"
-git push
-git branch -d slice-3   # the merge commit keeps the slice's history
+git log -1 --oneline main   # "Merge Slice 3: celebrações and the year"
+git push origin main
+git branch -d slice-3       # the merge commit keeps the slice's history
 ```
 - [ ] Vercel builds `main`; the deployment must turn green (Vercel →
       Deployments).
