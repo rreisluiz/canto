@@ -2,6 +2,109 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-19 — Slice 5 choices while building (Steps 5.0–5.8)
+- **Stacked branches for Slices 5–7:** `slice-5` starts from `main`;
+  `slice-6` will start from `slice-5` and `slice-7` from `slice-6`, because
+  the developer reviews and deploys only after all three are built. Each
+  deploy guide still merges its own branch into `main` (merging `slice-6`
+  brings `slice-5` along if it wasn't merged yet).
+- **Automatic avisos, the details the SPEC left open:**
+  - The 7-day "everyone who sees it" rule also covers **moved** and
+    **reactivated** (the SPEC named cancelled and rescheduled): a new place
+    or a "it is on again" sends people to the right place just the same.
+  - A change of **times and place in one edit** is one "Horário alterado"
+    that says the new place (one aviso per event and kind).
+  - **Cancelling hides** the event's other automatic avisos (an old
+    "Horário alterado" is out of date); reactivating hides "Cancelado".
+    **Deleting removes** them and writes one "Desmarcado" by person to the
+    people with escalas **and its guests** (the SPEC: escalas only; a guest
+    could go to a deleted meeting too).
+  - **Nothing for an event that already ended**: nobody can go to it.
+  - The trigger keeps the old and new values (with the places' names) in
+    `change`; the app writes the text. Titles use a prefix ("Cancelado:
+    Ensaio do louvor", "Horário alterado: …", "Desmarcado: …") so the
+    words never depend on the event's grammatical gender.
+  - `apply_template_to_untouched` now **moves the events before replacing
+    their items**: halfway through, a draft would look like an event with no
+    program and tell everyone.
+- **Who reads what:** posters (Mídia leaders, admin) may read every aviso
+  (the editor needs scheduled, hidden and expired ones), but `/avisos`,
+  Início and the dot use the reading rule (`announcementVisibleTo`), so a
+  poster isn't told about avisos meant for others. One's own avisos never
+  count as new.
+- **The admin may delete an automatic aviso** (RLS); the screens offer
+  Excluir only on manual ones (an automatic one is hidden). The RLS check
+  cleans its test avisos this way.
+- **Avisos in the navbar** (after Minhas escalas), not in the bottom nav
+  (4 tabs, as decided); the dot is on the navbar's Avisos and on the
+  bottom nav's Início, whose page lists the latest 3. Opening `/avisos`
+  marks everything as seen from the browser, once; the page keeps showing
+  which ones were new when it opened.
+- **Mídia's "Incluir outros eventos"** = the **public events** plus any
+  event that needs or already uses a media position. A new public event
+  (Noite jovem) has no media escalas yet, and "uses Mídia" alone would
+  never show it; meetings and rehearsals stay out.
+- **Public agenda:** a draft public event is listed (the Saturday happens
+  anyway) and its page says "Programação em preparação"; the Mensagem /
+  Louvor lines show **once its program is published** (or it has none),
+  so a preacher not yet confirmed isn't announced. "Reservado" for
+  visitors comes from a new `public_slots` (time and place, no id),
+  because `event_slots` is members-only. The places in the filter come
+  from the weeks shown (the locations table is members-only). Eight whole
+  weeks, Sunday to Saturday, the first from today. Public avisos show no
+  author (names are never public). Header: navy with "Entrar", like
+  `/entrar`.
+- **`scripts/check-rls.mts` sets the seed's teams** for its five test
+  logins and puts the developer's own back at the end (a git-ignored backup
+  on disk survives a crash). The developer reshaped the dev teams while
+  testing Slice 4 (Andréa leads Louvor, Nicolas is in Louvor and leads
+  Mídia), which made 12 old checks fail for data reasons.
+- **The seed matches people by name or email**, so a renamed test person
+  ("Beatriz Lopes") doesn't stop it.
+
+## 2026-10-19 — Specs for Slices 5–7 written at once; their defaults
+- **What (developer):** write every remaining SPEC now (5, 6 and 7), build
+  to the end, and refine the app after testing it working ("I can think
+  better about it when I see it working"). Each slice still has its branch,
+  STATUS, deploy guide and the check of its SPEC against the code (ROADMAP
+  routine, step 6), which matters more for 6 and 7: they name tables that
+  Slice 5 and 6 will create.
+- **Written from the real code:** the SPECs start from STATUS.md at the end
+  of Slice 4, so they reuse what exists: `ScheduleGrid` and the team editor
+  for the Mídia area, `/api/health` as the one cron, `admin.ts` for the
+  secret key, Meu perfil (`/perfil`) for preferences and the theme, the
+  `fotos` pattern for attachments, `archived_at` for settings lists.
+- **Slice 5 defaults:** Mídia e Comunicação is one ministry; only leaders of
+  a media-area ministry and the admin post avisos (not Secretaria). Automatic
+  avisos only for changes that could send someone to the wrong place or time
+  (cancelled, reactivated, rescheduled, moved, deleted with escalas), made by
+  triggers on `events`, one per event and kind, for the team, plus everyone
+  who can see the event when it is within 7 days and published. An untouched
+  draft with no team makes none, so "Aplicar às próximas" stays silent.
+  Public agenda: all locations, "Reservado" for the rest, no names except the
+  Mensagem line, `noindex` until launch.
+- **Slice 6 defaults:** email only, through the community Gmail with
+  `nodemailer`; an outbox written only by server code with the secret key
+  (the cron has no session); one morning job at 08:00 (the existing
+  `/api/health` cron moves from 10:00 to 11:00 UTC) with the digest,
+  "Amanhã você serve", the leaders' summary two days before and scheduled
+  avisos; immediate emails only within 72 h, sent in `after()`; a cap of 400
+  a day because login codes share Gmail's ~500; only Ativo people receive
+  emails; opt-out per kind in Meu perfil; `EMAIL_MODE=log` in dev. Removed
+  escalas need a trace, so an `assignment_log` table.
+- **Slice 7 defaults:** default theme Claro (Escuro and Sistema available,
+  cookie so there is no flash); files up to 10 MB (pdf, images, mp3/m4a) in
+  a private bucket `anexos`, opened through `/anexos/[id]`, which redirects
+  to a 60-second signed link; comments for members, editable for 15 minutes;
+  settings items archived, never deleted; Orientações edited by each
+  ministry's leaders in Ministérios e grupos; a launch checklist
+  (`docs/LAUNCH.md`) and a weekly `supabase db dump`, because Supabase backs
+  up only paid projects.
+- **Why:** the developer wants a complete app to test before refining;
+  writing the specs with defaults keeps the work moving, and every default
+  is written in each SPEC's decisions table, where it is easy to find and
+  change.
+
 ## 2026-10-19 — Slice 4 choices while building (Steps 4.0–4.9)
 - **No `search_people` / `similar_people` in SQL:** Pessoas loads everyone
   once (tens of people) and filters in the app (`filterPeople`,

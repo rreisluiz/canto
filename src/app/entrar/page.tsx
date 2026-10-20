@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { CalendarDays } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { t } from "@/i18n/pt-BR";
 import { CodeLoginForm, PasswordForm } from "./LoginForms";
@@ -19,6 +21,13 @@ export default function LoginPage() {
           <CodeLoginForm />
           {passwordLoginAllowed && <PasswordForm />}
         </section>
+        <Link
+          href="/agenda"
+          className="mt-4 inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brass"
+        >
+          <CalendarDays aria-hidden className="size-4 text-stone" />
+          {t.auth.publicAgenda}
+        </Link>
       </main>
     </>
   );

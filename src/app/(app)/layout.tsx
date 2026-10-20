@@ -5,6 +5,7 @@ import { NavMenuButton, NavProvider, SideNav } from "@/components/AppNav";
 import { BottomNav } from "@/components/BottomNav";
 import { getAccess } from "@/lib/auth";
 import { NAV_COOKIE, navGroups } from "@/lib/domain/navigation";
+import { loadUnreadCount } from "@/lib/queries/announcements";
 
 // App pages: header with ☰, the navbar on the left (a drawer on phones),
 // content, and the bottom nav on phones. Each page checks the login itself
@@ -24,16 +25,27 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
-      <BottomNav />
+      {/* The Início tab's unread dot streams in with the session. */}
+      <Suspense fallback={<BottomNav />}>
+        <AppBottomNav />
+      </Suspense>
     </NavProvider>
   );
 }
 
+async function AppBottomNav() {
+  return <BottomNav unread={await loadUnreadCount()} />;
+}
+
 async function AppSideNav() {
-  const [access, cookieStore] = await Promise.all([getAccess(), cookies()]);
+  const [access, cookieStore, unread] = await Promise.all([
+    getAccess(),
+    cookies(),
+    loadUnreadCount(),
+  ]);
   return (
     <SideNav
-      groups={navGroups(access)}
+      groups={navGroups(access, unread)}
       collapsed={cookieStore.get(NAV_COOKIE)?.value === "collapsed"}
     />
   );

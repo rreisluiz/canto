@@ -3,7 +3,7 @@ import { itemEndTimes } from "@/lib/domain/program";
 import type { GridAssignment, GridEvent, GridPosition } from "@/lib/domain/schedule";
 import { atLocalDateTime, localDayKey } from "@/lib/domain/time";
 import { positionLabel } from "@/lib/domain/whatsapp";
-import type { MinistryArea } from "@/lib/domain/types";
+import type { MinistryArea, VisibilityLevel } from "@/lib/domain/types";
 import { parseSongLinks, songOfTheDay } from "@/lib/domain/songs";
 import type { AssignOptions, EditorSong } from "@/lib/queries/programacao";
 import { createClient } from "@/lib/supabase/server";
@@ -12,6 +12,8 @@ import { createClient } from "@/lib/supabase/server";
 export type ScheduleEvent = GridEvent & {
   /** Made from the fixed Saturday schedule. */
   fixed: boolean;
+  /** Who sees it (Mídia covers public events even before anyone serves there). */
+  visibility: VisibilityLevel;
 };
 
 /** A ministry with positions, as the grids group their rows. */
@@ -67,7 +69,7 @@ export async function loadSchedule(
     supabase
       .from("events")
       .select(
-        "id, title, starts_at, ends_at, status, cancel_reason, fixed_schedule_id, program_published_at, category:event_categories(is_worship), items:program_items(id, position, title, starts_at, ends_at, needed_position_id, needs_song, songs:program_item_songs(id)), assignments(id, program_item_id, position_id, person_id, status, person:people_public(name, photo_path))",
+        "id, title, starts_at, ends_at, status, cancel_reason, visibility, fixed_schedule_id, program_published_at, category:event_categories(is_worship), items:program_items(id, position, title, starts_at, ends_at, needed_position_id, needs_song, songs:program_item_songs(id)), assignments(id, program_item_id, position_id, person_id, status, person:people_public(name, photo_path))",
       )
       .gte("starts_at", from.toISOString())
       .lt("starts_at", to.toISOString())
@@ -126,6 +128,7 @@ export async function loadSchedule(
       isWorship: row.category.is_worship,
       publishedAt: row.program_published_at ? new Date(row.program_published_at) : null,
       fixed: row.fixed_schedule_id !== null,
+      visibility: row.visibility,
       items: row.items.map((item) => ({
         id: item.id,
         position: item.position,

@@ -12,6 +12,7 @@
 //
 // Everything it writes is marked "[check-rls]", dated 2099, and deleted at
 // the end (leftovers of a run that crashed are deleted at the start).
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import type { PostgrestError } from "@supabase/supabase-js";
 // Type-only: Node erases it, so this path is never loaded at runtime.
@@ -162,6 +163,109 @@ async function cleanUp(admin: Client, photoPaths: string[]) {
     admin.from("unavailability").delete().like("note", `${MARK}%`),
     "delete test unavailability",
   );
+  // Slice 5: test avisos, also the automatic ones the test events made
+  // ("Cancelado: [check-rls] …", "Desmarcado: …" when they were deleted
+  // above). The admin may delete a system aviso.
+  await must(
+    admin.from("announcements").delete().like("title", `%${MARK}%`),
+    "delete test avisos",
+  );
+}
+
+// The teams the checks were written for (supabase/seed.sql): Beatriz leads
+// Louvor, Victor plays in it, Juliana leads Recepção and photographs for
+// Mídia, Débora leads Mídia, Nicolas is in nothing. The developer changes
+// the dev teams while testing, so a run sets these for the five test logins
+// and puts the developer's own back at the end. TEAMS_BACKUP keeps them on
+// disk (git-ignored) while the run lasts: if a run crashes, the next one
+// restores them first.
+const TEAMS_BACKUP = new URL("./.check-rls-teams.local.json", import.meta.url);
+type TestLogins = Record<"beatriz" | "victor" | "juliana" | "debora" | "nicolas", User>;
+const SEED_MEMBERSHIPS: [keyof TestLogins, string, boolean][] = [
+  ["beatriz", "Louvor", true],
+  ["beatriz", "Liderança geral", false],
+  ["victor", "Louvor", false],
+  ["juliana", "Recepção", true],
+  ["juliana", "Mídia e Comunicação", false],
+  ["juliana", "Liderança geral", false],
+  ["debora", "Vem pra Poltrona", false],
+  ["debora", "Mídia e Comunicação", true],
+  ["debora", "Liderança geral", false],
+];
+const SEED_POSITIONS: [keyof TestLogins, string, string][] = [
+  ["beatriz", "Louvor", "Ministração"],
+  ["beatriz", "Louvor", "Vocal"],
+  ["victor", "Louvor", "Teclado"],
+  ["juliana", "Recepção", "Recepção"],
+  ["juliana", "Mídia e Comunicação", "Fotografia"],
+  ["debora", "Vem pra Poltrona", "Condução"],
+  ["debora", "Mídia e Comunicação", "Postagem nas redes"],
+];
+
+async function setSeedTeams(admin: Client, logins: TestLogins) {
+  const personIds = Object.values(logins).map((u) => u.personId);
+  if (existsSync(TEAMS_BACKUP)) await restoreTeams(admin, personIds);
+  const [memberships, positions, ministries, allPositions] = await Promise.all([
+    admin.from("ministry_members").select("*").in("person_id", personIds),
+    admin.from("person_positions").select("*").in("person_id", personIds),
+    admin.from("ministries").select("id, name"),
+    admin.from("positions").select("id, name, ministry_id"),
+  ]);
+  for (const result of [memberships, positions, ministries, allPositions]) {
+    if (result.error) throw new Error(`Setup failed (read teams): ${result.error.message}`);
+  }
+  writeFileSync(
+    TEAMS_BACKUP,
+    JSON.stringify({ memberships: memberships.data, positions: positions.data }),
+  );
+
+  const ministry = (name: string) => {
+    const found = ministries.data?.find((m) => m.name === name);
+    if (!found) throw new Error(`Setup failed: ministry ${name} not found`);
+    return found.id;
+  };
+  await must(admin.from("person_positions").delete().in("person_id", personIds), "clear test positions");
+  await must(admin.from("ministry_members").delete().in("person_id", personIds), "clear test teams");
+  await must(
+    admin.from("ministry_members").insert(
+      SEED_MEMBERSHIPS.map(([login, name, isLeader]) => ({
+        person_id: logins[login].personId,
+        ministry_id: ministry(name),
+        is_leader: isLeader,
+      })),
+    ),
+    "seed teams",
+  );
+  await must(
+    admin.from("person_positions").insert(
+      SEED_POSITIONS.map(([login, ministryName, name]) => {
+        const position = allPositions.data?.find(
+          (p) => p.ministry_id === ministry(ministryName) && p.name === name,
+        );
+        if (!position) throw new Error(`Setup failed: position ${ministryName} · ${name} not found`);
+        return { person_id: logins[login].personId, position_id: position.id };
+      }),
+    ),
+    "seed positions",
+  );
+}
+
+/** The developer's own teams back, from TEAMS_BACKUP (nothing to do without it). */
+async function restoreTeams(admin: Client, personIds: string[]) {
+  if (!existsSync(TEAMS_BACKUP)) return;
+  const backup = JSON.parse(readFileSync(TEAMS_BACKUP, "utf8")) as {
+    memberships: Database["public"]["Tables"]["ministry_members"]["Row"][];
+    positions: Database["public"]["Tables"]["person_positions"]["Row"][];
+  };
+  await must(admin.from("person_positions").delete().in("person_id", personIds), "clear seed positions");
+  await must(admin.from("ministry_members").delete().in("person_id", personIds), "clear seed teams");
+  if (backup.memberships.length > 0) {
+    await must(admin.from("ministry_members").insert(backup.memberships), "restore teams");
+  }
+  if (backup.positions.length > 0) {
+    await must(admin.from("person_positions").insert(backup.positions), "restore positions");
+  }
+  rmSync(TEAMS_BACKUP);
 }
 
 async function lookUp(admin: Client) {
@@ -232,6 +336,8 @@ async function main() {
   // Slice 4's test photos, removed with the rest.
   const photoPaths = [`${victor.personId}/check-rls`, `${beatriz.personId}/check-rls`];
   await cleanUp(admin.client, photoPaths);
+  const testLogins = { beatriz, victor, juliana, debora, nicolas };
+  await setSeedTeams(admin.client, testLogins);
   try {
     // A public Celebração whose program is still a draft (program_published_at
     // stays null): the draft rule, not visibility, must hide its items.
@@ -1260,8 +1366,200 @@ async function main() {
           .select("id"),
       ),
     );
+
+    // ========================================================================
+    // Slice 5: avisos and the public agenda
+    // ========================================================================
+    console.log("\nAvisos (Slice 5)");
+    const aviso = (title: string, audience: "public" | "members" | "targeted", extra = {}) => ({
+      id: crypto.randomUUID(),
+      title: `${MARK} ${title}`,
+      audience,
+      ...extra,
+    });
+    const forMembers = aviso("Para os membros", "members");
+    const forPublic = aviso("Para todos", "public");
+    const forLouvor = aviso("Para o Louvor", "targeted");
+    const forRecepcao = aviso("Para a Recepção", "targeted");
+    const forNicolas = aviso("Para o Nicolas", "targeted");
+    const later = aviso("Agendado", "members", {
+      publish_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    });
+    const seen = (client: Client, id: string) =>
+      client.from("announcements").select("id").eq("id", id);
+
+    await check("Débora (Mídia leader) posts avisos and their targets", async () =>
+      allowed(
+        await debora.client
+          .from("announcements")
+          .insert([forMembers, forPublic, forLouvor, forRecepcao, forNicolas, later].map((a) => ({
+            publish_at: new Date(Date.now() - 60 * 1000).toISOString(),
+            ...a,
+          }))),
+      ) ??
+      allowed(
+        await debora.client.from("announcement_targets").insert([
+          { announcement_id: forLouvor.id, ministry_id: ids.louvor },
+          { announcement_id: forRecepcao.id, ministry_id: ids.recepcaoMinistry },
+          { announcement_id: forNicolas.id, person_id: nicolas.personId },
+        ]),
+      ),
+    );
+    await check("Beatriz (Louvor leader) cannot post", async () =>
+      refused(await beatriz.client.from("announcements").insert(aviso("Da Beatriz", "members"))),
+    );
+    await check("Victor reads the Louvor aviso, not the Recepção one", async () =>
+      someRows(await seen(victor.client, forLouvor.id)) ??
+      noRows(await seen(victor.client, forRecepcao.id)),
+    );
+    await check("Nicolas reads the one for him; Victor doesn't", async () =>
+      someRows(await seen(nicolas.client, forNicolas.id)) ??
+      noRows(await seen(victor.client, forNicolas.id)),
+    );
+    await check("a visitor reads the Público aviso, not the Membros one", async () =>
+      someRows(await seen(anon, forPublic.id)) ?? noRows(await seen(anon, forMembers.id)),
+    );
+    await check("a scheduled aviso: Victor doesn't see it yet, Débora does", async () =>
+      noRows(await seen(victor.client, later.id)) ?? someRows(await seen(debora.client, later.id)),
+    );
+    await check("nobody inserts an automatic aviso (Débora, the admin)", async () =>
+      refused(
+        await debora.client
+          .from("announcements")
+          .insert({ ...aviso("Falso", "members"), source: "system", system_kind: "cancelled" }),
+      ) ??
+      refused(
+        await admin.client
+          .from("announcements")
+          .insert({ ...aviso("Falso", "members"), source: "system", system_kind: "cancelled" }),
+      ),
+    );
+    await check("Victor marks his own Avisos as seen, not someone else's", async () =>
+      someRows(
+        await victor.client
+          .from("people")
+          .update({ announcements_seen_at: new Date().toISOString() })
+          .eq("id", victor.personId)
+          .select("id"),
+      ) ??
+      noRows(
+        await victor.client
+          .from("people")
+          .update({ announcements_seen_at: new Date().toISOString() })
+          .eq("id", nicolas.personId)
+          .select("id"),
+      ),
+    );
+    await check("the admin makes Nicolas Secretaria: he still cannot post", async () => {
+      await must(
+        admin.client.from("people").update({ role: "secretary" }).eq("id", nicolas.personId),
+        "Nicolas Secretaria",
+      );
+      const problem =
+        refused(await nicolas.client.from("announcements").insert(aviso("Da secretaria", "members"))) ??
+        refused(
+          await nicolas.client
+            .from("people")
+            .update({ announcements_seen_at: new Date().toISOString() })
+            .eq("id", victor.personId),
+        );
+      await must(
+        admin.client.from("people").update({ role: "member" }).eq("id", nicolas.personId),
+        "Nicolas member again",
+      );
+      return problem;
+    });
+
+    // An automatic aviso: cancelling a test event Victor serves in.
+    const avisoEventId = crypto.randomUUID();
+    await must(
+      admin.client.from("events").insert({
+        id: avisoEventId,
+        title: `${MARK} Ensaio com aviso`,
+        category_id: ids.ensaio,
+        starts_at: "2099-02-06T22:00:00Z",
+        ends_at: "2099-02-06T23:30:00Z",
+        visibility: "members",
+      }),
+      "event for an automatic aviso",
+    );
+    await must(
+      admin.client
+        .from("assignments")
+        .insert({ event_id: avisoEventId, position_id: ids.vocal, person_id: victor.personId }),
+      "Victor on it",
+    );
+    await must(
+      admin.client
+        .from("events")
+        .update({ status: "cancelled", cancel_reason: MARK })
+        .eq("id", avisoEventId),
+      "cancel it",
+    );
+    const systemAviso = () =>
+      debora.client
+        .from("announcements")
+        .select("id")
+        .eq("event_id", avisoEventId)
+        .eq("system_kind", "cancelled");
+    await check("cancelling it made one automatic aviso, for its team (Victor ✓, Juliana ✗)", async () => {
+      const found = await systemAviso();
+      if (found.error) return describe(found.error);
+      if (found.data.length !== 1) return `got ${found.data.length} automatic avisos`;
+      const id = found.data[0].id;
+      return someRows(await seen(victor.client, id)) ?? noRows(await seen(juliana.client, id));
+    });
+    await check("Débora hides it, but cannot rewrite or delete it", async () => {
+      const found = await systemAviso();
+      const id = found.data?.[0]?.id;
+      if (!id) return "no automatic aviso";
+      return (
+        someRows(
+          await debora.client
+            .from("announcements")
+            .update({ hidden_at: new Date().toISOString() })
+            .eq("id", id)
+            .select("id"),
+        ) ??
+        refused(await debora.client.from("announcements").update({ title: "Outro" }).eq("id", id)) ??
+        noRows(await debora.client.from("announcements").delete().eq("id", id).select("id"))
+      );
+    });
+
+    console.log("\nPublic agenda (Slice 5)");
+    const agendaRange = { from_at: "2026-10-01T00:00:00Z", to_at: "2026-12-31T00:00:00Z" };
+    await check("public_events gives a visitor public events only, and no team names", async () => {
+      const { data, error } = await anon.rpc("public_events", agendaRange);
+      if (error) return describe(error);
+      if (data.length === 0) return "got no public events to test with";
+      const ids = data.map((row) => row.id);
+      const events = await admin.client.from("events").select("id, visibility").in("id", ids);
+      if (events.data?.some((e) => e.visibility !== "public")) return "a non-public event came back";
+      const team = await admin.client
+        .from("assignments")
+        .select("person:people(name), position:positions(is_sermon)")
+        .in("event_id", ids);
+      const names = new Set(
+        (team.data ?? []).filter((a) => !a.position.is_sermon).map((a) => a.person.name),
+      );
+      const preachers = new Set(data.flatMap((row) => row.preachers));
+      const leaked = [...names].filter(
+        (name) => !preachers.has(name) && JSON.stringify(data).includes(name),
+      );
+      return leaked.length > 0 ? `names in the answer: ${leaked.join(", ")}` : null;
+    });
+    await check("public_slots gives time and place only; public_program nothing of a members event", async () => {
+      const slots = await anon.rpc("public_slots", agendaRange);
+      if (slots.error) return describe(slots.error);
+      const columns = Object.keys(slots.data[0] ?? {}).sort().join(", ");
+      if (slots.data.length > 0 && columns !== "ends_at, location_id, location_name, starts_at") {
+        return `columns: ${columns}`;
+      }
+      return noRows(await anon.rpc("public_program", { e: avisoEventId }));
+    });
   } finally {
     await cleanUp(admin.client, photoPaths);
+    await restoreTeams(admin.client, Object.values(testLogins).map((u) => u.personId));
   }
 
   console.log(`\n${passed}/${passed + failed} ✓${failed > 0 ? ` · ${failed} ✗` : ""}`);

@@ -1,17 +1,19 @@
-# Status — end of Slice 4 ("People and ministry areas")
+# Status — end of Slice 5 ("Communication")
 
 Date: 2026-10-19. Specs: `docs/SPEC.md` (Slice 1), `docs/SPEC-1.5.md`,
-`docs/SPEC-2.md` (Steps 2.0–2.10), `docs/SPEC-3.md` (Steps 3.0–3.9) and
-`docs/SPEC-4.md` (Steps 4.0–4.9).
+`docs/SPEC-2.md` (Steps 2.0–2.10), `docs/SPEC-3.md` (Steps 3.0–3.9),
+`docs/SPEC-4.md` (Steps 4.0–4.9) and `docs/SPEC-5.md` (Steps 5.0–5.8).
 Decisions and their reasons: `docs/DECISIONS.md`. Production setup and
 everyday rules: `docs/PRODUCTION.md`. This file is the starting point for
 the next SPEC (see `docs/ROADMAP.md`, "Between slices").
 
-**Slice 4 is built on dev, not deployed yet.** Steps 4.0–4.9 were built on
-2026-10-19 on `slice-4`, after the developer answered the slice's open
-forks (Secretaria, who manages teams, Meu perfil, Desativar) and asked
-for **photos of people** on the way (DECISIONS 2026-10-19). Prod gets it
-with `docs/deploy/SPEC-4-DEPLOY.md`, after the developer's review.
+**Slice 5 is built on dev, not deployed yet.** Steps 5.0–5.8 were built on
+2026-10-19 on `slice-5`, without plan reviews: the developer asked for
+Slices 5, 6 and 7 to be built to the end and reviewed as a whole. Slices 6
+and 7 branch from it (`slice-6` from `slice-5`, `slice-7` from `slice-6`;
+DECISIONS 2026-10-19). Prod gets it with `docs/deploy/SPEC-5-DEPLOY.md`.
+
+**Slice 4 is merged into `main`** (merge `04bbad2`) and pushed.
 
 **Slice 3 was reviewed and is merged into the local `main`** (merge
 `9fce3c9`, not pushed): its prod migrations wait for the developer
@@ -46,6 +48,27 @@ Refs only: never keys, passwords or connection strings.
   the developer's decision.
 
 ## What was built
+
+### Slice 5 — Communication
+
+The Mídia e Comunicação team has its area (escalas per position, the avisos
+editor, its team); members read **Avisos** meant for them, with a dot when
+something is new, including **automatic avisos** when an event they serve
+in is cancelled, moved or rescheduled; and anyone, without logging in,
+opens the **public agenda** to see what happens and when the spaces are
+taken.
+
+| Step | What exists |
+| --- | --- |
+| 5.0 Schema | `20261019200000_announcements.sql`: enums `audience`, `announcement_source`, `system_kind`; `announcements` (+ `change` with the event's old and new values, `event_title_snapshot`) and `announcement_targets` (a ministry or group, an event's team, a person) with RLS; `people.announcements_seen_at`; `can_post_announcement`, `announcement_targets_me`, `announcement_visible`, `can_view_announcement`; the guard `announcements_guard` (manual avisos keep their author; on a system one only hidden/pinned change; nobody inserts a system one); triggers on `events` that write one automatic aviso per event and kind (`write_event_announcement`, `write_deleted_announcement`); `apply_template_to_untouched` moves events before replacing items; `people_guard` keeps `announcements_seen_at` to its person; `public_events`, `public_event`, `public_slots`, `public_program` for visitors. Seed: one aviso of each audience |
+| 5.1 Domain | `announcements.ts` (isLive, isForMe, announcementVisibleTo, sortAnnouncements, unreadCount, isUnread, publishedAgo, defaultExpiry, parseSystemChange, systemAnnouncementText, systemAudience, estimateReach, announcementState, announcementProblem), `agenda.ts` (publicAgenda), `markdown.ts` (renderMarkdownLite, markdownToText, escapeHtml), `mediaMark`, Avisos in `navGroups`. 579 tests in 26 files |
+| 5.2 RLS script | 13 new lines (posting, reading by audience and target, scheduled, no system inserts, seen_at, a real automatic aviso hidden but not rewritten, the public functions): 103/103 ✓ on dev. The script now sets the seed's teams for its test logins and restores the developer's |
+| 5.3 Avisos | `/avisos`: Para você and Comunidade, pinned first, the brass dot on new ones, audience chips with the targets' names, the linked event, the author (`PersonChip`) or "Aviso automático"; opening it marks everything seen. Início: the latest 3 and "Ver todos". The navbar's Avisos item and the bottom nav's Início tab carry the dot ("N avisos novos" for screen readers) |
+| 5.4 Mídia | `/gestao/midia` (`?aba=escalas` · `avisos` · `equipe`): the media positions by Dia · Mês · Ano (Cancelada, Falta gente, Completa), "Incluir outros eventos", "Copiar mês p/ WhatsApp", Escalar from a cell, the overlap warnings; Equipe is the team editor; read-only with the lock for other leaders. `AreaTabs`, `MonthNav`, `YearNav` shared with Louvor |
+| 5.5 Editor | Mídia › Avisos: every aviso with its state (Publicado, Agendado para…, Expirado, Oculto), Editar · Ocultar · Fixar · Excluir; `/gestao/midia/avisos/novo` and `/[id]`: title, text with a live preview, Público · Membros · Direcionado (ministries and groups, event teams and people from one search), "Quem vai ver: cerca de N pessoas", linked event, Publicar agora / Agendar para, expiry (default: the event's end), Fixar |
+| 5.6 Automatic | Checked through every path as a leader (rolled back): a series "Este e os seguintes", a program edit (nothing), cancel → reactivate, delete, "Sem celebração neste sábado", "Aplicar às próximas" (nothing). The cancel, reactivate and delete pages say the team gets an aviso |
+| 5.7 Agenda | `/agenda` (own header with Entrar, no navbar, `noindex`): 8 whole weeks by day, public events with the Mensagem / Louvor lines, "Reservado" for the others, cancelled struck through, public avisos, a filter by place; `/agenda/[id]`: the public program once published. Read with no session (`createPublicClient`) and cached 5 minutes. `/entrar` links to it |
+| 5.8 Polish | Docs, deploy guide, a last check run |
 
 ### Slice 4 — People and ministry areas
 
@@ -150,6 +173,37 @@ escalas in **Minhas escalas**. Data comes from the seed (dev) or SQL scripts
 | 8 Polish | Início home page, focus ring and tap-target fixes, pt-BR 404 page, docs |
 
 ## Differences from the SPECs
+
+### Slice 5
+- **Automatic avisos** (DECISIONS 2026-10-19): the 7-day rule also covers
+  moved and reactivated; times + place in one edit is one aviso; cancelling
+  hides the event's other automatic avisos; deleting also tells the guests;
+  nothing for an event that already ended. `apply_template_to_untouched`
+  was reordered (a new `create or replace`), which the SPEC didn't foresee.
+- **Public agenda:** drafts are listed (their page: "Programação em
+  preparação"); the Mensagem / Louvor lines show once published. Visitors'
+  "Reservado" comes from `public_slots` (new; `event_slots` is
+  members-only), and `public_event` (new) feeds the event page. The window
+  is 8 whole weeks (Sunday to Saturday). The header is navy with "Entrar"
+  (the mockup's was paper), like `/entrar`.
+- **Posters read every aviso only in the editor:** `/avisos`, Início and
+  the dot apply the reading rule, so Débora isn't told about avisos for
+  others. The admin may delete an automatic aviso (cleanup); screens offer
+  Excluir only on manual ones.
+- **Mídia "Incluir outros eventos"** = public events + events that need or
+  use Mídia (SPEC: "as in Escalas gerais", which would never show a new
+  public event). The Mídia Escalas tab has no side "Equipe" card (the
+  mockup's): the Equipe tab is one click away.
+- **System aviso texts** use a prefix ("Cancelado: Ensaio do louvor"), and
+  "quarta-feira" (the app's `formatDateLong`) where the SPEC wrote
+  "quarta".
+- **More than the SPEC:** `isUnread`, `publishedAgo`, `announcementState`,
+  `announcementProblem`; the RLS script's seed teams; the seed matches
+  people by email too.
+- **Not checked by Claude Code in a browser** (none on this computer): the
+  editor's target picker and preview, the dot clearing after opening
+  Avisos (checked by calling the action), 360 px layouts. Pages were
+  fetched as the test users and as a visitor against a production build.
 
 ### Slice 4
 - **Who does what changed at the start** (developer, DECISIONS
@@ -288,9 +342,10 @@ escalas in **Minhas escalas**. Data comes from the seed (dev) or SQL scripts
 
 ## Current database
 
-Migrations (Slice 4, dev only until its deploy):
+Migrations (Slice 5, dev only until its deploy):
+`20261019200000_announcements.sql`. Slice 4:
 `20261019120923_secretary_role.sql`, `20261019121000_people_and_teams.sql`.
-Before them (dev and prod, except Slice 3's two, which wait for its deploy):
+Before them:
 `20261016180255_slice1_core.sql`, `20261016183206_require_linked_person.sql`,
 `20261017020111_reference_data.sql`, then Slice 2:
 `20261018174708_slice2_planning.sql`, `20261018214723_visibility_ministry.sql`,
@@ -300,6 +355,8 @@ Before them (dev and prod, except Slice 3's two, which wait for its deploy):
 `20261019035638_fixed_celebrations.sql`, `20261019105857_template_order.sql`.
 
 - **Enums:** `app_role` (admin | secretary | member; `secretary` since Slice 4), `ministry_area` (worship | media),
+  `audience` (public | members | targeted), `announcement_source` (manual | system),
+  `system_kind` (cancelled | reactivated | rescheduled | moved | deleted) (Slice 5),
   `visibility_level` (public | members | team | ministry; `ministry` on
   events only), `event_status` (scheduled | cancelled), `assignment_status`
   (pending | confirmed | declined).
@@ -309,6 +366,7 @@ Before them (dev and prod, except Slice 3's two, which wait for its deploy):
   - Storage: the private bucket `fotos` (people's photos, members read; Secretaria, admin and each person write their own).
   - Settings: `locations`, `event_categories` (+ `default_template_id`), `program_item_types`, `program_templates`, `program_template_items`, `worship_groups`, `worship_formats`, `fixed_schedules` (Slice 3: "Celebração de sábado").
   - Events and program: `events` (+ organizer, draft, private levels, theme, group, format; Slice 3: `fixed_schedule_id` + `fixed_date`, unique, and `program_edited_at`), `event_guests`, `program_items` (+ needed position, needs song), `songs`, `program_item_songs`, `assignments`.
+  - Avisos (Slice 5): `announcements` (one automatic per event and kind: unique `(event_id, system_kind)` where system), `announcement_targets`; `people.announcements_seen_at`.
 - **Views:** `people_public(id, name, photo_path)` (names and photos for members), `unavailability_dates` (dates without the note, leaders and admin), `event_slots` ("Reservado": time and place of scheduled events with a location).
 - **SQL helpers:** `current_person_id`, `is_member`, `is_admin`,
   `is_leader`, `is_leader_of`, `can_edit_ministry`, `can_edit_worship`,
@@ -319,6 +377,8 @@ Before them (dev and prod, except Slice 3's two, which wait for its deploy):
   leader edit a fixed celebration. Slice 4: `is_secretary`,
   `can_edit_people`, `can_invite`; `current_person_id` and `is_admin`
   need `active`.
+- **Slice 5 helpers:** `can_post_announcement`, `announcement_targets_me`,
+  `announcement_visible`, `can_view_announcement`.
 - **Functions (caller's rights unless noted):** `create_events`,
   `update_events` (a series in one transaction), `set_program_order`,
   `set_song_order`, `search_songs`, `assignments_on_day` (security definer,
@@ -327,7 +387,11 @@ Before them (dev and prod, except Slice 3's two, which wait for its deploy):
   (security definer, admin), `delete_events`, `set_template_order`, and the
   internal `copy_schedule_template` (no one may call it). Slice 4:
   `people_access` (security definer, leaders, Secretaria and admin),
-  `remove_from_ministry`, `search_songs(q, archived)`.
+  `remove_from_ministry`, `search_songs(q, archived)`. Slice 5 (security
+  definer, anon may call them): `public_events(from, to)`,
+  `public_event(e)`, `public_slots(from, to)`, `public_program(e)`; and,
+  callable by no one, `event_change_info`, `write_event_announcement`,
+  `write_deleted_announcement`.
 - **Policies on events (Slice 3):** "leaders edit fixed celebrations";
   "organizer deletes" (before the start, without answers); the restrictive
   "fixed celebrations are never deleted" (also admin).
@@ -339,6 +403,9 @@ Before them (dev and prod, except Slice 3's two, which wait for its deploy):
   - `on_auth_user_created`: links a new login to the `people` row with the same email.
   - `people_guard` (Slice 4): the columns each one may change (admin: role, active, login, invite; Secretaria: name, contacts, notes, photo; the person: phone and photo); the email stays once it is a login; the last active admin stays.
   - `ministry_members_guard` (Slice 4): a leader never takes away a ministry's last leader; memberships don't move.
+  - `announcements_guard` (Slice 5): API inserts are manual (author = the poster); a manual aviso keeps its kind and author; a system one changes only `hidden_at` and `pinned`.
+  - `events_system_announcements` (after update of status, times, place) and `events_deleted_announcement` (before delete): the automatic avisos (Slice 5).
+  - `people_guard` (Slice 5 change): `announcements_seen_at` only by the person.
 - **Prod data:** reference rows, the developer (admin) and the leaders in
   `people.sql` (git-ignored). After the Slice 2 deploy also the template,
   the formats Acústico and Banda, and no worship groups (added in the
@@ -353,7 +420,8 @@ Before them (dev and prod, except Slice 3's two, which wait for its deploy):
 
 | Route | What |
 | --- | --- |
-| `/` | Início: "Olá, Nome", my ministries (+ Líder / Administrador), escalas waiting for my answer, next event (with "Mensagem com …"), Avisos (empty) |
+| `/` | Início: "Olá, Nome", my ministries (+ Líder / Administrador), escalas waiting for my answer, next event (with "Mensagem com …"), the latest 3 avisos ("Ver todos") |
+| `/avisos` | Avisos (Slice 5): Para você, Comunidade; opening it marks them seen |
 | `/celebracoes` | The list (Slice 3): today's or the next celebration, the next 8 (`?proximas=`), the past ones by year (`?ano=`); state chips and "Editar programação" for leaders; "+ Celebração extra" for the admin |
 | `/celebracoes/nova` | "+ Celebração extra" (admin): title, date, times; place, visibility and program from the Modelo |
 | `/celebracoes/[id]` | One celebration, "‹ Voltar" (`?agora=HH:MM` in dev); "Programação em preparação" on a draft for people outside the team; for leaders "Copiar p/ WhatsApp" and the team's `wa.me` links; "Reativar" on a cancelled one |
@@ -370,7 +438,9 @@ Before them (dev and prod, except Slice 3's two, which wait for its deploy):
 | `/fotos/[personId]/[photoId]` | A person's photo, members only (404 otherwise), cached by the browser |
 | `/gestao/configuracoes` | Admin: Modelo da Celebração and the lists still "Em breve" |
 | `/gestao/configuracoes/celebracao` | Admin: Horário fixo, the template's program, "Aplicar às próximas celebrações" |
-| `/gestao/midia` | "Em breve" (catch-all `gestao/[...slug]`), Slice 5 |
+| `/gestao/midia` | Mídia e Comunicação (Slice 5): `?aba=escalas` (default; `periodo=dia\|mes\|ano`, `mes=`, `evento=`, `ano=`, `outros=1`), `avisos`, `equipe`; `?ok=` messages |
+| `/gestao/midia/avisos/novo`, `/gestao/midia/avisos/[id]` | Novo aviso / Editar aviso (Mídia leaders and admin) |
+| `/agenda`, `/agenda/[id]` | Public agenda (Slice 5, no login, `noindex`, cached 5 min): `?local=` |
 | `/entrar` | Login by email code; password form in dev only |
 | `/sem-acesso` | Logged in, but not linked to a person |
 | `/api/health` | Daily cron: 401 without `Bearer ${CRON_SECRET}`, else runs `ensure_fixed_events()` and answers `{ ok: true, created }` |
@@ -392,6 +462,8 @@ Server Actions (`src/lib/actions/`): `answerMyAssignments`, `addAssignment`,
 `setPersonAccess` (people.ts); `addToTeam`, `setTeamLeader`,
 `setPersonPosition`, `removeFromTeam`, `createGroup`, `addPosition`,
 `renamePosition` (teams.ts); `invitePerson` (invites.ts);
+`markAnnouncementsSeen`, `saveAnnouncement`, `setAnnouncementHidden`,
+`setAnnouncementPinned`, `deleteAnnouncement` (announcements.ts, Slice 5);
 plus the login actions in `src/app/entrar/`. Data loaders
 (`src/lib/queries/`): events, celebration, my-schedule, my-ministries,
 event-form, programacao (editor, list, `loadAssignOptions`), repertoire,
@@ -399,9 +471,45 @@ highlights (`HIGHLIGHT_COLUMNS`), share (WhatsApp text and `wa.me` links);
 Slice 3: celebrations (list, `loadFixedSchedule`), template, deletion,
 year, and `event-writes` (location conflicts and the row mappers shared by
 the event actions, server-only); Slice 4: people (`loadPeople`), schedule
-(`loadSchedule`, `loadCelebrationSongs`, `monthRange`).
+(`loadSchedule`, `loadCelebrationSongs`, `monthRange`). Slice 5:
+announcements (`loadAnnouncementFeed`, `loadUnreadCount`),
+announcement-editor (`loadEditorAnnouncements`, `loadAnnouncementForm`),
+agenda (`loadPublicAgenda`, `loadPublicEvent`, cached, through
+`createPublicClient`, `src/lib/supabase/public.ts`).
 
 ## Checks
+
+### Slice 5 (2026-10-19)
+- `npm run lint`, `npm run typecheck`, `npm test` (579 tests in 26 files)
+  and `npm run build` pass. `scripts/check-rls.mts` prints 103/103 ✓ on dev,
+  leaves no test aviso or event behind, and the developer's teams are the
+  same after a run (checked with a hash of the five logins' rows).
+- **Triggers, on dev in rolled-back transactions:** cancel, reactivate and
+  cancel again update one row; far ahead → the team only; no team, far →
+  nothing; delete → one "Desmarcado" by person; "Aplicar às próximas" (59
+  untouched Saturdays moved) → nothing. As Andréa (a leader) through
+  `create_events` / `update_events` / `delete_events`: a series "Este e os
+  seguintes", a program edit (nothing), "Sem celebração neste sábado".
+- **Pages fetched as the test users** (production build on :3001): Victor's
+  Avisos and Início (Para você, the dot, then none after the seen action),
+  Juliana's (no Louvor aviso), Débora's Mídia tabs (Kadu's "Horários
+  coincidem · Louvor · Vocal" in Filmagem), the editor, Beatriz's
+  read-only area and "Área restrita" on the editor, Victor's "Área
+  restrita" on Mídia.
+- **Server Actions called like the browser does:** Débora publishes a
+  Direcionado aviso for Louvor + the 31 Oct team and schedules one;
+  Beatriz is refused; no targets → "Escolha para quem é o aviso."; Débora
+  deletes the scheduled test aviso (removed).
+- **As a visitor:** `/agenda` with the public avisos, events and lines, a
+  temporary private meeting as "Reservado" (its title nowhere in the HTML)
+  and a cancelled public one struck through, the place filter;
+  `/agenda/[id]` with public items only; no names but the preacher, no
+  emails, phones or photos in any of the HTML. The temporary events were
+  removed.
+- **For the developer, in a browser:** the editor (target search, preview,
+  scheduling, "Quem vai ver"), the dot going away after opening Avisos,
+  Ocultar on an automatic aviso, the Mídia grid's Escalar, `/agenda` on a
+  phone and at 360 px.
 
 ### Slice 4 (2026-10-19)
 - `npm run lint`, `npm run typecheck`, `npm test` (526 tests in 23 files)
@@ -562,8 +670,14 @@ the event actions, server-only); Slice 4: people (`loadPeople`), schedule
 - **Dev keeps a Slice 2 test event,** the cancelled "Celebração das
   Crianças" (24 Oct, 08:00): delete it with Excluir as admin when it gets in
   the way.
-- **Avisos has no data:** the `announcements` table and editor come in Slice 5;
-  the Avisos section stays on Início until then.
+- **The unread dot is drawn by the layout:** it updates on a reload, when
+  opening Avisos, or after any save (Server Actions `refresh()`), not by
+  itself while a page stays open; a scheduled aviso turns up the same way.
+- **A targeted aviso whose only target is deleted** (a ministry, an event)
+  reaches nobody but the posters; its card says "destinatário removido" in
+  the editor.
+- **The public agenda is cached 5 minutes:** a change shows to visitors
+  within 5 minutes (the app's own pages refresh on save).
 - **Logins depend on one Gmail account:** if its password changes, every app
   password stops working and no code is sent (Gmail `535`, see PRODUCTION.md
   item 4). Gmail also caps sending at about 500 emails a day, which is plenty

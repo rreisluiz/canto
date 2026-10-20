@@ -51,7 +51,8 @@ Rebuild them with Tailwind utilities + shadcn/ui components.
    Desktop: ☰ switches it between icons + names and icons only. Phones: ☰
    opens it as a drawer from the left (slides in, dimmed background), and
    the bottom nav stays: 4 items (Início, Celebração, Calendário, Minhas
-   escalas; Avisos is a section of Início until Slice 4), active item
+   escalas; Avisos is in the navbar and, on phones, a section of Início
+   whose tab carries the brass unread dot), active item
    `font-semibold` with a 2 px ink bar on top.
 10. **Dark mode** comes later, but every component must already look right
     with `<html data-theme="dark">` because it only uses tokens.

@@ -10,28 +10,29 @@ import { t } from "@/i18n/pt-BR";
 
 /**
  * The 4-tab nav, phones only (on desktop the navbar on the left lists the
- * same pages). Avisos gets no tab until Slice 4: for now it is a section of
- * Início. Pages with a dynamic param (/celebracoes/[id]) have no known path
- * at build time, so the path is read behind Suspense: the fallback is the
- * same nav with no active tab, and the active tab streams in with the page.
+ * same pages). Avisos has no tab: it is a section of Início, whose tab gets
+ * the unread dot (`unread`, Slice 5). Pages with a dynamic param
+ * (/celebracoes/[id]) have no known path at build time, so the path is read
+ * behind Suspense: the fallback is the same nav with no active tab, and the
+ * active tab streams in with the page.
  */
-export function BottomNav() {
+export function BottomNav({ unread = 0 }: { unread?: number }) {
   return (
-    <Suspense fallback={<Nav pathname={null} />}>
-      <CurrentNav />
+    <Suspense fallback={<Nav pathname={null} unread={unread} />}>
+      <CurrentNav unread={unread} />
     </Suspense>
   );
 }
 
-function CurrentNav() {
-  return <Nav pathname={usePathname()} />;
+function CurrentNav({ unread }: { unread: number }) {
+  return <Nav pathname={usePathname()} unread={unread} />;
 }
 
 // "/" is active only on itself ("//" never starts a path).
 const isActive = (pathname: string | null, href: string) =>
   pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
 
-function Nav({ pathname }: { pathname: string | null }) {
+function Nav({ pathname, unread }: { pathname: string | null; unread: number }) {
   const current = memberItems.findIndex(({ href }) => isActive(pathname, href));
   return (
     <nav
@@ -60,8 +61,19 @@ function Nav({ pathname }: { pathname: string | null }) {
                   active ? "font-semibold text-ink" : "text-stone",
                 )}
               >
-                <Icon aria-hidden className={cn("size-5", active && "scale-110")} />
+                <span className="relative">
+                  <Icon aria-hidden className={cn("size-5", active && "scale-110")} />
+                  {key === "home" && unread > 0 && (
+                    <span
+                      aria-hidden
+                      className="absolute -top-0.5 -right-1 size-2 rounded-full bg-brass ring-2 ring-paper"
+                    />
+                  )}
+                </span>
                 <span className="text-center">{label}</span>
+                {key === "home" && unread > 0 && (
+                  <span className="sr-only">, {t.nav.unread(unread)}</span>
+                )}
               </Link>
             </li>
           );

@@ -9,19 +9,26 @@ const juliana = accessOf({ id: "juliana", role: "member" }, [
 ]);
 const luiz = accessOf({ id: "luiz", role: "admin" }, []);
 
+const members = ["Início", "Celebração", "Calendário", "Minhas escalas", "Avisos"];
 const labels = (access: Parameters<typeof navGroups>[0]) =>
   navGroups(access).map((group) => [group.label, group.items.map((item) => item.label)]);
 
 describe("navGroups", () => {
-  it("gives a member only the members' pages", () => {
-    expect(labels(victor)).toEqual([
-      [null, ["Início", "Celebração", "Calendário", "Minhas escalas"]],
+  it("gives a member only the members' pages and Avisos", () => {
+    expect(labels(victor)).toEqual([[null, members]]);
+  });
+
+  it("puts the unread count on Avisos only", () => {
+    const items = navGroups(victor, 2).flatMap((group) => group.items);
+    expect(items.filter((item) => item.badge).map((item) => [item.href, item.badge])).toEqual([
+      ["/avisos", 2],
     ]);
+    expect(navGroups(victor)[0].items.at(-1)?.badge).toBe(0);
   });
 
   it("adds Gestão and the areas for a leader, without Admin", () => {
     expect(labels(juliana)).toEqual([
-      [null, ["Início", "Celebração", "Calendário", "Minhas escalas"]],
+      [null, members],
       ["Gestão", ["Programação", "Escalas gerais", "Pessoas"]],
       ["Áreas", ["Louvor", "Mídia e Comunicação"]],
     ]);
@@ -30,7 +37,7 @@ describe("navGroups", () => {
   it("gives Secretaria (leading nothing) only Gestão · Pessoas", () => {
     const secretaria = accessOf({ id: "s", role: "secretary" }, []);
     expect(labels(secretaria)).toEqual([
-      [null, ["Início", "Celebração", "Calendário", "Minhas escalas"]],
+      [null, members],
       ["Gestão", ["Pessoas"]],
     ]);
   });

@@ -121,8 +121,11 @@ an event's organizer always sees it:
 - **One exception (developer, 2026-10-18):** on a **public** event, the
   preacher's name ("Mensagem com …"), the theme and the worship group may be
   shown to visitors, to draw people (e.g. a well-known guest preacher). Only
-  through a view with exactly those columns, built with the public pages
-  (Slice 4).
+  through functions with exactly those columns (Slice 5: `public_events`,
+  `public_event`; the lines once the program is published), plus
+  `public_slots` ("Reservado": time and place) and `public_program` (public
+  items, songs, keys). The public agenda reads them with no session
+  (`createPublicClient`) and caches them 5 minutes.
 - **People's names, phones and emails are never public** (LGPD). Phones are
   visible only to leaders, admin and the member themself.
 - Comments are always `members`-only. Attachments default to `members`.
@@ -305,12 +308,28 @@ an event's organizer always sees it:
   - **Who can post (custom announcements):** only **Mídia e Comunicação
     leaders + admin**, to any audience. Other leaders cannot post; they ask
     the communication team (out of the app, for now).
-  - **`source`**: `manual` | `system`. System announcements are generated
-    automatically when events are created, changed or cancelled (e.g.
-    "Ensaio cancelado", "Horário alterado"). **Rules to be detailed later**;
-    build the column now, the generator in a later phase.
-  - **Unread:** one column `people.announcements_seen_at`; badge = count newer than it.
-  - Enforce with RLS helper `can_view_announcement(id)`.
+  - **`source`**: `manual` | `system`. **Automatic avisos** (Slice 5,
+    DECISIONS 2026-10-19) are written by triggers on `events` (security
+    definer; nobody inserts `system` through the API), one per event and
+    `system_kind` (`cancelled | reactivated | rescheduled | moved |
+    deleted`), updated in place, only for changes that could send someone
+    to the wrong place or time. Audience: the event's team (escalas and
+    guests) always; plus everyone who sees the event when it starts within
+    7 days and its program is published or it has none; nothing for an
+    untouched draft with no team (so "Aplicar às próximas" is silent) or an
+    event that already ended. Deleted with escalas: "Desmarcado" by person.
+    The trigger keeps old and new values in `change`; the app writes the
+    text (`systemAnnouncementText`). Program edits, songs and escalas never
+    make avisos. Posters can only hide or pin a system aviso.
+  - **Reading:** posters see every aviso in the editor; `/avisos`, Início
+    and the dot apply the reading rule (`announcementVisibleTo`). Body is
+    "markdown lite" (`renderMarkdownLite`: bold, italic, links, lists;
+    everything else escaped).
+  - **Unread:** one column `people.announcements_seen_at` (only the person
+    changes it, `people_guard`); badge = count newer than it, not mine.
+    Opening `/avisos` sets it.
+  - Enforce with RLS helper `can_view_announcement(id)` (`announcement_visible`
+    for the row's own columns).
 
 ### Search
 
@@ -324,7 +343,8 @@ Pickers use shadcn **Command** (`cmdk`), filtering off, so our search decides.
 
 **Navigation (developer, 2026-10-18):** one **navbar on the left of every
 app page**, filtered by access (`navGroups` in `src/lib/domain/navigation.ts`):
-everyone gets Início, Celebração, Calendário, Minhas escalas; leaders and
+everyone gets Início, Celebração, Calendário, Minhas escalas, Avisos (with
+the unread dot); leaders and
 admin also **Gestão** (Programação, Escalas gerais, Pessoas) and **Áreas**
 (Louvor, Mídia e Comunicação); Secretaria only Gestão · Pessoas; admin also
 **Admin** (Configurações). My photo and first name in the header open
@@ -333,8 +353,9 @@ ministries, Sair). Gestão
 is not a separate menu or hub: no `/gestao` home page, no Gestão link in
 the header. ☰ in the header: on desktop it switches the navbar between
 icons + names and icons only (cookie `nav`); on phones it opens the navbar
-as a drawer. Phones keep the **bottom nav** (the 4 members' pages); the
-Avisos tab is hidden until Slice 4.
+as a drawer. Phones keep the **bottom nav** (the 4 members' pages): Avisos
+has no tab there; Início lists the latest avisos and its tab carries the
+unread dot (Slice 5).
 
 **Everyone (members):**
 - `/` — **Início**, the first tab: "Olá, Nome" (+ Administrador), my
@@ -358,8 +379,9 @@ Avisos tab is hidden until Slice 4.
   "só os meus" filter: my own assignments live in `/minhas-escalas`;
   calendar cards show my part ("Você: Louvor · Vocal", "Você:
   Convidado(a)")
-- `/avisos` — announcements I can see; targeted ones marked **"Para você"**
-  and listed first; pinned on top; expired hidden. Latest ones also on Início.
+- `/avisos` — announcements I can see: **"Para você"** (targeted ones that
+  reach me) then "Comunidade", pinned first, new ones with the brass dot;
+  expired hidden; opening it marks them seen. Latest 3 also on Início.
 - `/celebracoes` — the **Celebração** tab, a list (Slice 3): today's (all
   day) or the next celebration on top, the next 8 ("Ver mais", `?proximas=`),
   then the past ones by year (`?ano=2026`, month headings). Leaders see each
@@ -374,7 +396,10 @@ Avisos tab is hidden until Slice 4.
 - `/perfil` — **Meu perfil** (Slice 4): my photo and phone (the only things
   a person changes about themself), email read-only (the login), my
   ministries, Sair
-- `/agenda` — **public**, no login: location occupancy + public announcements
+- `/agenda` — **public**, no login (Slice 5, own header with Entrar,
+  `noindex` until launch): 8 whole weeks, public events with the
+  Mensagem / Louvor lines, "Reservado" for the others, public avisos, a
+  filter by place; `/agenda/[id]` the public program once published
 
 **Management (`/gestao/…`, leaders and admin; items of the same navbar):**
 - Events (create, edit, move, cancel; recurrence; conflict warnings;
@@ -396,12 +421,14 @@ Avisos tab is hidden until Slice 4.
   - **Repertório** — the songs library ("Arquivar música", "Mostrar
     arquivadas"; "Salvar no repertório" for an avulsa in the picker)
   - **Equipe** — worship members and their positions/instruments
-- `/gestao/midia` — **Mídia e Comunicação area** (edit: its leaders + admin;
-  read-only for other leaders). Tabs: **Escalas** (day and month/year views:
-  one row per position — Fotografia, Filmagem, Transmissão, Edição de vídeo,
-  Postagem nas redes — and who is assigned), **Avisos** (the announcements
-  editor lives here), **Equipe** (members and their positions). Nothing else:
-  no tasks, deadlines or deliveries.
+- `/gestao/midia` — **Mídia e Comunicação area** (Slice 5; edit: its
+  leaders + admin; read-only for other leaders). Tabs (`?aba=`):
+  **Escalas** (Dia · Mês · Ano, one row per position — Fotografia,
+  Filmagem, Transmissão, Edição de vídeo, Postagem nas redes; "Incluir
+  outros eventos" = public events + those that use Mídia), **Avisos** (the
+  editor: every aviso and its state; `/gestao/midia/avisos/novo` and
+  `/[id]`), **Equipe** (the team editor). Nothing else: no tasks, deadlines
+  or deliveries.
 - `/gestao/escalas` — general ministries only (Recepção, Epokids, Dízimos e
   Ofertas, Áudio, Mensagem…): grid of dates × positions (`?mes=`,
   `?ministerio=` default mine, `?outros=1` other events). Louvor and Mídia
@@ -433,19 +460,17 @@ Avisos tab is hidden until Slice 4.
 
 ## Scope, in build order
 
-### Current milestone — Slice 4: "People and ministry areas" (see `docs/SPEC-4.md`)
+### Current milestone — Slices 5, 6 and 7, built back to back (`docs/SPEC-5.md`, `SPEC-6.md`, `SPEC-7.md`)
 
-Slices 1 ("Celebração end to end"), 1.5 ("Online"), 2 ("Planning a
-celebration") and 3 ("Celebrações and the year") are done
-(`canto-epopeia.vercel.app`, Supabase `canto-prod`, login by email code);
-Slice 3 is merged into `main` locally and reaches prod with
-`docs/deploy/SPEC-3-DEPLOY.md`. What exists and what differs from their
-SPECs: `docs/STATUS.md`. **Slice 4**, on the branch `slice-4`: Pessoas
-(with Secretaria, photos and Meu perfil), Ministérios e grupos, the Louvor
-area's month and year schedules, Escalas gerais, invites from the app.
-Steps 4.0–4.9 are built on dev (2026-10-19); prod gets them with
-`docs/deploy/SPEC-4-DEPLOY.md`. What exists and what differs from the
-SPEC: `docs/STATUS.md`.
+Slices 1 to 4 are done and merged into `main` (`canto-epopeia.vercel.app`,
+Supabase `canto-prod`, login by email code). The developer asked for the
+remaining slices to be built to the end and reviewed as a whole
+(2026-10-19), on stacked branches: `slice-5` from `main`, `slice-6` from
+`slice-5`, `slice-7` from `slice-6`; each has its STATUS section and
+deploy guide (`docs/deploy/SPEC-N-DEPLOY.md`). **Slice 5**
+("Communication": Mídia area, Avisos with automatic ones, public agenda)
+is built on dev (Steps 5.0–5.8). Next: **Slice 6** ("Notifications").
+What exists and what differs from the SPECs: `docs/STATUS.md`.
 
 **Dev for testing, prod once per slice** (developer, 2026-10-18):
 - All testing happens in **dev**. Prod gets **no real data** (people,
@@ -685,7 +710,7 @@ src/
   app/                 # routes listed in "Pages"
   components/ui/       # shadcn/ui primitives
   components/          # EventCard, ProgramEditor, ProgramTimeline, SongPicker, AssignmentGrid…
-  lib/supabase/        # client/server helpers
+  lib/supabase/        # client/server helpers (public.ts: no session, for /agenda and the cron)
   lib/queries/         # server-only data loaders (map rows → domain types)
   lib/actions/         # Server Actions shared by pages
   lib/domain/          # pure business logic — the only place with unit tests
@@ -750,7 +775,11 @@ and its summary, the year agenda, template times; Slice 4: names, phones
 and initials, the Pessoas filters, the team rules (last leader, last admin,
 who invites), the schedule grid (cells, warnings, Vaga aberta, targets),
 the Músicas row, the Louvor year marks, the month WhatsApp text, the photo
-crop. No component or E2E tests.
+crop; Slice 5: who reads an aviso (audience, targets, event teams, expiry),
+their order and the unread count, the automatic avisos' audience (the
+7-day rule) and texts, the reach estimate, the editor's checks, the public
+agenda by week, markdown lite (escaping), the media year mark. No
+component or E2E tests.
 `lint` + `typecheck` must always pass.
 One exception: `scripts/check-rls.mts` signs in as the dev test users and
 checks the policies (✓/✗). It runs by hand on dev, never in `npm test`.

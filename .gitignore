@@ -18,8 +18,10 @@ coverage/
 next-env.d.ts
 *.pem
 
-# Local notes with test passwords (never commit)
+# Local notes with test passwords (never commit), and the RLS check's
+# backup of the dev teams while it runs
 *.local.md
+*.local.json
 
 # Dev test passwords (never commit)
 PASSWORDS.md

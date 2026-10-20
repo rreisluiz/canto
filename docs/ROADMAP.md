@@ -12,11 +12,18 @@ detail: real use changes the plan.
 | **2 — Planning a celebration** (`docs/SPEC-2.md`) | One navbar by access; one calendar where leaders create events (recurrence, private events, guests); edit the program, pick songs, assign people with warnings; "Mensagem com …" / "Louvor com …" on the card; copy for WhatsApp | Leaders, weekly | 2–3 days ✔ |
 | **3 — Celebrações and the year** (`docs/SPEC-3.md`) | A celebration on every Saturday from a configurable template (no manual creation); Celebrações list with history; Modelo da Celebração; year view of all events (print); delete an event created by mistake; reactivate a cancelled one | Leaders, admin, members | 2 days ✔ |
 | **4 — People and ministry areas** (`docs/SPEC-4.md`) | Pessoas (with or without login, contacts later, invites from the app) + Ministérios e grupos; Louvor area (month grid, year overview, songs per Saturday, team); Escalas gerais grid; WhatsApp text per month | Leaders, admin | 2–3 days ✔ |
-| **5 — Communication** | Mídia e Comunicação area, Avisos (targeted), public Agenda with "Reservado" | Comms team, visitors | 1–2 days |
-| **6 — Notifications** | Assignment and day-before emails, cancellation notices (extends the 1.5 daily cron) | Everyone | 1 day |
-| **7 — Comfort** | Attachments upload, comments, dark mode switch, settings screens (other templates, locations, categories) | Everyone | as needed |
+| **5 — Communication** (`docs/SPEC-5.md`) | Mídia e Comunicação area, Avisos (targeted and automatic), public Agenda with "Reservado" | Comms team, members, visitors | 2 days ✔ |
+| **6 — Notifications** (`docs/SPEC-6.md`) | Morning digest (new escalas, tomorrow's), urgent changes, avisos by email, leaders' summary, preferences (extends the 1.5 daily cron) | Everyone | 1–2 days |
+| **7 — Comfort and launch** (`docs/SPEC-7.md`) | Attachments upload, comments, dark mode switch, settings screens, launch checklist (`docs/LAUNCH.md`) | Everyone | 2 days |
 
 ## Between slices (the routine)
+
+> **2026-10-19 (developer):** the specs of Slices 5–7 were all written on
+> this date, after Slice 4 was built, so the developer can build to the end
+> and refine the app after testing it. Each slice still follows the routine
+> below; **step 6 (check the SPEC against the code) is essential**, because
+> SPEC-6 and SPEC-7 name tables that the slices before them will create.
+> Step 5 becomes "update the next SPEC from STATUS.md" instead of writing it.
 
 1. **Finish:** all "Done when" checks pass on dev; `lint`, `typecheck`,
    `test`, `build` green; everything committed on the slice's branch
@@ -64,27 +71,23 @@ groups become data the admin edits in the app; Ano is an overview, not a
 grid). Still to confirm with the community before launch: the final Louvor
 positions, who leads each ministry, and which groups exist.
 
-**Slice 5 — Communication**
-- **Mídia e Comunicação:** one ministry with one leadership, or two ministries
-  sharing one area?
-- Who posts announcements: only its **leaders**, or also team **members**?
-- Final list of **media positions**.
-- Which changes create an **automatic announcement** (event cancelled, time
-  changed, location changed…) and who receives each one?
-- Public agenda: which locations appear to visitors?
-
-**Slice 6 — Notifications**
-- Which emails, and when: on assignment, the day before (at what time?), on
-  cancellation?
-- Can a person turn emails off?
-- **Login code by SMS?** Only if people struggle with the email code. It needs
-  a paid SMS provider (Twilio: about US$ 0.06 per SMS to Brazil + a sender
-  number), a migration to link logins by phone, and a phone field on
-  `/entrar`. Decided 2026-10-18: email only for now (R$ 0/month).
-
-**Slice 7 — Comfort**
-- Default theme for new users: Claro, or follow the phone (Sistema)?
-- Is 1 GB of file storage enough, or should audio always be a link?
+**Slices 5, 6 and 7:** answered with defaults on 2026-10-19 in the
+"Decisions taken for this slice" tables of `SPEC-5.md`, `SPEC-6.md` and
+`SPEC-7.md`, in short:
+- Mídia e Comunicação is **one ministry**; only its **leaders** and the admin
+  post avisos; the five seeded media positions.
+- Automatic avisos only when someone could go to the **wrong place or time**
+  (cancelled, reactivated, rescheduled, moved, deleted with escalas), for the
+  event's team, plus everyone who can see it when it happens within 7 days.
+- Public agenda: **all locations**, private events as "Reservado"; `noindex`
+  until launch.
+- Emails: one **morning digest** (new escalas, tomorrow's), **immediate**
+  emails only for changes within 72 h, avisos by email when chosen, a leaders'
+  summary two days before; only to people with app access; each kind can be
+  turned off. Login code by SMS stays out (R$ 0/month).
+- Default theme **Claro** (Escuro and Sistema available); 1 GB is enough with
+  10 MB per file and links for long audio.
+Still to confirm with the community at launch (`docs/LAUNCH.md`, Slice 7).
 
 **After the roadmap (only if real use asks for it)**
 - **Realtime refresh** (others' changes appear without waiting up to 5

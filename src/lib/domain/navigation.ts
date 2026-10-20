@@ -1,8 +1,8 @@
 import type { Access } from "./access";
 import { t } from "@/i18n/pt-BR";
 
-/** A page in the navigation; `key` also picks its icon. */
-export type NavItem = { key: string; href: string; label: string };
+/** A page in the navigation; `key` also picks its icon; `badge` = how many new things (the dot). */
+export type NavItem = { key: string; href: string; label: string; badge?: number };
 
 /** Items under one heading ("Gestão", "Áreas", "Admin"); the members' group has none. */
 export type NavGroup = { label: string | null; items: NavItem[] };
@@ -19,6 +19,16 @@ export const memberItems: NavItem[] = [
   { key: "calendar", href: "/calendario", label: nav.calendar },
   { key: "mySchedules", href: "/minhas-escalas", label: nav.mySchedules },
 ];
+
+/**
+ * Avisos, for everyone, in the navbar only: on phones the bottom nav keeps
+ * its 4 tabs, and Início shows the latest avisos (with the dot on its tab).
+ */
+export const announcementsItem: NavItem = {
+  key: "announcements",
+  href: "/avisos",
+  label: nav.announcements,
+};
 
 const gestao = (key: string, slug: string, label: string): NavItem => ({
   key,
@@ -46,13 +56,16 @@ const admin: NavGroup = {
 };
 
 /**
- * The navbar for my access: everyone gets the members' pages; leaders and
- * admin also Gestão and the areas (other leaders read the areas);
- * Secretaria, when it leads nothing, only Gestão · Pessoas; only admins get
- * Configurações. `null` = access not known yet: members' pages.
+ * The navbar for my access: everyone gets the members' pages and Avisos
+ * (with `unread`, the dot); leaders and admin also Gestão and the areas
+ * (other leaders read the areas); Secretaria, when it leads nothing, only
+ * Gestão · Pessoas; only admins get Configurações. `null` = access not known
+ * yet: members' pages.
  */
-export function navGroups(access: Access | null): NavGroup[] {
-  const groups: NavGroup[] = [{ label: null, items: memberItems }];
+export function navGroups(access: Access | null, unread = 0): NavGroup[] {
+  const groups: NavGroup[] = [
+    { label: null, items: [...memberItems, { ...announcementsItem, badge: unread }] },
+  ];
   if (access?.canManage) groups.push(management, areas);
   else if (access?.seesPeople) {
     groups.push({
