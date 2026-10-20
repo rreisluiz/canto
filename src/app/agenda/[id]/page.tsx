@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ChevronLeft, MapPin } from "lucide-react";
 import { z } from "zod";
 import { AttachmentChips } from "@/components/AttachmentChips";
@@ -40,6 +41,8 @@ export default function PublicEventPage({ params }: PageProps<"/agenda/[id]">) {
 }
 
 async function PublicEvent({ params }: Pick<PageProps<"/agenda/[id]">, "params">) {
+  // Request time, as on /agenda: the dates are TZDates, built on `new Date()`.
+  await connection();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const found = await loadPublicEvent(id);
