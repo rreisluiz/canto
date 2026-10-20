@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { brandColors } from "@/lib/brand-colors";
+import { THEME_SCRIPT } from "@/lib/domain/theme";
 import { t } from "@/i18n/pt-BR";
 import "./globals.css";
 
@@ -26,10 +27,19 @@ export const viewport: Viewport = {
 
 // The header comes from each part: (app)/layout.tsx adds the ☰, the navbar
 // and the bottom nav; /entrar, /sem-acesso and the 404 page show the plain
-// header.
+// header. The first script sets the theme from its cookie before anything
+// paints (Slice 7), so the server never reads it and pages stay static;
+// suppressHydrationWarning: that script changes <html> before React does.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${fraunces.variable} ${inter.variable} h-full`}>
+    <html
+      lang="pt-BR"
+      className={`${fraunces.variable} ${inter.variable} h-full`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

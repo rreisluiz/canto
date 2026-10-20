@@ -6,6 +6,8 @@ import { CircleCheck, FilePen, Lock, MapPin, Repeat, RotateCcw, Trash2 } from "l
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
 import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
+import { AttachmentsPanel } from "@/components/AttachmentsPanel";
+import { CommentsSection } from "@/components/CommentsSection";
 import { EventTeam } from "@/components/EventTeam";
 import { LinesEditor } from "@/components/LinesEditor";
 import { ProgramEditor, type AssignContext } from "@/components/ProgramEditor";
@@ -29,6 +31,7 @@ import {
 } from "@/lib/domain/time";
 import { songsLine } from "@/lib/domain/songs";
 import type { ShareItem } from "@/lib/domain/whatsapp";
+import { loadComments } from "@/lib/queries/comments";
 import { loadAssignOptions, loadProgramEditor } from "@/lib/queries/programacao";
 import { loadShareData } from "@/lib/queries/share";
 import { cn } from "@/lib/utils";
@@ -69,7 +72,7 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
   ]);
   if (!access.canManage) return <RestrictedNotice title={t.gestao.restrictedLeaders} />;
   if (!z.uuid().safeParse(eventId).success) notFound();
-  const data = await loadProgramEditor(eventId);
+  const [data, comments] = await Promise.all([loadProgramEditor(eventId), loadComments(eventId)]);
   if (!data) notFound();
 
   const { event, items, eventAssignments, team, issues, lines, types, positions } = data;
@@ -316,7 +319,33 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
             waLinks={share?.waLinks}
             meId={person.id}
           />
+          {(canEdit || data.files.length > 0) && (
+            <section
+              aria-labelledby="anexos-evento"
+              className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
+            >
+              <h2 id="anexos-evento" className="font-display text-lg leading-6 font-medium">
+                {t.attachments.title}
+              </h2>
+              <AttachmentsPanel
+                parent={{ kind: "event", id: event.id }}
+                items={data.files}
+                parentVisibility={event.visibility}
+                editable={canEdit}
+              />
+            </section>
+          )}
         </aside>
+      </div>
+
+      <div className="xl:max-w-[calc(100%-320px)]">
+        <CommentsSection
+          eventId={event.id}
+          comments={comments}
+          meId={person.id}
+          isAdmin={access.isAdmin}
+          now={new Date()}
+        />
       </div>
     </>
   );

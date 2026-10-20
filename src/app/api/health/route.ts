@@ -6,6 +6,7 @@ import {
 } from "@/lib/email/jobs";
 import { outboxReady, sendPending, type SendReport } from "@/lib/email/outbox";
 import { appUrlFrom } from "@/lib/queries/share";
+import { removeOrphanFiles } from "@/lib/storage/sweep";
 import { createPublicClient } from "@/lib/supabase/public";
 
 // The daily Vercel cron (vercel.json, 11:00 UTC = 08:00 in São Paulo; Hobby
@@ -18,8 +19,9 @@ import { createPublicClient } from "@/lib/supabase/public";
 // 2. the morning digests (new and removed escalas, "Amanhã você serve");
 // 3. the leaders' summaries for celebrations two days ahead;
 // 4. avisos marked "Também enviar por e-mail" whose time has come;
-// 5. sending what is due, within the 400-a-day budget.
-// Emails need SUPABASE_SECRET_KEY (the outbox); without it 2–5 do nothing.
+// 5. sending what is due, within the 400-a-day budget;
+// 6. removing files no attachment points to any more (Slice 7).
+// Emails and files need SUPABASE_SECRET_KEY; without it 2–6 do nothing.
 export async function GET(request: NextRequest) {
   // Read the request before anything else: with cacheComponents, a GET
   // handler that never touches the request is prerendered at build time,
@@ -66,9 +68,10 @@ export async function GET(request: NextRequest) {
   };
   const empty: SendReport = { sent: 0, failed: 0, retrying: 0, leftForTomorrow: 0 };
   const sent = await step("send", () => sendPending(400, now), empty);
+  const orphanFiles = await step("orphan files", () => removeOrphanFiles(now), 0);
 
   return NextResponse.json(
-    { ok: errors.length === 0, created, emails, sent, outbox: outboxReady(), errors },
+    { ok: errors.length === 0, created, emails, sent, orphanFiles, outbox: outboxReady(), errors },
     { status: errors.length === 0 ? 200 : 500 },
   );
 }

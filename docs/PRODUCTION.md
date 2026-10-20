@@ -6,6 +6,8 @@ Dev (`canto-dev`, `localhost:3000`) stays as it is.
 
 - **Part A** is done once (Step 1.5.4 of `docs/SPEC-1.5.md`), in this order.
 - **Part B** applies to every change after that.
+- **Part C** is for when real people use the app (after `docs/LAUNCH.md`):
+  backups, a login with the wrong email, the Gmail app password.
 
 Never write passwords, keys, the `CRON_SECRET` or the database connection
 string in this file, in git or in a chat. Project refs are fine: they are part
@@ -195,12 +197,12 @@ it in both projects too.
   Never `--include-seed` on prod.
 - The next two items are for **after the roadmap**, when real people start
   using the app.
-- **New person** (until the Pessoas screens, Slice 3): add a row to
-  `supabase/prod/people.sql` and run it in the prod SQL editor (rows that
-  exist are skipped), then **Invite user** if they have an email.
+- **New person:** Pessoas → "+ Adicionar pessoa" (Secretaria or admin;
+  the name is enough), then "Convidar para o app" when there is an email.
+  (`supabase/prod/people.sql` was the way before Slice 4.)
 - **Invites:** send one only when the person can open it soon (tell them by
-  WhatsApp first): the code expires. Expired → **Invite user** again (it works
-  until the invite is accepted). While an invite is not accepted, "Enviar
+  WhatsApp first): the code expires. Expired → "Reenviar convite" in Pessoas
+  (it works until the invite is accepted). While an invite is not accepted, "Enviar
   código" on `/entrar` sends nothing (sign-ups are off): they use the invite's
   code under "Já tenho um código". If Supabase answers "already registered",
   they already accepted: they ask for a code on `/entrar`.
@@ -218,3 +220,83 @@ it in both projects too.
 - **E-mails** (admin, Configurações → E-mails): every email the app sent
   or will send, the failed ones with their error and "Reenviar", today's
   count against the 400, and "Enviar e-mail de teste para mim".
+
+---
+
+## Part C — When real people use the app
+
+### Backups (every week)
+
+Supabase Free keeps **no backup you can download**: if the database is lost
+or a wrong change deletes rows, only your own copy brings them back. The
+schema is already in git (`supabase/migrations/`), so the weekly backup is
+the **data**: the app's tables and the logins.
+
+`npx supabase db dump` needs Docker, which this computer doesn't have (seen
+2026-10-19), so the backup uses `pg_dump` from the PostgreSQL tools.
+
+**Once:**
+- [ ] Install the PostgreSQL **17** tools (the same major version as
+      Supabase): https://www.postgresql.org/download/windows/ → the
+      installer → in "Select Components" tick only **Command Line Tools**.
+      They go to `C:\Program Files\PostgreSQL\17\bin\`.
+- [ ] Make a **private** folder for the backups, outside the repo, e.g.
+      `C:\Users\<you>\Backups\canto`. The files have names, phones and
+      emails (LGPD): never put them in git, a shared drive or a chat.
+
+**Every week** (PowerShell, any folder):
+```powershell
+$env:PROD_DB_URL = Read-Host "Prod DB URL"   # the Session pooler string (Part A, step 2)
+$day = Get-Date -Format "yyyy-MM-dd"
+& "C:\Program Files\PostgreSQL\17\bin\pg_dump.exe" $env:PROD_DB_URL `
+  --data-only --no-owner --no-privileges `
+  --table='public.*' --table=auth.users --table=auth.identities `
+  --file="$HOME\Backups\canto\canto-$day.sql"
+Remove-Item Env:PROD_DB_URL
+```
+- **Check:** the new file is a few MB at most and has the data:
+  ```powershell
+  Select-String -Path "$HOME\Backups\canto\canto-$day.sql" -Pattern "^COPY public\.(people|events) "
+  ```
+  shows two lines. (Nothing found means an empty or failed backup: read
+  the error `pg_dump` printed.)
+- Keep the last 12 weekly files; delete older ones.
+- **Files are not in the backup** (anexos, fotos): the database keeps only
+  their names. Keep the originals of important files (cifras, guide audios)
+  where the leaders keep them today; the Armazenamento page lists them.
+
+**Restoring** is for a real loss only, and it overwrites data: ask Claude
+Code to go through it with you. In short: the migrations rebuild the
+schema in an empty project (`npx supabase db push --db-url …`), then the
+data goes in with the triggers off, so restoring doesn't write automatic
+avisos or escala logs again:
+```powershell
+& "C:\Program Files\PostgreSQL\17\bin\psql.exe" --single-transaction --variable ON_ERROR_STOP=1 `
+  --command "SET session_replication_role = replica" --file canto-2027-01-10.sql --dbname $env:PROD_DB_URL
+```
+
+### A login with the wrong email
+
+The email of a login never changes in the app (Pessoas refuses it: "O
+e-mail é o login desta pessoa e não muda por aqui."), so a person invited with a typo can't get
+in, and the right email gets nothing (sign-ups are off).
+
+1. Supabase prod → **Authentication → Users** → find the wrong email →
+   **Delete user**. The person in Pessoas stays, with their ministries,
+   escalas and history; only the link to the login goes (`people.user_id`
+   becomes empty, "Sem acesso").
+2. Pessoas → the person → fix the email → Salvar.
+3. **Convidar para o app**. When they accept, the new login links to the
+   same person (the trigger matches the email).
+
+The same works when someone wants to use another email (e.g. a new
+address): delete the old login, change the email, invite again.
+
+### Rotating the Gmail app password
+
+When the app password leaks, or the community's Google password changes
+(which revokes every app password: login codes and app emails stop at
+once). The steps are in Part A, step 4 ("Rotating the app password"):
+Supabase SMTP and Vercel's `GMAIL_APP_PASSWORD` change **the same day**,
+then Redeploy, then delete the old one in Google. Check: a login code
+arrives, and Configurações → E-mails → "Enviar e-mail de teste para mim".

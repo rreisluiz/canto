@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { parseSystemChange, sortAnnouncements, type Announcement } from "@/lib/domain/announcements";
 import type { AgendaSlot } from "@/lib/domain/agenda";
+import type { AttachmentView } from "@/lib/domain/attachments";
 import { weekRange, weekStartOf } from "@/lib/domain/calendar";
 import { eventHighlights, type EventHighlights } from "@/lib/domain/highlights";
 import { addLocalDays, localDayKey, startOfLocalDay } from "@/lib/domain/time";
@@ -150,6 +151,8 @@ export type PublicItem = {
   startsAt: Date;
   endsAt: Date;
   songs: { title: string; key: string | null }[];
+  /** Its Público files (and its songs' this day). */
+  files: AttachmentView[];
 };
 
 /**
@@ -158,25 +161,43 @@ export type PublicItem = {
  */
 export async function loadPublicEvent(
   id: string,
-): Promise<{ event: PublicEvent; items: PublicItem[] } | null> {
+): Promise<{ event: PublicEvent; items: PublicItem[]; files: AttachmentView[] } | null> {
   "use cache";
   cacheLife(FIVE_MINUTES);
   const supabase = createPublicClient();
-  const [event, program] = await Promise.all([
+  const [event, program, attachments] = await Promise.all([
     supabase.rpc("public_event", { e: id }),
     supabase.rpc("public_program", { e: id }),
+    supabase.rpc("public_attachments", { e: id }),
   ]);
   if (event.error) throw new Error(`Public event: ${event.error.message}`);
   if (program.error) throw new Error(`Public program: ${program.error.message}`);
+  if (attachments.error) throw new Error(`Public files: ${attachments.error.message}`);
   const row = event.data?.[0];
   if (!row) return null;
+  // Opened through /anexos/[id], which a visitor may use for Público files.
+  const files = (attachments.data ?? []).map((file) => ({
+    itemId: file.program_item_id,
+    view: {
+      id: file.id,
+      kind: file.kind,
+      label: file.label,
+      url: null,
+      mimeType: file.mime_type,
+      sizeBytes: null,
+      visibility: "public" as const,
+      createdBy: null,
+    },
+  }));
   return {
+    files: files.filter((file) => !file.itemId).map((file) => file.view),
     event: toPublicEvent(row),
     items: (program.data ?? []).map((item) => ({
       id: item.id,
       title: item.title,
       startsAt: new Date(item.starts_at),
       endsAt: new Date(item.ends_at),
+      files: files.filter((file) => file.itemId === item.id).map((file) => file.view),
       songs: Array.isArray(item.songs)
         ? item.songs.flatMap((song) =>
             song && typeof song === "object" && "title" in song && typeof song.title === "string"

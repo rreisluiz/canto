@@ -6,6 +6,7 @@ import { PrintButton } from "@/components/PrintButton";
 import { ProgramTimeline } from "@/components/ProgramTimeline";
 import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
 import { HighlightLines } from "@/components/HighlightLines";
+import { AttachmentChips } from "@/components/AttachmentChips";
 import { SongRow } from "@/components/SongRow";
 import { CelebrationBadge, StatusBadge } from "@/components/StatusBadge";
 import { TeamList } from "@/components/TeamList";
@@ -181,7 +182,7 @@ export function CelebrationView({
  * column is `contents` on phones, so its parts take their place by `order`.
  */
 function ProgramSections({
-  celebration: { event, items, team, setlist },
+  celebration: { event, items, team, setlist, files },
   person,
   pretendNow,
   now,
@@ -247,6 +248,7 @@ function ProgramSections({
                   title={entry.title}
                   meta={entry.meta}
                   links={entry.links}
+                  files={entry.files}
                   songKey={entry.key}
                 />
               ))}
@@ -255,6 +257,17 @@ function ProgramSections({
             <p className={emptyCard}>{t.songs.empty}</p>
           )}
         </section>
+
+        {files.length > 0 && (
+          <section aria-labelledby="anexos" className="order-5 flex flex-col gap-3 lg:order-none">
+            <h2 id="anexos" className={sectionTitle}>
+              {t.attachments.title}
+            </h2>
+            <div className="rounded-[12px] border border-hairline bg-paper p-4">
+              <AttachmentChips items={files} />
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

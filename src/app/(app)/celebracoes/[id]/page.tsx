@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { BackLink } from "@/components/BackLink";
+import { CommentsSection } from "@/components/CommentsSection";
 import { Loading } from "@/components/Loading";
 import { StatusMessage } from "@/components/StatusMessage";
 import { getAccess, requirePerson } from "@/lib/auth";
@@ -10,6 +11,7 @@ import { canEditEvent, canEditProgram } from "@/lib/domain/access";
 import { canViewProgram } from "@/lib/domain/visibility";
 import { loadCelebrationShare } from "@/lib/queries/share";
 import { loadCelebration } from "@/lib/queries/celebration";
+import { loadComments } from "@/lib/queries/comments";
 import { t } from "@/i18n/pt-BR";
 import { CelebrationView } from "../CelebrationView";
 
@@ -34,10 +36,11 @@ async function Celebration({ params, searchParams }: PageProps<"/celebracoes/[id
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [celebration, access, query] = await Promise.all([
+  const [celebration, access, query, comments] = await Promise.all([
     loadCelebration(id, person),
     getAccess(),
     searchParams,
+    loadComments(id),
   ]);
   if (!celebration) notFound();
   return (
@@ -61,6 +64,16 @@ async function Celebration({ params, searchParams }: PageProps<"/celebracoes/[id
           isAssigned: celebration.mine.length > 0,
         })}
       />
+      {/* Under the Cronograma's column on desktop; never printed. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-8">
+        <CommentsSection
+          eventId={celebration.event.id}
+          comments={comments}
+          meId={person.id}
+          isAdmin={access.isAdmin}
+          now={new Date()}
+        />
+      </div>
     </>
   );
 }

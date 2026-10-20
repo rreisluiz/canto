@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { Check, CircleAlert, Music, PenLine, Plus, TriangleAlert, X } from "lucide-react";
+import { AttachmentChips } from "@/components/AttachmentChips";
+import { AttachmentsPanel } from "@/components/AttachmentsPanel";
 import { sheetContent } from "@/components/sheet";
 import { SongLinkChips } from "@/components/SongLinkChips";
 import { SongKey } from "@/components/SongRow";
@@ -25,8 +27,9 @@ import {
   type SongActionResult,
   type SongChoice,
 } from "@/lib/actions/songs";
+import type { AttachmentView } from "@/lib/domain/attachments";
 import { hasSongTitled } from "@/lib/domain/songs";
-import type { SongLink } from "@/lib/domain/types";
+import type { SongLink, VisibilityLevel } from "@/lib/domain/types";
 import type { EditorSong } from "@/lib/queries/programacao";
 import type { RepertoireSong } from "@/lib/queries/repertoire";
 import { cn } from "@/lib/utils";
@@ -51,12 +54,23 @@ type LibrarySong = {
   title: string;
   notes: string | null;
   links: readonly SongLink[];
+  /** Its files in the repertoire (Slice 7). */
+  files: readonly AttachmentView[];
 };
 
-/** What the dialog is about: adding to an item, or one song already in it. */
+/**
+ * What the dialog is about: adding to an item, or one song already in it.
+ * `itemVisibility`: the item's level, the most open a day's file may be.
+ */
 export type PickerTarget =
-  | { mode: "add"; itemId: string; itemTitle: string }
-  | { mode: "edit"; itemId: string; itemTitle: string; use: EditorSong };
+  | { mode: "add"; itemId: string; itemTitle: string; itemVisibility?: VisibilityLevel }
+  | {
+      mode: "edit";
+      itemId: string;
+      itemTitle: string;
+      itemVisibility?: VisibilityLevel;
+      use: EditorSong;
+    };
 
 /**
  * The song picker (mockup "Seletor de música"), a bottom sheet on phones.
@@ -316,13 +330,14 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                       {songPicker.editInLibrary}
                     </Link>
                   </div>
+                  <AttachmentChips items={library.files} />
                   <SongLinkChips links={library.links} />
                   {library.notes && (
                     <p className="text-[13px] leading-[18px] whitespace-pre-line text-stone">
                       {library.notes}
                     </p>
                   )}
-                  {library.links.length === 0 && !library.notes && (
+                  {library.links.length === 0 && library.files.length === 0 && !library.notes && (
                     <p className="text-[13px] leading-[18px] text-stone">
                       {songPicker.noReferences}
                     </p>
@@ -351,6 +366,18 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                   }}
                   className={`${control} py-2`}
                 />
+                {/* This day's own files and links: before the repertoire's on the day. */}
+                {editing ? (
+                  <AttachmentsPanel
+                    parent={{ kind: "use", id: editing.id }}
+                    items={editing.files}
+                    parentVisibility={target.itemVisibility ?? "public"}
+                    editable
+                    hint={t.attachments.dayFilesHint}
+                  />
+                ) : (
+                  <p className={hint}>{t.attachments.afterAdding}</p>
+                )}
               </div>
 
               {result?.status === "error" && (

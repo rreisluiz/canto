@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ChevronRight, Lock, MapPin, Pin } from "lucide-react";
 import { HighlightLines } from "@/components/HighlightLines";
 import { Loading } from "@/components/Loading";
@@ -36,6 +37,10 @@ export default function PublicAgendaPage({ searchParams }: PageProps<"/agenda">)
 }
 
 async function Agenda({ searchParams }: Pick<PageProps<"/agenda">, "searchParams">) {
+  // Request time: with no session, ?local= alone doesn't stop Next from
+  // prerendering what follows, and the dates below are built on `new Date()`
+  // (TZDate), which a prerender refuses. The data stays cached for 5 minutes.
+  await connection();
   const [params, data] = await Promise.all([searchParams, loadPublicAgenda()]);
   const places = new Map<string, string>();
   for (const entry of [...data.events, ...data.slots]) {

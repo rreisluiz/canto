@@ -214,3 +214,26 @@ export async function renamePosition(raw: { positionId: string; name: string }):
   if (error || data.length === 0) return failed;
   return ok();
 }
+
+/**
+ * "Salvar orientações": a ministry's Orientações (one per line), shown to
+ * the people serving in it (Minhas escalas, the celebration). Its leaders
+ * and admin; `ministries_guard` lets a leader change only this column.
+ */
+export async function saveGuidelines(raw: { ministryId: string; guidelines: string }): Promise<TeamResult> {
+  const parsed = z
+    .object({ ministryId: z.uuid(), guidelines: z.string().max(2000) })
+    .safeParse(raw);
+  if (!parsed.success) return failed;
+  const access = await getAccess();
+  if (!canEditMinistry(access, parsed.data.ministryId)) return fail(t.guidelinesEditor.notAllowed);
+  const text = parsed.data.guidelines.trim();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("ministries")
+    .update({ guidelines: text === "" ? null : text })
+    .eq("id", parsed.data.ministryId)
+    .select("id");
+  if (error || data.length === 0) return failed;
+  return ok();
+}

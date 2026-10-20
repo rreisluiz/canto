@@ -14,6 +14,8 @@ export type TeamOption = {
   /** No positions: a group, never in escalas. */
   isGroup: boolean;
   positions: { id: string; name: string }[];
+  /** "Orientações" (one per line, "- " bullets), edited by its leaders and admin. */
+  guidelines: string | null;
 };
 
 /** One of a person's ministries or groups: "Louvor (líder) · Ministração, Vocal". */
@@ -69,7 +71,7 @@ export async function loadPeople(): Promise<PeopleData> {
     supabase.from("person_positions").select("person_id, position_id"),
     supabase
       .from("ministries")
-      .select("id, name, full_name, area, sort_order, positions(id, name, sort_order)")
+      .select("id, name, full_name, area, sort_order, guidelines, positions(id, name, sort_order)")
       .order("sort_order")
       .order("name"),
     supabase.rpc("people_access"),
@@ -87,6 +89,7 @@ export async function loadPeople(): Promise<PeopleData> {
     positions: [...m.positions]
       .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "pt-BR"))
       .map(({ id, name }) => ({ id, name })),
+    guidelines: m.guidelines,
   }));
   const teamOrder = new Map(teams.map((team, i) => [team.id, i]));
   const positionOf = new Map(

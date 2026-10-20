@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
+import { AttachmentChips } from "@/components/AttachmentChips";
 import { PeopleNames } from "@/components/PersonName";
+import type { AttachmentView } from "@/lib/domain/attachments";
 import { VisibilityTag } from "@/components/VisibilityTag";
 import { programMoments } from "@/lib/domain/program";
 import { formatTime } from "@/lib/domain/time";
@@ -20,6 +22,8 @@ export type TimelineItem = TimedProgramItem & {
   until: string | null;
   /** Who does it, in team order (declined left out). */
   people: { personId: string; personName: string }[];
+  /** The item's own files and links (Slice 7). */
+  files?: readonly AttachmentView[];
 };
 
 /** The stone line under the title: songs · until · people, my name highlighted. */
@@ -142,6 +146,9 @@ export function ProgramTimeline({
                 {item.visibility !== "public" && <VisibilityTag level={item.visibility} />}
               </p>
               <DetailLine item={item} meId={meId} />
+              {item.files && item.files.length > 0 && (
+                <AttachmentChips items={item.files} className="mt-1.5" />
+              )}
             </div>
           </li>
         );

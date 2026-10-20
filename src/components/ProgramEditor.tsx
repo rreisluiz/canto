@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { AssignDialog } from "@/components/AssignDialog";
 import { PersonChip } from "@/components/PersonName";
+import { AttachmentChips } from "@/components/AttachmentChips";
+import { AttachmentsPanel } from "@/components/AttachmentsPanel";
 import { ItemSongs } from "@/components/ItemSongs";
 import { ProgramItemForm, type ProgramItemValues } from "@/components/ProgramItemForm";
 import { SongPicker, type PickerTarget } from "@/components/SongPicker";
@@ -157,15 +159,29 @@ export function ProgramEditor({
         {items.map((item, i) => (
           <li key={item.id} className="border-t border-hairline first:border-t-0">
             {open === item.id ? (
-              <ProgramItemForm
-                target={{ kind: "event", eventId }}
-                itemId={item.id}
-                itemTitle={item.title}
-                initial={valuesOf(item)}
-                types={types}
-                positions={positions}
-                onDone={() => setOpen(null)}
-              />
+              <>
+                <ProgramItemForm
+                  target={{ kind: "event", eventId }}
+                  itemId={item.id}
+                  itemTitle={item.title}
+                  initial={valuesOf(item)}
+                  types={types}
+                  positions={positions}
+                  onDone={() => setOpen(null)}
+                />
+                <section
+                  aria-label={`${t.attachments.title} · ${item.title}`}
+                  className="flex flex-col gap-2 border-t border-dashed border-hairline px-4 py-4"
+                >
+                  <h3 className="text-sm leading-5 font-medium">{t.attachments.title}</h3>
+                  <AttachmentsPanel
+                    parent={{ kind: "item", id: item.id }}
+                    items={item.files}
+                    parentVisibility={item.visibility}
+                    editable
+                  />
+                </section>
+              </>
             ) : (
               <div
                 className={cn(
@@ -179,6 +195,7 @@ export function ProgramEditor({
 
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="text-sm leading-5 font-medium">{item.title}</span>
+                  <AttachmentChips items={item.files} />
                   {(item.description || item.endsAt) && (
                     <span className="text-[13px] leading-[18px] text-stone">
                       {[item.description, item.endsAt && t.program.until(formatTime(item.endsAt))]
@@ -326,7 +343,13 @@ export function ProgramEditor({
                 songs={item.songs}
                 onAdd={() => setPicker({ mode: "add", itemId: item.id, itemTitle: item.title })}
                 onEdit={(song) =>
-                  setPicker({ mode: "edit", itemId: item.id, itemTitle: item.title, use: song })
+                  setPicker({
+                    mode: "edit",
+                    itemId: item.id,
+                    itemTitle: item.title,
+                    itemVisibility: item.visibility,
+                    use: song,
+                  })
                 }
                 onClose={() => setOpen(null)}
               />
@@ -362,7 +385,23 @@ export function ProgramEditor({
         </div>
       )}
 
-      {picker && <SongPicker target={picker} onClose={() => setPicker(null)} />}
+      {picker && (
+        <SongPicker
+          // The song as it is now (an upload refreshes the page under the dialog).
+          target={
+            picker.mode === "edit"
+              ? {
+                  ...picker,
+                  use:
+                    items
+                      .find((item) => item.id === picker.itemId)
+                      ?.songs.find((song) => song.id === picker.use.id) ?? picker.use,
+                }
+              : picker
+          }
+          onClose={() => setPicker(null)}
+        />
+      )}
       {assign && assigningItem && (
         <AssignDialog
           eventId={eventId}

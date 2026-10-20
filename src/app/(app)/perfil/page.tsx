@@ -5,6 +5,7 @@ import { EmailPrefsForm } from "@/components/EmailPrefsForm";
 import { Loading } from "@/components/Loading";
 import { MyPhoneForm } from "@/components/MyPhoneForm";
 import { PhotoInput } from "@/components/PhotoInput";
+import { ThemeChoice } from "@/components/ThemeControls";
 import { MyMinistries } from "@/components/Welcome";
 import { Button } from "@/components/ui/button";
 import { getAccess, requirePerson } from "@/lib/auth";
@@ -91,6 +92,10 @@ async function Profile() {
       </section>
 
       <div className="flex flex-col gap-5">
+        <section className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4">
+          <h2 className={sectionTitle}>{t.theme.label}</h2>
+          <ThemeChoice saved={person.theme} />
+        </section>
         <section className="flex flex-col gap-3">
           <h2 className={sectionTitle}>{profile.ministries}</h2>
           {ministries.length > 0 ? (

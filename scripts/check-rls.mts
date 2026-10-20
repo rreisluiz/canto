@@ -174,12 +174,23 @@ async function cleanUp(admin: Client, photoPaths: string[]) {
 
 // The teams the checks were written for (supabase/seed.sql): Beatriz leads
 // Louvor, Victor plays in it, Juliana leads Recepção and photographs for
-// Mídia, Débora leads Mídia, Nicolas is in nothing. The developer changes
-// the dev teams while testing, so a run sets these for the five test logins
-// and puts the developer's own back at the end. TEAMS_BACKUP keeps them on
-// disk (git-ignored) while the run lasts: if a run crashes, the next one
-// restores them first.
+// Mídia, Débora leads Mídia, Nicolas is in nothing; all five are Membro,
+// active. The developer changes the dev teams and roles while testing, so a
+// run sets these for the five test logins and puts the developer's own back
+// at the end. TEAMS_BACKUP keeps them on disk (git-ignored) while the run
+// lasts: if a run crashes, the next one restores them first.
 const TEAMS_BACKUP = new URL("./.check-rls-teams.local.json", import.meta.url);
+
+/**
+ * A seed ministry's row by its seed name. Louvor and Mídia e Comunicação are
+ * found by their area, so renaming them on dev ("Louvor 2") doesn't stop a run.
+ */
+function seedMinistry<M extends { name: string; area: string | null }>(rows: M[] | null, name: string): M {
+  const area = name === "Louvor" ? "worship" : name === "Mídia e Comunicação" ? "media" : null;
+  const found = rows?.find((m) => (area ? m.area === area : m.name === name));
+  if (!found) throw new Error(`Setup failed: ministry ${name} not found`);
+  return found;
+}
 type TestLogins = Record<"beatriz" | "victor" | "juliana" | "debora" | "nicolas", User>;
 const SEED_MEMBERSHIPS: [keyof TestLogins, string, boolean][] = [
   ["beatriz", "Louvor", true],
@@ -205,25 +216,26 @@ const SEED_POSITIONS: [keyof TestLogins, string, string][] = [
 async function setSeedTeams(admin: Client, logins: TestLogins) {
   const personIds = Object.values(logins).map((u) => u.personId);
   if (existsSync(TEAMS_BACKUP)) await restoreTeams(admin, personIds);
-  const [memberships, positions, ministries, allPositions] = await Promise.all([
+  const [memberships, positions, ministries, allPositions, roles] = await Promise.all([
     admin.from("ministry_members").select("*").in("person_id", personIds),
     admin.from("person_positions").select("*").in("person_id", personIds),
-    admin.from("ministries").select("id, name"),
+    admin.from("ministries").select("id, name, area"),
     admin.from("positions").select("id, name, ministry_id"),
+    admin.from("people").select("id, role, active").in("id", personIds),
   ]);
-  for (const result of [memberships, positions, ministries, allPositions]) {
+  for (const result of [memberships, positions, ministries, allPositions, roles]) {
     if (result.error) throw new Error(`Setup failed (read teams): ${result.error.message}`);
   }
   writeFileSync(
     TEAMS_BACKUP,
-    JSON.stringify({ memberships: memberships.data, positions: positions.data }),
+    JSON.stringify({ memberships: memberships.data, positions: positions.data, roles: roles.data }),
+  );
+  await must(
+    admin.from("people").update({ role: "member", active: true }).in("id", personIds),
+    "seed roles",
   );
 
-  const ministry = (name: string) => {
-    const found = ministries.data?.find((m) => m.name === name);
-    if (!found) throw new Error(`Setup failed: ministry ${name} not found`);
-    return found.id;
-  };
+  const ministry = (name: string) => seedMinistry(ministries.data, name).id;
   await must(admin.from("person_positions").delete().in("person_id", personIds), "clear test positions");
   await must(admin.from("ministry_members").delete().in("person_id", personIds), "clear test teams");
   await must(
@@ -256,6 +268,8 @@ async function restoreTeams(admin: Client, personIds: string[]) {
   const backup = JSON.parse(readFileSync(TEAMS_BACKUP, "utf8")) as {
     memberships: Database["public"]["Tables"]["ministry_members"]["Row"][];
     positions: Database["public"]["Tables"]["person_positions"]["Row"][];
+    /** Since Slice 7; a backup from before has none. */
+    roles?: Pick<Database["public"]["Tables"]["people"]["Row"], "id" | "role" | "active">[];
   };
   await must(admin.from("person_positions").delete().in("person_id", personIds), "clear seed positions");
   await must(admin.from("ministry_members").delete().in("person_id", personIds), "clear seed teams");
@@ -265,21 +279,20 @@ async function restoreTeams(admin: Client, personIds: string[]) {
   if (backup.positions.length > 0) {
     await must(admin.from("person_positions").insert(backup.positions), "restore positions");
   }
+  for (const { id, role, active } of backup.roles ?? []) {
+    await must(admin.from("people").update({ role, active }).eq("id", id), "restore roles");
+  }
   rmSync(TEAMS_BACKUP);
 }
 
 async function lookUp(admin: Client) {
   const [ministries, positions, categories, locations] = await Promise.all([
-    admin.from("ministries").select("id, name"),
+    admin.from("ministries").select("id, name, area"),
     admin.from("positions").select("id, name, ministry_id"),
     admin.from("event_categories").select("id, name"),
     admin.from("locations").select("id, name"),
   ]);
-  const ministry = (name: string) => {
-    const m = ministries.data?.find((row) => row.name === name);
-    if (!m) throw new Error(`Setup failed: ministry ${name} not found`);
-    return m.id;
-  };
+  const ministry = (name: string) => seedMinistry(ministries.data, name).id;
   const location = (name: string) => {
     const l = locations.data?.find((row) => row.name === name);
     if (!l) throw new Error(`Setup failed: location ${name} not found`);
@@ -337,6 +350,8 @@ async function main() {
   const photoPaths = [`${victor.personId}/check-rls`, `${beatriz.personId}/check-rls`];
   await cleanUp(admin.client, photoPaths);
   const testLogins = { beatriz, victor, juliana, debora, nicolas };
+  // Slice 7's test files in the bucket "anexos", removed at the end.
+  const filePaths: string[] = [];
   await setSeedTeams(admin.client, testLogins);
   try {
     // A public Celebração whose program is still a draft (program_published_at
@@ -1655,7 +1670,228 @@ async function main() {
       if (!error) return "was allowed";
       return error.code === "23514" ? null : describe(error); // check_violation
     });
+
+    // ========================================================================
+    // Slice 7: files, comments, settings
+    // ========================================================================
+    console.log("\nFiles, comments and settings (Slice 7)");
+    const fileSongId = crypto.randomUUID();
+    await must(
+      admin.client.from("songs").insert({ id: fileSongId, title: `${MARK} Música com cifra` }),
+      "test song",
+    );
+    const pdf = () => new Blob([new Uint8Array([37, 80, 68, 70, 45])], { type: "application/pdf" });
+    const songFileId = crypto.randomUUID();
+    const songFilePath = `${songFileId}/cifra.pdf`;
+    filePaths.push(songFilePath);
+    await check("Beatriz (Louvor leader) adds a cifra PDF to a song", async () => {
+      const row = await beatriz.client.from("attachments").insert({
+        id: songFileId,
+        song_id: fileSongId,
+        kind: "file",
+        label: `${MARK} Cifra`,
+        storage_path: songFilePath,
+        size_bytes: 5,
+        mime_type: "application/pdf",
+      });
+      if (row.error) return describe(row.error);
+      const upload = await beatriz.client.storage
+        .from("anexos")
+        .upload(songFilePath, pdf(), { contentType: "application/pdf" });
+      return upload.error ? `upload: ${upload.error.message}` : null;
+    });
+    await check("Juliana (Recepção leader) cannot add a file to a song", async () =>
+      refused(
+        await juliana.client.from("attachments").insert({
+          song_id: fileSongId,
+          kind: "link",
+          label: `${MARK} Link da Juliana`,
+          url: "https://example.com",
+        }),
+      ),
+    );
+    await check("Victor opens the song's Membros cifra; a visitor gets nothing from anexos", async () => {
+      const member = await victor.client.storage.from("anexos").download(songFilePath);
+      if (member.error) return `Victor: ${member.error.message}`;
+      const visitor = await anon.storage.from("anexos").download(songFilePath);
+      if (!visitor.error) return "a visitor downloaded it";
+      return noRows(await anon.from("attachments").select("id").eq("id", songFileId));
+    });
+    const teamFileId = crypto.randomUUID();
+    const teamFilePath = `${teamFileId}/roteiro.pdf`;
+    filePaths.push(teamFilePath);
+    await check("Victor cannot open an Equipe file of an event he isn't on", async () => {
+      await must(
+        admin.client.from("attachments").insert({
+          id: teamFileId,
+          event_id: draft.eventId,
+          kind: "file",
+          label: `${MARK} Roteiro da equipe`,
+          storage_path: teamFilePath,
+          size_bytes: 5,
+          mime_type: "application/pdf",
+          visibility: "team",
+        }),
+        "team file",
+      );
+      const upload = await admin.client.storage
+        .from("anexos")
+        .upload(teamFilePath, pdf(), { contentType: "application/pdf" });
+      if (upload.error) return `upload: ${upload.error.message}`;
+      const download = await victor.client.storage.from("anexos").download(teamFilePath);
+      if (!download.error) return "Victor downloaded it";
+      return noRows(await victor.client.from("attachments").select("id").eq("id", teamFileId));
+    });
+
+    const commentId = crypto.randomUUID();
+    await check("Victor comments on an event he sees and edits it", async () =>
+      allowed(
+        await victor.client
+          .from("comments")
+          .insert({ id: commentId, event_id: draft.eventId, body: `${MARK} Levo o teclado.` }),
+      ) ??
+      someRows(
+        await victor.client
+          .from("comments")
+          .update({ body: `${MARK} Levo o teclado e o pedal.` })
+          .eq("id", commentId)
+          .select("id"),
+      ),
+    );
+    const secretKey = process.env.SUPABASE_SECRET_KEY;
+    await check("…cannot edit his comment after 15 minutes", async () => {
+      if (!secretKey) return null; // needs the secret key to write an older comment
+      const service = createClient<Database>(env("NEXT_PUBLIC_SUPABASE_URL"), secretKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const oldId = crypto.randomUUID();
+      await must(
+        service.from("comments").insert({
+          id: oldId,
+          event_id: draft.eventId,
+          person_id: victor.personId,
+          body: `${MARK} Antigo`,
+          created_at: new Date(Date.now() - 16 * 60 * 1000).toISOString(),
+        }),
+        "older comment",
+      );
+      return refused(
+        await victor.client.from("comments").update({ body: `${MARK} Mudado` }).eq("id", oldId),
+      );
+    });
+    const beatrizComment = crypto.randomUUID();
+    await check("…removes his own, not Beatriz's; the admin removes Beatriz's", async () => {
+      await must(
+        beatriz.client
+          .from("comments")
+          .insert({ id: beatrizComment, event_id: draft.eventId, body: `${MARK} Da Beatriz` }),
+        "Beatriz's comment",
+      );
+      const now = new Date().toISOString();
+      return (
+        someRows(
+          await victor.client
+            .from("comments")
+            .update({ deleted_at: now })
+            .eq("id", commentId)
+            .select("id"),
+        ) ??
+        noRows(
+          await victor.client
+            .from("comments")
+            .update({ deleted_at: now })
+            .eq("id", beatrizComment)
+            .select("id"),
+        ) ??
+        someRows(
+          await admin.client
+            .from("comments")
+            .update({ deleted_at: now })
+            .eq("id", beatrizComment)
+            .select("id"),
+        )
+      );
+    });
+    await check("…and nobody reads the comments of an event they can't see", async () => {
+      const id = crypto.randomUUID();
+      await must(
+        admin.client.from("events").insert({
+          id,
+          title: `${MARK} Reunião da liderança`,
+          category_id: ids.reuniao,
+          starts_at: "2099-03-01T22:00:00Z",
+          ends_at: "2099-03-01T23:00:00Z",
+          visibility: "team",
+        }),
+        "private meeting",
+      );
+      await must(
+        admin.client.from("comments").insert({ event_id: id, body: `${MARK} Privado` }),
+        "private comment",
+      );
+      return (
+        noRows(await victor.client.from("comments").select("id").eq("event_id", id)) ??
+        refused(await victor.client.from("comments").insert({ event_id: id, body: `${MARK} Intruso` }))
+      );
+    });
+
+    await check("a leader cannot edit the locations; the admin can", async () => {
+      const { data } = await admin.client.from("locations").select("id, sort_order").limit(1);
+      const place = data?.[0];
+      if (!place) return "no location to test with";
+      return (
+        noRows(
+          await juliana.client
+            .from("locations")
+            .update({ sort_order: place.sort_order })
+            .eq("id", place.id)
+            .select("id"),
+        ) ??
+        someRows(
+          await admin.client
+            .from("locations")
+            .update({ sort_order: place.sort_order })
+            .eq("id", place.id)
+            .select("id"),
+        )
+      );
+    });
+    await check("Beatriz edits Louvor's Orientações, not its name, not Recepção's", async () => {
+      const { data: louvor } = await admin.client
+        .from("ministries")
+        .select("guidelines")
+        .eq("id", ids.louvor)
+        .single();
+      const guidelines = louvor?.guidelines ?? null;
+      const problem =
+        someRows(
+          await beatriz.client
+            .from("ministries")
+            .update({ guidelines: `${guidelines ?? ""}\n- ${MARK}` })
+            .eq("id", ids.louvor)
+            .select("id"),
+        ) ??
+        refused(await beatriz.client.from("ministries").update({ name: "Louvor 2" }).eq("id", ids.louvor)) ??
+        noRows(
+          await beatriz.client
+            .from("ministries")
+            .update({ guidelines: "x" })
+            .eq("id", ids.recepcaoMinistry)
+            .select("id"),
+        );
+      await must(
+        admin.client.from("ministries").update({ guidelines }).eq("id", ids.louvor),
+        "Louvor's guidelines back",
+      );
+      return problem;
+    });
+    await check("members read the general reminders; only the admin writes them", async () =>
+      allowed(await victor.client.from("general_reminders").select("id").limit(1)) ??
+      refused(await juliana.client.from("general_reminders").insert({ title: `${MARK} Lembrete` })),
+    );
   } finally {
+    // Files first: removing one needs its attachment row (storage policy).
+    await admin.client.storage.from("anexos").remove(filePaths);
     await cleanUp(admin.client, photoPaths);
     await restoreTeams(admin.client, Object.values(testLogins).map((u) => u.personId));
   }
