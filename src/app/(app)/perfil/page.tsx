@@ -1,12 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Lock, LogOut } from "lucide-react";
+import { EmailPrefsForm } from "@/components/EmailPrefsForm";
 import { Loading } from "@/components/Loading";
 import { MyPhoneForm } from "@/components/MyPhoneForm";
 import { PhotoInput } from "@/components/PhotoInput";
 import { MyMinistries } from "@/components/Welcome";
 import { Button } from "@/components/ui/button";
-import { requirePerson } from "@/lib/auth";
+import { getAccess, requirePerson } from "@/lib/auth";
+import { parseEmailPrefs } from "@/lib/domain/notifications";
 import { loadMyMinistries } from "@/lib/queries/my-ministries";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/auth/actions";
@@ -19,7 +21,8 @@ const sectionTitle = "font-display text-lg leading-6 font-medium";
 
 // Meu perfil (developer, 2026-10-19): my photo and phone, the only things a
 // person changes about themself; the email is the login (the secretary
-// changes it); my ministries; Sair. Opened from my name in the header.
+// changes it); Notificações (Slice 6: which emails I get); my ministries;
+// Sair. Opened from my name in the header; emails link to #notificacoes.
 export default function ProfilePage() {
   return (
     <>
@@ -35,9 +38,10 @@ async function Profile() {
   const person = await requirePerson();
   const supabase = await createClient();
   // RLS: my own row.
-  const [{ data: me, error }, ministries] = await Promise.all([
-    supabase.from("people").select("phone, email").eq("id", person.id).single(),
+  const [{ data: me, error }, ministries, access] = await Promise.all([
+    supabase.from("people").select("phone, email, email_prefs").eq("id", person.id).single(),
     loadMyMinistries(person),
+    getAccess(),
   ]);
   if (error) throw new Error(`Profile: ${error.message}`);
 
@@ -67,6 +71,22 @@ async function Profile() {
               {profile.emailHint}
             </p>
           </div>
+        </div>
+
+        <div
+          id="notificacoes"
+          className="flex scroll-mt-20 flex-col gap-2 border-t border-hairline pt-4"
+        >
+          <h2 className={sectionTitle}>{profile.notifications.title}</h2>
+          <p className="text-sm leading-5 text-stone">
+            {me.email ? profile.notifications.intro(me.email) : profile.notifications.noEmail}
+          </p>
+          {me.email && (
+            <EmailPrefsForm
+              prefs={parseEmailPrefs(me.email_prefs)}
+              leader={access.leads.length > 0}
+            />
+          )}
         </div>
       </section>
 

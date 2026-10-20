@@ -84,6 +84,7 @@ export function AnnouncementForm({
   const [expiresDate, setExpiresDate] = useState(customExpiry ? localDayKey(customExpiry) : "");
   const [expiresTime, setExpiresTime] = useState(customExpiry ? formatTime(customExpiry) : "");
   const [pinned, setPinned] = useState(initial?.pinned ?? false);
+  const [sendEmail, setSendEmail] = useState(initial?.sendEmail ?? false);
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SaveAnnouncementResult | null>(null);
   const [pending, startTransition] = useTransition();
@@ -141,6 +142,7 @@ export function AnnouncementForm({
           : { mode: publishMode },
       expires: expiresDate ? { date: expiresDate, time: expiresTime || "23:59" } : null,
       pinned,
+      sendEmail: sendEmail && audience !== "public",
     };
     startTransition(async () => {
       // Only returns when it didn't save: on success the action redirects.
@@ -492,6 +494,30 @@ export function AnnouncementForm({
               <span className="text-sm leading-5 text-stone">{form.pinnedHint}</span>
             </span>
           </label>
+
+          {/* Público has no address list: email is for Membros and Direcionado. */}
+          {audience !== "public" &&
+            (initial?.emailedAt ? (
+              <p className="text-sm leading-5 text-stone">
+                {form.emailed(`${formatDateLong(initial.emailedAt)}, ${formatTime(initial.emailedAt)}`)}
+              </p>
+            ) : (
+              <label className="flex min-h-11 animate-fade-down items-start gap-3 text-[15px]">
+                <input
+                  type="checkbox"
+                  checked={sendEmail}
+                  onChange={(e) => {
+                    setSendEmail(e.target.checked);
+                    touched();
+                  }}
+                  className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
+                />
+                <span className="flex flex-col">
+                  <span className="font-medium">{form.sendEmail}</span>
+                  <span className="text-sm leading-5 text-stone">{form.sendEmailHint}</span>
+                </span>
+              </label>
+            ))}
         </div>
       </div>
 

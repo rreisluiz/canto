@@ -10,6 +10,7 @@ import {
   type AnnouncementTarget,
 } from "@/lib/domain/announcements";
 import { withStatus } from "@/lib/domain/navigation";
+import { notifyAnnouncement } from "@/lib/email/notify";
 import { atLocalDateTime } from "@/lib/domain/time";
 import type { Audience } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
@@ -44,6 +45,8 @@ export type SaveAnnouncementInput = {
   /** Null: the linked event's end, or none. */
   expires: { date: string; time: string } | null;
   pinned: boolean;
+  /** "Também enviar por e-mail" (Membros and Direcionado only). */
+  sendEmail: boolean;
 };
 
 /** What a save answers when it doesn't go back to the list. */
@@ -65,6 +68,7 @@ const saveInput = z.object({
   ]),
   expires: localDateTime.nullable(),
   pinned: z.boolean(),
+  sendEmail: z.boolean(),
 });
 
 const { form } = t.avisosEditor;
@@ -134,6 +138,8 @@ export async function saveAnnouncement(raw: SaveAnnouncementInput): Promise<Save
     publish_at: publishAt.toISOString(),
     expires_at: expiresAt?.toISOString() ?? null,
     pinned: input.pinned,
+    // Público has no address list (a CHECK in the table too).
+    send_email: input.sendEmail && input.audience !== "public",
   };
   const id = input.id ?? crypto.randomUUID();
   if (input.id) {
@@ -160,6 +166,11 @@ export async function saveAnnouncement(raw: SaveAnnouncementInput): Promise<Save
     );
     if (error) return fail(form.errors.generic);
   }
+
+  // Published now and marked to send: each person once, after the response
+  // (emailed_at keeps an edit from sending it again). A scheduled one goes
+  // with the daily job.
+  if (fields.send_email && publishAt <= now) await notifyAnnouncement(id);
 
   refresh();
   redirect(

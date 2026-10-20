@@ -19,6 +19,7 @@ import { internalPath, withStatus } from "@/lib/domain/navigation";
 import { selectScope, seriesEndLimit } from "@/lib/domain/series";
 import { formatLocalDate, isLocalDate, localDayKey } from "@/lib/domain/time";
 import type { EditScope, LocalDate, RecurrenceRule } from "@/lib/domain/types";
+import { notifyDeletedEvents, notifyEventChanges, prepareDeletedEvents } from "@/lib/email/notify";
 import { loadDeletion } from "@/lib/queries/deletion";
 import { loadEditableEvent, loadTemplateItems } from "@/lib/queries/event-form";
 import {
@@ -241,6 +242,25 @@ export async function updateEvents(raw: UpdateEventsInput): Promise<SaveEventRes
       }),
     });
     if (saveError) return failed;
+    // New times or place within 72 h: the people serving get an email now.
+    const before = new Map(scopeEvents.map((e) => [e.id, e]));
+    await notifyEventChanges(
+      rows.flatMap((row) => {
+        const old = before.get(row.id);
+        if (!old) return [];
+        const timesChanged =
+          old.startsAt.getTime() !== row.startsAt.getTime() ||
+          old.endsAt.getTime() !== row.endsAt.getTime();
+        if (!timesChanged && old.locationId === row.locationId) return [];
+        return [
+          {
+            eventId: row.id,
+            kind: timesChanged ? ("rescheduled" as const) : ("moved" as const),
+            before: { startsAt: old.startsAt, endsAt: old.endsAt, locationId: old.locationId },
+          },
+        ];
+      }),
+    );
   }
   goToWeek(rows.find((row) => row.id === event.row.id)?.startsAt ?? event.row.startsAt);
 }
@@ -265,6 +285,7 @@ export async function cancelEvents(raw: CancelEventsInput): Promise<SaveEventRes
       changes: rows.map(toChangeJson) as Json,
     });
     if (saveError) return failed;
+    await notifyEventChanges(rows.map((row) => ({ eventId: row.id, kind: "cancelled" as const })));
   }
   goToWeek(found.event.row.startsAt);
 }
@@ -296,6 +317,7 @@ export async function reactivateEvent(raw: ReactivateEventInput): Promise<SaveEv
       changes: rows.map(toChangeJson) as Json,
     });
     if (saveError) return failed;
+    await notifyEventChanges(rows.map((row) => ({ eventId: row.id, kind: "reactivated" as const })));
   }
   refresh();
   const week = `/calendario?vista=semana&semana=${weekStartOf(localDayKey(found.event.row.startsAt))}`;
@@ -326,9 +348,12 @@ export async function deleteEvents(raw: DeleteEventsInput): Promise<SaveEventRes
   if (verdict.kind === "not_allowed") return error(t.deleteEvent.refused[verdict.reason]);
   if (!mayDelete(verdict)) return failed;
 
+  // Who serves in them, read while they still exist (the emails go after).
+  const serving = await prepareDeletedEvents(target.ids);
   const supabase = await createClient();
   const { error: deleteError } = await supabase.rpc("delete_events", { ids: target.ids });
   if (deleteError) return failed;
+  await notifyDeletedEvents(serving);
   refresh();
   const back = internalPath(backHref);
   const safe = back && !target.ids.some((id) => back.includes(id)) ? back : "/calendario";

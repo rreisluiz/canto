@@ -94,6 +94,45 @@ export const t = {
       hint: "Conta só quem já tem acesso ao app.",
     },
   },
+  emails: {
+    hello: (name: string) => `Olá, ${name}!`,
+    footer: "Você recebe este e-mail porque usa o Canto, o app da Comunidade Epopeia.",
+    changePrefs: "Mudar as notificações",
+    when: (day: string, time: string) => `${day}, ${time}`,
+    today: "hoje",
+    tomorrow: "amanhã",
+    digest: {
+      subject: (day: string) => `Suas escalas · ${day}`,
+      reminderSubject: (day: string) => `Amanhã você serve · ${day}`,
+      title: "Suas escalas",
+      added: "Novas escalas",
+      removed: "Escalas removidas",
+      tomorrow: "Amanhã você serve",
+      confirm: "Confirme ou recuse em Minhas escalas.",
+      open: "Abrir Minhas escalas",
+    },
+    urgent: {
+      intro: "Mudou algo em que você serve:",
+      open: "Abrir Minhas escalas",
+    },
+    announcement: {
+      subject: (title: string) => `Aviso: ${title}`,
+      open: "Ver os avisos",
+    },
+    summary: {
+      subject: (weekday: string, ministry: string) => `Falta para ${weekday} · ${ministry}`,
+      intro: (ministry: string, event: string, day: string) =>
+        `${ministry} em ${event} de ${day}: o que ainda falta.`,
+      open: "Sem responsável",
+      pending: "Ainda não responderam",
+      declined: "Recusaram",
+      openProgram: "Abrir a programação",
+    },
+    test: {
+      subject: "Teste de e-mail do Canto",
+      body: "Se este e-mail chegou, os e-mails do Canto estão funcionando.",
+    },
+  },
   agenda: {
     title: "Agenda",
     intro: "O que acontece na Comunidade Epopeia e quando os espaços estão ocupados.",
@@ -184,6 +223,10 @@ export const t = {
       expiresHint: "Sem data, fica no ar até alguém ocultar.",
       pinned: "Fixar no topo",
       pinnedHint: "Aparece antes dos outros avisos.",
+      sendEmail: "Também enviar por e-mail",
+      sendEmailHint:
+        "Cada pessoa recebe uma vez, quando o aviso for publicado. Só quem já usa o app e deixou Avisos ligado em Meu perfil.",
+      emailed: (when: string) => `Enviado por e-mail ${when}.`,
       submitPublish: "Publicar",
       submitSchedule: "Agendar",
       submitSave: "Salvar",
@@ -382,6 +425,8 @@ export const t = {
     intro: "Listas e modelos que valem para toda a comunidade.",
     celebration: "Modelo da Celebração",
     celebrationHint: "O horário de todo sábado e a programação que cada celebração nova recebe.",
+    emails: "E-mails",
+    emailsHint: "Os e-mails que o Canto enviou ou vai enviar, com falhas e o limite do dia.",
     later: "Em breve",
     // Not built yet (Slice 7): they change by SQL until then.
     others: [
@@ -391,6 +436,44 @@ export const t = {
       "Ministérios, funções e orientações",
       "Grupos e formatos de louvor",
     ],
+  },
+  emailsPage: {
+    title: "E-mails",
+    intro:
+      "Os e-mails do Canto passam por uma fila: um que falha é tentado de novo (3 vezes). O Gmail envia cerca de 500 por dia, contando os códigos de login; o Canto para em 400.",
+    today: (sent: number, cap: number) => `Hoje: ${sent} de ${cap} enviados`,
+    mode: {
+      log: "Modo de teste: os e-mails só aparecem no registro do servidor, nada sai.",
+      smtp: "Os e-mails saem pelo Gmail da comunidade.",
+      fail: "Modo de falha (teste): todo envio falha de propósito.",
+    },
+    noKey: "Falta a chave secreta (SUPABASE_SECRET_KEY) neste ambiente: nenhum e-mail entra na fila.",
+    sendTest: "Enviar e-mail de teste para mim",
+    sending: "Enviando…",
+    testQueued: "E-mail de teste na fila. Ele aparece aqui em instantes.",
+    filter: "Situação",
+    all: "Todos",
+    statuses: { pending: "Na fila", sent: "Enviado", failed: "Falhou", skipped: "Ignorado" },
+    kinds: {
+      digest: "Resumo da manhã",
+      reminder: "Lembrete",
+      urgent: "Mudança urgente",
+      announcement: "Aviso",
+      leader_summary: "Resumo para líderes",
+      test: "Teste",
+    },
+    columns: { when: "Quando", to: "Para", kind: "Tipo", subject: "Assunto", status: "Situação" },
+    attempts: (count: number) => (count === 1 ? "1 tentativa" : `${count} tentativas`),
+    empty: "Nenhum e-mail ainda.",
+    open: (subject: string) => `Ver o e-mail ${subject}`,
+    resend: "Reenviar",
+    resent: "De volta à fila.",
+    detail: "E-mail",
+    html: "Como chega",
+    text: "Versão em texto",
+    close: "Fechar",
+    error: "Não foi possível. Tente de novo.",
+    notAllowed: "Só a administração vê e reenvia os e-mails.",
   },
   template: {
     title: "Modelo da Celebração",
@@ -1100,6 +1183,36 @@ export const t = {
     role: "Papel no app",
     ministries: "Seus ministérios e grupos",
     noMinistries: "Você ainda não está em nenhum ministério ou grupo.",
+    notifications: {
+      title: "Notificações",
+      intro: (email: string) =>
+        `Os e-mails vão para ${email}. Para mudar o e-mail, fale com a secretaria.`,
+      noEmail: "Você não tem e-mail cadastrado, então não recebe e-mails. Fale com a secretaria.",
+      kinds: {
+        escalas: {
+          label: "Escalas",
+          hint: "De manhã, quando você for escalado ou tirado de uma escala.",
+        },
+        lembretes: {
+          label: "Lembretes",
+          hint: "Na manhã da véspera: “Amanhã você serve”.",
+        },
+        urgentes: {
+          label: "Mudanças urgentes",
+          hint: "Na hora, quando algo em que você serve nas próximas 72 horas é cancelado ou muda de horário ou de local.",
+        },
+        avisos: {
+          label: "Avisos",
+          hint: "Quando a comunicação enviar um aviso também por e-mail.",
+        },
+        lideranca: {
+          label: "Resumo para líderes",
+          hint: "Dois dias antes de cada celebração, o que ainda falta no seu ministério.",
+        },
+      },
+      saved: "Salvo",
+      error: "Não foi possível salvar. Tente de novo.",
+    },
   },
   generalSchedules: {
     intro:

@@ -84,6 +84,9 @@ export type AnnouncementFormData = {
     publishAt: Date;
     expiresAt: Date | null;
     pinned: boolean;
+    sendEmail: boolean;
+    /** When it was emailed ("Também enviar por e-mail"); null = not yet. */
+    emailedAt: Date | null;
   } | null;
 };
 
@@ -125,7 +128,7 @@ export async function loadAnnouncementForm(
       ? supabase
           .from("announcements")
           .select(
-            "id, title, body, audience, source, event_id, publish_at, expires_at, pinned, targets:announcement_targets(ministry_id, event_id, person_id)",
+            "id, title, body, audience, source, event_id, publish_at, expires_at, pinned, send_email, emailed_at, targets:announcement_targets(ministry_id, event_id, person_id)",
           )
           .eq("id", id)
           .maybeSingle()
@@ -209,6 +212,8 @@ export async function loadAnnouncementForm(
           publishAt: new Date(row.publish_at),
           expiresAt: row.expires_at ? new Date(row.expires_at) : null,
           pinned: row.pinned,
+          sendEmail: row.send_email,
+          emailedAt: row.emailed_at ? new Date(row.emailed_at) : null,
         }
       : null;
 

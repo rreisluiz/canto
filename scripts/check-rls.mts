@@ -1557,6 +1557,104 @@ async function main() {
       }
       return noRows(await anon.rpc("public_program", { e: avisoEventId }));
     });
+
+    // ========================================================================
+    // Slice 6: emails
+    // ========================================================================
+    console.log("\nEmails (Slice 6)");
+    const allOn = { escalas: true, lembretes: true, urgentes: true, avisos: true, lideranca: true };
+    await check("Victor turns his own Lembretes off and on, not Nicolas's", async () => {
+      const own = someRows(
+        await victor.client
+          .from("people")
+          .update({ email_prefs: { ...allOn, lembretes: false } })
+          .eq("id", victor.personId)
+          .select("id"),
+      );
+      // Only he can put them back: not even the admin changes someone's preferences.
+      await must(
+        victor.client.from("people").update({ email_prefs: allOn }).eq("id", victor.personId),
+        "Victor's prefs back",
+      );
+      return (
+        own ??
+        noRows(
+          await victor.client
+            .from("people")
+            .update({ email_prefs: { ...allOn, avisos: false } })
+            .eq("id", nicolas.personId)
+            .select("id"),
+        )
+      );
+    });
+    await check("…and cannot move his own last digest", async () =>
+      refused(
+        await victor.client
+          .from("people")
+          .update({ last_digest_at: new Date().toISOString() })
+          .eq("id", victor.personId),
+      ),
+    );
+    await check("Secretaria (Nicolas) cannot change Victor's preferences", async () => {
+      await must(
+        admin.client.from("people").update({ role: "secretary" }).eq("id", nicolas.personId),
+        "Nicolas Secretaria",
+      );
+      const problem = refused(
+        await nicolas.client
+          .from("people")
+          .update({ email_prefs: { ...allOn, escalas: false } })
+          .eq("id", victor.personId),
+      );
+      await must(
+        admin.client.from("people").update({ role: "member" }).eq("id", nicolas.personId),
+        "Nicolas member again",
+      );
+      return problem;
+    });
+    await check("the admin reads the outbox and the escalas log; Victor reads neither", async () =>
+      allowed(await admin.client.from("email_outbox").select("id").limit(1)) ??
+      someRows(await admin.client.from("assignment_log").select("id").limit(1)) ??
+      noRows(await victor.client.from("email_outbox").select("id").limit(1)) ??
+      noRows(await victor.client.from("assignment_log").select("id").limit(1)),
+    );
+    await check("nobody writes the outbox through the API, not even the admin", async () =>
+      refused(
+        await admin.client.from("email_outbox").insert({
+          to_email: "check-rls@canto.test",
+          kind: "test",
+          dedupe_key: `${MARK} outbox`,
+          subject: MARK,
+          html: MARK,
+          text: MARK,
+        }),
+      ),
+    );
+    await check("Victor cannot read who receives emails (email_recipients)", async () =>
+      refused(await victor.client.rpc("email_recipients")),
+    );
+    await check("Débora marks an aviso to email, but cannot set when it was emailed", async () => {
+      const id = crypto.randomUUID();
+      await must(
+        debora.client
+          .from("announcements")
+          .insert({ id, title: `${MARK} Por e-mail`, audience: "members", send_email: true }),
+        "aviso to email",
+      );
+      return refused(
+        await debora.client
+          .from("announcements")
+          .update({ emailed_at: new Date().toISOString() })
+          .eq("id", id),
+      );
+    });
+    await check("…and never a Público aviso by email (no address list)", async () => {
+      const { error } = await debora.client
+        .from("announcements")
+        .insert({ title: `${MARK} Público por e-mail`, audience: "public", send_email: true });
+      if (!error) return "was allowed";
+      return error.code === "23514" ? null : describe(error); // check_violation
+    });
   } finally {
     await cleanUp(admin.client, photoPaths);
     await restoreTeams(admin.client, Object.values(testLogins).map((u) => u.personId));

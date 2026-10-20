@@ -11,15 +11,21 @@ import {
 import type { Celebration } from "@/lib/queries/celebration";
 import { createClient } from "@/lib/supabase/server";
 
-/**
- * "Confirme no app: …": Minhas escalas on the host of this request
- * (localhost in dev, the Vercel URL in prod), so no new env var.
- */
-export async function confirmUrl(): Promise<string> {
-  const list = await headers();
+/** The app's address from a request's headers ("https://canto-epopeia.vercel.app"). */
+export function appUrlFrom(list: Pick<Headers, "get">): string {
   const host = list.get("x-forwarded-host") ?? list.get("host") ?? "localhost:3000";
   const proto = list.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}/minhas-escalas`;
+  return `${proto}://${host}`;
+}
+
+/** The app's address, from the host of this request (localhost in dev, the Vercel URL in prod): no env var. */
+export async function appUrl(): Promise<string> {
+  return appUrlFrom(await headers());
+}
+
+/** "Confirme no app: …": Minhas escalas on the host of this request. */
+export async function confirmUrl(): Promise<string> {
+  return `${await appUrl()}/minhas-escalas`;
 }
 
 /**
