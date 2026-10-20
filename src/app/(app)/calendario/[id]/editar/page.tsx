@@ -48,8 +48,8 @@ async function EditEvent({ params, searchParams }: PageProps<"/calendario/[id]/e
     return <RestrictedNotice title={t.eventForm.errors.notAllowedEdit} />;
   }
 
-  const options = await loadEventFormOptions();
   const { row } = event;
+  const options = await loadEventFormOptions([row.categoryId, row.locationId]);
   const following = selectScope(
     event.series.map((r) => ({ ...r, seriesId: event.seriesId })),
     id,

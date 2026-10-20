@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
+import { GuidelinesEditor } from "@/components/GuidelinesEditor";
 import { NewGroupForm } from "@/components/NewGroupForm";
 import { TeamEditor } from "@/components/TeamEditor";
 import type { Access } from "@/lib/domain/access";
@@ -75,6 +76,9 @@ export function TeamPanel({
           </p>
         )}
       </header>
+      {!team.isGroup && (
+        <GuidelinesEditor key={`orientacoes-${team.id}`} ministryId={team.id} guidelines={team.guidelines} editable={editable} />
+      )}
       <TeamEditor
         key={team.id}
         team={team}

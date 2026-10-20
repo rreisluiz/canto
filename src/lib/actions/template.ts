@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { insertionIndex, moveInOrder } from "@/lib/domain/program";
-import { templateOffsets } from "@/lib/domain/template";
+import { OTHER_TEMPLATE_START, templateOffsets } from "@/lib/domain/template";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
 
@@ -82,8 +82,9 @@ type TemplateItemRow = { id: string; position: number; startsAt: Date };
 
 /**
  * The template I'm changing, with the start time of its schedule (items
- * store minutes from it) and its items in order, or the error to show: only
- * the admin edits it.
+ * store minutes from it; a template with no fixed schedule counts from
+ * `OTHER_TEMPLATE_START`) and its items in order, or the error to show:
+ * only the admin edits it.
  */
 async function editableTemplate(
   templateId: string,
@@ -94,7 +95,8 @@ async function editableTemplate(
   const access = await getAccess();
   if (!access.isAdmin) return { error: error(t.template.errors.notAllowed) };
   const supabase = await createClient();
-  const [{ data: schedule }, { data: items, error: itemsError }] = await Promise.all([
+  const [{ data: template }, { data: schedule }, { data: items, error: itemsError }] = await Promise.all([
+    supabase.from("program_templates").select("id").eq("id", templateId).maybeSingle(),
     supabase
       .from("fixed_schedules")
       .select("start_time")
@@ -107,10 +109,10 @@ async function editableTemplate(
       .eq("template_id", templateId)
       .order("position"),
   ]);
-  if (!schedule || itemsError) return { error: failed };
+  if (!template || itemsError) return { error: failed };
   return {
     supabase,
-    startTime: schedule.start_time.slice(0, 5),
+    startTime: schedule?.start_time.slice(0, 5) ?? OTHER_TEMPLATE_START,
     // Minutes from the start as instants, for the same ordering rules as a program.
     items: items.map((item) => ({
       id: item.id,

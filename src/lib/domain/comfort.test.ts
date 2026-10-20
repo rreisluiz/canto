@@ -82,6 +82,8 @@ describe("file names and labels", () => {
     expect(defaultLabel("Cifra Sede.pdf")).toBe("Cifra Sede");
     expect(formatBytes(820 * 1024)).toBe("820 KB");
     expect(formatBytes(2.4 * MB)).toBe("2,4 MB");
+    expect(formatBytes(1024 * MB)).toBe("1 GB");
+    expect(formatBytes(1.25 * 1024 * MB)).toBe("1,3 GB");
   });
 
   it("knows a file's icon", () => {

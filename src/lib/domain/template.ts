@@ -1,6 +1,13 @@
 import type { LocalTime } from "./types";
 
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+/**
+ * Where the editor of a template with no fixed schedule counts from (Step
+ * 7.6): its items show as if the event started at 19:00. Only minutes from
+ * the start are stored, so an event at 15:00 gets the same items, shifted.
+ */
+export const OTHER_TEMPLATE_START: LocalTime = "19:00";
 const MINUTES_IN_DAY = 24 * 60;
 
 /** Minutes since midnight of "10:03", or null when it isn't a 24h time. */

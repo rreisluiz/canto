@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { DaySection } from "@/components/EventDayList";
+import { GeneralReminders } from "@/components/GeneralReminders";
 import { MyScheduleCard } from "@/components/MyScheduleCard";
 import { UnavailabilityPanel } from "@/components/UnavailabilityPanel";
 import { Loading } from "@/components/Loading";
@@ -8,6 +9,7 @@ import { requirePerson } from "@/lib/auth";
 import { localDayKey } from "@/lib/domain/time";
 import { upcomingUnavailability } from "@/lib/domain/unavailability";
 import { loadMySchedule } from "@/lib/queries/my-schedule";
+import { loadGeneralReminders } from "@/lib/queries/settings";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
 import { PeriodTabs, PeriodTabsFallback } from "./PeriodTabs";
@@ -16,8 +18,8 @@ export const metadata: Metadata = { title: `${t.mySchedules.title} · ${t.app.na
 
 // The title and tabs show at once; the session, ?anteriores=1 and the
 // queries stream in behind this page's own Suspense (as in /calendario).
-// "Indisponibilidade" closes the page on phones, in both tabs; on wide
-// screens it stays in a column on the right.
+// The Lembretes gerais (Step 7.6) and "Indisponibilidade" close the page
+// on phones, in both tabs; on wide screens they stay in a column on the right.
 export default function MySchedulesPage({ searchParams }: PageProps<"/minhas-escalas">) {
   return (
     <div className="flex flex-col gap-4">
@@ -33,7 +35,10 @@ export default function MySchedulesPage({ searchParams }: PageProps<"/minhas-esc
             <MySchedule searchParams={searchParams} />
           </Suspense>
         </div>
-        <aside className="xl:sticky xl:top-20">
+        <aside className="flex flex-col gap-4 xl:sticky xl:top-20">
+          <Suspense fallback={null}>
+            <Reminders />
+          </Suspense>
           <Suspense fallback={null}>
             <MyUnavailability />
           </Suspense>
@@ -72,6 +77,11 @@ async function MySchedule({ searchParams }: Pick<PageProps<"/minhas-escalas">, "
       ))}
     </>
   );
+}
+
+async function Reminders() {
+  await requirePerson();
+  return <GeneralReminders reminders={await loadGeneralReminders()} />;
 }
 
 async function MyUnavailability() {

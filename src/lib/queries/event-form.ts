@@ -38,16 +38,21 @@ export type EventFormOptions = {
 
 /**
  * The choices of the event form. Only leaders and admin open it, and RLS lets
- * them read `people` (names, roles and whether there is a login).
+ * them read `people` (names, roles and whether there is a login). Archived
+ * categories and places are left out (Step 7.6), except the ones in `keep`
+ * (the event being edited still uses them).
  */
-export async function loadEventFormOptions(): Promise<EventFormOptions> {
+export async function loadEventFormOptions(keep: readonly (string | null)[] = []): Promise<EventFormOptions> {
+  const kept = new Set(keep);
+  const listed = (row: { id: string; archived_at: string | null }) => row.archived_at === null || kept.has(row.id);
   const supabase = await createClient();
   const [categories, locations, ministries, people, memberships, positions] = await Promise.all([
     supabase
       .from("event_categories")
-      .select("id, name, default_visibility, is_worship, template:program_templates(name)")
+      .select("id, name, default_visibility, is_worship, archived_at, template:program_templates(name)")
+      .order("sort_order")
       .order("name"),
-    supabase.from("locations").select("id, name").order("sort_order").order("name"),
+    supabase.from("locations").select("id, name, archived_at").order("sort_order").order("name"),
     supabase.from("ministries").select("id, name").order("sort_order").order("name"),
     supabase
       .from("people")
@@ -64,14 +69,14 @@ export async function loadEventFormOptions(): Promise<EventFormOptions> {
   const membershipsOf = Map.groupBy(memberships.data ?? [], (m) => m.person_id);
   const positionsOf = Map.groupBy(positions.data ?? [], (p) => p.person_id);
   return {
-    categories: (categories.data ?? []).map((c) => ({
+    categories: (categories.data ?? []).filter(listed).map((c) => ({
       id: c.id,
       name: c.name,
       defaultVisibility: c.default_visibility,
       templateName: c.template?.name ?? null,
       isWorship: c.is_worship,
     })),
-    locations: locations.data ?? [],
+    locations: (locations.data ?? []).filter(listed).map(({ id, name }) => ({ id, name })),
     ministries: ministries.data ?? [],
     people: (people.data ?? []).map((p) => {
       const own = membershipsOf.get(p.id) ?? [];

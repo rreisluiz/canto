@@ -275,7 +275,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
         "id, person_id, program_item_id, position_id, status, person:people_public(name, photo_path), position:positions(name, sort_order, ministry:ministries(id, name, sort_order))",
       )
       .eq("event_id", id),
-    supabase.from("program_item_types").select("id, name").order("sort_order").order("name"),
+    supabase.from("program_item_types").select("id, name, archived_at").order("sort_order").order("name"),
     supabase
       .from("ministries")
       .select("id, name, positions(id, name, sort_order)")
@@ -464,7 +464,10 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
         .map(({ id, name }) => ({ id, name })),
       sermonPositionId: sermonResult.data?.id ?? null,
     },
-    types: typesResult.data ?? [],
+    // Archived types stay listed only while an item of this event has them.
+    types: (typesResult.data ?? [])
+      .filter((type) => type.archived_at === null || (itemsResult.data ?? []).some((i) => i.type_id === type.id))
+      .map(({ id, name }) => ({ id, name })),
     positions,
     files: toAttachmentViews(filesResult.data),
   };
