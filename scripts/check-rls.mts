@@ -174,12 +174,23 @@ async function cleanUp(admin: Client, photoPaths: string[]) {
 
 // The teams the checks were written for (supabase/seed.sql): Beatriz leads
 // Louvor, Victor plays in it, Juliana leads Recepção and photographs for
-// Mídia, Débora leads Mídia, Nicolas is in nothing. The developer changes
-// the dev teams while testing, so a run sets these for the five test logins
-// and puts the developer's own back at the end. TEAMS_BACKUP keeps them on
-// disk (git-ignored) while the run lasts: if a run crashes, the next one
-// restores them first.
+// Mídia, Débora leads Mídia, Nicolas is in nothing; all five are Membro,
+// active. The developer changes the dev teams and roles while testing, so a
+// run sets these for the five test logins and puts the developer's own back
+// at the end. TEAMS_BACKUP keeps them on disk (git-ignored) while the run
+// lasts: if a run crashes, the next one restores them first.
 const TEAMS_BACKUP = new URL("./.check-rls-teams.local.json", import.meta.url);
+
+/**
+ * A seed ministry's row by its seed name. Louvor and Mídia e Comunicação are
+ * found by their area, so renaming them on dev ("Louvor 2") doesn't stop a run.
+ */
+function seedMinistry<M extends { name: string; area: string | null }>(rows: M[] | null, name: string): M {
+  const area = name === "Louvor" ? "worship" : name === "Mídia e Comunicação" ? "media" : null;
+  const found = rows?.find((m) => (area ? m.area === area : m.name === name));
+  if (!found) throw new Error(`Setup failed: ministry ${name} not found`);
+  return found;
+}
 type TestLogins = Record<"beatriz" | "victor" | "juliana" | "debora" | "nicolas", User>;
 const SEED_MEMBERSHIPS: [keyof TestLogins, string, boolean][] = [
   ["beatriz", "Louvor", true],
@@ -205,25 +216,26 @@ const SEED_POSITIONS: [keyof TestLogins, string, string][] = [
 async function setSeedTeams(admin: Client, logins: TestLogins) {
   const personIds = Object.values(logins).map((u) => u.personId);
   if (existsSync(TEAMS_BACKUP)) await restoreTeams(admin, personIds);
-  const [memberships, positions, ministries, allPositions] = await Promise.all([
+  const [memberships, positions, ministries, allPositions, roles] = await Promise.all([
     admin.from("ministry_members").select("*").in("person_id", personIds),
     admin.from("person_positions").select("*").in("person_id", personIds),
-    admin.from("ministries").select("id, name"),
+    admin.from("ministries").select("id, name, area"),
     admin.from("positions").select("id, name, ministry_id"),
+    admin.from("people").select("id, role, active").in("id", personIds),
   ]);
-  for (const result of [memberships, positions, ministries, allPositions]) {
+  for (const result of [memberships, positions, ministries, allPositions, roles]) {
     if (result.error) throw new Error(`Setup failed (read teams): ${result.error.message}`);
   }
   writeFileSync(
     TEAMS_BACKUP,
-    JSON.stringify({ memberships: memberships.data, positions: positions.data }),
+    JSON.stringify({ memberships: memberships.data, positions: positions.data, roles: roles.data }),
+  );
+  await must(
+    admin.from("people").update({ role: "member", active: true }).in("id", personIds),
+    "seed roles",
   );
 
-  const ministry = (name: string) => {
-    const found = ministries.data?.find((m) => m.name === name);
-    if (!found) throw new Error(`Setup failed: ministry ${name} not found`);
-    return found.id;
-  };
+  const ministry = (name: string) => seedMinistry(ministries.data, name).id;
   await must(admin.from("person_positions").delete().in("person_id", personIds), "clear test positions");
   await must(admin.from("ministry_members").delete().in("person_id", personIds), "clear test teams");
   await must(
@@ -256,6 +268,8 @@ async function restoreTeams(admin: Client, personIds: string[]) {
   const backup = JSON.parse(readFileSync(TEAMS_BACKUP, "utf8")) as {
     memberships: Database["public"]["Tables"]["ministry_members"]["Row"][];
     positions: Database["public"]["Tables"]["person_positions"]["Row"][];
+    /** Since Slice 7; a backup from before has none. */
+    roles?: Pick<Database["public"]["Tables"]["people"]["Row"], "id" | "role" | "active">[];
   };
   await must(admin.from("person_positions").delete().in("person_id", personIds), "clear seed positions");
   await must(admin.from("ministry_members").delete().in("person_id", personIds), "clear seed teams");
@@ -265,21 +279,20 @@ async function restoreTeams(admin: Client, personIds: string[]) {
   if (backup.positions.length > 0) {
     await must(admin.from("person_positions").insert(backup.positions), "restore positions");
   }
+  for (const { id, role, active } of backup.roles ?? []) {
+    await must(admin.from("people").update({ role, active }).eq("id", id), "restore roles");
+  }
   rmSync(TEAMS_BACKUP);
 }
 
 async function lookUp(admin: Client) {
   const [ministries, positions, categories, locations] = await Promise.all([
-    admin.from("ministries").select("id, name"),
+    admin.from("ministries").select("id, name, area"),
     admin.from("positions").select("id, name, ministry_id"),
     admin.from("event_categories").select("id, name"),
     admin.from("locations").select("id, name"),
   ]);
-  const ministry = (name: string) => {
-    const m = ministries.data?.find((row) => row.name === name);
-    if (!m) throw new Error(`Setup failed: ministry ${name} not found`);
-    return m.id;
-  };
+  const ministry = (name: string) => seedMinistry(ministries.data, name).id;
   const location = (name: string) => {
     const l = locations.data?.find((row) => row.name === name);
     if (!l) throw new Error(`Setup failed: location ${name} not found`);
