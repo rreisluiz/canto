@@ -14,7 +14,7 @@ detail: real use changes the plan.
 | **4 — People and ministry areas** (`docs/SPEC-4.md`) | Pessoas (with or without login, contacts later, invites from the app) + Ministérios e grupos; Louvor area (month grid, year overview, songs per Saturday, team); Escalas gerais grid; WhatsApp text per month | Leaders, admin | 2–3 days ✔ |
 | **5 — Communication** (`docs/SPEC-5.md`) | Mídia e Comunicação area, Avisos (targeted and automatic), public Agenda with "Reservado" | Comms team, members, visitors | 2 days ✔ |
 | **6 — Notifications** (`docs/SPEC-6.md`) | Morning digest (new escalas, tomorrow's), urgent changes, avisos by email, leaders' summary, preferences (extends the 1.5 daily cron) | Everyone | 1–2 days ✔ |
-| **7 — Comfort and launch** (`docs/SPEC-7.md`) | Attachments upload, comments, dark mode switch, settings screens, launch checklist (`docs/LAUNCH.md`) | Everyone | 2 days |
+| **7 — Comfort and launch** (`docs/SPEC-7.md`) | Attachments upload, comments, dark mode switch, settings screens, launch checklist (`docs/LAUNCH.md`) | Everyone | 2 days ✔ |
 
 ## Between slices (the routine)
 

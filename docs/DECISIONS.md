@@ -2,6 +2,58 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-10-19 — Slice 7 choices while building (Steps 7.0–7.8)
+- **Files go from the browser straight to Storage** with the person's own
+  session: an action first writes the attachment row (checked like the
+  bucket: 10 MB, the types), the storage policy accepts the file only
+  under that row's folder, then a second action shows it (or takes the row
+  back when the upload failed). No file passes through a Server Action, so
+  Vercel's 4.5 MB request limit doesn't apply and the progress bar is real.
+- **Files open only through `/anexos/[id]`:** the row is read with the
+  viewer's session (RLS decides), then a 60-second signed link; a link
+  attachment redirects to its address. No public URL, no long-lived signed
+  URL in the HTML (as `/fotos/…`, Slice 4).
+- **Visibility of files:** a song's library files are always Membros (the
+  song is for members); a day's song file and an item's file can't be more
+  open than their item; event files choose freely; Público files show on
+  the public program only on public items.
+- **The daily job sweeps both ways:** files whose row is gone (a cascade
+  can't delete Storage objects) and file rows older than an hour whose file
+  never arrived (a page closed while sending).
+- **Deleting a comment clears its text** and keeps the row ("Comentário
+  removido"), so the list doesn't jump and the admin's removal is visible;
+  the 15 minutes to edit are in `comments_guard`.
+- **Theme:** `people.theme` (Claro by default) plus the cookie `tema`; an
+  inline script in the root `<head>` draws the right theme before the first
+  paint; when the cookie and the saved choice differ (another device, a new
+  login), the saved one wins. Pages without a session follow the phone
+  (Sistema) when there is no cookie. Print is always light.
+- **Lists archive, never delete:** `archived_at` (groups and formats keep
+  their Slice 2 `active`); archived items leave forms and pickers but stay
+  listed where an event, item or template still uses them. One name per
+  list, ignoring accents and case, archived ones included (restoring is the
+  way back). The Celebração category and the fixed schedule's template
+  can't be archived.
+- **A template without a fixed schedule counts from 19:00 in the editor:**
+  only minutes from the start are stored, so any reference works; 19:00
+  reads naturally for meetings and rehearsals.
+- **`locations.public` changes only the public functions:** members still
+  see every place as busy ("Reservado"), visitors don't see the private
+  ones at all.
+- **Orientações stay one per line** (the Slice 2 format Minhas escalas
+  shows); the editor previews that list. Lembretes gerais use markdown lite.
+- **Backups with `pg_dump`, data only** (the app's tables and the logins):
+  `supabase db dump` needs Docker, which the developer's computer doesn't
+  have (seen 2026-10-19), and the schema is already in the migrations.
+  Restoring runs with `session_replication_role = replica`, so triggers
+  don't write automatic avisos or escala logs again.
+- **The RLS check owns its test logins during a run:** it sets their seed
+  teams and roles (Membro) and restores the developer's after, because a
+  test login made admin on dev let refused writes through (2026-10-19).
+- **A page with no session that formats dates calls `connection()`:**
+  `TZDate` is built on `new Date()`, which a prerender refuses; on
+  `/agenda` only `?local=` was read, which doesn't stop the prerender.
+
 ## 2026-10-19 — Slice 6 choices while building (Steps 6.0–6.7)
 - **Who may receive emails comes from `email_recipients()`**, a function
   only the secret key can call (active people with a login and an email,

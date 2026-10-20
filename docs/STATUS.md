@@ -1,12 +1,19 @@
-# Status — end of Slice 6 ("Notifications")
+# Status — end of Slice 7 ("Comfort and launch"): the roadmap is built
 
 Date: 2026-10-19. Specs: `docs/SPEC.md` (Slice 1), `docs/SPEC-1.5.md`,
 `docs/SPEC-2.md` (Steps 2.0–2.10), `docs/SPEC-3.md` (Steps 3.0–3.9),
-`docs/SPEC-4.md` (Steps 4.0–4.9), `docs/SPEC-5.md` (Steps 5.0–5.8) and
-`docs/SPEC-6.md` (Steps 6.0–6.7).
+`docs/SPEC-4.md` (Steps 4.0–4.9), `docs/SPEC-5.md` (Steps 5.0–5.8),
+`docs/SPEC-6.md` (Steps 6.0–6.7) and `docs/SPEC-7.md` (Steps 7.0–7.8).
 Decisions and their reasons: `docs/DECISIONS.md`. Production setup and
-everyday rules: `docs/PRODUCTION.md`. This file is the starting point for
-the next SPEC (see `docs/ROADMAP.md`, "Between slices").
+everyday rules: `docs/PRODUCTION.md`. Going live with the community:
+`docs/LAUNCH.md`. After the roadmap, new work starts from this file and the
+developer's review (see `docs/ROADMAP.md`, "After the roadmap").
+
+**Slice 7 is built on dev, not deployed yet,** on `slice-7` (from
+`slice-6`), Steps 7.0–7.8, the same day and the same way. With it every
+slice of `docs/ROADMAP.md` is built. Prod gets Slices 5, 6 and 7 with their
+guides, in that order (`docs/deploy/SPEC-5-DEPLOY.md`, `SPEC-6-DEPLOY.md`,
+`SPEC-7-DEPLOY.md`), after the developer's review; then `docs/LAUNCH.md`.
 
 **Slice 6 is built on dev, not deployed yet,** on `slice-6` (from
 `slice-5`), Steps 6.0–6.7, the same day and the same way. Prod gets it
@@ -45,14 +52,36 @@ Refs only: never keys, passwords or connection strings.
 - **Login emails:** the community Gmail account through Supabase's custom
   SMTP (app password), prod only. Dev keeps Supabase's built-in email (team
   members only, about 2 per hour), so test users log in with a password.
-- **Daily cron:** Vercel calls `/api/health` at 10:00 UTC, which keeps the free
-  Supabase project from pausing.
+- **Daily cron:** Vercel calls `/api/health` at 11:00 UTC (08:00 in São
+  Paulo; since Slice 6), which keeps the free Supabase project from pausing,
+  keeps a celebration on every Saturday, sends the morning emails and
+  (Slice 7) removes orphan files.
 - **Who uses prod:** the app is **not announced to the community yet**. Only
   the developer and two leaders follow the development (one invited, the
   other when their details arrive). The rest of the community comes later, by
   the developer's decision.
 
 ## What was built
+
+### Slice 7 — Comfort and launch
+
+Files and links where people need them (a song's cifra in the library, a
+guide audio for one Saturday, a map on an event), comments on a
+celebration, Claro · Escuro · Sistema, and Configurações for everything
+that still changed by SQL. Then the launch checklist and the production
+routines (backups, logins, the Gmail password).
+
+| Step | What exists |
+| --- | --- |
+| 7.0 Schema | `20261019230000_comfort.sql`: `attachments` (+ enum `attachment_kind`; exactly one parent: event, item, song or one day's song; file or link; Público · Membros · Equipe, a song's always Membros) with `attachment_event`, `attachment_item`, `attachment_visible`, `can_view_attachment`, `can_attach_to` and `attachments_guard`; the private bucket `anexos` (10 MB; pdf, jpg, png, webp, mp3, m4a) with storage policies tied to the rows; `public_attachments(e)`; `comments` + `comments_guard` (15 minutes; deleting clears the text); `people.theme` (`claro` by default); `archived_at` on locations, categories, item types and templates, `sort_order` on categories and templates, `locations.public`; `general_reminders`; each ministry's leaders edit its Orientações (`ministries_guard`); `public_events` / `public_slots` leave out places that aren't public; `storage_usage()`, `biggest_attachments(n)` |
+| 7.1 Domain | `attachments.ts` (validateUpload, normalizeUrl, safeFileName, defaultLabel, visibilityOptions, attachmentIcon, formatBytes, songReferences, storageLevel), `comments.ts` (canEditComment, canDeleteComment, commentBody), `theme.ts` (parseTheme, resolveTheme, nextTheme, the first-paint `THEME_SCRIPT`, run in the tests with fakes). 626 tests in 28 files |
+| 7.2 RLS | `check-rls.mts`, Slice 7 lines (files by visibility, uploads by role, comments and the 15 minutes, lists only by the admin, Orientações by Louvor's leader, reminders): 122/122 ✓ |
+| 7.3 Files | `/anexos/[id]` (reads the row with the viewer's session: a link's address or a 60-second signed link; 404 otherwise); `AttachmentsPanel` (choose → progress → label → visibility, straight to Storage with the person's session; "Adicionar link"; Remover asks first) and `AttachmentChips` (audio plays inline; print shows labels only) in the Repertório form, the song picker ("Do repertório" and "Só deste dia", listed first), the program editor (each item and the event) and the celebration; "Salvar no repertório" moves an avulsa's files to the new song; Público files on `/agenda/[id]`; the daily job removes files without a row and file rows whose upload never arrived |
+| 7.4 Comments | `CommentsSection` on `/celebracoes/[id]` and the program editor: `PersonChip`, my name highlighted, Editar (15 minutes) and Excluir on mine, Excluir on any for the admin ("Comentário removido"); left out of print |
+| 7.5 Theme | Claro · Escuro · Sistema: the header button cycles them, Meu perfil has the three; saved on `people.theme` and in the cookie `tema`; an inline script in the root `<head>` sets `data-theme` and `theme-color` before the first paint; another device follows the saved choice (`ThemeSync`); `/entrar`, `/agenda` and `/sem-acesso` follow the phone when there is no cookie; print is always light |
+| 7.6 Configurações | Locais, Categorias de evento, Tipos de item, Modelos de programação (+ `/modelos/[id]`: the Slice 3 editor, from 19:00), Grupos e formatos do louvor, Lembretes gerais, Armazenamento (usage bar, the 10 biggest files with a link to where they are used); `SettingsList` (↑ ↓, Editar in place, Arquivar / Restaurar, Mostrar arquivados), one name per list; archived items leave the forms and pickers but stay where they are used; the Orientações editor in each ministry's team panel (Pessoas › Ministérios e grupos, Louvor and Mídia › Equipe); Lembretes gerais in Minhas escalas |
+| 7.7 Launch | `docs/LAUNCH.md` (8 steps, from the meeting with the community to removing test data); `docs/PRODUCTION.md` Part C: the weekly backup with `pg_dump`, a login with the wrong email, rotating the Gmail app password |
+| 7.8 Polish | Every role over the main pages on the prod build; `/agenda` renders at request time (a prerender error found there); the sweep also removes file rows without a file; the RLS fixture also seeds the test logins' roles; docs and the deploy guide |
 
 ### Slice 6 — Notifications
 
@@ -199,6 +228,36 @@ escalas in **Minhas escalas**. Data comes from the seed (dev) or SQL scripts
 | 8 Polish | Início home page, focus ring and tap-target fixes, pt-BR 404 page, docs |
 
 ## Differences from the SPECs
+
+### Slice 7
+- **Worship groups and formats keep their Slice 2 `active`** (no
+  `archived_at`): "Arquivar" turns it off; the other lists use
+  `archived_at`.
+- **`storage_usage()`** gives bytes and files per bucket; the 10 biggest
+  files come from a second function, `biggest_attachments(n)`.
+- **`locations.public` only changes the public functions** (`public_events`
+  shows such an event without its place, `public_slots` leaves it out);
+  members' "Reservado" (`event_slots`) still shows every place, so they
+  know a room is busy.
+- **Orientações stay one per line** ("- " bullets), as Minhas escalas has
+  shown them since Slice 2; the editor's preview draws that list, not
+  markdown lite. Lembretes gerais use markdown lite.
+- **Other templates count from 19:00** in the editor (a template without a
+  fixed schedule has no start of its own; only minutes are stored).
+- **Not archivable:** the Celebração category and the fixed schedule's
+  template (the Saturdays are made from them).
+- **Uploads go from the browser straight to Storage** with the person's
+  session, after an action creates the row (the storage policy needs it),
+  so the progress shows and Vercel's 4.5 MB body limit doesn't apply.
+- **Backups use `pg_dump`** (data only: the app's tables and the logins),
+  not `supabase db dump`, which needs Docker; files are not in the backup.
+- **Done-when people on dev:** Beatriz is admin on dev (the developer's
+  tests), so Andréa, Louvor's leader there, did the uploads (7.3) and the
+  Orientações (7.6). 31 Oct is a draft, so Victor sees "Programação em
+  preparação" there (Slice 3 rule); he saw the library cifra on the
+  published 24 Oct, and the guide audio only on 31 Oct as Andréa.
+- **"Ministérios, funções e orientações"** on the hub opens Pessoas ›
+  Ministérios e grupos: no separate page.
 
 ### Slice 6
 - **`email_recipients()`** (not in the SPEC) gives the job and the actions
@@ -387,7 +446,8 @@ escalas in **Minhas escalas**. Data comes from the seed (dev) or SQL scripts
 
 ## Current database
 
-Migrations (Slice 6, dev only until its deploy):
+Migrations (Slice 7, dev only until its deploy):
+`20261019230000_comfort.sql`. Slice 6:
 `20261019210000_notifications.sql`. Slice 5:
 `20261019200000_announcements.sql`. Slice 4:
 `20261019120923_secretary_role.sql`, `20261019121000_people_and_teams.sql`.
@@ -405,6 +465,7 @@ Before them:
   `system_kind` (cancelled | reactivated | rescheduled | moved | deleted) (Slice 5),
   `email_kind` (digest | reminder | urgent | announcement | leader_summary | test),
   `email_status` (pending | sent | failed | skipped) (Slice 6),
+  `attachment_kind` (file | link) (Slice 7),
   `visibility_level` (public | members | team | ministry; `ministry` on
   events only), `event_status` (scheduled | cancelled), `assignment_status`
   (pending | confirmed | declined).
@@ -416,6 +477,7 @@ Before them:
   - Events and program: `events` (+ organizer, draft, private levels, theme, group, format; Slice 3: `fixed_schedule_id` + `fixed_date`, unique, and `program_edited_at`), `event_guests`, `program_items` (+ needed position, needs song), `songs`, `program_item_songs`, `assignments`.
   - Avisos (Slice 5): `announcements` (one automatic per event and kind: unique `(event_id, system_kind)` where system), `announcement_targets`; `people.announcements_seen_at`.
   - Emails (Slice 6): `email_outbox`, `assignment_log`; `people.email_prefs`, `people.last_digest_at`; `announcements.send_email`, `emailed_at`.
+  - Comfort (Slice 7): `attachments` (+ the private bucket `anexos`), `comments`, `general_reminders`; `people.theme`; `archived_at` on `locations`, `event_categories`, `program_item_types`, `program_templates`; `sort_order` on categories and templates; `locations.public`.
 - **Views:** `people_public(id, name, photo_path)` (names and photos for members), `unavailability_dates` (dates without the note, leaders and admin), `event_slots` ("Reservado": time and place of scheduled events with a location).
 - **SQL helpers:** `current_person_id`, `is_member`, `is_admin`,
   `is_leader`, `is_leader_of`, `can_edit_ministry`, `can_edit_worship`,
@@ -428,6 +490,10 @@ Before them:
   need `active`.
 - **Slice 5 helpers:** `can_post_announcement`, `announcement_targets_me`,
   `announcement_visible`, `can_view_announcement`.
+- **Slice 7 helpers:** `attachment_event`, `attachment_item`,
+  `attachment_visible`, `can_view_attachment`, `can_attach_to`; functions
+  `public_attachments(e)` (anon, a public event's public files),
+  `storage_usage()` and `biggest_attachments(n)` (admin).
 - **Functions (caller's rights unless noted):** `create_events`,
   `update_events` (a series in one transaction), `set_program_order`,
   `set_song_order`, `search_songs`, `assignments_on_day` (security definer,
@@ -457,6 +523,7 @@ Before them:
   - `events_system_announcements` (after update of status, times, place) and `events_deleted_announcement` (before delete): the automatic avisos (Slice 5).
   - `people_guard` (Slice 5 change): `announcements_seen_at` only by the person; Slice 6: `email_prefs` only by the person, `last_digest_at` only by the job.
   - `assignments_log` (after insert or delete on assignments) and `events_deleted_log` (before delete on events): the escalas log (Slice 6).
+  - `attachments_guard` (Slice 7): a file's kind, address, file and author never change (its label, visibility and parent may: "Salvar no repertório" moves it); a check keeps a song's files Membros. `comments_guard`: the author edits for 15 minutes, a delete clears the text. `ministries_guard`: a leader changes only the Orientações. `people_guard`: `theme` only by the person.
 - **Prod data:** reference rows, the developer (admin) and the leaders in
   `people.sql` (git-ignored). After the Slice 2 deploy also the template,
   the formats Acústico and Banda, and no worship groups (added in the
@@ -479,7 +546,7 @@ Before them:
 | `/calendario` | Lista (8 weeks), Semana (`?vista=semana&semana=…`) or Ano (`?vista=ano&ano=…`, filters `categoria`, `ministerio`, `semCelebracoes`); "Reservado" for events I can't see; "+ Novo evento", Programação, Editar · Cancelar · Reativar · Excluir by access; `?ok=` messages |
 | `/calendario/novo` (`?data=`), `/calendario/[id]/editar`, `/calendario/[id]/cancelar` | Event forms (leaders create, never a Celebração; organizer and admin, any leader on a fixed celebration, edit and cancel) |
 | `/calendario/[id]/reativar`, `/calendario/[id]/excluir` | Reativar a cancelled event; Excluir one created by mistake (`?voltar=`) |
-| `/minhas-escalas` | My escalas (`?anteriores=1`: last 3 months) and Indisponibilidade |
+| `/minhas-escalas` | My escalas (`?anteriores=1`: last 3 months), Lembretes gerais (Slice 7) and Indisponibilidade |
 | `/gestao/programacao` | Next 8 weeks with Rascunho / Falta música / Vaga aberta, and Excluir where allowed |
 | `/gestao/programacao/[eventId]` | The program editor: items, songs, Escalar, "Mensagem e louvor", "Falta para…", Publicar, Copiar p/ WhatsApp |
 | `/gestao/louvor` | Louvor area (Slice 4): `?aba=escalas` (default; `periodo=dia\|mes\|ano`, `mes=`, `evento=`, `ano=`), `musicas` (`mes=`), `repertorio` (`q=`, `editar=`, `arquivadas=1`), `equipe` |
@@ -487,7 +554,11 @@ Before them:
 | `/gestao/pessoas` | Pessoas (Slice 4): `q=`, `ministerio=`, `acesso=`, `pessoa=`, `novo=1&nome=`; `aba=ministerios&ministerio=` |
 | `/perfil` | Meu perfil (Slice 4): photo, phone; Notificações (`#notificacoes`, Slice 6) |
 | `/fotos/[personId]/[photoId]` | A person's photo, members only (404 otherwise), cached by the browser |
-| `/gestao/configuracoes` | Admin: Modelo da Celebração, E-mails (Slice 6) and the lists still "Em breve" |
+| `/gestao/configuracoes` | Admin: Comunidade (Modelo da Celebração, Ministérios, Lembretes gerais, E-mails, Armazenamento) and Listas (Locais, Categorias, Modelos, Tipos de item, Grupos e formatos do louvor) |
+| `/gestao/configuracoes/locais`, `/categorias`, `/tipos`, `/modelos`, `/louvor`, `/lembretes` | Admin (Slice 7): add, rename, ↑ ↓, Arquivar / Restaurar |
+| `/gestao/configuracoes/modelos/[id]` | Admin (Slice 7): a template's program (the Slice 3 editor, from 19:00) |
+| `/gestao/configuracoes/armazenamento` | Admin (Slice 7): storage used of 1 GB, the 10 biggest files |
+| `/anexos/[id]` | A file or link (Slice 7): with the viewer's session, a link's address or a 60-second signed link; 404 when not allowed |
 | `/gestao/configuracoes/emails` | Admin: the outbox (`?status=`, `?email=`), Reenviar, test email (Slice 6) |
 | `/gestao/configuracoes/celebracao` | Admin: Horário fixo, the template's program, "Aplicar às próximas celebrações" |
 | `/gestao/midia` | Mídia e Comunicação (Slice 5): `?aba=escalas` (default; `periodo=dia\|mes\|ano`, `mes=`, `evento=`, `ano=`, `outros=1`), `avisos`, `equipe`; `?ok=` messages |
@@ -517,7 +588,11 @@ Server Actions (`src/lib/actions/`): `answerMyAssignments`, `addAssignment`,
 `markAnnouncementsSeen`, `saveAnnouncement`, `setAnnouncementHidden`,
 `setAnnouncementPinned`, `deleteAnnouncement` (announcements.ts, Slice 5);
 `saveEmailPrefs` (notifications.ts), `resendEmail`, `sendTestEmail`
-(emails.ts, Slice 6);
+(emails.ts, Slice 6); `createFileAttachment`, `finishFileAttachment`,
+`createLinkAttachment`, `removeAttachment` (attachments.ts), `addComment`,
+`editComment`, `deleteComment` (comments.ts), `saveTheme` (theme.ts),
+`saveListItem`, `moveListItem`, `setListItemArchived` (settings.ts),
+`saveGuidelines` (teams.ts) (Slice 7);
 plus the login actions in `src/app/entrar/`. Data loaders
 (`src/lib/queries/`): events, celebration, my-schedule, my-ministries,
 event-form, programacao (editor, list, `loadAssignOptions`), repertoire,
@@ -532,8 +607,49 @@ agenda (`loadPublicAgenda`, `loadPublicEvent`, cached, through
 `createPublicClient`, `src/lib/supabase/public.ts`). Slice 6, server-only
 in `src/lib/email/`: `transport.ts`, `outbox.ts`, `jobs.ts` (digests,
 summaries, avisos by email, urgent), `notify.ts` (inside `after()`).
+Slice 7: attachments (`toAttachmentViews`), comments (`loadComments`),
+settings (the lists, `loadGeneralReminders`, `loadStorage`), template
+(`loadOtherTemplate`); `src/lib/storage/sweep.ts` (`removeOrphanFiles`,
+the daily job, secret key).
 
 ## Checks
+
+### Slice 7 (2026-10-19)
+- `npm run lint`, `npm run typecheck`, `npm test` (626 tests in 28 files)
+  and `npm run build` pass. `scripts/check-rls.mts` prints 122/122 ✓ on
+  dev. One run first failed (21 ✗) because Beatriz is admin on dev now:
+  refused writes went through (Louvor renamed "Louvor 2", Victor made
+  admin). Both were undone, and the run now sets the test logins to Membro
+  for its duration and puts the developer's roles and teams back after
+  (teams compared by a hash before and after: identical).
+- **Schema:** the bucket itself refuses a 12 MB file and an `.exe`.
+- **Files, through the real actions and Storage, on the prod build:**
+  Andréa (Louvor's leader on dev) uploads a cifra PDF to "Sede" (library)
+  and a guide audio to "Águas" on 31 Oct only; Victor opens the cifra on
+  24 Oct and not the guide; `/anexos/[id]` answers 302 to a signed link for
+  Andréa and 404 for Victor (the guide) and a visitor; Juliana can't remove
+  them, Andréa can. The daily job removed a 2-hour-old file row without a
+  file and kept a fresh one.
+- **Comments:** Victor adds and edits his; the admin removes another
+  ("Comentário removido", the text cleared).
+- **Configurações:** every page opens for the admin; Victor gets "Área
+  restrita às lideranças"; the admin adds a place (a second "Sala 2" is
+  refused once the name check was added), adds a reminder that shows in
+  Victor's Minhas escalas, archives Ensaio (gone from Novo evento, still on
+  its rehearsal's edit form), makes a template and adds an item from
+  19:00 (18:30 refused); Andréa saves Louvor's Orientações, Juliana is
+  refused. All restored or removed afterwards.
+- **Every role, on the prod build:** 27 pages (Início, Celebração and one
+  celebration, Calendário in its three views, Minhas escalas, Avisos, Meu
+  perfil, Programação and its editor, Escalas gerais, Pessoas and
+  Ministérios, the four Louvor tabs, the three Mídia tabs, Configurações,
+  Agenda) answer 200 for the admin, Andréa, Juliana, Débora and Victor, and
+  the public pages for a visitor; after the `/agenda` fix the server log has
+  no errors. Secretaria has no test login on dev (Alice has no login), so
+  its pages were checked through the RLS lines only.
+- **Not seen in a browser** (none on this machine): the dark-mode walk
+  against the mockups, 360 px, a real upload with progress, the audio
+  player, print. For the developer's review.
 
 ### Slice 6 (2026-10-19)
 - `npm run lint`, `npm run typecheck`, `npm test` (606 tests in 27 files)
@@ -731,10 +847,9 @@ summaries, avisos by email, urgent), `notify.ts` (inside `after()`).
   one community; narrow it if it gets slow.
 - **Funções on a group** (which would make it a ministry) stay a SQL
   change.
-- **Lists without a settings screen:** worship groups and formats,
-  locations, categories and item types change by SQL or migration (groups
-  can be added in the editor) until Slice 7; the Modelo da Celebração has
-  its screen since Slice 3. Deleting songs or groups is SQL.
+- **Nothing is deleted from the lists in the app** (Slice 7 archives);
+  deleting a song, a group or a list item is SQL. Positions are added and
+  renamed in Ministérios e grupos, never removed there.
 - **One fixed schedule on screen:** the table supports several, and the
   weekday stays Saturday; another fixed event (e.g. a weekly prayer
   meeting) would need the screen to list them.
@@ -778,4 +893,16 @@ summaries, avisos by email, urgent), `notify.ts` (inside `after()`).
 - **The editor loads everything for Escalar** (all active people, who fills
   which position, the day's assignments) on each visit by a leader. Small
   today (tens of rows).
-- **Dark mode is ready in the tokens but has no switch** (Slice 7).
+- **Dark mode, 360 px, uploads and print were not seen in a browser** in
+  Slice 7 (see Checks): walk them before the deploy.
+- **Files are not in the weekly backup** (only their rows), and the backup
+  routine (`pg_dump`) was written without running it here (no PostgreSQL
+  tools on this machine); its check is part of `docs/LAUNCH.md` step 7.
+- **A file whose upload was closed half-way** shows as a chip that opens
+  nothing until the next morning's sweep (rows younger than an hour are
+  kept, since an upload may still be under way).
+- **Comments notify nobody** (by design) and appear for others on a reload
+  (no realtime), like every other change.
+- **`check-rls.mts` changes the test logins' roles and teams** while it
+  runs (the developer's are put back at the end; a crash restores them on
+  the next run). Don't use those logins in the app during a run.

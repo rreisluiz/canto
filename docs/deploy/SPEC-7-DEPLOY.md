@@ -50,3 +50,43 @@ Never `--include-seed` on prod.
     (select count(*) from public.people where theme = 'claro')              as light,        -- = people
     (select count(*) from public.people)                                    as people;
   ```
+
+## 3. Environment variables (Vercel)
+- [ ] Nothing new. `SUPABASE_SECRET_KEY` (Slice 4) is what the daily job
+      uses to remove orphan files; it is already there.
+
+## 4. Code
+Only after item 2.
+```powershell
+git checkout main
+git merge --no-ff slice-7 -m "Merge Slice 7: comfort and launch"
+git push
+```
+After this, `slice-5`, `slice-6` and `slice-7` are all in `main`; the
+branches can be deleted (`git branch -d slice-5 slice-6 slice-7`).
+- [ ] Vercel builds `main`; the deployment must turn green.
+
+## 5. Smoke test on prod (leaves nothing behind)
+As yourself (admin), on the phone and on the computer:
+- [ ] **Tema:** the header button goes Claro → Escuro → Sistema. On
+      Escuro, reload: the page opens dark at once (no white flash). Open
+      the app on the other device: it follows. Go back to Claro.
+- [ ] **Configurações:** the hub shows Comunidade and Listas; open
+      **Locais**, **Categorias de evento**, **Tipos de item**, **Modelos de
+      programação**, **Grupos e formatos do louvor**, **Lembretes gerais**
+      and **Armazenamento** ("… de 1 GB usados", no files yet). Change
+      nothing: the real lists are entered at launch (`docs/LAUNCH.md` step 2).
+- [ ] **A file:** Louvor → Repertório → any song → Editar → Anexos →
+      Adicionar arquivo → a small PDF (under 1 MB) → the progress bar, then
+      the chip. Open the chip: the PDF opens. Then **Remover** it (it asks
+      first) and check Armazenamento is back to zero.
+- [ ] **A comment:** Celebração → the next Saturday → Comentários → write
+      "teste" → Comentar → it shows with your name highlighted → Excluir.
+- [ ] `/agenda` opens without login (on the phone, in a private tab).
+- If the upload stops with "O envio do arquivo não terminou": the migration's
+  storage policies may be missing (item 2); stop and ask Claude Code.
+
+## 6. After the deploy
+- [ ] Tell Claude Code it is done, so `docs/STATUS.md` records the date and
+      this guide is marked as run.
+- [ ] Then the launch: `docs/LAUNCH.md`, from step 1.

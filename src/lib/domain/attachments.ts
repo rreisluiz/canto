@@ -111,6 +111,7 @@ export function attachmentIcon(attachment: { kind: "file" | "link"; mimeType: st
 /** "820 KB", "2,4 MB" (pt-BR). */
 export function formatBytes(bytes: number): string {
   const { sizes } = t.attachments;
+  if (bytes <= 0) return sizes.kb("0");
   if (bytes < 1024 * 1024) return sizes.kb(String(Math.max(1, Math.round(bytes / 1024))));
   if (bytes < 1024 * 1024 * 1024) return sizes.mb((bytes / (1024 * 1024)).toFixed(1).replace(".", ","));
   // "1 GB", "1,2 GB": no ",0" for a whole number.

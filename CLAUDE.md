@@ -295,7 +295,17 @@ an event's organizer always sees it:
   song (library reference) or program item song (day-specific): file
   (Supabase Storage) or external link (cifra, YouTube, Spotify, Drive); a short
   label; visibility. A CHECK constraint enforces exactly one parent.
+  Built in Slice 7: files live in the private bucket `anexos` (10 MB; pdf,
+  jpg/png/webp, mp3/m4a, limits on the bucket), go from the browser straight
+  to Storage with the person's session after `createFileAttachment` wrote
+  the row, and open only through `/anexos/[id]` (RLS, then a 60-second
+  signed link). A song's files are always Membros; a day's or an item's
+  can't be more open than the item. The daily job sweeps orphan files and
+  rows (`src/lib/storage/sweep.ts`).
 - **Comments** (`comments`) — flat list per event. No realtime, no replies.
+  On `/celebracoes/[id]` and the program editor; the author edits for 15
+  minutes (`comments_guard`), deletes any time; the admin deletes any;
+  deleting clears the text ("Comentário removido"). No emails.
 - **Announcements** (`announcements`) — title, body (short markdown), author,
   optional linked event, `publish_at`, optional `expires_at` (default: the
   linked event's end), optional `pinned`.
@@ -451,16 +461,24 @@ unread dot (Slice 5).
     leaders and admin** manage that team and invite its people; the
     **admin** sets the role (Membro · Secretaria · Administrador) and
     Desativar / Reativar. Every leader reads everyone (contacts too).
-- `/gestao/configuracoes` — admin only: categories, program templates, item
-  types, locations, ministries/positions/guidelines (definitions), general
-  reminders, song tags, worship groups and formats, storage used. Built so
-  far (Slice 3): **Modelo da Celebração** (`/gestao/configuracoes/celebracao`:
-  the fixed schedule, its template's program edited like a program, and
-  "Aplicar às próximas celebrações"); the rest shows "Em breve".
+- `/gestao/configuracoes` — admin only. **Comunidade:** Modelo da
+  Celebração (`/celebracao`: the fixed schedule, its template's program,
+  "Aplicar às próximas celebrações"), Ministérios (opens Pessoas ›
+  Ministérios e grupos), Lembretes gerais (`/lembretes`, shown in Minhas
+  escalas), E-mails (`/emails`), Armazenamento (`/armazenamento`).
+  **Listas** (Slice 7, `SettingsList`: add, rename, ↑ ↓, Arquivar /
+  Restaurar, one name per list): Locais (+ "Aparece na agenda pública"),
+  Categorias de evento (default visibility and template), Modelos de
+  programação (`/modelos/[id]`: the template editor, from 19:00), Tipos de
+  item, Grupos e formatos do louvor. Archived items leave forms and pickers
+  and stay where they are used; nothing is deleted. Song tags stay out
+  (no need yet). Each ministry's **Orientações** are edited by its leaders
+  and the admin in its team panel (Ministérios e grupos, Louvor and Mídia ›
+  Equipe).
 
 ## Scope, in build order
 
-### Current milestone — Slices 5, 6 and 7, built back to back (`docs/SPEC-5.md`, `SPEC-6.md`, `SPEC-7.md`)
+### Current milestone — the roadmap is built; review, deploy, launch
 
 Slices 1 to 4 are done and merged into `main` (`canto-epopeia.vercel.app`,
 Supabase `canto-prod`, login by email code). The developer asked for the
@@ -468,11 +486,15 @@ remaining slices to be built to the end and reviewed as a whole
 (2026-10-19), on stacked branches: `slice-5` from `main`, `slice-6` from
 `slice-5`, `slice-7` from `slice-6`; each has its STATUS section and
 deploy guide (`docs/deploy/SPEC-N-DEPLOY.md`). **Slice 5**
-("Communication": Mídia area, Avisos with automatic ones, public agenda)
-is built on dev (Steps 5.0–5.8), and **Slice 6** ("Notifications":
-morning digest, urgent changes, avisos by email, leaders' summary,
-preferences) too (Steps 6.0–6.7). Next: **Slice 7** ("Comfort and launch").
-What exists and what differs from the SPECs: `docs/STATUS.md`.
+("Communication": Mídia area, Avisos with automatic ones, public agenda),
+**Slice 6** ("Notifications": morning digest, urgent changes, avisos by
+email, leaders' summary, preferences) and **Slice 7** ("Comfort and
+launch": files and links, comments, Claro · Escuro · Sistema, the
+Configurações lists, `docs/LAUNCH.md`) are built on dev (Steps 5.0–5.8,
+6.0–6.7, 7.0–7.8). Next: the developer's review and refinements, the three
+deploy guides in order (5, 6, 7), then `docs/LAUNCH.md`, which ends the
+"no real data in prod" rule. What exists and what differs from the SPECs:
+`docs/STATUS.md`.
 
 **Dev for testing, prod once per slice** (developer, 2026-10-18):
 - All testing happens in **dev**. Prod gets **no real data** (people,
@@ -557,6 +579,10 @@ Version notes (check the installed versions' docs before relying on memory):
 - **Next.js 16:** the old `middleware.ts` is now **`proxy.ts`** exporting
   `proxy()`. Use it only to refresh the Supabase session cookie; check
   authorization again inside every Server Component / Server Action.
+- **Dates without a session:** a page that reads no cookies and formats
+  dates (`/agenda`) must `await connection()` first: `TZDate` is built on
+  `new Date()`, which a prerender refuses (`searchParams` alone doesn't
+  stop the prerender).
 - **Browser page cache:** `experimental.staleTimes.dynamic = 300` in
   `next.config.ts` keeps visited pages in memory for 5 minutes. So **every
   Server Action that writes ends with `refresh()`** (it clears that cache);
@@ -698,10 +724,12 @@ design system's `tokens.json`.
 | `wine`      | `#8C3B3B` | Declined / cancelled                        |
 | `stone`     | `#6B6A66` | Secondary text                              |
 
-**Dark mode:** designed now (mockups page "Modo escuro"), built **after the
-light mode MVP**. Every color is a token with light and dark values from day
-one, so dark mode is only a `data-theme="dark"` switch (Claro / Escuro /
-Sistema) later, never a rewrite. App headers use `chrome` / `on-chrome`
+**Dark mode:** built in Slice 7 as a `data-theme="dark"` switch (Claro /
+Escuro / Sistema, Claro by default): `people.theme` plus the cookie `tema`,
+and an inline script in the root `<head>` (`THEME_SCRIPT`) that sets the
+theme and `theme-color` before the first paint; print is always light.
+Every color is a token with light and dark values, so a new screen needs
+nothing for dark mode as long as it uses tokens only. App headers use `chrome` / `on-chrome`
 (navy in both themes), not `primary`, which turns light beige in dark mode.
 Dark: bg `#141A26`, cards `#1C2433`, text `#ECE6DA`. Fonts: Fraunces
 (headings) + Inter (UI, tabular numbers for times). Radius 12px cards / 8px
@@ -732,11 +760,12 @@ src/
   lib/actions/         # Server Actions shared by pages
   lib/domain/          # pure business logic — the only place with unit tests
   lib/email/           # server-only: transport, outbox, the jobs, after() notifications
+  lib/storage/         # server-only: the daily sweep of orphan files (Slice 7)
   i18n/pt-BR.ts
 supabase/migrations/   # schema source of truth (+ seed.sql)
 supabase/prod/         # *.example.sql only; filled copies are git-ignored (real people)
 supabase/templates/    # auth emails with the login/invite code, pasted by hand in the dashboards
-docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md  PRODUCTION.md
+docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md  PRODUCTION.md  LAUNCH.md
 docs/deploy/           # SPEC-N-DEPLOY.md: what prod needs from slice N, run at its end
 design/tokens.css      # the token CSS to copy into src/app/globals.css
 scripts/make-icons.mjs # writes the app icons (public/icons/, src/app/apple-icon.png, favicon.ico)
@@ -799,7 +828,10 @@ their order and the unread count, the automatic avisos' audience (the
 agenda by week, markdown lite (escaping), the media year mark; Slice 6:
 who receives each kind (Ativo, opt-out), the digest's net changes, the
 72-hour rule, the leaders' summary, the daily cap, the emails' text and
-escaping. No component or E2E tests.
+escaping; Slice 7: upload limits and types, links (`javascript:` refused),
+file names and labels, sizes, the storage level, the song references with
+files, the 15-minute comment rule, the theme resolution and the first-paint
+script. No component or E2E tests.
 `lint` + `typecheck` must always pass.
 One exception: `scripts/check-rls.mts` signs in as the dev test users and
 checks the policies (✓/✗). It runs by hand on dev, never in `npm test`.
