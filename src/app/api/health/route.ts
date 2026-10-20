@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
   };
   const empty: SendReport = { sent: 0, failed: 0, retrying: 0, leftForTomorrow: 0 };
   const sent = await step("send", () => sendPending(400, now), empty);
-  const orphanFiles = await step("orphan files", removeOrphanFiles, 0);
+  const orphanFiles = await step("orphan files", () => removeOrphanFiles(now), 0);
 
   return NextResponse.json(
     { ok: errors.length === 0, created, emails, sent, orphanFiles, outbox: outboxReady(), errors },
