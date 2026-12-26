@@ -7,6 +7,7 @@ import { canEditEvent } from "@/lib/domain/access";
 import { weekStartOf } from "@/lib/domain/calendar";
 import {
   applyEventEdit,
+  arrivalMinutes,
   buildNewEvents,
   cancelRows,
   fixedCelebrationChange,
@@ -57,7 +58,12 @@ export type CreateEventsInput = EventFormInput & {
   /** The decision of a meeting that became this event. */
   decisionId?: string | null;
 };
-export type UpdateEventsInput = EventFormInput & { eventId: string; scope: EditScope };
+export type UpdateEventsInput = EventFormInput & {
+  eventId: string;
+  scope: EditScope;
+  /** Celebrations: when the program begins, after the team's arrival. */
+  publicStart?: string | null;
+};
 export type CancelEventsInput = { eventId: string; scope: EditScope; reason: string };
 export type DeleteEventsInput = { eventId: string; scope: EditScope; backHref: string | null };
 export type ReactivateEventInput = {
@@ -91,7 +97,11 @@ const createInput = formInput.extend({
   decisionId: z.uuid().nullable().optional(),
 });
 const scope = z.enum(["this", "following"]);
-const updateInput = formInput.extend({ eventId: z.uuid(), scope });
+const updateInput = formInput.extend({
+  eventId: z.uuid(),
+  scope,
+  publicStart: localTime.nullable().optional(),
+});
 const deleteInput = z.object({ eventId: z.uuid(), scope, backHref: z.string().nullable() });
 const reactivateInput = z.object({
   eventId: z.uuid(),
@@ -249,6 +259,10 @@ export async function updateEvents(raw: UpdateEventsInput): Promise<SaveEventRes
         : t.eventForm.errors.invalidTimes,
     );
   }
+  const arrival = input.publicStart
+    ? arrivalMinutes(input.startTime, input.publicStart, input.endTime)
+    : event.arrivalMinutes;
+  if (arrival === null) return error(t.eventForm.errors.publicStart);
   const guests = guestsFor(input);
   const oldGuests = new Set(event.guests.map((g) => g.id));
   const guestsChanged = guests.length !== oldGuests.size || guests.some((id) => !oldGuests.has(id));
@@ -268,6 +282,14 @@ export async function updateEvents(raw: UpdateEventsInput): Promise<SaveEventRes
     if (days.length > 0) return { status: "conflicts", days };
   }
 
+  if (arrival !== event.arrivalMinutes) {
+    const { data, error: arrivalError } = await supabase
+      .from("events")
+      .update({ arrival_minutes: arrival })
+      .eq("id", event.row.id)
+      .select("id");
+    if (arrivalError || data.length === 0) return failed;
+  }
   if (rows.length > 0 || guestsChanged) {
     const { error: saveError } = await supabase.rpc("update_events", {
       changes: rows.map(toChangeJson) as Json,

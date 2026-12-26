@@ -5,6 +5,13 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — Visitors see when the program begins (developer)
+- **What:** Saturdays start at 09:00 for the team and at 10:00 for visitors.
+  `starts_at` stays the team's; `arrival_minutes` is the difference, edited in
+  the Saturday's model and on each celebration.
+- **Why not the first public item:** that is the instrumental music at 09:55.
+- **Why minutes and not a second time:** moving the event moves both.
+
 ## 2026-12-26 — A live screen, and the stage's TV (developer)
 - **What:** a full page to follow the program during the celebration, and one
   for the TV on the stage: the projection, and beside it the countdown.

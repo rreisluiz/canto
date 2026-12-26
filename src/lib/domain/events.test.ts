@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
+  arrivalMinutes,
+  publicStartTime,
   applyEventEdit,
   buildNewEvents,
   cancelRows,
@@ -300,5 +302,20 @@ describe("fixedCelebrationChange", () => {
     expect(fixedCelebrationChange(original, { date: "2026-10-31", categoryId: "reuniao" })).toBe(
       "category",
     );
+  });
+});
+
+describe("the team's arrival and the program's start", () => {
+  it("counts the minutes between them", () => {
+    expect(arrivalMinutes("09:00", "10:00", "12:25")).toBe(60);
+    expect(arrivalMinutes("09:30", "09:30", "12:25")).toBe(0);
+  });
+  it("refuses a program that begins before the team, or when it is over", () => {
+    expect(arrivalMinutes("09:30", "09:00", "12:25")).toBeNull();
+    expect(arrivalMinutes("09:00", "12:25", "12:25")).toBeNull();
+  });
+  it("gives the program's start back", () => {
+    expect(publicStartTime("09:00", 60)).toBe("10:00");
+    expect(publicStartTime("09:45", 20)).toBe("10:05");
   });
 });

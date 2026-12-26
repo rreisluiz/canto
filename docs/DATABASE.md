@@ -1,6 +1,6 @@
 # Database — tables, rules and functions
 
-Postgres on Supabase, 28 migrations in `supabase/migrations/`. The ones dated
+Postgres on Supabase, 29 migrations in `supabase/migrations/`. The ones dated
 `20261019` and before are version 1; `20261226…` are the new version. They only
 add or convert: no row of version 1 is lost.
 
@@ -56,7 +56,7 @@ erDiagram
 | Table | What it holds |
 | --- | --- |
 | `events` | Every event and celebration. `proposed_at` not null = a proposal, seen only by who plans |
-| `fixed_schedules` | "Celebração de sábado": `ensure_fixed_events()` keeps one event per Saturday until the end of next year |
+| `fixed_schedules` | "Celebração de sábado": `ensure_fixed_events()` keeps one event per Saturday until the end of next year. `arrival_minutes` (also in `events`): how long before the program begins the team arrives |
 | `event_categories`, `locations` | Lists of Configurações |
 | `event_guests` | People called to one private event |
 | `space_bookings` + `space_booking_locations` | Use of a space (cleaning, preparing) and restricted periods |

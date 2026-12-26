@@ -10,6 +10,7 @@ import { StatusMessage } from "@/components/StatusMessage";
 import { Loading } from "@/components/Loading";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
+import { publicStartTime } from "@/lib/domain/events";
 import { selectScope } from "@/lib/domain/series";
 import { formatDateLong, formatTime, localDayKey } from "@/lib/domain/time";
 import { loadEditableEvent, loadEventFormOptions } from "@/lib/queries/event-form";
@@ -70,6 +71,7 @@ async function EditEvent({ params, searchParams }: PageProps<"/calendario/[id]/e
           followingCount: following.length,
           organizerId: event.organizerId,
           fixed: event.fixed,
+          publicStart: publicStartTime(formatTime(row.startsAt), event.arrivalMinutes),
           state: row.status === "cancelled" ? "cancelled" : event.proposed ? "proposal" : "published",
         }}
         initial={{

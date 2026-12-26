@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
+import { arrivalMinutes } from "@/lib/domain/events";
 import { canConfigure } from "@/lib/domain/access";
 import { insertionIndex } from "@/lib/domain/program";
 import { OTHER_TEMPLATE_START, reorderTemplate, templateOffsets } from "@/lib/domain/template";
@@ -21,7 +22,9 @@ export type TemplateActionResult =
 
 export type FixedScheduleInput = {
   scheduleId: string;
+  /** The team arrives; `publicStart` is when the program begins. */
   startTime: string;
+  publicStart: string;
   endTime: string;
   locationId: string | null;
   visibility: "public" | "members" | "team";
@@ -48,6 +51,7 @@ const level = z.enum(["public", "members", "team"]);
 const scheduleInput = z.object({
   scheduleId: z.uuid(),
   startTime: localTime,
+  publicStart: localTime,
   endTime: localTime,
   locationId: z.uuid().nullable(),
   visibility: level,
@@ -134,6 +138,8 @@ export async function saveFixedSchedule(raw: FixedScheduleInput): Promise<Templa
   if (!parsed.success) return failed;
   const input = parsed.data;
   if (input.endTime <= input.startTime) return error(t.template.errors.scheduleTimes);
+  const arrival = arrivalMinutes(input.startTime, input.publicStart, input.endTime);
+  if (arrival === null) return error(t.template.errors.publicStart);
 
   const access = await getAccess();
   if (!canConfigure(access, "templates")) return error(t.template.errors.notAllowed);
@@ -142,6 +148,7 @@ export async function saveFixedSchedule(raw: FixedScheduleInput): Promise<Templa
     .from("fixed_schedules")
     .update({
       start_time: input.startTime,
+      arrival_minutes: arrival,
       end_time: input.endTime,
       location_id: input.locationId,
       visibility: input.visibility,

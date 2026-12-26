@@ -662,6 +662,8 @@ export const t = {
     date: "Data",
     start: "Início",
     end: "Fim",
+    publicStart: "O programa começa",
+    publicStartHint: "É o horário que os visitantes veem. O início é a chegada da equipe.",
     recurrence: "Repetição",
     rules: {
       none: "Não repete",
@@ -709,6 +711,7 @@ export const t = {
     conflictTitle: "Conflito de local",
     conflictIntro: "O local já está ocupado nestes horários. Ajuste o evento ou salve mesmo assim.",
     errors: {
+      publicStart: "O programa precisa começar entre a chegada da equipe e o fim.",
       generic: "Não foi possível salvar. Confira os campos e tente de novo.",
       notAllowedCreate: "Só as lideranças e a administração criam eventos.",
       notAllowedEdit: "Só quem organiza o evento e a administração podem alterá-lo.",
@@ -955,7 +958,9 @@ export const t = {
     program: "Programa",
     intro: "Todo sábado novo começa com estes itens. Guardar aqui não muda os sábados que já existem.",
     schedule: "Todo sábado",
-    start: "Começa",
+    start: "A equipe chega",
+    publicStart: "O programa começa",
+    publicStartHint: "É o horário que os visitantes veem.",
     end: "Termina",
     location: "Espaço",
     noLocation: "Sem espaço",
@@ -988,6 +993,7 @@ export const t = {
       generic: "Não foi possível salvar. Tente de novo.",
       notAllowed: "Só a direção e a administração mudam os modelos.",
       scheduleTimes: "O fim precisa ser depois do início.",
+      publicStart: "O programa precisa começar entre a chegada da equipe e o fim.",
       itemTimes: (start: string) =>
         `O item precisa começar a partir das ${start} (o início do evento) e terminar depois de começar.`,
     },
