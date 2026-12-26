@@ -77,3 +77,33 @@ with a as (insert into public.announcements (title, body, audience, created_by, 
  union all select 'Filmagem: chegar às 09:00','Vamos testar a câmera nova antes da passagem de som.','targeted'::public.audience, id, now() - interval '3 hours', false from public.people where name='Juliana' returning id, audience)
 insert into public.announcement_targets (announcement_id, ministry_id) select a.id, m.id from a, public.ministries m where a.audience='targeted' and m.name='Mídia e Comunicação';
 commit;
+
+-- Canto Diário
+insert into text_series (slug, name, description) values
+  ('salmos-para-a-semana', 'Salmos para a semana', 'Um salmo por semana, para ler devagar e levar com você.'),
+  ('parabolas', 'Parábolas', 'Acompanha os sábados da série.')
+on conflict (slug) do nothing;
+update people set public_author_at = now(), public_caption = c.caption
+from (values ('Débora', 'Educadora'), ('Alexandre', 'Pastor'), ('Andréa', 'Música')) c(who, caption)
+where people.name like c.who || '%';
+insert into texts (slug, kind, title, summary, body, quote, status, author_id, series_id, publish_at, featured, submitted_at)
+select v.slug, v.kind::text_kind, v.title, v.summary, v.body, v.quote, v.status::text_status,
+  (select id from people where name like v.who || '%' order by name limit 1),
+  (select id from text_series where slug = v.series),
+  case when v.days is null then null else now() - (v.days || ' days')::interval end, v.featured,
+  case when v.status = 'review' then now() - interval '1 day' end
+from (values
+  ('o-silencio-tambem-ora', 'meditation', 'O silêncio também ora', 'Sobre as orações que não acham palavras, e por que elas não são menores.',
+   E'Há orações que chegam prontas, com começo, meio e fim. E há aquelas que ficam presas antes da primeira palavra. A gente se senta, fecha os olhos e não sai nada.\n\nPor muito tempo achei que isso era falha minha. Que faltava fé, ou costume, ou talvez um vocabulário melhor.\n\nO Salmo 62 começa de outro lugar. Quem escreve não pede, não explica e não promete. Apenas espera, em silêncio, e chama essa espera de confiança.\n\n> Nem todo silêncio é falta de resposta. Às vezes é o jeito de ouvir.\n\nPenso nas pessoas que me acompanharam em dias difíceis. Lembro pouco do que disseram. **Lembro que ficaram.**\n\nTalvez orar também seja isso: ficar. Sem pressa de resolver, sem medo de não saber o que dizer.',
+   'Nem todo silêncio é falta de resposta. Às vezes é o jeito de ouvir.', 'published', 'Débora', 'salmos-para-a-semana', 14, true),
+  ('perto-de-quem-chora', 'meditation', 'Perto de quem chora', 'Há visitas que não levam resposta nenhuma, e mesmo assim consolam.',
+   E'Os amigos de Jó acertaram na primeira semana: sentaram no chão com ele e não disseram nada.\n\n> Consolar é chegar perto antes de chegar com a resposta.\n\nNesta semana, visite alguém sem levar um conselho.', '', 'published', 'Débora', 'salmos-para-a-semana', 7, false),
+  ('recomecos', 'sermon', 'Recomeços', 'Voltar ao começo não é perder o caminho. Às vezes é a única forma de enxergá-lo.',
+   E'Pedro voltou a pescar. Era o que ele sabia fazer antes de tudo.\n\nE foi ali, na mesma praia, que a conversa recomeçou.\n\n> A mesma praia, a mesma rede, e outra conversa.', '', 'published', 'Alexandre', null, 8, false),
+  ('cantar-quando-falta-voz', 'music', 'Cantar quando falta voz', 'Um ensaio que quase não aconteceu e o que ele ensinou a quem estava lá.',
+   E'Éramos três naquela noite. Quase desmarcamos.\n\nCantamos baixo, e deu para ouvir cada um.', '', 'published', 'Andréa', null, 11, false),
+  ('a-casa-na-rocha', 'meditation', 'A casa na rocha', 'Um salmo para quando a chuva aperta.',
+   E'Quando a chuva aperta, a gente descobre de que é feita a casa. O Salmo 61 fala de uma rocha mais alta do que nós, um lugar aonde não se chega sozinho.\n\nGosto que o pedido seja esse: ser levado.\n\n> Não é subir por mérito, é aceitar a mão.\n\nNesta semana, experimente ler o salmo em voz alta, devagar, uma vez por dia.', '', 'review', 'Débora', 'salmos-para-a-semana', null, false),
+  ('rascunho-demo0001', 'music', 'Por que cantamos juntos', '', 'Ainda pensando nisto.', '', 'draft', 'Andréa', null, null, false)
+) v(slug, kind, title, summary, body, quote, status, who, series, days, featured)
+on conflict (slug) do nothing;

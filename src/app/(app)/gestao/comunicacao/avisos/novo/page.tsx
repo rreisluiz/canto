@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AnnouncementForm } from "@/components/AnnouncementForm";
 import { BackLink } from "@/components/BackLink";
+import { PageHead } from "@/components/kit";
 import { Loading } from "@/components/Loading";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
 import { getAccess } from "@/lib/auth";
@@ -14,10 +15,8 @@ export const metadata: Metadata = { title: `${t.avisosEditor.newTitle} · ${t.ap
 export default function NewAnnouncementPage() {
   return (
     <>
-      <BackLink fallbackHref="/gestao/midia?aba=avisos" />
-      <h1 className="font-extrabold text-title ">
-        {t.avisosEditor.newTitle}
-      </h1>
+      <BackLink fallbackHref="/gestao/comunicacao?ver=avisos" />
+      <PageHead title={t.avisosEditor.newTitle} />
       <Suspense fallback={<Loading />}>
         <NewAnnouncement />
       </Suspense>
@@ -27,7 +26,7 @@ export default function NewAnnouncementPage() {
 
 async function NewAnnouncement() {
   const access = await getAccess();
-  if (!access.editsMedia) return <RestrictedNotice title={t.avisosEditor.form.errors.notAllowed} />;
+  if (!access.editsCommunication) return <RestrictedNotice title={t.avisosEditor.form.errors.notAllowed} />;
   const now = new Date();
   const data = await loadAnnouncementForm(null, now);
   return <AnnouncementForm data={data} now={now} meId={access.personId} />;

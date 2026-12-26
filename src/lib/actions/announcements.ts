@@ -73,7 +73,7 @@ const saveInput = z.object({
 
 const { form } = t.avisosEditor;
 const fail = (message: string): SaveAnnouncementResult => ({ status: "error", message });
-const AVISOS = "/gestao/midia?aba=avisos";
+const AVISOS = "/gestao/comunicacao?ver=avisos";
 
 /**
  * "Publicar" / "Agendar" / "Salvar" (Mídia › Avisos): a manual aviso with
@@ -88,7 +88,7 @@ export async function saveAnnouncement(raw: SaveAnnouncementInput): Promise<Save
   const input = parsed.data;
 
   const access = await getAccess();
-  if (!access.editsMedia) return fail(form.errors.notAllowed);
+  if (!access.editsCommunication) return fail(form.errors.notAllowed);
   const supabase = await createClient();
 
   const [existing, event] = await Promise.all([
@@ -192,7 +192,7 @@ async function updateAnnouncement(
 ): ListAction {
   if (!idInput.safeParse(id).success) return t.avisosEditor.actionError;
   const access = await getAccess();
-  if (!access.editsMedia) return form.errors.notAllowed;
+  if (!access.editsCommunication) return form.errors.notAllowed;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("announcements")
@@ -218,7 +218,7 @@ export async function setAnnouncementPinned(id: string, pinned: boolean): ListAc
 export async function deleteAnnouncement(id: string): ListAction {
   if (!idInput.safeParse(id).success) return t.avisosEditor.actionError;
   const access = await getAccess();
-  if (!access.editsMedia) return form.errors.notAllowed;
+  if (!access.editsCommunication) return form.errors.notAllowed;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("announcements")

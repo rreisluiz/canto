@@ -323,7 +323,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                       {songPicker.fromLibrary}
                     </h3>
                     <Link
-                      href={`/gestao/louvor?aba=repertorio&q=${encodeURIComponent(library.title)}&editar=${library.id}`}
+                      href={`/gestao/repertorio?musica=${library.id}`}
                       className="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
                     >
                       {songPicker.editInLibrary}

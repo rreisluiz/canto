@@ -12,7 +12,7 @@ import {
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.avisosEditor;
-const ghost = "h-11 gap-1.5 px-3 text-sm text-ink hover:bg-sunken";
+const ghost = "h-11 gap-1.5 px-3 text-sm text-primary hover:bg-sunken";
 
 /**
  * An aviso's actions in the editor's list: Editar (manual avisos), Ocultar
@@ -45,7 +45,7 @@ export function AnnouncementRowActions({
       <div className="flex flex-wrap gap-1">
         {manual && (
           <Button asChild variant="ghost" className={ghost}>
-            <Link href={`/gestao/midia/avisos/${id}`} aria-label={copy.editAviso(title)}>
+            <Link href={`/gestao/comunicacao/avisos/${id}`} aria-label={copy.editAviso(title)}>
               <Pencil aria-hidden className="size-4" />
               {copy.edit}
             </Link>

@@ -180,7 +180,7 @@ export async function loadStorage(): Promise<StorageData> {
         parentTitle: row.parent_title ?? "",
         href:
           parent === "song" && row.song_id
-            ? `/gestao/louvor?aba=repertorio&editar=${row.song_id}`
+            ? `/gestao/repertorio?musica=${row.song_id}`
             : row.event_id
               ? `/gestao/programacao/${row.event_id}`
               : null,
