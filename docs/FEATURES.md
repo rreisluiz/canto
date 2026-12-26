@@ -77,6 +77,8 @@ by function, never by ministry (`lib/domain/navigation.ts`).
   Chrome or Edge on a computer, the TV as its own screen ("Estender", not
   "Duplicar"), and one permission each time the page opens. The arrangement and
   size stay in that browser. "Só o tempo" needs no projection.
+  Until "O programa começa" (`stageState`) it shows only "Começa em" and the
+  first moment; the team's items stay on the live screen.
 - **WhatsApp.** The app writes texts and opens `wa.me`; a person always sends.
   There is no paid API.
 - **Emails.** Everything goes into `email_outbox` first and leaves with the

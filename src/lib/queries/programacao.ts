@@ -184,6 +184,8 @@ export type ProgramEditorData = {
     proposed: boolean;
     /** The event's own observations. */
     notes: string | null;
+    /** When the program begins for everybody; `startsAt` is the team's arrival. */
+    programStartsAt: Date;
   };
   items: EditorItem[];
   /** Assignments for the whole event (no program item). */
@@ -235,7 +237,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     supabase
       .from("events")
       .select(
-        `id, title, starts_at, ends_at, status, cancel_reason, visibility, series_id, organizer_id, fixed_schedule_id, program_published_at, worship_group_id, worship_format_id, sermon_series_id, coordinator_id, proposed_at, notes, category_id, category:event_categories(is_worship), location:locations(name), ministry:ministries!visibility_ministry_id(name), organizer:people_public!organizer_id(name), coordinator:people_public!coordinator_id(name), ${HIGHLIGHT_COLUMNS}` as const,
+        `id, title, starts_at, ends_at, arrival_minutes, status, cancel_reason, visibility, series_id, organizer_id, fixed_schedule_id, program_published_at, worship_group_id, worship_format_id, sermon_series_id, coordinator_id, proposed_at, notes, category_id, category:event_categories(is_worship), location:locations(name), ministry:ministries!visibility_ministry_id(name), organizer:people_public!organizer_id(name), coordinator:people_public!coordinator_id(name), ${HIGHLIGHT_COLUMNS}` as const,
       )
       .eq("id", id)
       .maybeSingle(),
@@ -440,6 +442,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       id: row.id,
       title: row.title,
       startsAt: new Date(row.starts_at),
+      programStartsAt: new Date(new Date(row.starts_at).getTime() + row.arrival_minutes * 60_000),
       endsAt: new Date(row.ends_at),
       status: row.status,
       cancelReason: row.cancel_reason,
