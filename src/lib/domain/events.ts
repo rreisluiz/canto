@@ -68,6 +68,25 @@ export function eventTimesOnDay(
   return { startsAt, endsAt };
 }
 
+const clockMinutes = (time: LocalTime) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+
+/**
+ * How long before the program begins the team arrives, from the times the
+ * forms show; null when the program would begin before the team, or not
+ * before the end.
+ */
+export function arrivalMinutes(start: LocalTime, publicStart: LocalTime, end: LocalTime): number | null {
+  const arrival = clockMinutes(publicStart) - clockMinutes(start);
+  return arrival >= 0 && clockMinutes(publicStart) < clockMinutes(end) ? arrival : null;
+}
+
+/** The other way: the clock time the program begins ("09:00" and 60 = "10:00"). */
+export function publicStartTime(start: LocalTime, arrival: number): LocalTime {
+  const total = clockMinutes(start) + arrival;
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${two(Math.floor(total / 60) % 24)}:${two(total % 60)}`;
+}
+
 /** Only "Ministério" names a ministry. */
 const ministryOf = (fields: Pick<EventFields, "visibility" | "visibilityMinistryId">) =>
   fields.visibility === "ministry" ? fields.visibilityMinistryId : null;
