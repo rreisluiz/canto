@@ -9,8 +9,6 @@ import { PHOTO_SIDE, squareCrop } from "@/lib/domain/people";
 import { t } from "@/i18n/pt-BR";
 
 const { photo: copy } = t.people;
-const secondary =
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
 
 /** Decodes an image file, turned the way the camera held it (EXIF). */
 async function decode(file: File): Promise<{ image: CanvasImageSource; width: number; height: number }> {
@@ -66,10 +64,13 @@ export function PhotoInput({
   personId,
   name,
   photoPath,
+  heading = false,
 }: {
   personId: string;
   name: string;
   photoPath: string | null;
+  /** Writes the name as a title beside the photo (Meu perfil). */
+  heading?: boolean;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -106,7 +107,8 @@ export function PhotoInput({
   return (
     <div className="flex items-center gap-4">
       <PersonAvatar name={name} photoPath={photoPath} size="xl" />
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex min-w-0 flex-col items-start gap-1.5">
+        {heading && <h2 className="text-section font-extrabold">{name}</h2>}
         <input
           ref={input}
           id={`${id}-file`}
@@ -125,7 +127,6 @@ export function PhotoInput({
             variant="outline"
             disabled={pending}
             onClick={() => input.current?.click()}
-            className={secondary}
           >
             <Camera aria-hidden />
             {pending ? copy.sending : photoPath ? copy.change : copy.add}
@@ -135,16 +136,16 @@ export function PhotoInput({
               type="button"
               variant="ghost"
               onClick={() => run(() => removePersonPhoto({ personId }))}
-              className="h-11 text-[15px] text-stone hover:text-wine"
+              className="text-soft hover:text-danger"
             >
               <X aria-hidden />
               {copy.remove}
             </Button>
           )}
         </div>
-        <p className="text-xs leading-4 text-stone">{copy.hint}</p>
+        <p className="text-xs text-soft">{copy.hint}</p>
         {error && (
-          <p role="alert" className="flex items-start gap-1.5 text-sm leading-5 text-wine">
+          <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             {error}
           </p>

@@ -26,9 +26,9 @@ export default function DeleteEventPage({
   searchParams,
 }: PageProps<"/calendario/[id]/excluir">) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <BackLink fallbackHref="/calendario" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.deleteEvent.title}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{t.deleteEvent.title}</h1>
       <Suspense fallback={<Loading />}>
         <DeleteEvent params={params} searchParams={searchParams} />
       </Suspense>
@@ -59,13 +59,13 @@ async function DeleteEvent({ params, searchParams }: PageProps<"/calendario/[id]
   const { event } = deletion;
   const backHref = internalPath(query.voltar) ?? "/calendario";
   const cancelHref =
-    editable.row.status === "scheduled" && canEditEvent(access, editable.organizerId, event.fixed)
+    editable.row.status === "scheduled" && canEditEvent(access, editable.organizerId, event.fixed, editable)
       ? `/calendario/${id}/cancelar`
       : null;
   return (
     <>
-      <p className="-mt-2 text-[15px] leading-[22px] text-stone first-letter:uppercase">
-        {event.title} · {formatDateLong(event.startsAt)} ·{" "}
+      <p className="-mt-2 text-base text-soft first-letter:uppercase">
+        {event.title}, {formatDateLong(event.startsAt)} ·{" "}
         <span className="tabular">{formatTimeRange(event.startsAt, event.endsAt)}</span>
       </p>
       <DeleteEventForm

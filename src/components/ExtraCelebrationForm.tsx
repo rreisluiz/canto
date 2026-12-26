@@ -11,7 +11,7 @@ import type { SaveEventResult } from "@/lib/actions/events";
 import { t } from "@/i18n/pt-BR";
 
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm leading-5 font-medium";
+const labelText = "font-bold";
 
 type Values = Omit<ExtraCelebrationInput, "confirmConflicts">;
 
@@ -53,10 +53,10 @@ export function ExtraCelebrationForm({
   return (
     <form
       onSubmit={submit}
-      className="flex max-w-2xl flex-col gap-5 rounded-[12px] border border-hairline bg-paper p-4 lg:p-6"
+      className="flex max-w-2xl flex-col gap-6"
     >
-      <p className="text-[15px] leading-[22px] text-stone">{t.celebrations.extraIntro}</p>
-      <p className="text-sm leading-5 font-medium">{from}</p>
+      <p className="text-base text-soft">{t.celebrations.extraIntro}</p>
+      <p className="text-sm font-medium">{from}</p>
 
       <div className={field}>
         <label htmlFor={`${id}-title`} className={labelText}>
@@ -68,7 +68,7 @@ export function ExtraCelebrationForm({
           maxLength={120}
           value={values.title}
           onChange={(e) => change({ title: e.target.value })}
-          className="h-11 bg-paper text-[15px]"
+          className="h-11 bg-surface text-base"
         />
       </div>
 
@@ -83,7 +83,7 @@ export function ExtraCelebrationForm({
             required
             value={values.date}
             onChange={(e) => change({ date: e.target.value })}
-            className="tabular h-11 bg-paper text-[15px]"
+            className="tabular h-11 bg-surface text-base"
           />
         </div>
         <div className={field}>
@@ -96,7 +96,7 @@ export function ExtraCelebrationForm({
             required
             value={values.startTime}
             onChange={(e) => change({ startTime: e.target.value })}
-            className="tabular h-11 bg-paper text-[15px]"
+            className="tabular h-11 bg-surface text-base"
           />
         </div>
         <div className={field}>
@@ -109,7 +109,7 @@ export function ExtraCelebrationForm({
             required
             value={values.endTime}
             onChange={(e) => change({ endTime: e.target.value })}
-            className="tabular h-11 bg-paper text-[15px]"
+            className="tabular h-11 bg-surface text-base"
           />
         </div>
       </div>
@@ -117,7 +117,7 @@ export function ExtraCelebrationForm({
       {conflicts && <ConflictWarning days={conflicts} />}
 
       {result?.status === "error" && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {result.message}
         </p>
@@ -126,9 +126,9 @@ export function ExtraCelebrationForm({
       <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
         <Button
           type="submit"
-          value={conflicts ? "confirm" : "save"}
+          value={conflicts ?"confirm" :"save"}
           disabled={pending}
-          className="h-11 text-[15px] sm:min-w-40"
+          className="sm:min-w-40"
         >
           {pending
             ? t.eventForm.saving
@@ -139,7 +139,6 @@ export function ExtraCelebrationForm({
         <Button
           asChild
           variant="outline"
-          className="h-11 border-hairline bg-paper text-[15px] shadow-none"
         >
           <Link href="/celebracoes">{t.eventForm.back}</Link>
         </Button>

@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
+import { canConfigure } from "@/lib/domain/access";
 import { renderEmail } from "@/lib/domain/emails";
 import { dedupeKey } from "@/lib/domain/notifications";
 import { firstName } from "@/lib/domain/people";
@@ -23,7 +24,7 @@ const copy = t.emailsPage;
 export async function resendEmail(id: string): Promise<string | null> {
   if (!z.uuid().safeParse(id).success) return copy.error;
   const access = await getAccess();
-  if (!access.isAdmin) return copy.notAllowed;
+  if (!canConfigure(access, "system")) return copy.notAllowed;
   const admin = createAdminClient();
   if (!admin) return copy.noKey;
   const { data, error } = await admin
@@ -41,7 +42,7 @@ export async function resendEmail(id: string): Promise<string | null> {
 /** "Enviar e-mail de teste para mim" (admin): one test email to my own address, at once. */
 export async function sendTestEmail(): Promise<string | null> {
   const access = await getAccess();
-  if (!access.isAdmin) return copy.notAllowed;
+  if (!canConfigure(access, "system")) return copy.notAllowed;
   if (!outboxReady()) return copy.noKey;
   const supabase = await createClient();
   const { data: me, error } = await supabase

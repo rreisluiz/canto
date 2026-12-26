@@ -4,7 +4,7 @@ Production is the community's real app: `https://canto-epopeia.vercel.app`,
 the Supabase project `canto-prod`, and login emails from the community Gmail.
 Dev (`canto-dev`, `localhost:3000`) stays as it is.
 
-- **Part A** is done once (Step 1.5.4 of `docs/SPEC-1.5.md`), in this order.
+- **Part A** is done once (Step 1.5.4 of `docs/v1/SPEC-1.5.md`), in this order.
 - **Part B** applies to every change after that.
 - **Part C** is for when real people use the app (after `docs/LAUNCH.md`):
   backups, a login with the wrong email, the Gmail app password.
@@ -116,6 +116,8 @@ values (`site_url = 127.0.0.1`, `enable_signup = true`) that would overwrite
 prod and reopen sign-ups. Templates are pasted by hand.
 
 ### 6. Auth → Sign In / Providers
+- **New version:** comments on Canto Diário need this turned on; when and why
+  it is safe: `docs/deploy/V2-DEPLOY.md`, Part 2, step 5.
 - [x] Turn off **Allow new users to sign up**. Only invited users can log in
       (`require_linked_person` already blocks strangers; closed is cleaner).
 
@@ -182,10 +184,9 @@ it in both projects too.
   happens in dev with the test users. The rows from Slice 1.5 (you and the
   leaders in `people.sql`) stay; add no new people, invites or events.
 - **`git push` to `main` is a production deploy.** Vercel builds every push.
-  Each slice is built on its own branch (`slice-N`); `main` changes only when
-  the deploy guide merges the finished slice. Run `lint`, `typecheck`, `test`
-  and `build` first. A pushed branch also gets a Vercel preview build, so
-  branches stay on your computer unless you decide otherwise.
+  Work goes into the integration branch (`docs/STATUS.md`); `main` changes only
+  when a deploy guide merges it. Run `lint`, `typecheck`, `test`
+  and `build` first. A pushed branch also gets a Vercel preview build.
 - **New migration:** dev first (`npx supabase db push`), check the app; it
   goes into the slice's deploy guide, which runs it on prod:
   ```powershell
@@ -285,7 +286,7 @@ in, and the right email gets nothing (sign-ups are off).
    **Delete user**. The person in Pessoas stays, with their ministries,
    escalas and history; only the link to the login goes (`people.user_id`
    becomes empty, "Sem acesso").
-2. Pessoas → the person → fix the email → Salvar.
+2. Pessoas → the person → fix the email → Guardar.
 3. **Convidar para o app**. When they accept, the new login links to the
    same person (the trigger matches the email).
 

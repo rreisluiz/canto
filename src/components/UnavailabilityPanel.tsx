@@ -1,10 +1,10 @@
 "use client";
 
 import { useId, useState, useTransition, type FormEvent } from "react";
-import { CalendarOff, CircleAlert, X } from "lucide-react";
-import { Disclosure } from "@/components/Disclosure";
+import { CircleAlert, Plus } from "lucide-react";
+import { ErrorText, Rows, SectionTitle, textLink } from "@/components/kit";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import {
   markUnavailability,
   removeUnavailability,
@@ -16,10 +16,7 @@ import { t } from "@/i18n/pt-BR";
 
 const { unavailability: copy } = t;
 
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
-const secondary =
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
+const control = fieldClass;
 
 export type MyUnavailability = {
   id: string;
@@ -29,8 +26,7 @@ export type MyUnavailability = {
 };
 
 /**
- * Minhas escalas · Indisponibilidade, an accordion (open when something is
- * marked): the days I can't serve, from today on, each with Remover, and
+ * Minhas escalas · "Quando não posso": the days I can't serve, from today on, each with Remover, and
  * "Marcar indisponibilidade" (two dates + an optional note only the admin
  * and I see). Leaders get the dates as a warning when
  * they assign me; it never blocks them.
@@ -76,69 +72,42 @@ export function UnavailabilityPanel({
     });
 
   return (
-    <section aria-label={copy.title} className="rounded-[12px] border border-hairline bg-paper">
-      <Disclosure
-        defaultOpen={rows.length > 0}
-        triggerClassName="px-4 py-2"
-        summary={
-          <>
-            <CalendarOff aria-hidden className="size-4 shrink-0 text-stone" />
-            <span className="font-display text-lg leading-6 font-medium">{copy.title}</span>
-            {rows.length > 0 && (
-              <span className="rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium">
-                {copy.count(rows.length)}
-              </span>
-            )}
-          </>
-        }
-      >
-        <p className="px-4 pb-3 text-[15px] leading-[22px] text-stone">{copy.intro}</p>
-        {rows.length === 0 ? (
-          <p className="border-t border-hairline px-4 py-3 text-[15px] leading-[22px] text-stone">
-            {copy.empty}
-          </p>
-        ) : (
-          <ul className="stagger border-t border-hairline">
-            {rows.map((row) => {
-              const range = formatLocalDateRange(row.startsOn, row.endsOn);
-              return (
-                <li
-                  key={row.id}
-                  className="flex items-center gap-3 border-t border-hairline px-4 py-2 first:border-t-0"
+    <section aria-labelledby="quando-nao-posso">
+      <SectionTitle id="quando-nao-posso">{copy.title}</SectionTitle>
+      <p className="mt-1.5 mb-4 text-soft">{copy.intro}</p>
+      {rows.length > 0 && (
+        <Rows>
+          {rows.map((row) => {
+            const range = formatLocalDateRange(row.startsOn, row.endsOn);
+            return (
+              <li key={row.id} className="flex items-center gap-4 py-3">
+                <span className="min-w-0 grow">
+                  <span className="block font-bold">{range}</span>
+                  {row.note && <span className="block text-sm text-soft">{row.note}</span>}
+                </span>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => remove(row.id)}
+                  aria-label={copy.removeRange(range)}
+                  className={textLink}
                 >
-                  <CalendarOff aria-hidden className="size-4 shrink-0 text-stone" />
-                  <span className="flex min-w-0 grow flex-col">
-                    <span className="text-[15px] leading-[22px] font-medium">{range}</span>
-                    {row.note && (
-                      <span className="text-[13px] leading-[18px] text-stone">{row.note}</span>
-                    )}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    disabled={pending}
-                    onClick={() => remove(row.id)}
-                    aria-label={copy.removeRange(range)}
-                    className="h-11 shrink-0 px-2 text-sm text-wine hover:bg-wine-tint hover:text-wine"
-                  >
-                    <X aria-hidden />
-                    <span className="max-sm:sr-only">{copy.remove}</span>
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
+                  {copy.remove}
+                </button>
+              </li>
+            );
+          })}
+        </Rows>
+      )}
         {open ? (
           <form
             onSubmit={submit}
             aria-label={copy.mark}
-            className="flex animate-fade-down flex-col gap-4 border-t border-hairline bg-paper-sunk px-4 py-4"
+            className="flex animate-fade-down flex-col gap-4 rounded-lg bg-sunken px-5 py-5 mt-4"
           >
             <div className="grid grid-cols-2 gap-3 sm:max-w-sm">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor={`${id}-from`} className="text-sm leading-5 font-medium">
+                <label htmlFor={`${id}-from`} className="font-bold">
                   {copy.from}
                 </label>
                 <Input
@@ -156,7 +125,7 @@ export function UnavailabilityPanel({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label htmlFor={`${id}-to`} className="text-sm leading-5 font-medium">
+                <label htmlFor={`${id}-to`} className="font-bold">
                   {copy.to}
                 </label>
                 <Input
@@ -174,7 +143,7 @@ export function UnavailabilityPanel({
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${id}-note`} className="text-sm leading-5 font-medium">
+              <label htmlFor={`${id}-note`} className="font-bold">
                 {copy.note}
               </label>
               <Input
@@ -185,12 +154,12 @@ export function UnavailabilityPanel({
                 aria-describedby={`${id}-note-hint`}
                 className={control}
               />
-              <p id={`${id}-note-hint`} className="text-sm leading-5 text-stone">
+              <p id={`${id}-note-hint`} className="text-sm text-soft">
                 {copy.noteHint}
               </p>
             </div>
             {message && (
-              <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+              <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
                 <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                 {message}
               </p>
@@ -198,9 +167,7 @@ export function UnavailabilityPanel({
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button
                 type="submit"
-                variant="outline"
                 disabled={pending}
-                className={`${secondary} font-semibold sm:min-w-32`}
               >
                 {pending ? copy.saving : copy.save}
               </Button>
@@ -211,36 +178,28 @@ export function UnavailabilityPanel({
                   setOpen(false);
                   setResult(null);
                 }}
-                className="h-11 text-[15px]"
+               
               >
                 {copy.cancel}
               </Button>
             </div>
           </form>
         ) : (
-          <div className="border-t border-hairline px-2 py-1.5">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                setStartsOn(today);
-                setEndsOn(today);
-                setOpen(true);
-              }}
-              className="h-11 text-[15px] font-medium text-ink hover:bg-paper-sunk"
-            >
-              <CalendarOff aria-hidden />
-              {copy.mark}
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-4"
+            onClick={() => {
+              setStartsOn(today);
+              setEndsOn(today);
+              setOpen(true);
+            }}
+          >
+            <Plus aria-hidden />
+            {copy.mark}
+          </Button>
         )}
-        {!open && message && (
-          <p role="alert" className="flex items-start gap-1.5 px-4 pb-3 text-sm text-wine">
-            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {message}
-          </p>
-        )}
-      </Disclosure>
+        {!open && message && <ErrorText>{message}</ErrorText>}
     </section>
   );
 }

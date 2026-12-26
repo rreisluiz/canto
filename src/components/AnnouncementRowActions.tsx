@@ -12,7 +12,7 @@ import {
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.avisosEditor;
-const ghost = "h-11 gap-1.5 px-3 text-sm text-ink hover:bg-paper-sunk";
+const ghost = "h-11 gap-1.5 px-3 text-sm text-primary hover:bg-sunken";
 
 /**
  * An aviso's actions in the editor's list: Editar (manual avisos), Ocultar
@@ -45,7 +45,7 @@ export function AnnouncementRowActions({
       <div className="flex flex-wrap gap-1">
         {manual && (
           <Button asChild variant="ghost" className={ghost}>
-            <Link href={`/gestao/midia/avisos/${id}`} aria-label={copy.editAviso(title)}>
+            <Link href={`/gestao/comunicacao/avisos/${id}`} aria-label={copy.editAviso(title)}>
               <Pencil aria-hidden className="size-4" />
               {copy.edit}
             </Link>
@@ -80,7 +80,7 @@ export function AnnouncementRowActions({
               setError(null);
               setConfirming(true);
             }}
-            className={`${ghost} hover:text-wine`}
+            className={`${ghost} hover:text-danger`}
           >
             <Trash2 aria-hidden className="size-4" />
             {copy.delete}
@@ -88,15 +88,15 @@ export function AnnouncementRowActions({
         )}
       </div>
       {confirming && (
-        <div className="flex max-w-md animate-fade-down flex-col gap-2 rounded-[8px] bg-wine-tint px-3 py-3">
-          <p className="text-sm leading-5 font-semibold text-wine">{copy.deleteTitle(title)}</p>
-          <p className="text-sm leading-5 text-ink">{copy.deleteBody}</p>
+        <div className="flex max-w-md animate-fade-down flex-col gap-2 rounded-md bg-danger-tint px-3 py-3">
+          <p className="text-sm font-semibold text-danger">{copy.deleteTitle(title)}</p>
+          <p className="text-sm text-ink">{copy.deleteBody}</p>
           <div className="flex gap-2">
             <Button
               type="button"
               disabled={pending}
               onClick={() => run(() => deleteAnnouncement(id))}
-              className="h-11 bg-wine text-[15px] text-paper hover:bg-wine/90"
+              className="bg-danger text-surface hover:bg-danger/90"
             >
               {copy.deleteConfirm}
             </Button>
@@ -104,7 +104,7 @@ export function AnnouncementRowActions({
               type="button"
               variant="ghost"
               onClick={() => setConfirming(false)}
-              className="h-11 text-[15px]"
+             
             >
               {copy.keep}
             </Button>
@@ -112,7 +112,7 @@ export function AnnouncementRowActions({
         </div>
       )}
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>

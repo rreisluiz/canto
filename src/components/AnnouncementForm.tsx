@@ -13,7 +13,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import {
   saveAnnouncement,
   type SaveAnnouncementInput,
@@ -34,11 +34,10 @@ const audiences: { value: Audience; icon: LucideIcon }[] = [
   { value: "members", icon: Users },
   { value: "targeted", icon: Lock },
 ];
-const select =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
+const select = fieldClass;
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm leading-5 font-medium";
-const hint = "text-sm leading-5 text-stone";
+const labelText = "font-bold";
+const hint = "text-sm  text-soft";
 const MAX_MATCHES = 8;
 
 const key = (target: Pick<AnnouncementTarget, "kind" | "id">) => `${target.kind}:${target.id}`;
@@ -154,7 +153,7 @@ export function AnnouncementForm({
   return (
     <form
       onSubmit={submit}
-      className="flex max-w-5xl flex-col gap-5 rounded-[12px] border border-hairline bg-paper p-4 lg:p-6"
+      className="flex max-w-6xl flex-col gap-7"
     >
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
         {/* What it says */}
@@ -172,7 +171,7 @@ export function AnnouncementForm({
                 setTitle(e.target.value);
                 touched();
               }}
-              className="h-11 bg-paper text-[15px]"
+              
             />
           </div>
           <div className={field}>
@@ -189,7 +188,7 @@ export function AnnouncementForm({
                 touched();
               }}
               aria-describedby={`${id}-body-hint`}
-              className="w-full rounded-[8px] border border-hairline bg-paper px-3 py-2.5 text-[15px] leading-[22px] text-ink focus-visible:outline-2 focus-visible:outline-brass"
+              className={fieldClass}
             />
             <p id={`${id}-body-hint`} className={hint}>
               {form.bodyHint}
@@ -199,16 +198,16 @@ export function AnnouncementForm({
             <h2 id={`${id}-preview`} className={labelText}>
               {form.preview}
             </h2>
-            <div className="rounded-[8px] bg-paper-sunk px-3 py-3">
-              <p className="text-[15px] leading-[22px] font-semibold">{title.trim() || "—"}</p>
+            <div className="rounded-md bg-sunken px-3 py-3">
+              <p className="text-base font-semibold">{title.trim() || "—"}</p>
               {preview ? (
                 <div
-                  className="markdown-lite mt-1 text-sm leading-5"
+                  className="markdown-lite mt-1 text-sm"
                   // Safe: renderMarkdownLite escapes everything typed.
                   dangerouslySetInnerHTML={{ __html: preview }}
                 />
               ) : (
-                <p className="mt-1 text-sm text-stone">{form.previewEmpty}</p>
+                <p className="mt-1 text-sm text-soft">{form.previewEmpty}</p>
               )}
             </div>
           </section>
@@ -223,9 +222,9 @@ export function AnnouncementForm({
                 <label
                   key={value}
                   className={cn(
-                    "flex min-h-11 cursor-pointer items-start gap-3 rounded-[8px] border px-3 py-2.5",
-                    audience === value ? "border-ink bg-paper-sunk" : "border-hairline",
-                    "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-brass",
+                    "flex min-h-11 cursor-pointer items-start gap-3 rounded-md border-[1.5px] px-4 py-3",
+                    audience === value ? "border-primary bg-note" : "border-input bg-surface",
+                    "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-gold",
                   )}
                 >
                   <input
@@ -237,14 +236,14 @@ export function AnnouncementForm({
                       setAudience(value);
                       touched();
                     }}
-                    className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
+                    className="mt-0.5 size-6 shrink-0 accent-primary"
                   />
                   <span className="flex flex-col">
-                    <span className="flex items-center gap-1.5 text-[15px] font-medium">
-                      <Icon aria-hidden className="size-4 text-stone" />
+                    <span className="flex items-center gap-1.5 text-base font-medium">
+                      <Icon aria-hidden className="size-4 text-soft" />
                       {t.announcements.audiences[value]}
                     </span>
-                    <span className="text-sm leading-5 text-stone">
+                    <span className="text-sm text-soft">
                       {t.announcements.audienceHints[value]}
                     </span>
                   </span>
@@ -276,7 +275,7 @@ export function AnnouncementForm({
                           setTargets(targets.filter((x) => key(x) !== key(option)));
                           touched();
                         }}
-                        className="relative inline-flex text-stone after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-2 focus-visible:outline-brass"
+                        className="relative inline-flex text-soft after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-3 focus-visible:outline-gold"
                       >
                         <X aria-hidden className="size-4" />
                       </button>
@@ -298,23 +297,23 @@ export function AnnouncementForm({
                   })}
                 </ul>
               ) : (
-                <p className="text-sm text-stone">{form.noTargets}</p>
+                <p className="text-sm text-soft">{form.noTargets}</p>
               )}
               <Command
                 label={form.targets}
                 shouldFilter={false}
-                className="h-auto rounded-[8px] border border-hairline bg-paper has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-brass"
+                className="h-auto rounded-md border border-line bg-surface has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-gold"
               >
                 <CommandInput
                   value={query}
                   onValueChange={setQuery}
                   placeholder={form.searchTargets}
                   aria-describedby={`${id}-targets-hint`}
-                  className="h-11 text-[15px]"
+                  className="h-11 text-base"
                 />
                 <CommandList className="max-h-72">
                   {searching && (
-                    <CommandEmpty className="px-3 py-3 text-sm text-stone">{form.noMatch}</CommandEmpty>
+                    <CommandEmpty className="px-3 py-3 text-sm text-soft">{form.noMatch}</CommandEmpty>
                   )}
                   {groups.map((group) => (
                     <CommandGroup key={group.kind} heading={groupName[group.kind]}>
@@ -327,7 +326,7 @@ export function AnnouncementForm({
                             setQuery("");
                             touched();
                           }}
-                          className="flex min-h-11 items-center gap-2 px-3 text-[15px]"
+                          className="flex min-h-11 items-center gap-2 px-3 text-base"
                         >
                           {option.kind === "person" ? (
                             <PersonChip
@@ -347,9 +346,9 @@ export function AnnouncementForm({
             </section>
           )}
 
-          <p className="flex flex-col text-sm leading-5" aria-live="polite">
+          <p className="flex flex-col text-sm" aria-live="polite">
             <span className="font-medium">{reach}</span>
-            {audience !== "public" && <span className="text-stone">{t.announcements.reach.hint}</span>}
+            {audience !== "public" && <span className="text-soft">{t.announcements.reach.hint}</span>}
           </p>
 
           <div className={field}>
@@ -369,7 +368,7 @@ export function AnnouncementForm({
               <option value="">{form.noEvent}</option>
               {data.events.map((event) => (
                 <option key={event.id} value={event.id}>
-                  {event.title} · {formatDateLong(event.startsAt)}
+                  {event.title}, {formatDateLong(event.startsAt)}
                 </option>
               ))}
             </select>
@@ -381,7 +380,7 @@ export function AnnouncementForm({
           <fieldset className="flex flex-col gap-1.5">
             <legend className={cn(labelText, "mb-1.5")}>{form.publish}</legend>
             {(published ? (["keep", "at"] as const) : (["now", "at"] as const)).map((mode) => (
-              <label key={mode} className="flex min-h-11 items-center gap-3 text-[15px]">
+              <label key={mode} className="flex min-h-11 items-center gap-3 text-base">
                 <input
                   type="radio"
                   name={`${id}-publish`}
@@ -391,7 +390,7 @@ export function AnnouncementForm({
                     setPublishMode(mode);
                     touched();
                   }}
-                  className="size-5 accent-[var(--ink)]"
+                  className="size-6 accent-primary"
                 />
                 {mode === "keep" && initial
                   ? form.keepPublished(`${formatDateLong(initial.publishAt)}, ${formatTime(initial.publishAt)}`)
@@ -415,7 +414,7 @@ export function AnnouncementForm({
                       setPublishDate(e.target.value);
                       touched();
                     }}
-                    className="tabular h-11 bg-paper text-[15px]"
+                    className="tabular"
                   />
                 </div>
                 <div className={field}>
@@ -431,7 +430,7 @@ export function AnnouncementForm({
                       setPublishTime(e.target.value);
                       touched();
                     }}
-                    className="tabular h-11 bg-paper text-[15px]"
+                    className="tabular"
                   />
                 </div>
               </div>
@@ -440,7 +439,7 @@ export function AnnouncementForm({
 
           <fieldset className="flex flex-col gap-1.5" aria-describedby={`${id}-expires-hint`}>
             <legend className={cn(labelText, "mb-1.5")}>
-              {form.expires} <span className="font-normal text-stone">({form.optional})</span>
+              {form.expires} <span className="font-normal text-soft">({form.optional})</span>
             </legend>
             <div className="grid grid-cols-2 gap-3">
               <div className={field}>
@@ -455,7 +454,7 @@ export function AnnouncementForm({
                     setExpiresDate(e.target.value);
                     touched();
                   }}
-                  className="tabular h-11 bg-paper text-[15px]"
+                  className="tabular"
                 />
               </div>
               <div className={field}>
@@ -470,7 +469,7 @@ export function AnnouncementForm({
                     setExpiresTime(e.target.value);
                     touched();
                   }}
-                  className="tabular h-11 bg-paper text-[15px]"
+                  className="tabular"
                 />
               </div>
             </div>
@@ -479,7 +478,7 @@ export function AnnouncementForm({
             </p>
           </fieldset>
 
-          <label className="flex min-h-11 items-start gap-3 text-[15px]">
+          <label className="flex min-h-11 items-start gap-3 text-base">
             <input
               type="checkbox"
               checked={pinned}
@@ -487,22 +486,22 @@ export function AnnouncementForm({
                 setPinned(e.target.checked);
                 touched();
               }}
-              className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
+              className="mt-0.5 size-6 shrink-0 accent-primary"
             />
             <span className="flex flex-col">
               <span className="font-medium">{form.pinned}</span>
-              <span className="text-sm leading-5 text-stone">{form.pinnedHint}</span>
+              <span className="text-sm text-soft">{form.pinnedHint}</span>
             </span>
           </label>
 
           {/* Público has no address list: email is for Membros and Direcionado. */}
           {audience !== "public" &&
             (initial?.emailedAt ? (
-              <p className="text-sm leading-5 text-stone">
+              <p className="text-sm text-soft">
                 {form.emailed(`${formatDateLong(initial.emailedAt)}, ${formatTime(initial.emailedAt)}`)}
               </p>
             ) : (
-              <label className="flex min-h-11 animate-fade-down items-start gap-3 text-[15px]">
+              <label className="flex min-h-11 animate-fade-down items-start gap-3 text-base">
                 <input
                   type="checkbox"
                   checked={sendEmail}
@@ -510,11 +509,11 @@ export function AnnouncementForm({
                     setSendEmail(e.target.checked);
                     touched();
                   }}
-                  className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
+                  className="mt-0.5 size-6 shrink-0 accent-primary"
                 />
                 <span className="flex flex-col">
                   <span className="font-medium">{form.sendEmail}</span>
-                  <span className="text-sm leading-5 text-stone">{form.sendEmailHint}</span>
+                  <span className="text-sm text-soft">{form.sendEmailHint}</span>
                 </span>
               </label>
             ))}
@@ -522,22 +521,21 @@ export function AnnouncementForm({
       </div>
 
       {result?.status === "error" && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {result.message}
         </p>
       )}
 
       <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
-        <Button type="submit" disabled={pending} className="h-11 text-[15px] sm:min-w-40">
+        <Button type="submit" disabled={pending} className="sm:min-w-40">
           {pending ? form.saving : submitLabel}
         </Button>
         <Button
           asChild
           variant="outline"
-          className="h-11 border-hairline bg-paper text-[15px] shadow-none"
         >
-          <Link href="/gestao/midia?aba=avisos">{form.back}</Link>
+          <Link href="/gestao/comunicacao?ver=avisos">{form.back}</Link>
         </Button>
       </div>
     </form>
@@ -548,13 +546,13 @@ export function AnnouncementForm({
 function TargetChip({ option, after }: { option: TargetOption; after?: React.ReactNode }) {
   const Icon = option.kind === "event" ? CalendarDays : Users;
   return (
-    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-hairline bg-paper py-0.5 pr-2.5 pl-2 align-middle text-sm leading-5 text-ink">
-      <Icon aria-hidden className="size-4 shrink-0 text-stone" />
+    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-surface py-0.5 pr-2.5 pl-2 align-middle text-sm text-ink">
+      <Icon aria-hidden className="size-4 shrink-0 text-soft" />
       <span className="min-w-0 truncate">
         {option.kind === "event" ? t.announcements.eventTeam(option.name, option.detail ?? "") : option.name}
       </span>
       {option.kind === "ministry" && option.detail && (
-        <span className="text-xs text-stone">· {option.detail}</span>
+        <span className="text-xs text-soft">({option.detail})</span>
       )}
       {after}
     </span>

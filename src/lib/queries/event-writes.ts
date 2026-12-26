@@ -4,6 +4,7 @@ import type { EventRow, NewEventRow } from "@/lib/domain/events";
 import { formatDateLong, formatTimeRange } from "@/lib/domain/time";
 import type { Slot } from "@/lib/domain/types";
 import type { createClient } from "@/lib/supabase/server";
+import { t } from "@/i18n/pt-BR";
 
 // Shared by the Server Actions that create and change events (events.ts,
 // celebrations.ts). Not a "use server" file, so none of this can be called
@@ -30,6 +31,8 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export async function findConflicts(
   supabase: Supabase,
   dates: readonly { id?: string; locationId: string | null; startsAt: Date; endsAt: Date }[],
+  /** The booking being changed: it doesn't clash with itself. */
+  exceptBooking: string | null = null,
 ): Promise<ConflictDay[]> {
   const byLocation = Map.groupBy(
     dates.filter((date) => date.locationId !== null),
@@ -39,7 +42,7 @@ export async function findConflicts(
 
   const from = new Date(Math.min(...dates.map((d) => d.startsAt.getTime())));
   const to = new Date(Math.max(...dates.map((d) => d.endsAt.getTime())));
-  const [slotsResult, locationsResult] = await Promise.all([
+  const [slotsResult, locationsResult, bookingsResult] = await Promise.all([
     supabase
       .from("event_slots")
       .select("id, starts_at, ends_at, location_id")
@@ -47,13 +50,41 @@ export async function findConflicts(
       .lt("starts_at", to.toISOString())
       .gt("ends_at", from.toISOString()),
     supabase.from("locations").select("id, name").in("id", [...byLocation.keys()]),
+    // Cleaning, preparing, restricted periods: everyone sees who and why.
+    supabase
+      .from("space_bookings")
+      .select(
+        "id, kind, reason, starts_at, ends_at, by:people_public(name), places:space_booking_locations(location_id)",
+      )
+      .lt("starts_at", to.toISOString())
+      .gt("ends_at", from.toISOString()),
   ]);
-  if (slotsResult.error || locationsResult.error) throw new Error("Conflicts: slots");
+  if (slotsResult.error || locationsResult.error || bookingsResult.error) {
+    throw new Error("Conflicts: slots");
+  }
   const slots: Slot[] = slotsResult.data.flatMap((row) =>
     row.id && row.starts_at && row.ends_at
       ? [{ id: row.id, startsAt: new Date(row.starts_at), endsAt: new Date(row.ends_at), locationId: row.location_id }]
       : [],
   );
+  const bookingTitles = new Map<string, string>();
+  for (const booking of bookingsResult.data) {
+    if (booking.id === exceptBooking) continue;
+    bookingTitles.set(
+      booking.id,
+      booking.kind === "restriction"
+        ? t.agendaApp.restrictedBy(booking.reason, booking.by?.name ?? null)
+        : t.agendaApp.usedBy(booking.reason, booking.by?.name ?? null),
+    );
+    for (const place of booking.places) {
+      slots.push({
+        id: booking.id,
+        startsAt: new Date(booking.starts_at),
+        endsAt: new Date(booking.ends_at),
+        locationId: place.location_id,
+      });
+    }
+  }
 
   const found = [...byLocation].flatMap(([locationId, group]) =>
     seriesConflicts(group, locationId, slots).map((date) => ({ ...date, locationId })),
@@ -67,7 +98,10 @@ export async function findConflicts(
     .select("id, title")
     .in("id", ids);
   if (titlesError) throw new Error(`Conflicts: ${titlesError.message}`);
-  const titles = new Map(visible.map((event) => [event.id, event.title]));
+  const titles = new Map([
+    ...bookingTitles,
+    ...visible.map((event) => [event.id, event.title] as const),
+  ]);
   const places = new Map(locationsResult.data.map((l) => [l.id, l.name]));
 
   return found
@@ -103,6 +137,7 @@ export const toNewEventJson = (row: NewEventRow) => ({
     description: item.description,
     needed_position_id: item.neededPositionId,
     needs_song: item.needsSong,
+    fixed_time: item.fixedTime ?? false,
   })),
 });
 

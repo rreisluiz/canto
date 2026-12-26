@@ -6,140 +6,231 @@
 @custom-variant dark (&:is([data-theme="dark"] *));
 
 
-/* ===== design/tokens.css (pasted as is — edit the design system first, then copy here) ===== */
+/* ===== design/tokens.css (same content; change that file first) ===== */
 
-/* Canto design tokens — copy into src/app/globals.css (after @import "tailwindcss").
-   Source of truth: the Canto design system (tokens.json). Light is the default;
-   dark mode is designed but switched on after the MVP via <html data-theme="dark">. */
+/* Canto design tokens. This block is the same as design/tokens.css: change
+   that file first, then copy it here. What each token is for: docs/DESIGN.md.
+   Names say the ROLE of a color, not the color, so the palette can change
+   without touching a component. */
 
 :root {
-  /* surfaces */
-  --parchment: #F6F1E7;   /* app background */
-  --paper: #FFFFFF;       /* cards, sheets, inputs */
-  --paper-sunk: #EFE8DA;  /* quiet fills, selected rows, empty slots */
-  --hairline: #E4DCCB;    /* 1px borders and dividers */
-  /* text */
-  --ink: #1E2A3F;         /* headings and body text */
-  --stone: #6B6A66;       /* secondary text */
-  /* actions and chrome */
-  --primary: #1E2A3F;     /* the ONE primary button per view */
-  --on-primary: #F6F1E7;
-  --chrome: #1E2A3F;      /* phone header bar (navy in both themes) */
-  --on-chrome: #F6F1E7;
-  /* the single accent: fill or line only, never small text */
-  --brass: #B8873A;
-  --brass-text: #7E5A1E;
-  --brass-tint: #F3E6CC;
-  /* status: always icon + word */
-  --olive: #4E6146;  --olive-tint: #E6ECDF;   /* Confirmado */
-  --amber: #8A5A12;  --amber-tint: #F6EAD2;   /* Pendente, avisos */
-  --wine: #8C3B3B;   --wine-tint: #F4E1DE;    /* Recusado, Cancelado */
+  /* The one knob for every big day, hour and title (Luiz: "15% menor"). */
+  --dz: 0.85;
 
-  --radius-sm: 6px;   /* badges */
-  --radius-md: 8px;   /* buttons, inputs */
-  --radius-lg: 12px;  /* cards */
-  --touch-min: 44px;
+  /* surfaces */
+  --page: #FDFBF6;        /* linho: the app's background */
+  --surface: #FFFFFF;     /* cards, sheets, inputs */
+  --sunken: #F6F2E7;      /* quiet fills, the members' menu */
+  --papyrus: #F0E8D3;     /* flat fill for the next celebration, invites */
+  --line: #DDD9CC;        /* 1px borders and dividers */
+  --field-line: #8A8468;  /* the border of a field: 3:1 on white */
+  --saturday: #EFF4F1;    /* the Saturday column */
+  /* text */
+  --ink: #12282A;
+  --soft: #55605D;        /* secondary text */
+  /* brand and actions */
+  --primary: #0B5351;     /* petróleo: the main button, days, links */
+  --on-primary: #FFFFFF;
+  --band: #0B5351;        /* the strong band behind "Agora" and invites */
+  --on-band: #FFFFFF;
+  --band-label: #FFE2A0;
+  --night: #062E31;       /* petróleo-noite: the management menu, footers */
+  --night-line: #1B474A;
+  --on-night: #F3EEDF;
+  --on-night-soft: #A9C3BF;
+  --gold-night: #E2B75F;  /* gold on dark */
+  --gold: #B8873A;        /* gold lines and marks on light, never small text */
+  --gold-text: #7A5512;
+  --gold-tint: #F3E7CB;
+  --mine: #F0D9A3;        /* my own name, my own part */
+  /* use of a space, reserved, notes */
+  --space: #DCE8EC;  --space-line: #4C8390;
+  --reserved: #ECEAE3;
+  --note: #F8EFD6;
+  --tabbar: #D3DDDC;
+  /* status: always icon + word */
+  --ok: #2C6540;      --ok-tint: #E2EEE4;
+  --warn: #855300;    --warn-tint: #FAECCB;
+  --danger: #9C2F2C;  --danger-tint: #F8E2DE;
+
+  --touch-min: 48px;
 }
 
 [data-theme="dark"] {
-  --parchment: #141A26;
-  --paper: #1C2433;
-  --paper-sunk: #232C3D;
-  --hairline: #2E3849;
-  --ink: #ECE6DA;
-  --stone: #A9A397;
-  --primary: #E6DCC8;
-  --on-primary: #141A26;
-  --chrome: #0E131D;
-  --on-chrome: #ECE6DA;
-  --brass: #D2A55A;
-  --brass-text: #E2BC7A;
-  --brass-tint: #3A3020;
-  --olive: #9DB58F;  --olive-tint: #24301F;
-  --amber: #E0A84A;  --amber-tint: #3A2D17;
-  --wine: #E08A80;   --wine-tint: #3A2222;
+  --page: #0A2426;
+  --surface: #0F2F31;
+  --sunken: #143638;
+  --papyrus: #143638;
+  --line: #2A4B4C;
+  --field-line: #7F9893;
+  --saturday: #123437;
+  --ink: #EFE8D8;
+  --soft: #A9BAB5;
+  --primary: #8FCFC6;
+  --on-primary: #06282A;
+  --band: #0E6460;
+  --on-band: #FFFFFF;
+  --band-label: #FFE2A0;
+  --night: #041B1D;
+  --night-line: #17393B;
+  --on-night: #EFE8D8;
+  --on-night-soft: #9DB6B1;
+  --gold-night: #E2B75F;
+  --gold: #E2B75F;
+  --gold-text: #EBCB85;
+  --gold-tint: #3A3420;
+  --mine: #5A4717;
+  --space: #214A55;  --space-line: #6FA5B3;
+  --reserved: #2B3937;
+  --note: #3A3420;
+  --tabbar: #06282A;
+  --ok: #93D3A6;      --ok-tint: #1B3D2B;
+  --warn: #F0C063;    --warn-tint: #40341A;
+  --danger: #F5A79E;  --danger-tint: #472726;
 }
 
-/* Tailwind v4: expose tokens as utilities (bg-paper, text-stone, border-hairline…) */
+/* Tailwind v4: tokens as utilities (bg-surface, text-soft, border-line…) */
 @theme inline {
-  --color-parchment: var(--parchment);
-  --color-paper: var(--paper);
-  --color-paper-sunk: var(--paper-sunk);
-  --color-hairline: var(--hairline);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-papyrus: var(--papyrus);
+  --color-line: var(--line);
+  --color-saturday: var(--saturday);
   --color-ink: var(--ink);
-  --color-stone: var(--stone);
-  --color-chrome: var(--chrome);
-  --color-on-chrome: var(--on-chrome);
+  --color-soft: var(--soft);
   --color-on-primary: var(--on-primary);
-  --color-brass: var(--brass);
-  --color-brass-text: var(--brass-text);
-  --color-brass-tint: var(--brass-tint);
-  --color-olive: var(--olive);
-  --color-olive-tint: var(--olive-tint);
-  --color-amber: var(--amber);
-  --color-amber-tint: var(--amber-tint);
-  --color-wine: var(--wine);
-  --color-wine-tint: var(--wine-tint);
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+  --color-band-label: var(--band-label);
+  --color-night: var(--night);
+  --color-night-line: var(--night-line);
+  --color-on-night: var(--on-night);
+  --color-on-night-soft: var(--on-night-soft);
+  --color-gold-night: var(--gold-night);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-gold-tint: var(--gold-tint);
+  --color-mine: var(--mine);
+  --color-space: var(--space);
+  --color-space-line: var(--space-line);
+  --color-reserved: var(--reserved);
+  --color-note: var(--note);
+  --color-tabbar: var(--tabbar);
+  --color-ok: var(--ok);
+  --color-ok-tint: var(--ok-tint);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --font-display: var(--font-marcellus), Optima, Georgia, serif;
+  --font-sans: var(--font-ysabeau), Optima, system-ui, sans-serif;
+  /* Large on purpose: many people here are not used to apps. */
+  --text-xs: 1rem;        --text-xs--line-height: 1.35;
+  --text-sm: 1.125rem;    --text-sm--line-height: 1.4;
+  --text-base: 1.25rem;   --text-base--line-height: 1.45;
+  --text-lg: 1.375rem;    --text-lg--line-height: 1.5;
+  --text-section: 1.625rem;  --text-section--line-height: 1.15;
+  --text-title: clamp(2.375rem, 1.9rem + 1.6vw, 2.75rem);  --text-title--line-height: 1.02;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
 }
 
-/* shadcn/ui variables mapped to Canto tokens (keep shadcn components on-brand) */
+/* shadcn/ui variables mapped to Canto tokens (keeps its components on brand) */
 :root, [data-theme="dark"] {
-  --background: var(--parchment);
+  --background: var(--page);
   --foreground: var(--ink);
-  --card: var(--paper);
+  --card: var(--surface);
   --card-foreground: var(--ink);
-  --popover: var(--paper);
+  --popover: var(--surface);
   --popover-foreground: var(--ink);
   --primary-foreground: var(--on-primary);
-  --secondary: var(--paper);
+  --secondary: var(--surface);
   --secondary-foreground: var(--ink);
-  --muted: var(--paper-sunk);
-  --muted-foreground: var(--stone);
-  --accent: var(--paper-sunk);
+  --muted: var(--sunken);
+  --muted-foreground: var(--soft);
+  --accent: var(--sunken);
   --accent-foreground: var(--ink);
-  --destructive: var(--wine);
-  --border: var(--hairline);
-  --input: var(--hairline);
-  --ring: var(--brass);
-  --radius: 0.75rem;
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--field-line);
+  --ring: var(--gold);
+  --radius: 0.875rem;
 }
 
-body { background: var(--parchment); color: var(--ink); }
-.tabular { font-variant-numeric: tabular-nums; }
-
-/* Markdown lite (avisos, Orientações): renderMarkdownLite's paragraphs,
-   lists and links. Preflight takes the list bullets away; they come back
-   here. */
-.markdown-lite > * + * { margin-top: 0.5rem; }
-.markdown-lite ul { list-style: disc; padding-left: 1.25rem; }
-.markdown-lite ol { list-style: decimal; padding-left: 1.25rem; }
-.markdown-lite li + li { margin-top: 0.125rem; }
-.markdown-lite a {
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  overflow-wrap: anywhere;
-}
-.markdown-lite a:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; border-radius: 4px; }
-.markdown-lite strong { font-weight: 600; }
-
-/* Print ("Baixar cronograma"): white page, ink text, no fills; borders stay. */
+/* Print ("Baixar cronograma") is always light: white page, no fills. */
 @page { size: A4; margin: 12mm; }
 @media print {
   :root, [data-theme="dark"] {
-    --parchment: #FFFFFF; --paper: #FFFFFF; --paper-sunk: #FFFFFF; --brass-tint: #FFFFFF;
-    /* Print is always light, also in dark mode (Slice 7). */
-    --hairline: #E4DCCB; --ink: #1E2A3F; --stone: #6B6A66;
-    --primary: #1E2A3F; --on-primary: #F6F1E7; --chrome: #1E2A3F; --on-chrome: #F6F1E7;
-    --brass: #B8873A; --brass-text: #7E5A1E;
-    --olive: #4E6146; --olive-tint: #FFFFFF; --amber: #8A5A12; --amber-tint: #FFFFFF;
-    --wine: #8C3B3B; --wine-tint: #FFFFFF;
+    --page: #FFFFFF; --surface: #FFFFFF; --sunken: #FFFFFF; --papyrus: #FFFFFF;
+    --saturday: #FFFFFF; --line: #CFCBBE; --ink: #12282A; --soft: #55605D;
+    --primary: #0B5351; --on-primary: #FFFFFF;
+    --band: #FFFFFF; --on-band: #12282A; --band-label: #7A5512;
+    --night: #FFFFFF; --on-night: #12282A; --on-night-soft: #55605D;
+    --gold: #B8873A; --gold-text: #7A5512; --gold-tint: #FFFFFF; --mine: #FFFFFF;
+    --space: #FFFFFF; --reserved: #FFFFFF; --note: #FFFFFF;
+    --ok: #2C6540; --ok-tint: #FFFFFF; --warn: #855300; --warn-tint: #FFFFFF;
+    --danger: #9C2F2C; --danger-tint: #FFFFFF;
     color-scheme: light;
   }
   .no-print { display: none !important; }
 }
+
+/* ===== End of design/tokens.css ===== */
+
+/* A printed page shown on screen is paper in the dark theme too. */
+.paper-sheet { --ink: #12282A; --soft: #55605D; --line: #CFCBBE; }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* The days and hours that guide the page: Ysabeau at its boldest, tight.
+   Set the size with --s (px on phones) and --S (px on computers); both are
+   scaled by --dz. */
+.dz {
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums;
+  font-size: calc(var(--s) * var(--dz) * 1px);
+}
+/* Names (themes, texts, the brand): Marcellus has one weight, never bold it. */
+.font-display { font-weight: 400; letter-spacing: 0; }
+.nm {
+  font-family: var(--font-marcellus), Optima, Georgia, serif;
+  font-weight: 400;
+  line-height: 1.08;
+  font-size: calc(var(--s) * var(--dz) * 1px);
+}
+@media (min-width: 800px) {
+  .dz, .nm { font-size: calc(var(--S) * var(--dz) * 1px); }
+}
+
+/* Texts people write (avisos, Orientações, atas, Canto Diário): preflight
+   takes the bullets away; they come back here. */
+.markdown-lite > * + * { margin-top: 0.7rem; }
+.markdown-lite ul { list-style: disc; padding-left: 1.25rem; }
+.markdown-lite ol { list-style: decimal; padding-left: 1.25rem; }
+.markdown-lite li + li { margin-top: 0.125rem; }
+.markdown-lite a {
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.markdown-lite a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+.markdown-lite strong { font-weight: 800; }
+
+/* A Canto Diário text: long reading, and the highlighted sentence in Marcellus. */
+.text-body { font-size: 1.3125rem; line-height: 1.7; }
+.text-body > * + * { margin-top: 1.15em; }
+.text-body strong { font-weight: 800; }
+.text-body ul { list-style: disc; padding-left: 1.4rem; }
+.text-body ol { list-style: decimal; padding-left: 1.4rem; }
+.text-body a { font-weight: 700; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.text-body blockquote { margin-block: 1.4em; font-family: var(--font-display); font-size: 1.45em; line-height: 1.3; color: var(--primary); }
 
 /* ===== shadcn/ui: expose its variables (set above from our tokens) as Tailwind colors ===== */
 @theme inline {
@@ -168,7 +259,7 @@ body { background: var(--parchment); color: var(--ink); }
     @apply border-border outline-ring/50;
   }
   body {
-    @apply font-sans antialiased;
+    @apply bg-page font-sans text-base font-medium text-ink antialiased;
   }
 }
 
@@ -199,7 +290,7 @@ body { background: var(--parchment); color: var(--ink); }
     100% { transform: scale(1); }
   }
   @keyframes soft-pulse {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brass) 55%, transparent); }
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 55%, transparent); }
     70%, 100% { box-shadow: 0 0 0 7px transparent; }
   }
 }
@@ -275,3 +366,21 @@ body { background: var(--parchment); color: var(--ink); }
 @media print {
   *, ::before, ::after { animation: none !important; transition: none !important; }
 }
+
+/* A page shown inside "Consultar ao lado" (THEME_SCRIPT sets data-embed):
+   only its content, no menus, tabs or bars. */
+[data-embed] .shell-chrome { display: none !important; }
+[data-embed] main { padding-bottom: 2rem; }
+
+/* Native dialogs (components/Sheet.tsx) slide in and out. */
+.canto-sheet { opacity: 0; transition: translate 220ms var(--ease-soft), opacity 220ms, display 220ms allow-discrete, overlay 220ms allow-discrete; }
+.canto-sheet[data-side="menu"] { translate: -100% 0; opacity: 1; }
+.canto-sheet[data-side="panel"] { translate: 0 40px; }
+.canto-sheet[open] { opacity: 1; translate: 0 0; }
+@starting-style {
+  .canto-sheet[open] { opacity: 0; }
+  .canto-sheet[data-side="menu"][open] { translate: -100% 0; opacity: 1; }
+  .canto-sheet[data-side="panel"][open] { translate: 0 40px; }
+}
+.canto-sheet::backdrop { opacity: 0; transition: opacity 220ms, display 220ms allow-discrete, overlay 220ms allow-discrete; }
+.canto-sheet[open]::backdrop { opacity: 1; }

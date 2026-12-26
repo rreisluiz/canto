@@ -26,7 +26,7 @@ const celebration: EscalaLine = {
   title: "Celebração",
   startsAt: at("2026-10-31T09:30:00"),
   endsAt: at("2026-10-31T12:25:00"),
-  positionLabel: "Louvor · Vocal",
+  positionLabel: "Louvor, Vocal",
 };
 const rehearsal: EscalaLine = {
   eventId: "ensaio-30",
@@ -34,7 +34,7 @@ const rehearsal: EscalaLine = {
   title: "Ensaio do louvor",
   startsAt: at("2026-10-30T19:30:00"),
   endsAt: at("2026-10-30T21:00:00"),
-  positionLabel: "Louvor · Teclado",
+  positionLabel: "Louvor, Teclado",
 };
 const log = (line: EscalaLine, action: LogEntry["action"], hhmm: string): LogEntry => ({
   ...line,
@@ -234,8 +234,8 @@ describe("renderEmail", () => {
       { kind: "digest", name: "Victor", digest: { added: [celebration], removed: [], tomorrow: [] } },
       { appUrl, now },
     );
-    expect(email.subject).toBe("Suas escalas · quinta-feira, 29 de outubro");
-    expect(email.text).toContain("sábado, 31 de outubro, 09:30 · Celebração · Louvor · Vocal");
+    expect(email.subject).toBe("Suas escalas: quinta-feira, 29 de outubro");
+    expect(email.text).toContain("sábado, 31 de outubro, 09:30, Celebração, Louvor, Vocal");
     expect(email.text).toContain("https://canto.example/perfil#notificacoes");
     expect(email.html).toContain('href="https://canto.example/minhas-escalas"');
     expect(email.html).not.toMatch(/<img|<script/);
@@ -246,7 +246,7 @@ describe("renderEmail", () => {
       { kind: "reminder", name: "Victor", digest: { added: [], removed: [], tomorrow: [rehearsal] } },
       { appUrl, now },
     );
-    expect(email.subject).toBe("Amanhã você serve · sexta-feira, 30 de outubro");
+    expect(email.subject).toBe("Amanhã você serve: sexta-feira, 30 de outubro");
   });
 
   it("urgent: 'Cancelado: Ensaio do louvor (hoje, 14:30)'", () => {
@@ -267,6 +267,7 @@ describe("renderEmail", () => {
           oldEndsAt: at("2026-10-29T16:00:00"),
           oldLocation: "Salão principal",
           reason: "chuva forte",
+          by: null,
         },
       },
       { appUrl, now },
@@ -300,7 +301,7 @@ describe("renderEmail", () => {
     expect(email.text).toContain("Venham de roupa clara.");
   });
 
-  it("the leaders' summary: 'Falta para sábado · Louvor'", () => {
+  it("the leaders' summary: 'Falta para sábado: Louvor'", () => {
     const email = renderEmail(
       {
         kind: "leader_summary",
@@ -311,7 +312,7 @@ describe("renderEmail", () => {
       },
       { appUrl, now },
     );
-    expect(email.subject).toBe("Falta para sábado · Louvor");
+    expect(email.subject).toBe("Falta para sábado: Louvor");
     expect(email.text).toContain("- Louvor 1");
     expect(email.text).not.toContain("Recusaram");
     expect(email.html).toContain("/gestao/programacao/cel-31");

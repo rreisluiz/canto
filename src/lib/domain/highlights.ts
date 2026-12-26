@@ -13,6 +13,12 @@ export type SermonAssignment = { personId: string; personName: string; status: A
 export type EventHighlights = {
   message: { preachers: { personId: string; personName: string }[]; theme: string | null } | null;
   worship: { group: string | null; format: string | null } | null;
+  /** "Lucas 14.15-24" */
+  passage?: string | null;
+  /** The sermon in two lines. */
+  summary?: string | null;
+  /** The sermon series it belongs to. */
+  series?: string | null;
 };
 
 /**
@@ -22,7 +28,14 @@ export type EventHighlights = {
  * (blank = not set).
  */
 export function eventHighlights(
-  event: { messageTheme: string | null; worshipGroup: string | null; worshipFormat: string | null },
+  event: {
+    messageTheme: string | null;
+    worshipGroup: string | null;
+    worshipFormat: string | null;
+    passage?: string | null;
+    summary?: string | null;
+    series?: string | null;
+  },
   sermon: readonly SermonAssignment[],
 ): EventHighlights {
   const preachers = new Map<string, { personId: string; personName: string }>();
@@ -37,6 +50,9 @@ export function eventHighlights(
   return {
     message: preachers.size > 0 || theme ? { preachers: [...preachers.values()], theme } : null,
     worship: group || format ? { group, format } : null,
+    ...(event.passage?.trim() ? { passage: event.passage.trim() } : {}),
+    ...(event.summary?.trim() ? { summary: event.summary.trim() } : {}),
+    ...(event.series?.trim() ? { series: event.series.trim() } : {}),
   };
 }
 
@@ -64,10 +80,29 @@ export function highlightLines(highlights: EventHighlights): string[] {
   }
   if (w) {
     lines.push(
-      [h.worship, w.group && `${h.with} ${w.group}`, w.format && `${h.formatSeparator} ${w.format}`]
-        .filter(Boolean)
-        .join(" "),
+      [`${h.worship}${w.group ? ` ${h.with} ${w.group}` : ""}`, w.format].filter(Boolean).join(", "),
     );
   }
   return lines;
+}
+
+/**
+ * "Contexto do dia": what whoever plans any part of a Saturday needs to see
+ * first. Always the same five, "a definir" when nobody set it yet (the
+ * series only when there is one).
+ */
+export function dayContext(highlights: EventHighlights | undefined): { label: string; value: string }[] {
+  const c = t.dayContext;
+  const preachers = highlights?.message?.preachers.map((p) => p.personName) ?? [];
+  const worship = highlights?.worship;
+  return [
+    { label: c.message, value: preachers.length > 0 ? joinNames(preachers) : c.open },
+    { label: c.theme, value: highlights?.message?.theme ?? c.open },
+    { label: c.passage, value: highlights?.passage ?? c.open },
+    ...(highlights?.series ? [{ label: c.series, value: highlights.series }] : []),
+    {
+      label: c.worship,
+      value: worship ? [worship.group, worship.format].filter(Boolean).join(", ") : c.open,
+    },
+  ];
 }

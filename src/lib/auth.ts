@@ -78,19 +78,22 @@ export const getAccess = cache(async (): Promise<Access> => {
   const person = await requirePerson();
   const supabase = await createClient();
   // RLS lets members read ministry_members and positions.
-  const [{ data, error }, sermon] = await Promise.all([
+  const [{ data, error }, sermon, grants] = await Promise.all([
     supabase
       .from("ministry_members")
       .select("ministry_id, ministry:ministries(area)")
       .eq("person_id", person.id)
       .eq("is_leader", true),
     supabase.from("positions").select("ministry_id").eq("is_sermon", true).maybeSingle(),
+    supabase.from("access_grants").select("area, level, ministry_id").eq("person_id", person.id),
   ]);
   if (error) throw new Error(`Access: ${error.message}`);
   if (sermon.error) throw new Error(`Access: ${sermon.error.message}`);
+  if (grants.error) throw new Error(`Access: ${grants.error.message}`);
   return accessOf(
     person,
     data.map((row) => ({ ministryId: row.ministry_id, area: row.ministry.area })),
     sermon.data?.ministry_id ?? null,
+    grants.data.map((g) => ({ area: g.area, level: g.level, ministryId: g.ministry_id })),
   );
 });

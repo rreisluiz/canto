@@ -32,6 +32,8 @@ export type SystemChange = {
   oldEndsAt: Date;
   oldLocation: string | null;
   reason: string | null;
+  /** Who did it, on the avisos for one person (`over_restriction`, `space_freed`). */
+  by: string | null;
 };
 
 /** An aviso as the rules need it. */
@@ -177,10 +179,12 @@ const changeJson = z.object({
   starts_at: z.string(),
   ends_at: z.string(),
   location: z.string().nullable().catch(null),
-  old_starts_at: z.string(),
-  old_ends_at: z.string(),
+  // Not in "space_freed", which has no before and after.
+  old_starts_at: z.string().optional(),
+  old_ends_at: z.string().optional(),
   old_location: z.string().nullable().catch(null),
   reason: z.string().nullable().catch(null),
+  by: z.string().nullable().catch(null),
 });
 
 /** The `change` column of an automatic aviso, or null when it isn't one. */
@@ -195,10 +199,11 @@ export function parseSystemChange(json: unknown): SystemChange | null {
     startsAt: new Date(c.starts_at),
     endsAt: new Date(c.ends_at),
     location: c.location,
-    oldStartsAt: new Date(c.old_starts_at),
-    oldEndsAt: new Date(c.old_ends_at),
+    oldStartsAt: new Date(c.old_starts_at ?? c.starts_at),
+    oldEndsAt: new Date(c.old_ends_at ?? c.ends_at),
     oldLocation: c.old_location,
     reason: c.reason?.trim() || null,
+    by: c.by,
   };
 }
 
@@ -215,7 +220,7 @@ const sentences = (...parts: (string | null | false)[]) =>
     .join(" ");
 
 const place = (at: Date, location: string | null) =>
-  location ? `${when(at)} · ${location}` : when(at);
+  location ? `${when(at)}, ${location}` : when(at);
 
 /**
  * The pt-BR title and body of an automatic aviso, from its kind and the
@@ -254,7 +259,7 @@ export function systemAnnouncementText(
       // Times changed, maybe the place too: then the old place is said as well.
       const moved = change.location !== change.oldLocation;
       const sameDay = localDayKey(change.startsAt) === localDayKey(change.oldStartsAt);
-      const at = change.location ? ` · ${change.location}` : "";
+      const at = change.location ? `, ${change.location}` : "";
       const body = sameDay
         ? `${s.sameDay(formatDateLong(change.startsAt), formatTime(change.oldStartsAt), formatTime(change.startsAt))}${at}${moved && change.oldLocation ? ` (${s.before(change.oldLocation)})` : ""}`
         : `${s.movedTo(place(change.startsAt, change.location))} (${s.before(moved ? place(change.oldStartsAt, change.oldLocation) : when(change.oldStartsAt))})`;
@@ -264,13 +269,23 @@ export function systemAnnouncementText(
       return {
         title: s.moved(change.title),
         body: sentences(
-          `${change.location ? s.placeNow(change.location) : s.noPlace}${change.oldLocation ? ` (${s.before(change.oldLocation)})` : ""} · ${when(change.startsAt)}`,
+          `${change.location ? s.placeNow(change.location) : s.noPlace}${change.oldLocation ? ` (${s.before(change.oldLocation)})` : ""}, ${when(change.startsAt)}`,
         ),
       };
     case "deleted":
       return {
         title: s.deleted(change.title),
         body: sentences(place(change.startsAt, change.location), s.deletedBody),
+      };
+    case "over_restriction":
+      return {
+        title: s.overRestriction(change.title),
+        body: sentences(place(change.startsAt, change.location), change.by && s.marked(change.by)),
+      };
+    case "space_freed":
+      return {
+        title: s.spaceFreed(change.title),
+        body: sentences(place(change.startsAt, change.location), change.by && s.freed(change.by)),
       };
   }
 }

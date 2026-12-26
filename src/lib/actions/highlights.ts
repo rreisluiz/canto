@@ -1,11 +1,11 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 /** What saving "Mensagem e louvor" answers; on "ok" the page has re-rendered. */
 export type LinesResult = { status: "ok" } | { status: "error"; message: string };
@@ -16,6 +16,9 @@ const linesInput = z.object({
   theme: z.string().trim().max(120).optional(),
   groupId: z.uuid().nullable().optional(),
   formatId: z.uuid().nullable().optional(),
+  passage: z.string().trim().max(80).optional(),
+  summary: z.string().trim().max(400).optional(),
+  seriesId: z.uuid().nullable().optional(),
 });
 const groupInput = z.object({ name: z.string().trim().min(1).max(80) });
 
@@ -36,32 +39,44 @@ export async function saveEventLines(raw: {
   theme?: string;
   groupId?: string | null;
   formatId?: string | null;
+  passage?: string;
+  summary?: string;
+  seriesId?: string | null;
 }): Promise<LinesResult> {
   const parsed = linesInput.safeParse(raw);
   if (!parsed.success) return failed;
-  const { eventId, theme, groupId, formatId } = parsed.data;
+  const { eventId, theme, groupId, formatId, passage, summary, seriesId } = parsed.data;
 
   const supabase = await createClient();
   const [access, { data: event, error: loadError }] = await Promise.all([
     getAccess(),
     supabase
       .from("events")
-      .select("organizer_id, fixed_schedule_id, status")
+      .select("organizer_id, coordinator_id, proposed_at, fixed_schedule_id, status")
       .eq("id", eventId)
       .maybeSingle(),
   ]);
   if (loadError || !event) return failed;
   if (event.status === "cancelled") return error(t.programEditor.errors.cancelled);
 
-  const organizer = canEditEvent(access, event.organizer_id, event.fixed_schedule_id !== null);
+  const organizer = canEditEvent(access, event.organizer_id, event.fixed_schedule_id !== null, {
+    coordinatorId: event.coordinator_id,
+    proposed: event.proposed_at !== null,
+  });
   const changes: {
     message_theme?: string | null;
     worship_group_id?: string | null;
     worship_format_id?: string | null;
+    passage?: string | null;
+    sermon_summary?: string | null;
+    sermon_series_id?: string | null;
   } = {};
-  if (theme !== undefined) {
+  if ([theme, passage, summary, seriesId].some((value) => value !== undefined)) {
     if (!organizer && !access.editsSermon) return error(t.highlightsForm.errors.notAllowed);
-    changes.message_theme = theme || null;
+    if (theme !== undefined) changes.message_theme = theme || null;
+    if (passage !== undefined) changes.passage = passage || null;
+    if (summary !== undefined) changes.sermon_summary = summary || null;
+    if (seriesId !== undefined) changes.sermon_series_id = seriesId;
   }
   if (groupId !== undefined || formatId !== undefined) {
     if (!organizer && !access.editsWorship) return error(t.highlightsForm.errors.notAllowed);
@@ -76,7 +91,7 @@ export async function saveEventLines(raw: {
     .eq("id", eventId)
     .select("id");
   if (saveError || updated.length === 0) return failed;
-  refresh();
+  refreshWithAgenda();
   return { status: "ok" };
 }
 
@@ -101,6 +116,28 @@ export async function addWorshipGroup(raw: {
     .insert({ id, name: parsed.data.name, sort_order: 100 });
   if (insertError?.code === UNIQUE_VIOLATION) return error(t.highlightsForm.errors.duplicateGroup);
   if (insertError) return failed;
-  refresh();
+  refreshWithAgenda();
+  return { status: "ok", id };
+}
+
+/** "Nova série": a name (and a sentence) the messages of several Saturdays share. */
+export async function addSermonSeries(raw: {
+  name: string;
+  description?: string;
+}): Promise<{ status: "ok"; id: string } | { status: "error"; message: string }> {
+  const parsed = z
+    .object({
+      name: z.string().trim().min(1).max(80),
+      description: z.string().trim().max(400).default(""),
+    })
+    .safeParse(raw);
+  if (!parsed.success) return failed;
+  const access = await getAccess();
+  if (!access.editsSermon) return error(t.highlightsForm.errors.notAllowed);
+  const supabase = await createClient();
+  const id = crypto.randomUUID();
+  const { error: insertError } = await supabase.from("sermon_series").insert({ id, ...parsed.data });
+  if (insertError) return failed;
+  refreshWithAgenda();
   return { status: "ok", id };
 }

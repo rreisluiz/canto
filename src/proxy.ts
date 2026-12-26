@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseEnv } from "@/lib/supabase/env";
 
-// Only refreshes the Supabase session cookie. Authorization is checked again
+// Refreshes the Supabase session cookie and sends visitors from "/" to the
+// public page. Authorization is checked again
 // in every Server Component / Server Action (and by RLS), never only here.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -25,7 +26,12 @@ export async function proxy(request: NextRequest) {
 
   // Do not run code between createServerClient and getClaims():
   // getClaims() validates the token and triggers the refresh when needed.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // The address people type: a visitor gets the community's page, not a login.
+  if (request.nextUrl.pathname === "/" && !data?.claims) {
+    return NextResponse.redirect(new URL("/epopeia", request.url));
+  }
 
   return response;
 }

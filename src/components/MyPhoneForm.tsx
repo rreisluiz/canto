@@ -3,12 +3,11 @@
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import { saveMyPhone } from "@/lib/actions/people";
 import { t } from "@/i18n/pt-BR";
 
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass aria-invalid:border-wine";
+const control = fieldClass;
 const { profile } = t;
 
 /** Meu perfil: my phone (WhatsApp), saved with "Salvar telefone" and a quiet "Salvo". */
@@ -32,7 +31,7 @@ export function MyPhoneForm({ phone }: { phone: string | null }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-1.5">
-      <label htmlFor={`${id}-phone`} className="text-sm leading-5 font-medium">
+      <label htmlFor={`${id}-phone`} className="font-bold">
         {profile.phone}
       </label>
       <div className="flex flex-wrap gap-2">
@@ -55,24 +54,22 @@ export function MyPhoneForm({ phone }: { phone: string | null }) {
         />
         <Button
           type="submit"
-          variant="outline"
           disabled={pending}
-          className="h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
         >
           {pending ? profile.saving : profile.save}
         </Button>
       </div>
-      <p id={`${id}-hint`} className="text-xs leading-4 text-stone">
+      <p id={`${id}-hint`} className="text-xs text-soft">
         {profile.phoneHint}
       </p>
       {saved && (
-        <p role="status" className="inline-flex items-center gap-1.5 text-sm text-olive">
+        <p role="status" className="inline-flex items-center gap-1.5 text-sm text-ok">
           <CircleCheck aria-hidden className="size-4 animate-pop" />
           {profile.saved}
         </p>
       )}
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm leading-5 text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>

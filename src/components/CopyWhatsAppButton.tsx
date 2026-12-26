@@ -15,8 +15,7 @@ import { t } from "@/i18n/pt-BR";
 
 const { whatsapp } = t;
 
-const secondary =
-  "no-print h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
+const secondary = "no-print";
 
 /**
  * "Copiar p/ WhatsApp": copies the program text, then says "Copiado" for a
@@ -71,12 +70,12 @@ export function CopyWhatsAppButton({
             textRef.current?.focus();
             textRef.current?.select();
           }}
-          className="rounded-[12px] border-hairline bg-paper text-ink shadow-none"
+          className="rounded-lg border-line bg-surface text-ink shadow-none"
         >
-          <DialogTitle className="font-display text-lg leading-6 font-medium">
+          <DialogTitle className="text-section font-extrabold tracking-tight">
             {whatsapp.manualTitle}
           </DialogTitle>
-          <DialogDescription className="text-[15px] leading-[22px] text-stone">
+          <DialogDescription className="text-base text-soft">
             {whatsapp.manualBody}
           </DialogDescription>
           <textarea
@@ -84,14 +83,14 @@ export function CopyWhatsAppButton({
             readOnly
             value={text}
             rows={12}
-            className="w-full rounded-[8px] border border-hairline bg-paper-sunk p-3 text-sm leading-5 text-ink focus-visible:outline-2 focus-visible:outline-brass"
+            className="w-full rounded-md border border-line bg-sunken p-3 text-sm text-ink focus-visible:outline-3 focus-visible:outline-gold"
           />
           <DialogFooter className="gap-2">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(text)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center justify-center rounded-[8px] border border-hairline bg-paper px-4 text-[15px] font-medium text-ink hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass"
+              className="inline-flex h-11 items-center justify-center rounded-md border border-line bg-surface px-4 text-base font-medium text-ink hover:bg-sunken focus-visible:outline-3 focus-visible:outline-gold"
             >
               {whatsapp.openWhatsApp}
               <span className="sr-only"> {t.common.opensInNewTab}</span>
@@ -100,7 +99,7 @@ export function CopyWhatsAppButton({
               type="button"
               variant="ghost"
               onClick={() => setManual(false)}
-              className="h-11 text-[15px]"
+             
             >
               {whatsapp.close}
             </Button>

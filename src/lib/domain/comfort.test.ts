@@ -203,20 +203,28 @@ describe("THEME_SCRIPT", () => {
       addEventListener: () => {},
     };
     const window = { matchMedia: () => ({ matches: systemDark, addEventListener: () => {} }) };
-    new Function("document", "window", "location", THEME_SCRIPT)(document, window, { pathname });
+    new Function("document", "window", "location", "self", "top", THEME_SCRIPT)(
+      document,
+      window,
+      { pathname },
+      window,
+      window,
+    );
     return { dark: attributes.get("data-theme") === "dark", color: meta.content };
   }
 
   it("follows the cookie: escuro is dark, claro light, sistema the phone", () => {
-    expect(run("nav=collapsed; tema=escuro", "/", false)).toEqual({ dark: true, color: "#0E131D" });
-    expect(run("tema=claro", "/", true)).toEqual({ dark: false, color: "#1E2A3F" });
+    expect(run("nav=collapsed; tema=escuro", "/", false)).toEqual({ dark: true, color: "#041B1D" });
+    expect(run("tema=claro", "/", true)).toEqual({ dark: false, color: "#062E31" });
     expect(run("tema=sistema", "/calendario", true).dark).toBe(true);
     expect(run("tema=sistema", "/calendario", false).dark).toBe(false);
   });
 
-  it("without a cookie: Claro in the app, Sistema on /entrar and /agenda", () => {
+  it("without a cookie: Claro in the app, Sistema on /entrar and the public pages", () => {
     expect(run("", "/", true).dark).toBe(false);
     expect(run("", "/agenda", true).dark).toBe(true);
     expect(run("", "/entrar", true).dark).toBe(true);
+    expect(run("", "/canto-diario/recomecos", true).dark).toBe(true);
+    expect(run("", "/r/abc", true).dark).toBe(true);
   });
 });

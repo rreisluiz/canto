@@ -23,7 +23,7 @@ let gmail: Transporter | null = null;
 export async function deliver(email: OutgoingEmail): Promise<void> {
   const mode = emailMode();
   if (mode === "log") {
-    console.log(`[email:log] → ${email.to} · ${email.subject}\n${email.text}\n[email:log] end`);
+    console.log(`[email:log] → ${email.to}, ${email.subject}\n${email.text}\n[email:log] end`);
     return;
   }
   if (mode === "fail") throw new Error("EMAIL_MODE=fail: refused on purpose (dev test)");

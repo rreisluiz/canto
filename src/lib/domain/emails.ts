@@ -38,9 +38,9 @@ export function whenFromNow(at: Date, now: Date): string {
   return emails.when(label, formatTime(at));
 }
 
-/** "sábado, 31 de outubro, 14:30 · Celebração · Louvor · Vocal" */
+/** "sábado, 31 de outubro, 14:30, Celebração, Louvor, Vocal" */
 const escalaText = (line: EscalaLine) =>
-  `${formatDateLong(line.startsAt)}, ${formatTime(line.startsAt)} · ${line.title} · ${line.positionLabel}`;
+  `${formatDateLong(line.startsAt)}, ${formatTime(line.startsAt)}, ${line.title}, ${line.positionLabel}`;
 
 /** A part of an email: a heading with lines, or a paragraph (html and its text). */
 type Section = { heading?: string; lines?: string[]; html?: string; text?: string };
@@ -61,7 +61,7 @@ function layout(
   const body = sections
     .map((section) => {
       const heading = section.heading
-        ? `<h2 style="margin:16px 0 6px;font-size:13px;line-height:18px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:${c.stone}">${escapeHtml(section.heading)}</h2>`
+        ? `<h2 style="margin:16px 0 6px;font-size:16px;line-height:22px;font-weight:700;color:${c.soft}">${escapeHtml(section.heading)}</h2>`
         : "";
       const list = section.lines?.length
         ? `<ul style="margin:0 0 12px;padding-left:20px">${section.lines
@@ -72,22 +72,21 @@ function layout(
     })
     .join("");
   const font =
-    "font-family:-apple-system,BlinkMacSystemFont,&#39;Segoe UI&#39;,Roboto,Helvetica,Arial,sans-serif";
+    "font-family:Arial,Helvetica,sans-serif";
   const serif = "font-family:Georgia,&#39;Times New Roman&#39;,serif";
   const html = [
     `<!doctype html>`,
     `<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(title)}</title></head>`,
-    `<body style="margin:0;padding:0;background:${c.parchment}">`,
-    `<div style="max-width:560px;margin:0 auto;padding:24px 16px;${font};font-size:15px;line-height:22px;color:${c.ink}">`,
-    `<div style="${serif};font-size:22px;line-height:28px;color:${c.ink}">Canto</div>`,
-    `<div style="margin-top:16px;padding:20px;background:${c.paper};border:1px solid ${c.hairline};border-radius:12px">`,
-    `<h1 style="margin:0 0 12px;${serif};font-weight:500;font-size:22px;line-height:28px">${escapeHtml(title)}</h1>`,
+    `<body style="margin:0;padding:0;background:${c.page}">`,
+    `<div style="max-width:560px;margin:0 auto;padding:24px 16px;${font};font-size:18px;line-height:26px;color:${c.ink}">`,
+    `<div style="padding:20px 26px;border-radius:14px 14px 0 0;border-bottom:3px solid ${c.gold};background:${c.night};color:${c.onNight};${serif};font-size:24px;line-height:30px;letter-spacing:.06em"><span style="color:${c.gold}">&#923;</span>&nbsp; C&#923;NTO</div>`,
+    `<div style="padding:26px 24px;background:${c.surface};border:1px solid ${c.line};border-top:0;border-radius:0 0 14px 14px">`,
+    `<h1 style="margin:0 0 12px;font-weight:700;font-size:27px;line-height:33px">${escapeHtml(title)}</h1>`,
     intro ? `<p style="margin:0 0 12px">${escapeHtml(intro)}</p>` : "",
     body,
-    `<p style="margin:20px 0 0"><a href="${escapeHtml(action.href)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:${c.ink};color:${c.onPrimary};text-decoration:none;font-weight:600">${escapeHtml(action.label)}</a></p>`,
-    `</div>`,
-    `<p style="margin:16px 0 0;font-size:12px;line-height:16px;color:${c.stone}">${escapeHtml(emails.footer)} <a href="${escapeHtml(prefsHref)}" style="color:${c.stone}">${escapeHtml(emails.changePrefs)}</a></p>`,
-    `</div></body></html>`,
+    `<p style="margin:20px 0 0"><a href="${escapeHtml(action.href)}" style="display:block;padding:15px 22px;border-radius:10px;text-align:center;background:${c.primary};color:${c.onPrimary};text-decoration:none;font-weight:700">${escapeHtml(action.label)}</a></p>`,
+    `<p style="margin:24px 0 0;font-size:15px;line-height:21px;color:${c.soft}">${escapeHtml(emails.footer)} <a href="${escapeHtml(prefsHref)}" style="color:${c.soft}">${escapeHtml(emails.changePrefs)}</a></p>`,
+    `</div></div></body></html>`,
   ].join("\n");
 
   const lines = [
@@ -109,14 +108,14 @@ function layout(
 }
 
 /**
- * An email in pt-BR, as HTML (light colors inline, a serif title, system
+ * An email in pt-BR, as HTML (light colors inline, system
  * fonts, no images and no tracking) and as text. Every name and title is
  * escaped; an aviso's body is markdown lite. `appUrl` is the app's address
  * ("https://canto-epopeia.vercel.app"), for the link and the footer's
- * "Mudar as notificações" (/perfil#notificacoes). Subjects: "Suas escalas ·
- * segunda-feira, 19 de outubro", "Amanhã você serve · sábado, 31 de
- * outubro", "Cancelado: Ensaio do louvor (hoje, 14:30)", "Falta para sábado
- * · Louvor", "Aviso: …".
+ * "Mudar as notificações" (/perfil#notificacoes). Subjects: "Suas escalas:
+ * segunda-feira, 19 de outubro", "Amanhã você serve: sábado, 31 de
+ * outubro", "Cancelado: Ensaio do louvor (hoje, 14:30)", "Falta para sábado:
+ * Louvor", "Aviso: …".
  */
 export function renderEmail(
   content: EmailContent,

@@ -87,7 +87,7 @@ export async function loadEventFormOptions(keep: readonly (string | null)[] = []
         photoPath: p.photo_path,
         viewer: {
           personId: p.id,
-          isAdmin: p.role === "admin",
+          isAdmin: p.role === "admin" || p.role === "director",
           isLeader: own.some((m) => m.is_leader),
           memberOf: own.map((m) => m.ministry_id),
           servesIn: (positionsOf.get(p.id) ?? []).map((pp) => pp.position.ministry_id),
@@ -157,6 +157,9 @@ export type EditableEvent = {
   organizerId: string | null;
   /** Made from the fixed Saturday schedule: any leader edits it; its date and category stay. */
   fixed: boolean;
+  coordinatorId: string | null;
+  /** A proposal of the year's agenda: any planner edits it, members don't see it. */
+  proposed: boolean;
   seriesId: string | null;
   /** Every event of its series that I see (itself included), for "Este e os seguintes". */
   series: EventRow[];
@@ -170,7 +173,7 @@ export async function loadEditableEvent(id: string): Promise<EditableEvent | nul
     supabase
       .from("events")
       .select(
-        "id, title, category_id, location_id, starts_at, ends_at, visibility, visibility_ministry_id, status, cancel_reason, organizer_id, series_id, fixed_schedule_id",
+        "id, title, category_id, location_id, starts_at, ends_at, visibility, visibility_ministry_id, status, cancel_reason, organizer_id, coordinator_id, proposed_at, series_id, fixed_schedule_id",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -200,6 +203,8 @@ export async function loadEditableEvent(id: string): Promise<EditableEvent | nul
     row: toEventRow(event),
     organizerId: event.organizer_id,
     fixed: event.fixed_schedule_id !== null,
+    coordinatorId: event.coordinator_id,
+    proposed: event.proposed_at !== null,
     seriesId: event.series_id,
     series,
     guests: guestsResult.data.flatMap(({ person }) =>

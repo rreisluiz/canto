@@ -8,7 +8,7 @@ export function AssignmentLine({
 }) {
   return (
     <>
-      {a.ministry.name} · <strong className="font-semibold text-ink">{a.position.name}</strong>
+      {a.ministry.name}, <strong className="font-semibold text-ink">{a.position.name}</strong>
       {a.itemTitle && ` — ${a.itemTitle}`}
     </>
   );

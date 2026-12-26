@@ -20,9 +20,9 @@ export const metadata: Metadata = { title: `${t.cancelEvent.title} · ${t.app.na
 // Suspense.
 export default function CancelEventPage({ params }: PageProps<"/calendario/[id]/cancelar">) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <BackLink fallbackHref="/calendario" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.cancelEvent.title}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{t.cancelEvent.title}</h1>
       <Suspense fallback={<Loading />}>
         <CancelEvent params={params} />
       </Suspense>
@@ -35,7 +35,7 @@ async function CancelEvent({ params }: Pick<PageProps<"/calendario/[id]/cancelar
   if (!z.uuid().safeParse(id).success) notFound();
   const event = await loadEditableEvent(id);
   if (!event) notFound();
-  if (!canEditEvent(access, event.organizerId, event.fixed)) {
+  if (!canEditEvent(access, event.organizerId, event.fixed, event)) {
     return <RestrictedNotice title={t.eventForm.errors.notAllowedEdit} />;
   }
 
@@ -47,26 +47,26 @@ async function CancelEvent({ params }: Pick<PageProps<"/calendario/[id]/cancelar
   ).filter((e) => e.status === "scheduled");
   return (
     <>
-      <p className="-mt-2 text-[15px] leading-[22px] text-stone first-letter:uppercase">
-        {row.title} · {formatDateLong(row.startsAt)} ·{" "}
+      <p className="-mt-2 text-base text-soft first-letter:uppercase">
+        {row.title}, {formatDateLong(row.startsAt)},{" "}
         <span className="tabular">{formatTimeRange(row.startsAt, row.endsAt)}</span>
       </p>
       {row.status === "cancelled" ? (
-        <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+        <p className="rounded-lg border border-line bg-surface p-4 text-base text-soft">
           {t.cancelEvent.alreadyCancelled}
         </p>
       ) : (
         <>
           {event.fixed && (
-            <p className="flex flex-col gap-0.5 text-[15px] leading-[22px]">
+            <p className="flex flex-col gap-0.5 text-base">
               <strong className="font-semibold">{t.cancelEvent.noCelebration}</strong>
-              <span className="text-stone">{t.cancelEvent.noCelebrationHint}</span>
+              <span className="text-soft">{t.cancelEvent.noCelebrationHint}</span>
             </p>
           )}
           <CancelEventForm
             eventId={id}
             followingCount={following.length}
-            backHref="/calendario"
+            backHref={`/calendario/${id}`}
             reasonPlaceholder={event.fixed ? t.cancelEvent.noCelebrationPlaceholder : undefined}
           />
         </>

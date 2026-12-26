@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 export const celebrationStates: Record<CelebrationState, { icon: LucideIcon; className: string }> = {
-  published: { icon: CircleCheck, className: "bg-olive-tint text-olive" },
+  published: { icon: CircleCheck, className: "bg-ok-tint text-ok" },
   // A draft is a state, not a problem: neutral (like the Programação list).
-  draft: { icon: FilePen, className: "bg-paper-sunk text-ink" },
-  missing_people: { icon: UserRoundX, className: "bg-amber-tint text-amber" },
-  missing_songs: { icon: Music, className: "bg-amber-tint text-amber" },
-  cancelled: { icon: CircleX, className: "bg-wine-tint text-wine" },
+  draft: { icon: FilePen, className: "bg-sunken text-ink" },
+  missing_people: { icon: UserRoundX, className: "bg-warn-tint text-warn" },
+  missing_songs: { icon: Music, className: "bg-warn-tint text-warn" },
+  cancelled: { icon: CircleX, className: "bg-danger-tint text-danger" },
 };
 
 /** A celebration's state for leaders: Publicada, Rascunho, Falta gente, Falta música, Cancelada (icon + word). */
@@ -18,11 +18,11 @@ export function CelebrationStateChip({ state }: { state: CelebrationState }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-[6px] px-2 py-0.5 text-xs leading-4 font-medium",
+        "inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-bold",
         className,
       )}
     >
-      <Icon aria-hidden className="size-3.5" />
+      <Icon aria-hidden className="size-4" />
       {t.celebrations.states[state]}
     </span>
   );

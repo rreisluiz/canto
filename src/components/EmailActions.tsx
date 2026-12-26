@@ -7,21 +7,19 @@ import { resendEmail, sendTestEmail } from "@/lib/actions/emails";
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.emailsPage;
-const secondary =
-  "h-11 gap-1.5 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
 
 /** The answer under a button: an error, or a quiet check. */
 function Feedback({ error, done }: { error: string | null; done: string | null }) {
   return (
     <span aria-live="polite" className="text-sm">
       {error ? (
-        <span role="alert" className="inline-flex items-center gap-1.5 text-wine">
+        <span role="alert" className="inline-flex items-center gap-1.5 text-danger">
           <CircleAlert aria-hidden className="size-4" />
           {error}
         </span>
       ) : (
         done && (
-          <span role="status" className="inline-flex items-center gap-1.5 text-olive">
+          <span role="status" className="inline-flex items-center gap-1.5 text-ok">
             <CircleCheck aria-hidden className="size-4 animate-pop" />
             {done}
           </span>
@@ -42,7 +40,6 @@ export function SendTestEmailButton() {
         type="button"
         variant="outline"
         disabled={pending}
-        className={secondary}
         onClick={() =>
           startTransition(async () => {
             setDone(null);
@@ -71,7 +68,6 @@ export function ResendEmailButton({ id }: { id: string }) {
         type="button"
         variant="outline"
         disabled={pending}
-        className={secondary}
         onClick={() =>
           startTransition(async () => {
             const failed = await resendEmail(id);

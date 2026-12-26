@@ -38,6 +38,8 @@ export type Celebration = {
   event: EventCardData;
   /** Who organizes it (edits its program with the admin); null for older events. */
   organizerId: string | null;
+  /** "Coordenação deste sábado"; null = any leader. */
+  coordinatorId: string | null;
   /** Made from the fixed Saturday schedule: any leader edits it. */
   fixed: boolean;
   /** When its program was published; null = rascunho. */
@@ -54,15 +56,19 @@ export type Celebration = {
 /**
  * One celebration as I may see it (RLS hides team-only items from people
  * outside the team), or null when it doesn't exist, I can't see it, or it is
- * not a celebration.
+ * not a celebration (with `worshipOnly` false, any event).
  */
-export async function loadCelebration(id: string, person: Person): Promise<Celebration | null> {
+export async function loadCelebration(
+  id: string,
+  person: Person,
+  worshipOnly = true,
+): Promise<Celebration | null> {
   const supabase = await createClient();
   const [eventResult, itemsResult, assignmentsResult, filesResult] = await Promise.all([
     supabase
       .from("events")
       .select(
-        `id, title, starts_at, ends_at, status, cancel_reason, organizer_id, fixed_schedule_id, program_published_at, category:event_categories(is_worship), location:locations(name), ${HIGHLIGHT_COLUMNS}` as const,
+        `id, title, starts_at, ends_at, status, cancel_reason, organizer_id, coordinator_id, fixed_schedule_id, program_published_at, category:event_categories(is_worship), location:locations(name), ${HIGHLIGHT_COLUMNS}` as const,
       )
       .eq("id", id)
       .maybeSingle(),
@@ -87,7 +93,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
   if (assignmentsResult.error) throw new Error(`Team: ${assignmentsResult.error.message}`);
 
   const row = eventResult.data;
-  if (!row?.category.is_worship) return null;
+  if (!row || (worshipOnly && !row.category.is_worship)) return null;
 
   const event: EventCardData = {
     id: row.id,
@@ -96,7 +102,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     endsAt: new Date(row.ends_at),
     status: row.status,
     cancelReason: row.cancel_reason,
-    isWorship: true,
+    isWorship: row.category.is_worship,
     locationName: row.location?.name ?? null,
     highlights: highlightsOf(row),
   };
@@ -157,6 +163,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     ({ songs, ...item }): TimelineItem => ({
       ...item,
       songs: songsLine(songs),
+      songList: [...songs].sort((a, b) => a.position - b.position).map((song) => ({ title: song.title, key: song.key })),
       until: item.endsAt ? t.program.until(formatTime(item.endsAt)) : null,
       people: servingPeople(byItem.get(item.id) ?? []),
     }),
@@ -169,13 +176,14 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
       key: song.key,
       links: song.links,
       files: song.files,
-      meta: [item.title, song.notes].filter(Boolean).join(" · "),
+      meta: [item.title, song.notes].filter(Boolean).join(", "),
     }),
   );
 
   return {
     event,
     organizerId: row.organizer_id,
+    coordinatorId: row.coordinator_id,
     fixed: row.fixed_schedule_id !== null,
     programPublishedAt: row.program_published_at ? new Date(row.program_published_at) : null,
     items,

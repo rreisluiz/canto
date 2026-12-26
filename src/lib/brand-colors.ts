@@ -2,16 +2,20 @@
 // (the web manifest, <meta name="theme-color">, emails). Keep in sync with
 // src/app/globals.css (light theme).
 export const brandColors = {
-  chrome: "#1E2A3F",
-  parchment: "#F6F1E7",
+  night: "#062E31",
+  page: "#FDFBF6",
 } as const;
 
 /** The light tokens an email uses inline (mail apps don't read CSS variables). */
 export const emailColors = {
-  parchment: "#F6F1E7",
-  paper: "#FFFFFF",
-  hairline: "#E4DCCB",
-  ink: "#1E2A3F",
-  stone: "#6B6A66",
-  onPrimary: "#F6F1E7",
+  page: "#FDFBF6",
+  surface: "#FFFFFF",
+  line: "#DDD9CC",
+  ink: "#12282A",
+  soft: "#55605D",
+  primary: "#0B5351",
+  onPrimary: "#FFFFFF",
+  night: "#062E31",
+  onNight: "#F3EEDF",
+  gold: "#E2B75F",
 } as const;

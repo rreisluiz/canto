@@ -22,7 +22,7 @@ export function HighlightLines({
   const { message, worship } = highlights;
   if (!message && !worship) return null;
   return (
-    <div className={cn("flex flex-col text-sm leading-5", className)}>
+    <div className={cn("flex flex-col text-sm ", className)}>
       {message && (
         <p>
           <span className="font-medium">{h.message}</span>
@@ -33,7 +33,7 @@ export function HighlightLines({
             </>
           )}
           {message.theme && (
-            <span className="text-stone">{` ${h.themeSeparator} ${message.theme}`}</span>
+            <span className="text-soft">{` ${h.themeSeparator} ${message.theme}`}</span>
           )}
         </p>
       )}
@@ -42,7 +42,7 @@ export function HighlightLines({
           <span className="font-medium">{h.worship}</span>
           {worship.group && ` ${h.with} ${worship.group}`}
           {worship.format && (
-            <span className="text-stone">{` ${h.formatSeparator} ${worship.format}`}</span>
+            <span className="text-soft">{`, ${worship.format}`}</span>
           )}
         </p>
       )}
