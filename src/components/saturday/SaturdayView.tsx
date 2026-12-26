@@ -17,6 +17,8 @@ import { t } from "@/i18n/pt-BR";
 import { DayDetails } from "./DayDetails";
 import { DayTeams } from "./DayTeams";
 import { loadCoordinators, type Day } from "./loadDay";
+import { LiveStrip } from "@/components/LiveProgram";
+import { ProgramState } from "@/components/StateBar";
 import { contextOf, SaturdayHead } from "./SaturdayHead";
 import { TeamMessages } from "./TeamMessages";
 
@@ -75,7 +77,7 @@ export async function SaturdayView({ day, access }: { day: Day; access: Access }
 
   return (
     <>
-      <SaturdayHead data={data} points={points}>
+      <SaturdayHead data={data}>
         {share && <CopyWhatsAppButton text={share.text} label={copy.copy} />}
         {items.length > 0 && (
           <LinkButton href={`/celebracoes/${event.id}/folha?para=equipe`}>
@@ -105,8 +107,22 @@ export async function SaturdayView({ day, access }: { day: Day; access: Access }
           </LinkButton>
         )}
       </SaturdayHead>
+      <ProgramState
+        event={{ ...event, published: event.publishedAt !== null }}
+        open={points.filter((point) => !point.ok).length}
+      />
+      {!cancelled && (
+        <LiveStrip
+          items={items.map(({ id, title, position, startsAt, endsAt, effectiveEndsAt }) => ({
+            id, title, position, startsAt, endsAt, effectiveEndsAt,
+          }))}
+          startsAt={event.startsAt}
+          endsAt={event.endsAt}
+          now={new Date()}
+        />
+      )}
 
-      {event.isWorship && <Facts items={facts} className="justify-between" />}
+      {event.isWorship && <Facts items={facts} className="mt-4 justify-between" />}
       {event.notes && (
         <Notice tone="note" icon={FileText} className="mt-4">
           <p className="whitespace-pre-line">

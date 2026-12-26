@@ -20,6 +20,7 @@ import { PersonPicker } from "@/components/PersonPicker";
 import { PrintButton } from "@/components/PrintButton";
 import { RowMenu } from "@/components/RowMenu";
 import { Sheet } from "@/components/Sheet";
+import { StateBar } from "@/components/StateBar";
 import { ActionButton, useAction } from "@/components/useAction";
 import { Button } from "@/components/ui/button";
 import { fieldClass, Input } from "@/components/ui/input";
@@ -66,6 +67,19 @@ export function MeetingBoard(props: MeetingBoardProps) {
   const writing = meeting.startedAt !== null && meeting.minutes !== null;
   return (
     <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <StateBar
+        className="lg:col-span-2"
+        state={meeting.startedAt ? "open" : "new"}
+        title={meeting.startedAt ? t.state.meeting.open : t.state.meeting.agenda}
+        detail={meeting.startedAt ? t.state.meeting.openHint : t.state.meeting.agendaHint}
+        mode={
+          writing
+            ? meeting.writesMinutes
+              ? t.state.meeting.writing
+              : t.state.modes.reading
+            : undefined
+        }
+      />
       <div className="flex min-w-0 flex-col gap-10">
         <Topics {...props} writing={writing && meeting.writesMinutes} />
         {writing && <Notes {...props} />}
@@ -599,6 +613,12 @@ function ClosedMinutes({ meeting, minutesText }: MeetingBoardProps) {
   if (!minutes || !meeting.closedAt) return null;
   return (
     <div className="max-w-[920px]">
+      <StateBar
+        className="mb-5"
+        state="closed"
+        title={t.state.meeting.closed}
+        detail={t.state.meeting.closedHint}
+      />
       <div className="no-print mb-5 flex flex-wrap gap-3">
         <CopyWhatsAppButton text={minutesText} label={copy.copy} />
         <PrintButton label={copy.print} />

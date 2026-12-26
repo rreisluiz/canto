@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import { Megaphone, PenLine } from "lucide-react";
 import { AnnouncementAdminList } from "@/components/AnnouncementAdminList";
 import { AnnouncementCard } from "@/components/AnnouncementCard";
-import { Empty, LinkButton, Mark, PageHead, Rows, SectionTitle, Segments } from "@/components/kit";
+import { Empty, LinkButton, PageHead, Rows, SectionTitle, Segments } from "@/components/kit";
 import { Loading } from "@/components/Loading";
 import { ManageGate } from "@/components/ManageGate";
 import { ReadersPanel } from "@/components/ReadersPanel";
+import { StateTag } from "@/components/StateBar";
 import { StatusMessage } from "@/components/StatusMessage";
 import { ActionButton } from "@/components/useAction";
 import { createText } from "@/lib/actions/texts";
@@ -112,13 +113,13 @@ async function Texts() {
                   </h3>
                   <p className="text-sm text-soft">{lineOf(text)}</p>
                 </div>
-                <Mark tone={text.state === "published" ? "ok" : "warn"}>
+                <StateTag state={text.state}>
                   {text.state === "review" && text.submittedAt
                     ? copy.sent(publishedAgo(text.submittedAt, now))
                     : text.featured
                       ? copy.featured
                       : copy.states[text.state]}
-                </Mark>
+                </StateTag>
                 <LinkButton
                   href={`${BASE}/textos/${text.id}`}
                   variant={text.state === "review" && access.publishesTexts ? "default" : "outline"}

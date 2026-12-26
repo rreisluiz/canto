@@ -72,16 +72,16 @@ async function Celebrations() {
             {later.slice(0, 3).map((event) => (
               <li
                 key={event.id}
-                className="relative flex gap-5 border-t border-line py-5 max-lg:last:border-b"
+                className="reveal relative flex gap-5 border-t border-line py-5 max-lg:last:border-b"
               >
                 <RowDay date={event.startsAt} under="both" />
                 <div className="min-w-0 pt-1">
                   <h3 className="font-display text-[1.65rem] leading-tight">
                     <Link
                       href={`/agenda/${event.id}`}
-                      className="after:absolute after:inset-0 hover:underline"
+                      className="after:absolute after:inset-0"
                     >
-                      {publicTitle(event)}
+                      <span className="draw-line">{publicTitle(event)}</span>
                     </Link>
                   </h3>
                   <p className="text-sm text-soft">
@@ -117,7 +117,7 @@ function Hero({
           "relative grid items-start gap-10 py-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16 lg:py-14",
         )}
       >
-        <div>
+        <div className="hero-in">
           <time dateTime={event.startsAt.toISOString()} className="flex items-end gap-4">
             <span
               className="dz text-gold-night"
@@ -168,11 +168,11 @@ function Hero({
             />
           </div>
         </div>
-        <div className="rounded-xl bg-papyrus p-6 text-ink lg:p-8">
+        <div className="hero-late rounded-xl bg-papyrus p-6 text-ink lg:p-8">
           <h2 className="mb-5 text-section font-extrabold">{copy.program}</h2>
           {program.length > 0 ? (
             <>
-              <PublicProgram items={program.slice(0, 7)} />
+              <PublicProgram items={program} now={new Date()} max={7} />
               {program.length > 7 && (
                 <LinkButton href={`/agenda/${event.id}`} className="mt-5 bg-transparent">
                   {copy.wholeProgram}
@@ -205,7 +205,7 @@ async function Diary() {
         </div>
         <ul className="grid gap-x-12 gap-y-10 lg:grid-cols-3">
           {texts.slice(0, 3).map((text) => (
-            <li key={text.id}>
+            <li key={text.id} className="reveal">
               <TextCard text={text} level={3} />
             </li>
           ))}
@@ -237,7 +237,7 @@ async function About() {
       </div>
       <dl className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
         {parts.map((part) => (
-          <div key={part.body}>
+          <div key={part.body} className="reveal">
             <dt className="font-extrabold">{part.title}</dt>
             <dd className="mt-1 whitespace-pre-line">{part.body}</dd>
           </div>

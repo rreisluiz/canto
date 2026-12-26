@@ -100,8 +100,8 @@ export function Repertoire({
 
   return (
     <>
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-4">
-        <Field label={copy.search} htmlFor="busca" className="min-w-0 flex-1 basis-72">
+      <div className="grid grid-cols-2 items-end gap-4 xl:grid-cols-[minmax(0,1fr)_8rem_15rem_auto]">
+        <Field label={copy.search} htmlFor="busca" className="min-w-0 max-xl:col-span-2">
           <Input
             id="busca"
             type="search"
@@ -110,7 +110,7 @@ export function Repertoire({
             placeholder={copy.searchPlaceholder}
           />
         </Field>
-        <Field label={copy.key} htmlFor="tom" className="basis-32 max-sm:flex-1">
+        <Field label={copy.key} htmlFor="tom" className="min-w-0">
           <select id="tom" value={key} onChange={(e) => setKey(e.target.value)} className={fieldClass}>
             <option value="">{copy.allKeys}</option>
             {keys.map((k) => (
@@ -118,7 +118,7 @@ export function Repertoire({
             ))}
           </select>
         </Field>
-        <Field label={copy.order} htmlFor="ordem" className="basis-60 max-sm:flex-1">
+        <Field label={copy.order} htmlFor="ordem" className="min-w-0">
           <select
             id="ordem"
             value={order}
@@ -133,7 +133,7 @@ export function Repertoire({
           </select>
         </Field>
         {editable && !archived && (
-          <Button type="button" onClick={() => setOpen("new")}>
+          <Button type="button" onClick={() => setOpen("new")} className="max-xl:order-first max-xl:col-span-2 max-xl:justify-self-start">
             <Plus aria-hidden />
             {repertoire.newSong}
           </Button>

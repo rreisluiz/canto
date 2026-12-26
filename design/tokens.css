@@ -16,6 +16,7 @@
   --line: #DDD9CC;        /* 1px borders and dividers */
   --field-line: #8A8468;  /* the border of a field: 3:1 on white */
   --saturday: #EFF4F1;    /* the Saturday column */
+  --event: #E1EBE7;       /* an event in the agenda */
   /* text */
   --ink: #12282A;
   --soft: #55605D;        /* secondary text */
@@ -55,6 +56,7 @@
   --line: #2A4B4C;
   --field-line: #7F9893;
   --saturday: #123437;
+  --event: #143A3D;
   --ink: #EFE8D8;
   --soft: #A9BAB5;
   --primary: #8FCFC6;
@@ -88,6 +90,7 @@
   --color-papyrus: var(--papyrus);
   --color-line: var(--line);
   --color-saturday: var(--saturday);
+  --color-event: var(--event);
   --color-ink: var(--ink);
   --color-soft: var(--soft);
   --color-on-primary: var(--on-primary);
@@ -156,7 +159,7 @@
 @media print {
   :root, [data-theme="dark"] {
     --page: #FFFFFF; --surface: #FFFFFF; --sunken: #FFFFFF; --papyrus: #FFFFFF;
-    --saturday: #FFFFFF; --line: #CFCBBE; --ink: #12282A; --soft: #55605D;
+    --saturday: #FFFFFF; --event: #FFFFFF; --line: #CFCBBE; --ink: #12282A; --soft: #55605D;
     --primary: #0B5351; --on-primary: #FFFFFF;
     --band: #FFFFFF; --on-band: #12282A; --band-label: #7A5512;
     --night: #FFFFFF; --on-night: #12282A; --on-night-soft: #55605D;

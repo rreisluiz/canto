@@ -13,6 +13,7 @@ import {
 import { Disclosure } from "@/components/Disclosure";
 import { PersonPicker } from "@/components/PersonPicker";
 import { ConflictWarning } from "@/components/ConflictWarning";
+import { StateBar } from "@/components/StateBar";
 import { Button } from "@/components/ui/button";
 import { fieldClass, Input } from "@/components/ui/input";
 import { createEvents, updateEvents, type SaveEventResult } from "@/lib/actions/events";
@@ -71,7 +72,7 @@ export function EventForm({
    * reaches (itself included). A fixed celebration keeps its date and
    * category (a Saturday without celebration is cancelled, never moved).
    */
-  edit?: { eventId: string; followingCount: number; organizerId: string | null; fixed?: boolean };
+  edit?: { eventId: string; followingCount: number; organizerId: string | null; fixed?: boolean; state: "published" | "proposal" | "cancelled" };
 }) {
   const id = useId();
   const [values, setValues] = useState(initial);
@@ -81,10 +82,12 @@ export function EventForm({
   const [scope, setScope] = useState<EditScope>("this");
   const [result, setResult] = useState<SaveEventResult | null>(null);
   const [pending, startTransition] = useTransition();
+  const [dirty, setDirty] = useState(false);
 
   const change = (patch: Partial<EventFormValues>) => {
     setValues((current) => ({ ...current, ...patch }));
     setResult(null);
+    setDirty(true);
   };
 
   // Celebrações are never made here (the Saturdays come from the fixed
@@ -169,6 +172,25 @@ export function EventForm({
       onSubmit={submit}
       className="flex max-w-5xl flex-col gap-7"
     >
+      <StateBar
+        state={edit?.state ?? "new"}
+        title={
+          !edit ? t.state.event.new : edit.state === "published" ? t.state.event.onAgenda : undefined
+        }
+        detail={
+          !edit
+            ? t.state.event.newHint
+            : edit.state === "published"
+              ? t.state.event.onAgendaEditing
+              : edit.state === "proposal"
+                ? t.state.event.proposalEditing
+                : undefined
+        }
+        mode={t.state.modes.editing}
+        save={
+          pending ? "saving" : result ? "failed" : dirty ? "dirty" : edit ? "saved" : undefined
+        }
+      />
       {/* Desktop: two columns, what and when on the left, who sees it on the right. */}
       <div className="flex flex-col gap-7 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
         <div className="flex flex-col gap-5">

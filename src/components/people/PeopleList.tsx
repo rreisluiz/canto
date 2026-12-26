@@ -50,7 +50,7 @@ export function PeopleList({
 
   return (
     <>
-      <div className="mb-5 grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="mb-5 grid grid-cols-2 gap-4 max-md:[&>:first-child]:col-span-2 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <Field label={copy.searchLabel} htmlFor={`${id}-q`}>
           <Input
             id={`${id}-q`}

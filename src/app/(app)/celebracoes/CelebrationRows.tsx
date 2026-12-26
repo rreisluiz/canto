@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CelebrationStateChip } from "@/components/CelebrationStateChip";
 import { preacherLine, themeOf } from "@/components/EventRow";
 import { Empty, LinkButton, MyPart, RowDay, Rows, SectionTitle } from "@/components/kit";
+import { StateTag } from "@/components/StateBar";
 import { cantoOf } from "@/lib/domain/canto";
 import { formatTime } from "@/lib/domain/time";
 import type { CelebrationCardData, CelebrationListData } from "@/lib/queries/celebrations";
@@ -139,7 +140,7 @@ function Row({
   return (
     <article className="relative flex flex-wrap items-center gap-x-4 gap-y-2 py-4 hover:bg-sunken/70">
       <RowDay date={c.startsAt} muted={cancelled} />
-      <div className="min-w-0 flex-1 basis-56">
+      <div className="min-w-0 flex-1 basis-44">
         <h3
           className={cn(
             cancelled ? "font-bold" : "font-display text-[1.625rem] leading-tight",
@@ -157,7 +158,21 @@ function Row({
         {canto && !cancelled && <p className="font-display text-sm text-gold-text">{t.kit.canto(canto)}</p>}
       </div>
       {mine && !cancelled && <MyPart>{t.event.youAre(mine)}</MyPart>}
-      {leader && c.state && <CelebrationStateChip state={c.state} />}
+      {leader && (
+        <div className="flex items-center gap-2 max-sm:w-full max-sm:pl-[74px]">
+          {!cancelled && <StateTag state={c.published ? "published" : "draft"} />}
+          {(c.state === "cancelled" || c.state === "missing_people" || c.state === "missing_songs") && (
+            <CelebrationStateChip state={c.state} />
+          )}
+          {/* The whole row opens it; this says so. */}
+          <span
+            aria-hidden
+            className="hidden min-h-11 items-center rounded-md border-[1.5px] border-primary px-4 text-sm font-bold text-primary sm:ml-2 sm:inline-flex"
+          >
+            {copy.open}
+          </span>
+        </div>
+      )}
       {!leader && !c.published && !cancelled && (
         <span className="text-xs font-semibold text-soft">{copy.inPreparation}</span>
       )}

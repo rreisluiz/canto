@@ -26,8 +26,8 @@ export function TextCard({ text, level = 2 }: { text: PublicText; level?: 2 | 3 
     <article className="relative">
       <p className="text-sm font-bold text-gold-text">{t.texts.kinds[text.kind]}</p>
       <Title className="mt-1 font-display text-[1.65rem] leading-tight">
-        <Link href={`/canto-diario/${text.slug}`} className="after:absolute after:inset-0 hover:underline">
-          {text.title}
+        <Link href={`/canto-diario/${text.slug}`} className="after:absolute after:inset-0">
+          <span className="draw-line">{text.title}</span>
         </Link>
       </Title>
       <p className="mt-2 mb-3 max-w-prose">{text.summary}</p>

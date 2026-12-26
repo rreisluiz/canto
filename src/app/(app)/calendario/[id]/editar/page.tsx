@@ -70,6 +70,7 @@ async function EditEvent({ params, searchParams }: PageProps<"/calendario/[id]/e
           followingCount: following.length,
           organizerId: event.organizerId,
           fixed: event.fixed,
+          state: row.status === "cancelled" ? "cancelled" : event.proposed ? "proposal" : "published",
         }}
         initial={{
           title: row.title,

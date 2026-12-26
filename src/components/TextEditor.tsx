@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bold, ImagePlus, Italic, Quote, Trash2 } from "lucide-react";
-import { ErrorText, Field, Mark, Notice } from "@/components/kit";
+import { ErrorText, Field, Notice } from "@/components/kit";
+import { StateBar } from "@/components/StateBar";
 import { TextBody } from "@/components/TextBody";
 import { ActionButton, useAction } from "@/components/useAction";
 import { Button } from "@/components/ui/button";
@@ -133,16 +134,19 @@ export function TextEditor({
 
   const saveThen = (next: () => Promise<string | null>) =>
     move.run(async () => (await saveText(draft)) ?? (await next()));
-  const saved = save.error ? null : save.pending || dirty ? t.kit.saving : copy.saved;
+  const live = text.state === "published";
   const tool = "h-11 gap-2 px-3 text-sm";
 
   return (
-    <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="flex flex-wrap items-center gap-3 lg:col-span-2">
-        <Mark tone={text.state === "published" ? "ok" : "warn"}>{copy.states[text.state]}</Mark>
-        <span aria-live="polite" className="mr-auto text-sm text-soft">
-          {saved}
-        </span>
+    <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <StateBar
+        className="lg:col-span-2"
+        state={text.state}
+        detail={live ? t.state.text.publishedEditing : textStateLine(text)}
+        mode={preview ? t.state.modes.preview : t.state.modes.editing}
+        save={save.error ? "failed" : save.pending || dirty ? "saving" : "saved"}
+      />
+      <div className="flex flex-wrap items-center gap-3 sm:justify-end lg:col-span-2">
         <Button type="button" variant="outline" onClick={() => setPreview(!preview)}>
           {preview ? copy.backToWriting : copy.seeResult}
         </Button>
@@ -395,6 +399,12 @@ export function TextEditor({
       </div>
     </div>
   );
+}
+
+/** Who can read it now, or when they will. */
+export function textStateLine(text: Pick<TextDetail, "state" | "publishAt">): string {
+  if (text.state !== "scheduled") return t.state.text[text.state];
+  return t.state.text.scheduled(text.publishAt ? formatDayMonth(text.publishAt) : "");
 }
 
 /** One "Anotação": the passage it is about, and what was said. */

@@ -1,7 +1,8 @@
-import { Bot, Clock, EyeOff, Minus, Pin } from "lucide-react";
+import { Bot, Pin } from "lucide-react";
 import { AnnouncementRowActions } from "@/components/AnnouncementRowActions";
 import { AudienceTag } from "@/components/AudienceTag";
 import { Empty, Mark, Rows, SectionTitle } from "@/components/kit";
+import { StateTag } from "@/components/StateBar";
 import { publishedAgo } from "@/lib/domain/announcements";
 import { formatDayMonth, formatTime } from "@/lib/domain/time";
 import type { EditorAnnouncement } from "@/lib/queries/announcement-editor";
@@ -36,8 +37,8 @@ export function AnnouncementAdminList({ items, now }: { items: EditorAnnouncemen
           <SectionTitle className="mb-3">{title}</SectionTitle>
           <Rows>
             {rows.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-start gap-x-6 gap-y-2 py-4">
-                <div className="min-w-0 flex-1 basis-72">
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
+                <div className="min-w-0 flex-1 max-sm:basis-full">
                   <h3 className="flex flex-wrap items-center gap-x-3 font-bold">
                     {item.display.title}
                     {item.pinned && (
@@ -73,23 +74,24 @@ export function AnnouncementAdminList({ items, now }: { items: EditorAnnouncemen
 function StateOf({ item }: { item: EditorAnnouncement }) {
   if (item.state === "scheduled")
     return (
-      <Mark tone="warn" icon={Clock}>
+      <StateTag state="scheduled">
         {copy.appears(`${formatDayMonth(item.publishAt)}, ${formatTime(item.publishAt)}`)}
-      </Mark>
+      </StateTag>
     );
   if (item.state === "hidden" || item.state === "expired")
-    return (
-      <Mark tone="soft" icon={item.state === "hidden" ? EyeOff : Minus}>
-        {t.avisosEditor.states[item.state]}
-      </Mark>
-    );
+    return <StateTag state="hidden">{t.avisosEditor.states[item.state]}</StateTag>;
   if (item.source === "system")
     return (
       <Mark tone="soft" icon={Bot}>
         {t.announcements.automaticShort}
       </Mark>
     );
-  return <AudienceTag audience={item.audience} targets={item.targetLabels} />;
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <StateTag state="published" />
+      <AudienceTag audience={item.audience} targets={item.targetLabels} />
+    </span>
+  );
 }
 
 function whenOf(item: EditorAnnouncement, now: Date): string {

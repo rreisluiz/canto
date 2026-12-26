@@ -66,7 +66,7 @@ async function Text({ params }: Pick<Props, "params">) {
   return (
     <>
       <article>
-        <header className="border-b border-line pb-6">
+        <header className="hero-in border-b border-line pb-6">
           <p className="mt-4 font-bold text-gold-text">{t.texts.kinds[text.kind]}</p>
           <h1 className="mt-1 font-display text-[2.5rem] leading-[1.1] text-balance lg:text-[3.5rem]">
             {text.title}
@@ -149,7 +149,7 @@ async function NextSaturday() {
   const next = nextCelebrations(events, new Date())[0];
   if (!next) return null;
   return (
-    <section className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-4 rounded-lg bg-papyrus px-6 py-6">
+    <section className="reveal mt-10 flex flex-wrap items-center gap-x-10 gap-y-4 rounded-lg bg-papyrus px-6 py-6">
       <BigDay date={next.startsAt} s={64} S={72} />
       <div className="min-w-0 grow">
         <h2 className="text-lg font-extrabold">{copy.nextSaturday}</h2>

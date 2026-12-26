@@ -24,6 +24,9 @@ there before writing markup: most screens are made of `PageHead`,
 - [ ] Big sizes through `dz` or `nm` with `--s` (phone) and `--S` (computer), so
       `--dz` scales them all.
 - [ ] Status = icon + word (`Mark`), never color alone.
+- [ ] Something with states (draft, published…): `StateBar` on its page,
+      `StateTag` in lists.
+- [ ] Every page can be reached by tapping, on a phone too.
 - [ ] Names through `PersonName` / `PeopleNames` with `meId`.
 - [ ] 360 px with no sideways scroll; targets of 44 px (`min-h-11`).
 - [ ] On computers use the width with columns, not by stretching.

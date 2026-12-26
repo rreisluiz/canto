@@ -51,7 +51,7 @@ async function Program({ params, searchParams }: Pick<Props, "params" | "searchP
       dayName={formatDateLong(event.startsAt)}
       heading={
         <>
-          <SaturdayHead data={data} points={points} />
+          <SaturdayHead data={data} />
           <p className="-mt-4 mb-3">
             <Link href={`/gestao/sabado/${event.id}`} className={textLink}>
               {t.sermonPage.openDay}
@@ -69,6 +69,9 @@ async function Program({ params, searchParams }: Pick<Props, "params" | "searchP
       options={options}
       points={points}
       published={event.publishedAt !== null}
+      proposed={event.proposed}
+      status={event.status}
+      cancelReason={event.cancelReason}
       undo={undo}
       editable={editable}
       songsEditable={songsEditable}

@@ -4,6 +4,7 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { CalendarDays, CircleAlert, Globe, Lock, Users, X, type LucideIcon } from "lucide-react";
 import { PersonChip } from "@/components/PersonName";
+import { StateBar } from "@/components/StateBar";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -19,7 +20,7 @@ import {
   type SaveAnnouncementInput,
   type SaveAnnouncementResult,
 } from "@/lib/actions/announcements";
-import { estimateReach, type AnnouncementTarget } from "@/lib/domain/announcements";
+import { announcementState, estimateReach, type AnnouncementTarget } from "@/lib/domain/announcements";
 import { renderMarkdownLite } from "@/lib/domain/markdown";
 import { matchesSearch } from "@/lib/domain/people";
 import { atLocalDateTime, formatDateLong, formatTime, localDayKey } from "@/lib/domain/time";
@@ -87,7 +88,12 @@ export function AnnouncementForm({
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SaveAnnouncementResult | null>(null);
   const [pending, startTransition] = useTransition();
-  const touched = () => setResult(null);
+  const [dirty, setDirty] = useState(false);
+  const touched = () => {
+    setResult(null);
+    setDirty(true);
+  };
+  const state = initial ? announcementState(initial, now) : "new";
 
   const byKey = new Map(data.targets.map((option) => [key(option), option]));
   const chosen = targets.flatMap((target) => byKey.get(key(target)) ?? []);
@@ -155,6 +161,26 @@ export function AnnouncementForm({
       onSubmit={submit}
       className="flex max-w-6xl flex-col gap-7"
     >
+      <StateBar
+        state={state === "expired" ? "hidden" : state}
+        detail={
+          state === "scheduled" && initial
+            ? t.state.notice.scheduled(`${formatDateLong(initial.publishAt)}, ${formatTime(initial.publishAt)}`)
+            : t.state.notice[state === "scheduled" ? "new" : state]
+        }
+        mode={t.state.modes.editing}
+        save={
+          pending
+            ? "saving"
+            : result?.status === "error"
+              ? "failed"
+              : dirty
+                ? "dirty"
+                : initial
+                  ? "saved"
+                  : undefined
+        }
+      />
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
         {/* What it says */}
         <div className="flex flex-col gap-5">

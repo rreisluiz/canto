@@ -349,7 +349,7 @@ export function Segments({
           scroll={false}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "grid min-h-[45px] place-items-center px-4 text-sm font-bold whitespace-nowrap text-primary -outline-offset-2 sm:px-5 sm:text-base",
+            "grid min-h-[45px] place-items-center px-2.5 text-center text-sm leading-tight font-bold text-primary -outline-offset-2 sm:px-5 sm:text-base sm:whitespace-nowrap",
             item.active ? "bg-primary text-on-primary" : "hover:bg-primary/8",
           )}
         >

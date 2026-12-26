@@ -85,7 +85,7 @@ async function PublicEvent({ params }: Pick<Props, "params">) {
           <CrumbLink href="/agenda">
             {copy.title}
           </CrumbLink>
-          <div className="mt-4 grid items-end gap-x-12 gap-y-5 lg:grid-cols-[auto_minmax(0,1fr)]">
+          <div className="hero-in mt-4 grid items-end gap-x-12 gap-y-5 lg:grid-cols-[auto_minmax(0,1fr)]">
             <BigDay
               date={event.startsAt}
               s={95}
@@ -160,7 +160,7 @@ async function PublicEvent({ params }: Pick<Props, "params">) {
             <section>
               <SectionTitle className="mb-5">{copy.program}</SectionTitle>
               {items.length > 0 ? (
-                <PublicProgram items={items} detailed />
+                <PublicProgram items={items} now={new Date()} detailed />
               ) : (
                 <Empty>{event.published ? copy.noProgram : copy.inPreparationHint}</Empty>
               )}

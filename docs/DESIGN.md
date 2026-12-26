@@ -101,6 +101,35 @@ folder `canto-logo/` (light, dark, one color, small, icons). In the code: `compo
   are a list of open pages.
 - Members and visitors: no tabs.
 
+### On phones
+- Who manages something has **"Meu canto | Gestão"** under the top bar on every
+  page. It is the only door to Gestão on a phone: never remove it without
+  putting another in its place.
+- The bottom bar marks where I am with a **full petróleo block and a thick gold
+  line on top**; the block slides to the item tapped.
+- The computer's layout starts at **960 px** (`--breakpoint-lg`), not 1024: a
+  phone's "site para computador" says it is 980 px wide.
+
+## State of an item
+Whoever edits must never wonder "did it publish?". `StateBar` is one band that
+stays in view: the state (icon, word and color), who sees it, what I am doing
+(editing, reviewing, reading) and whether it is saved. Used on programs, texts,
+avisos, events, meetings and the public page's texts. In lists, `StateTag`
+carries the same icon and word. A new kind of item with states uses both.
+
+## Motion
+Two measures. **Public pages** may move more: the page changes with a fade, the
+program draws itself, sections rise as they come into view. **Gestão** moves
+only to confirm something (a short fade, the seal that pops when the state
+changes, a spinner in the button). Nothing moves for longer than about half a
+second, except what is live. With "reduzir movimento" nothing moves.
+
+### The celebration in motion
+`components/LiveProgram.tsx`, on the day itself: what has passed fills with
+gold, a light runs along what is on now, "faltam 4 min" counts down and the next
+item takes the stage by itself. The rules (`passedPart`, `minutesUntil`,
+`dayPhase`) are in `lib/domain/program.ts`. Leaders get one quiet line.
+
 ## Rules that stay from v1
 
 Status = icon + word; one primary button per view; touch targets of at least
