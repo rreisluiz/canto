@@ -160,7 +160,7 @@ export async function removeFromTeam(raw: {
 }
 
 /**
- * "Salvar orientações": a ministry's Orientações (one per line), shown to
+ * "Guardar orientações": a ministry's Orientações (one per line), shown to
  * the people serving in it (Minhas escalas, the celebration). Its leaders
  * and admin; `ministries_guard` lets a leader change only this column.
  */

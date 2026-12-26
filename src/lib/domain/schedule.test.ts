@@ -269,9 +269,9 @@ describe("songsStatus", () => {
   });
 
   it("says sem programação, nenhuma or Cancelada", () => {
-    expect(songsStatusLabel(songsStatus(sat24))).toBe("— sem programação");
+    expect(songsStatusLabel(songsStatus(sat24))).toBe("Sem programação");
     const noSongs = { ...sat17, items: [item("x", 1, "Abertura", "10:00", "10:03")] };
-    expect(songsStatusLabel(songsStatus(noSongs))).toBe("— nenhuma");
+    expect(songsStatusLabel(songsStatus(noSongs))).toBe("Nenhuma");
     expect(songsStatus({ ...sat17, status: "cancelled" })).toEqual({ kind: "cancelled" });
   });
 });
@@ -371,7 +371,7 @@ describe("buildMonthWhatsAppText", () => {
         "Teclado: a definir",
         "",
         "*sábado, 31 de outubro*",
-        "Cancelada — acampamento",
+        "Cancelada: acampamento",
         "",
         "Confirme no app: https://canto-epopeia.vercel.app/minhas-escalas",
       ].join("\n"),

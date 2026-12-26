@@ -49,11 +49,12 @@ const shortMonth = (day: LocalDate) => formatMonthName(day.slice(0, 7)).slice(0,
 const times = (line: AgendaLine) =>
   line.allDay ? null : copy.fromTo(formatTime(line.startsAt), formatTime(line.endsAt));
 
-/** What the marks mean, for the month and the year. */
-export function AgendaLegend({ kinds }: { kinds: AgendaKind[] }) {
+/** What the marks mean, for the month and the year. Only who plans gets proposals and notes. */
+export function AgendaLegend({ kinds, planner }: { kinds: AgendaKind[]; planner: boolean }) {
+  const mine = planner ? kinds : kinds.filter((kind) => kind !== "proposal" && kind !== "note");
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold">
-      {kinds.map((kind) => {
+      {mine.map((kind) => {
         const { icon: Icon, tone } = icons[kind];
         return (
           <li key={kind} className="flex items-center gap-1.5">
@@ -285,7 +286,7 @@ export function AgendaMonthView({
   return (
     <>
       <div className="mb-5 hidden lg:block">
-        <AgendaLegend kinds={["event", "proposal", "use", "restriction", "note"]} />
+        <AgendaLegend kinds={["event", "proposal", "use", "restriction", "note"]} planner={data.planner} />
       </div>
       <div className="overflow-hidden rounded-lg border border-line">
         <table className="w-full table-fixed border-collapse">
@@ -423,7 +424,7 @@ export function AgendaYearView({
     .sort((a, b) => a.firstDay.localeCompare(b.firstDay));
   return (
     <>
-      <AgendaLegend kinds={["event", "proposal", "restriction", "note"]} />
+      <AgendaLegend kinds={["event", "proposal", "restriction", "note"]} planner={data.planner} />
       <div className="mt-5 grid gap-x-12 gap-y-9 sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-3 print:gap-x-6 print:gap-y-5">
         {monthsOf(year).map((month) => {
           const own = lines.filter((line) => line.firstDay.slice(0, 7) === month);

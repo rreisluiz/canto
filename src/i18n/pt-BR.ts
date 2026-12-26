@@ -156,10 +156,10 @@ export const t = {
     aside: "Consultar ao lado",
     asideShort: "Consultar",
     asideChoose: "Página para consultar",
-    unsavedTitle: "Fechar sem salvar?",
-    unsavedBody: (title: string) => `Você mudou algo em ${title} e ainda não salvou.`,
+    unsavedTitle: "Fechar sem guardar?",
+    unsavedBody: (title: string) => `Você mudou algo em ${title} e ainda não guardou.`,
     keep: "Continuar editando",
-    closeAnyway: "Fechar sem salvar",
+    closeAnyway: "Fechar sem guardar",
   },
   home: {
     title: "Início",
@@ -271,7 +271,7 @@ export const t = {
       url: "Confira o endereço: só links que começam com http:// ou https://.",
     },
     errors: {
-      generic: "Não foi possível salvar o anexo. Tente de novo.",
+      generic: "Não foi possível guardar o anexo. Tente de novo.",
       notAllowed: "Você não pode anexar arquivos aqui.",
       upload: "O envio do arquivo não terminou. Tente de novo.",
     },
@@ -296,7 +296,7 @@ export const t = {
     edited: "editado",
     hint: "Para quem vê este evento no app. Sem respostas nem notificações.",
     errors: {
-      generic: "Não foi possível salvar. Tente de novo.",
+      generic: "Não foi possível guardar. Tente de novo.",
       empty: "Escreva o comentário (até 1.000 caracteres).",
       tooLate: "Passaram os 15 minutos para editar este comentário.",
     },
@@ -528,7 +528,7 @@ export const t = {
     deleteBody: "O aviso some para todos. Não dá para desfazer: para só tirar do ar, use Ocultar.",
     deleteConfirm: "Excluir aviso",
     keep: "Manter",
-    actionError: "Não foi possível salvar. Tente de novo.",
+    actionError: "Não foi possível guardar. Tente de novo.",
     form: {
       title: "Título",
       body: "Texto",
@@ -577,7 +577,7 @@ export const t = {
         expiry: "A data de expirar precisa ser depois da publicação.",
       },
       errors: {
-        generic: "Não foi possível salvar. Confira os campos e tente de novo.",
+        generic: "Não foi possível guardar. Confira os campos e tente de novo.",
         notAllowed: "Só as lideranças de Mídia e Comunicação e a administração publicam avisos.",
         automatic: "Um aviso automático não é editado: dá para ocultar ou fixar.",
       },
@@ -596,6 +596,7 @@ export const t = {
   },
   common: {
     loading: "Carregando…",
+    notSent: "Não foi possível guardar. Confira sua conexão e tente de novo.",
     loadError: "Não foi possível carregar esta página.",
     loadErrorHint: "Confira sua conexão e tente de novo.",
     retry: "Tentar de novo",
@@ -709,10 +710,10 @@ export const t = {
     saveAnyway: "Guardar mesmo assim",
     back: "Voltar",
     conflictTitle: "Conflito de local",
-    conflictIntro: "O local já está ocupado nestes horários. Ajuste o evento ou salve mesmo assim.",
+    conflictIntro: "O local já está ocupado nestes horários. Ajuste o evento ou guarde mesmo assim.",
     errors: {
       publicStart: "O programa precisa começar entre a chegada da equipe e o fim.",
-      generic: "Não foi possível salvar. Confira os campos e tente de novo.",
+      generic: "Não foi possível guardar. Confira os campos e tente de novo.",
       notAllowedCreate: "Só as lideranças e a administração criam eventos.",
       notAllowedEdit: "Só quem organiza o evento e a administração podem alterá-lo.",
       invalidTimes: "O fim precisa ser depois do início, em até 31 dias.",
@@ -775,7 +776,7 @@ export const t = {
     archivedHint: "Arquivar tira da lista de escolha e mantém nos eventos antigos. Nada é apagado.",
     empty: "Nada aqui ainda.",
     errors: {
-      generic: "Não foi possível salvar. Tente de novo.",
+      generic: "Não foi possível guardar. Tente de novo.",
       notAllowed: "Só a administração técnica muda estas listas.",
       name: "Escreva o nome.",
       duplicate: "Já existe um com este nome (veja também os arquivados).",
@@ -878,7 +879,7 @@ export const t = {
     saved: "Guardado",
     preview: "Prévia",
     empty: "Sem orientações ainda.",
-    error: "Não foi possível salvar. Tente de novo.",
+    error: "Não foi possível guardar. Tente de novo.",
     notAllowed: "Só as lideranças deste ministério e a administração mudam as Orientações.",
   },
   emailsPage: {
@@ -990,7 +991,7 @@ export const t = {
     keep: "Agora não",
     noSchedule: "O horário de sábado ainda não foi criado no banco de dados.",
     errors: {
-      generic: "Não foi possível salvar. Tente de novo.",
+      generic: "Não foi possível guardar. Tente de novo.",
       notAllowed: "Só a direção e a administração mudam os modelos.",
       scheduleTimes: "O fim precisa ser depois do início.",
       publicStart: "O programa precisa começar entre a chegada da equipe e o fim.",
@@ -1005,7 +1006,7 @@ export const t = {
     reativado: "Evento reativado: ele voltou ao calendário.",
     aviso_publicado: "Aviso publicado.",
     aviso_agendado: "Aviso agendado.",
-    aviso_salvo: "Aviso salvo.",
+    aviso_salvo: "Aviso guardado.",
     aviso_excluido: "Aviso excluído.",
     texto_enviado: "Texto enviado para revisão.",
     texto_devolvido: "Texto de volta aos rascunhos de quem escreveu.",
@@ -1172,7 +1173,7 @@ export const t = {
       cancel: "Cancelar",
     },
     errors: {
-      generic: "Não foi possível salvar. Tente de novo.",
+      generic: "Não foi possível guardar. Tente de novo.",
       notAllowed: "Só quem organiza o evento e a administração alteram a programação.",
       cancelled: "Este evento foi cancelado: a programação não muda mais.",
       invalidTimes: "Confira os horários: o fim precisa ser depois do início.",
@@ -1320,7 +1321,7 @@ export const t = {
       },
     },
     errors: {
-      generic: "Não foi possível salvar. Tente de novo.",
+      generic: "Não foi possível guardar. Tente de novo.",
       notAllowed: "Só as lideranças do Louvor e a administração alteram o repertório.",
     },
   },
@@ -1366,7 +1367,7 @@ export const t = {
     saveToLibraryHint: (title: string) =>
       `“${title}” entra no repertório só com o título, e esta música passa a usar a do repertório.`,
     errors: {
-      generic: "Não foi possível salvar. Tente de novo.",
+      generic: "Não foi possível guardar. Tente de novo.",
       notAllowed: "Só as lideranças do Louvor e a administração escolhem as músicas.",
       cancelled: "Este evento foi cancelado: as músicas não mudam mais.",
     },
@@ -1396,7 +1397,7 @@ export const t = {
     keep: "Manter",
     close: "Fechar",
     errors: {
-      generic: "Não foi possível salvar. Tente de novo.",
+      generic: "Não foi possível guardar. Tente de novo.",
       notAllowed: "Só as lideranças deste ministério e a administração escalam nesta função.",
       cancelled: "Este evento foi cancelado: a escala não muda mais.",
       duplicate: "Esta pessoa já está nesta função aqui.",
@@ -1430,7 +1431,7 @@ export const t = {
       past: "Essas datas já passaram.",
       tooLong: "Marque no máximo um ano de cada vez.",
     },
-    error: "Não foi possível salvar. Tente de novo.",
+    error: "Não foi possível guardar. Tente de novo.",
   },
   myAssignment: {
     title: "Você está escalado",
@@ -1439,7 +1440,7 @@ export const t = {
     decline: "Não posso",
     confirming: "Confirmando…",
     declining: "Enviando…",
-    answerError: "Não foi possível salvar sua resposta. Tente de novo.",
+    answerError: "Não foi possível guardar sua resposta. Tente de novo.",
     answerClosed: "Este evento não recebe mais respostas.",
   },
   mySchedules: {
@@ -1511,9 +1512,9 @@ export const t = {
     format: "Formato",
     save: "Guardar",
     saving: "Guardando…",
-    saved: "Salvo.",
+    saved: "Guardado.",
     errors: {
-      generic: "Não foi possível salvar. Tente de novo.",
+      generic: "Não foi possível guardar. Tente de novo.",
       notAllowed: "Você não pode alterar estas informações.",
       duplicateGroup: "Já existe um grupo com este nome.",
     },
@@ -1662,7 +1663,7 @@ export const t = {
       hint: "A foto aparece só para quem está no app.",
       errors: {
         notImage: "Escolha uma imagem (uma foto do celular, JPG ou PNG).",
-        generic: "Não foi possível salvar a foto. Tente de novo.",
+        generic: "Não foi possível guardar a foto. Tente de novo.",
       },
     },
     invite: {
@@ -1680,7 +1681,7 @@ export const t = {
       },
     },
     errors: {
-      generic: "Não foi possível salvar. Tente de novo.",
+      generic: "Não foi possível guardar. Tente de novo.",
       notAllowed: "Só a secretaria e a administração editam os dados das pessoas.",
       adminOnly: "Só a administração muda papéis e desativa pessoas.",
       lastAdmin: "É preciso ter pelo menos um administrador ativo.",
@@ -1736,7 +1737,7 @@ export const t = {
     positionsHint: "As funções marcadas definem quem aparece primeiro para cada função ao escalar.",
     inactive: "desativada",
     errors: {
-      generic: "Não foi possível salvar. Tente de novo.",
+      generic: "Não foi possível guardar. Tente de novo.",
       notAllowed: "Só as lideranças deste ministério ou grupo e a administração mudam a equipe.",
       lastLeader: "Todo ministério precisa de pelo menos um líder. Marque outro líder antes.",
       adminOnly: "Só a administração cria grupos e funções.",
@@ -1931,7 +1932,7 @@ export const t = {
         },
       },
       saved: "Guardado",
-      error: "Não foi possível salvar. Tente de novo.",
+      error: "Não foi possível guardar. Tente de novo.",
     },
   },
   personalLink: {
@@ -2181,7 +2182,7 @@ export const t = {
     summaryHint: "Aparece na página pública quando o programa for publicado.",
     write: "Escrever texto a partir desta mensagem",
     writeHint: "Cria um rascunho no Canto Diário com o tema, a série e quem pregou.",
-    openDay: "Abrir o sábado",
+    openDay: "Abrir o dia",
     readOnly: "Só quem cuida da Mensagem muda estes dados.",
   },
   dayContext: {
@@ -2236,7 +2237,7 @@ export const t = {
     assign: "Escalar",
     assignIn: (position: string, date: string) => `Escalar em ${position}, ${date}:`,
     legend:
-      "Fundo âmbar = alguém indisponível ou já escalado no mesmo dia. É só um aviso: a escala é salva mesmo assim.",
+      "Fundo âmbar = alguém indisponível ou já escalado no mesmo dia. É só um aviso: a escala é guardada mesmo assim.",
     people: (count: number) => (count === 1 ? "1 pessoa" : `${count} pessoas`),
     toDecide: "a definir",
     noEvents: "Nenhuma celebração neste mês.",
@@ -2252,14 +2253,14 @@ export const t = {
     whatsappTitle: (ministry: string, month: string) => `Escala do ${ministry}, ${month}`,
     songsRow: {
       cancelled: "Cancelada",
-      noProgram: "— sem programação",
-      none: "— nenhuma",
+      noProgram: "Sem programação",
+      none: "Nenhuma",
       missingOne: (title: string) => `falta ${title}`,
       missingMany: (count: number) => `faltam ${count} itens`,
       ok: (count: number) => (count === 1 ? "1 música" : `${count} músicas`),
     },
     whatsappMonth: {
-      cancelled: (reason: string | null) => (reason ? `Cancelada — ${reason}` : "Cancelada"),
+      cancelled: (reason: string | null) => (reason ? `Cancelada: ${reason}` : "Cancelada"),
       toDecide: "a definir",
     },
   },
@@ -2449,7 +2450,7 @@ export const t = {
     notes: "Anotações",
     nothingWritten: "Nada anotado ainda.",
     savedBy: (name: string, time: string) =>
-      name ? `${name} escreve. Salvo às ${time}` : `Salvo às ${time}`,
+      name ? `${name} escreve. Guardado às ${time}` : `Guardado às ${time}`,
     decisions: "Decisões",
     decision: "Decisão",
     noDecisions: "Nenhuma decisão registrada ainda.",

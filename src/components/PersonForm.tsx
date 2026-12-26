@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Lock, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fieldClass, Input } from "@/components/ui/input";
+import { attempt, notSent } from "@/lib/attempt";
 import { savePerson, type SavePersonResult } from "@/lib/actions/people";
 import type { PersonFormValues } from "@/lib/domain/team";
 import { t } from "@/i18n/pt-BR";
@@ -65,7 +66,10 @@ export function PersonForm({
 
   const save = (force: boolean) =>
     startTransition(async () => {
-      const answer = await savePerson({ ...values, personId, force: force || personId !== null });
+      const answer = await attempt(
+        () => savePerson({ ...values, personId, force: force || personId !== null }),
+        notSent,
+      );
       setResult(answer);
       if (answer.status !== "ok") return;
       if (personId === null) router.push(`${personHref}${answer.id}`);

@@ -28,7 +28,7 @@ const failed = error(t.highlightsForm.errors.generic);
 const UNIQUE_VIOLATION = "23505";
 
 /**
- * "Salvar" of "Mensagem e louvor": the theme (organizer, admin, the sermon
+ * "Guardar" of "Mensagem e louvor": the theme (organizer, admin, the sermon
  * ministry's leaders) and the worship group and format (organizer, admin,
  * Louvor leaders). Only the fields sent change; RLS and a trigger keep each
  * leader to their own columns too. The preacher is never saved here: it is

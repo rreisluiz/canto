@@ -35,6 +35,8 @@ export type AgendaData = {
   notes: CalendarNote[];
   /** Event id → my part in it: "Vocal", "Convidado(a)". */
   myPart: Map<string, string>;
+  /** Whether I plan the agenda, so I see proposals and notes. */
+  planner: boolean;
 };
 
 const copy = t.agendaApp;
@@ -247,6 +249,7 @@ export async function loadAgenda(first: LocalDate, last: LocalDate): Promise<Age
     if (!myPart.has(event_id)) myPart.set(event_id, copy.guest);
   }
   return {
+    planner: access.editsAgenda,
     lines,
     places: active.map(({ id, name }) => ({ id, name })),
     bookings: bookingList,

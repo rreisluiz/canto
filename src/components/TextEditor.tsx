@@ -93,13 +93,14 @@ export function TextEditor({
     }, 1200);
     return () => clearTimeout(timer);
   }, [dirty, draft, run]);
-  // Leaving with unsaved words: the browser asks first.
+  // Leaving with unsaved words (or when the last save failed): the browser asks first.
+  const unsaved = dirty || save.error !== null;
   useEffect(() => {
-    if (!dirty) return;
+    if (!unsaved) return;
     const ask = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", ask);
     return () => window.removeEventListener("beforeunload", ask);
-  }, [dirty]);
+  }, [unsaved]);
 
   const change = (patch: Partial<DraftInput>) => {
     setDraft((current) => ({ ...current, ...patch }));
@@ -139,6 +140,7 @@ export function TextEditor({
 
   return (
     <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <h1 className="sr-only">{draft.title || copy.noTitle}</h1>
       <StateBar
         className="lg:col-span-2"
         state={text.state}

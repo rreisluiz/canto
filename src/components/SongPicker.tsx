@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { fieldClass, Input } from "@/components/ui/input";
+import { attempt, notSent } from "@/lib/attempt";
 import {
   addSongToItem,
   removeSongUse,
@@ -139,7 +140,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
 
   const run = (action: () => Promise<SongActionResult>) =>
     startTransition(async () => {
-      const answer = await action();
+      const answer = await attempt(action, notSent);
       if (answer.status === "ok") onClose();
       else setResult(answer);
     });

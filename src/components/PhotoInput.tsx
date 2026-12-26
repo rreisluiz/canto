@@ -116,6 +116,7 @@ export function PhotoInput({
           accept="image/*"
           className="sr-only"
           tabIndex={-1}
+          aria-hidden
           onChange={(event) => {
             choose(event.target.files?.[0]);
             event.target.value = "";

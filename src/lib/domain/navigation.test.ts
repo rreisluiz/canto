@@ -76,6 +76,15 @@ describe("areaOf and isCurrent", () => {
     expect(isCurrent(celebrations, "/gestao/programacao/1")).toBe(true);
     expect(isCurrent(navMenus(luiz).member[0], "/avisos")).toBe(false);
   });
+
+  it("keeps the extra celebration's form in Gestão, under Celebrações", () => {
+    const { member, management } = navMenus(luiz);
+    expect(areaOf("/celebracoes/nova", "canto", true)).toBe("gestao");
+    expect(areaOf("/celebracoes/1", "gestao", true)).toBe("canto");
+    expect(isCurrent(management[2], "/celebracoes/nova")).toBe(true);
+    expect(isCurrent(member[1], "/celebracoes/nova")).toBe(false);
+    expect(isCurrent(member[1], "/celebracoes/1")).toBe(true);
+  });
 });
 
 describe("internalPath", () => {

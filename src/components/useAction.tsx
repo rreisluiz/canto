@@ -5,17 +5,19 @@ import type { ComponentProps, ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { ErrorText } from "@/components/kit";
 import { Button } from "@/components/ui/button";
+import { attempt } from "@/lib/attempt";
+import { t } from "@/i18n/pt-BR";
 
 /** What a small Server Action answers: null when it worked, else what to say. */
 export type ActionAnswer = string | null;
 
-/** Runs a Server Action: `pending` while it goes, `error` when it says no. */
+/** Runs a Server Action: `pending` while it goes, `error` when it says no or can't be reached. */
 export function useAction() {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const run = (action: () => Promise<ActionAnswer | void>, done?: () => void) =>
     startTransition(async () => {
-      const answer = (await action()) ?? null;
+      const answer = (await attempt(action, t.common.notSent)) ?? null;
       setError(answer);
       if (answer === null) done?.();
     });

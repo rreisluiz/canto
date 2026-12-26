@@ -76,11 +76,11 @@ const fail = (message: string): SaveAnnouncementResult => ({ status: "error", me
 const AVISOS = "/gestao/comunicacao?ver=avisos";
 
 /**
- * "Publicar" / "Agendar" / "Salvar" (Mídia › Avisos): a manual aviso with
+ * "Publicar" / "Agendar" / "Guardar" (Mídia › Avisos): a manual aviso with
  * its audience and, for Direcionado, its targets (replaced as a whole). The
  * expiry defaults to the linked event's end. Mídia e Comunicação leaders
  * and admin only (RLS too); automatic avisos are never edited here. Goes
- * back to the list with "Aviso publicado / agendado / salvo".
+ * back to the list with "Aviso publicado / agendado / guardado".
  */
 export async function saveAnnouncement(raw: SaveAnnouncementInput): Promise<SaveAnnouncementResult> {
   const parsed = saveInput.safeParse(raw);
