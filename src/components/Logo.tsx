@@ -61,7 +61,7 @@ export function BigLambda({ className }: { className?: string }) {
     <svg
       viewBox="1354 -1475 1470 1485"
       aria-hidden
-      className={cn("pointer-events-none absolute text-white/6", className)}
+      className={cn("drift pointer-events-none absolute text-white/6", className)}
     >
       <path fill="currentColor" d={LAMBDA} />
     </svg>

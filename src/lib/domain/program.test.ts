@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
+  dayPhase,
+  minutesUntil,
+  passedPart,
   currentAndNext,
   deriveSetlist,
   insertionIndex,
@@ -494,5 +497,32 @@ describe("timesOutOfOrder", () => {
 
   it("finds nothing in an empty program", () => {
     expect(timesOutOfOrder([]).size).toBe(0);
+  });
+});
+
+describe("the day as it passes", () => {
+  const event = { startsAt: at("09:30"), endsAt: eventEndsAt };
+
+  it("says how much of an item has passed, never under 0 or over 1", () => {
+    expect(passedPart(at("10:00"), at("10:10"), at("10:04"))).toBeCloseTo(0.4);
+    expect(passedPart(at("10:00"), at("10:10"), at("09:00"))).toBe(0);
+    expect(passedPart(at("10:00"), at("10:10"), at("11:00"))).toBe(1);
+  });
+
+  it("treats a moment without length as not passed, then passed", () => {
+    expect(passedPart(at("10:00"), at("10:00"), at("09:59"))).toBe(0);
+    expect(passedPart(at("10:00"), at("10:00"), at("10:00"))).toBe(1);
+  });
+
+  it("rounds the minutes left up and stops at 0", () => {
+    expect(minutesUntil(at("10:10"), new Date(at("10:08").getTime() + 1000))).toBe(2);
+    expect(minutesUntil(at("10:10"), at("10:11"))).toBe(0);
+  });
+
+  it("knows before, now and after only on the event's own day", () => {
+    expect(dayPhase(event, at("08:00"))).toBe("before");
+    expect(dayPhase(event, at("09:30"))).toBe("now");
+    expect(dayPhase(event, eventEndsAt)).toBe("after");
+    expect(dayPhase(event, new Date("2026-10-16T13:05:00Z"))).toBeNull();
   });
 });

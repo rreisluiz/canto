@@ -25,6 +25,7 @@ import { RowMenu } from "@/components/RowMenu";
 import { PositionAssign } from "@/components/saturday/PositionAssign";
 import { Sheet } from "@/components/Sheet";
 import { SongPicker, type PickerTarget } from "@/components/SongPicker";
+import { ProgramState } from "@/components/StateBar";
 import { useAction } from "@/components/useAction";
 import { Button } from "@/components/ui/button";
 import {
@@ -76,6 +77,9 @@ export function ProgramBoard({
   options,
   points,
   published,
+  proposed,
+  status,
+  cancelReason,
   undo,
   editable,
   songsEditable,
@@ -101,6 +105,9 @@ export function ProgramBoard({
   options: AssignOptions;
   points: DayPoint[];
   published: boolean;
+  proposed: boolean;
+  status: string;
+  cancelReason: string | null;
   undo: string | null;
   editable: boolean;
   songsEditable: boolean;
@@ -130,7 +137,7 @@ export function ProgramBoard({
   const [checking, setChecking] = useState(false);
   const [times, setTimes] = useState<{ sentence: string; flow: TimeFlow } | null>(null);
   const { pending, error, run, setError } = useAction();
-  const [, startOrder] = useTransition();
+  const [ordering, startOrder] = useTransition();
 
   const mine = teams.filter((team) => team.editable);
   const early = timesOutOfOrder(items.map((item, position) => ({ ...item, position })));
@@ -355,7 +362,32 @@ export function ProgramBoard({
         )}
       </div>
 
-      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+      <ProgramState
+        event={{ status, cancelReason, proposed, published }}
+        open={open.length + timePoints.length}
+        mode={
+          view !== "leaders"
+            ? t.state.modes[view === "public" ? "asPublic" : "asTeam"]
+            : editable
+              ? t.state.modes.editing
+              : songsEditable
+                ? t.state.modes.songs
+                : mine.length > 0
+                  ? t.state.modes.part
+                  : t.state.modes.reading
+        }
+        save={
+          !editable && !songsEditable && mine.length === 0
+            ? undefined
+            : pending || ordering
+              ? "saving"
+              : error
+                ? "failed"
+                : "saved"
+        }
+      />
+
+      <div className="mt-5 mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
         <span id="ver-como">{copy.seeAs}</span>
         <div
           role="group"

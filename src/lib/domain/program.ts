@@ -281,3 +281,28 @@ export function flowTimes(
   });
   return { rows, changes: rows.some((row) => row.moved !== 0 && row.id !== changed?.id), squeezed };
 }
+
+/** How much of `from`–`to` has passed at `now`, from 0 to 1. */
+export function passedPart(from: Date, to: Date, now: Date): number {
+  const length = to.getTime() - from.getTime();
+  if (length <= 0) return now >= from ? 1 : 0;
+  return Math.min(1, Math.max(0, (now.getTime() - from.getTime()) / length));
+}
+
+/** Whole minutes until `to`, rounded up: "falta 1 min" until the last second. */
+export const minutesUntil = (to: Date, now: Date) =>
+  Math.max(0, Math.ceil((to.getTime() - now.getTime()) / 60_000));
+
+/**
+ * Where the event stands on its own day (São Paulo): before it starts, while
+ * it happens, or after. null on any other day, so nothing moves on the page
+ * of next Saturday.
+ */
+export function dayPhase(
+  event: { startsAt: Date; endsAt: Date },
+  now: Date,
+): "before" | "now" | "after" | null {
+  if (localDayKey(now) !== localDayKey(event.startsAt)) return null;
+  if (now < event.startsAt) return "before";
+  return now < event.endsAt ? "now" : "after";
+}

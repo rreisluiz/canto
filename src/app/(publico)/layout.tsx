@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata } from "next";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { PublicHeader } from "@/components/public/PublicHeader";
@@ -18,7 +19,11 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <PublicHeader />
-      <main className="w-full flex-1 animate-page-in">{children}</main>
+      <main className="w-full flex-1 animate-page-in">
+        <ViewTransition default="public-page">
+          <div>{children}</div>
+        </ViewTransition>
+      </main>
       <PublicFooter />
     </>
   );
