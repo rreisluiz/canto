@@ -1,4 +1,4 @@
-import { FilePen, Pencil, Printer, RotateCcw } from "lucide-react";
+import { FilePen, MonitorPlay, Pencil, Printer, RotateCcw } from "lucide-react";
 import { AnswerButtons } from "@/components/AnswerButtons";
 import { AttachmentChips } from "@/components/AttachmentChips";
 import { CelebrationBand } from "@/components/CelebrationBand";
@@ -39,6 +39,7 @@ export function CelebrationView({
   agora,
   canEdit,
   canReactivate = false,
+  mayFollow = false,
   programVisible,
   share = null,
 }: {
@@ -47,6 +48,8 @@ export function CelebrationView({
   agora: string | string[] | undefined;
   canEdit: boolean;
   canReactivate?: boolean;
+  /** Leaders open the live screen; who serves that day does too. */
+  mayFollow?: boolean;
   programVisible: boolean;
   /** Leaders: "Copiar p/ WhatsApp" and the team's wa.me links. */
   share?: ShareData | null;
@@ -149,6 +152,12 @@ export function CelebrationView({
           <LinkButton href={`/celebracoes/${event.id}/folha`}>
             <Printer aria-hidden />
             {t.sheet.open}
+          </LinkButton>
+        )}
+        {!cancelled && items.length > 0 && (mayFollow || mine.length > 0) && (
+          <LinkButton href={`/ao-vivo/${event.id}`}>
+            <MonitorPlay aria-hidden />
+            {t.live.open}
           </LinkButton>
         )}
         {share && <CopyWhatsAppButton text={share.text} />}

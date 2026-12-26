@@ -1,6 +1,6 @@
 # Database — tables, rules and functions
 
-Postgres on Supabase, 27 migrations in `supabase/migrations/`. The ones dated
+Postgres on Supabase, 28 migrations in `supabase/migrations/`. The ones dated
 `20261019` and before are version 1; `20261226…` are the new version. They only
 add or convert: no row of version 1 is lost.
 
@@ -72,6 +72,7 @@ in every place someone forgot it.
 | --- | --- |
 | `program_items` | The program. `description` is public; `fixed_time` = doesn't move when the others do; `visibility` |
 | `program_item_notes` | "Apontamentos": for everyone on duty (`ministry_id` null) or one ministry's own |
+| `program_item_starts` | When an item really started, by "Começar o próximo". Written only by `start_program_item()` and `undo_program_start()` |
 | `program_item_songs` | Songs of an item, with the day's key |
 | `program_history` | What "Desfazer" restores: the program as it was before my last change |
 | `team_messages` | "Recados entre equipes" |

@@ -53,6 +53,7 @@
   --ok: #2C6540;      --ok-tint: #E2EEE4;
   --warn: #855300;    --warn-tint: #FAECCB;
   --danger: #9C2F2C;  --danger-tint: #F8E2DE;
+  --stage-alert: #8E1F1C; /* the stage TV when the time is ending, under white */
 
   --touch-min: 48px;
 }
@@ -126,6 +127,7 @@
   --color-warn-tint: var(--warn-tint);
   --color-danger: var(--danger);
   --color-danger-tint: var(--danger-tint);
+  --color-stage-alert: var(--stage-alert);
   --font-display: var(--font-marcellus), Optima, Georgia, serif;
   --font-sans: var(--font-ysabeau), Optima, system-ui, sans-serif;
   /* Large on purpose: many people here are not used to apps. */

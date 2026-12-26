@@ -6,8 +6,8 @@
 | --- | --- |
 | Code | `main` = `v2` (pull requests 3 and 4) |
 | Built | Slices 8 to 14 of `ROADMAP.md`: `FEATURES.md` lists every page |
-| Production database | Has the nine `20261226…` migrations up to `100800`. `20261226100900` (texts of the community, only data) goes with the next deploy |
-| Dev database | **Paused, and without the ten `20261226…` migrations**: restore it in the Supabase dashboard, then `npx supabase db push` |
+| Production database | Has the nine `20261226…` migrations up to `100800`. `20261226100900` (texts of the community, only data) and `20261226101000` (live program) still have to run there; without them the app works, with those parts hidden |
+| Dev database | **Paused, and without the eleven `20261226…` migrations**: restore it in the Supabase dashboard, then `npx supabase db push` |
 | Next | Publish the first corrections (`DECISIONS.md`, 2026-12-26), then the "Open points" below |
 
 ## Checked

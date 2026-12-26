@@ -5,6 +5,20 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — A live screen, and the stage's TV (developer)
+- **What:** a full page to follow the program during the celebration, and one
+  for the TV on the stage: the projection, and beside it the countdown.
+- **"Começar o próximo" instead of only the planned clock** (developer). Why: a
+  celebration rarely keeps to the minute, and a wrong "Agora" is worse than
+  none. Whoever serves in Mídia that day may tap too: they are at the notebook.
+- **Asked every 3 seconds, not realtime.** Why: two or three screens for three
+  hours a week; the countdown runs in each browser, so only taps travel.
+- **The browser's screen sharing instead of Holyrics.** Why: it copies any
+  program that projects and has no setup in Holyrics. Holyrics has an API for
+  text and countdowns if we need it later (github.com/holyrics/API-Server).
+- **Sizes are changed on the TV itself.** Why: only someone on the stage can say
+  whether the letters are readable.
+
 ## 2026-12-26 — Canto's logo is its name; Epopeia's logo goes beside it (developer)
 - **What:** the symbol we had (the Λ of Marcellus over Epopeia's three dots) is
   gone. Canto is written CΛNTO, and the community's own logo accompanies it.
