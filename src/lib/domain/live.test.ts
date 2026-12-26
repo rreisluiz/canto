@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdown, liveState } from "./live";
+import { countdown, liveState, minutesToRecover, minutesToday, type Adjustment } from "./live";
 import { itemEndTimes } from "./program";
 
 // São Paulo is UTC-3: 13:00Z = 10:00.
@@ -80,6 +80,61 @@ describe("liveState with taps", () => {
       delay: null,
     });
     expect(liveState(items, rehearsal, at("13:01")).current?.id).toBe("abertura");
+  });
+});
+
+describe("liveState with quick changes", () => {
+  const change = (entries: Record<string, Partial<Adjustment>>) =>
+    new Map(
+      Object.entries(entries).map(([id, c]) => [id, { minutes: null, skipped: false, at: at("12:00"), ...c }]),
+    );
+  const late = starts({ louvor: at("13:10") });
+
+  it("says when each item and the end should come", () => {
+    const state = liveState(items, late, at("13:12"));
+    expect(state.times.get("louvor")).toEqual(at("13:10"));
+    expect(state.times.get("mensagem")).toEqual(at("13:25"));
+    expect(state.times.get("casa")).toEqual(at("14:10"));
+    expect(state.times.has("abertura")).toBe(false);
+    expect(state.end).toEqual({ at: at("14:35"), delay: 5 });
+  });
+  it("gives the item that is on more time, and moves the rest", () => {
+    const state = liveState(items, late, at("13:12"), change({ louvor: { minutes: 18 } }));
+    expect(state).toMatchObject({ to: at("13:28"), nextAt: at("13:28"), delay: 8 });
+    expect(state.end).toEqual({ at: at("14:38"), delay: 8 });
+  });
+  it("recovers the delay by shortening an item to come", () => {
+    const state = liveState(items, late, at("13:12"), change({ mensagem: { minutes: 35 } }));
+    expect(state.delay).toBe(5);
+    expect(state.times.get("casa")).toEqual(at("14:05"));
+    expect(state.end).toEqual({ at: at("14:30"), delay: 0 });
+  });
+  it("leaves a skipped item out", () => {
+    const state = liveState(items, late, at("13:12"), change({ mensagem: { skipped: true } }));
+    expect(state.next?.id).toBe("casa");
+    expect(state.times.has("mensagem")).toBe(false);
+    expect(state.end).toEqual({ at: at("13:50"), delay: -40 });
+  });
+  it("keeps a skipped item that somebody started anyway", () => {
+    expect(liveState(items, late, at("13:12"), change({ louvor: { skipped: true } })).current?.id).toBe("louvor");
+  });
+  it("also moves the plan when nobody taps", () => {
+    const changes = change({ abertura: { minutes: 8 } });
+    const state = liveState(items, none, at("13:06"), changes);
+    expect(state.current?.id).toBe("abertura");
+    expect(state).toMatchObject({ to: at("13:08"), nextAt: at("13:08") });
+    expect(liveState(items, none, at("13:09"), change({ abertura: { skipped: true } })).current?.id).toBe("louvor");
+  });
+  it("forgets the changes of a rehearsal", () => {
+    const old = change({ louvor: { minutes: 3, at: at("22:00", "2026-12-24") } });
+    expect(liveState(items, late, at("13:12"), old).to).toEqual(at("13:25"));
+  });
+  it("knows an item's length today, and the one that recovers a delay", () => {
+    expect(minutesToday(items[1], undefined)).toBe(15);
+    expect(minutesToday(items[1], { minutes: 12, skipped: false, at: at("13:00") })).toBe(12);
+    expect(minutesToRecover(40, 6)).toBe(34);
+    expect(minutesToRecover(4, 6)).toBe(1);
+    expect(minutesToRecover(4, -3)).toBe(4);
   });
 });
 

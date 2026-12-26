@@ -17,16 +17,19 @@ export type LiveItem = {
   notes: { id: string; from: string | null; body: string }[];
 };
 
-/** When items really started: [item id, ISO time]. */
-export type LiveStarts = [string, string][];
+/** What was tapped on the live screen, as it travels: ids and ISO times. */
+export type LiveTaps = {
+  starts: [id: string, at: string][];
+  adjustments: [id: string, change: { minutes: number | null; skipped: boolean; at: string }][];
+};
 
 export type LiveDay = {
   id: string;
   title: string;
   startsAt: Date;
   items: LiveItem[];
-  starts: LiveStarts;
-  /** I may tap "Começar o próximo". */
+  taps: LiveTaps;
+  /** I may tap "Começar o próximo" and adjust the times. */
   canRun: boolean;
 };
 
@@ -38,17 +41,27 @@ const notThereYet = (code: string | undefined) =>
   ["PGRST202", "PGRST205", "42P01", "42883"].includes(code ?? "");
 
 /** The taps of one event. RLS: only its team reads them. */
-export async function loadStarts(eventId: string): Promise<LiveStarts> {
+export async function loadTaps(eventId: string): Promise<LiveTaps> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("program_item_starts")
-    .select("program_item_id, started_at, item:program_items!inner(event_id)")
-    .eq("item.event_id", eventId);
-  if (error) {
-    if (notThereYet(error.code)) return [];
-    throw new Error(`Program starts: ${error.message}`);
-  }
-  return data.map((row) => [row.program_item_id, row.started_at]);
+  const [starts, adjustments] = await Promise.all([
+    supabase
+      .from("program_item_starts")
+      .select("program_item_id, started_at, item:program_items!inner(event_id)")
+      .eq("item.event_id", eventId),
+    supabase
+      .from("program_item_adjustments")
+      .select("program_item_id, minutes, skipped, adjusted_at, item:program_items!inner(event_id)")
+      .eq("item.event_id", eventId),
+  ]);
+  const error = starts.error ?? adjustments.error;
+  if (error && !notThereYet(error.code)) throw new Error(`Live taps: ${error.message}`);
+  return {
+    starts: (starts.data ?? []).map((row) => [row.program_item_id, row.started_at]),
+    adjustments: (adjustments.data ?? []).map((row) => [
+      row.program_item_id,
+      { minutes: row.minutes, skipped: row.skipped, at: row.adjusted_at },
+    ]),
+  };
 }
 
 /** The day for the live screens; null when it isn't mine to follow. */
@@ -56,9 +69,9 @@ export async function loadLiveDay(id: string): Promise<LiveDay | null> {
   if (!z.uuid().safeParse(id).success) return null;
   const [person, access] = await Promise.all([requirePerson(), getAccess()]);
   const supabase = await createClient();
-  const [day, starts, run] = await Promise.all([
+  const [day, taps, run] = await Promise.all([
     loadDay(id, access),
-    loadStarts(id),
+    loadTaps(id),
     supabase.rpc("can_run_program", { e: id }),
   ]);
   if (!day || day.data.event.status === "cancelled") return null;
@@ -85,7 +98,7 @@ export async function loadLiveDay(id: string): Promise<LiveDay | null> {
       songs: item.songs.map(({ id: songId, title, key }) => ({ id: songId, title, key })),
       notes: item.notes.map((note) => ({ id: note.id, from: note.ministryName, body: note.body })),
     })),
-    starts,
+    taps,
     canRun: run.data === true,
   };
 }

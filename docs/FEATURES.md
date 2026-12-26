@@ -64,9 +64,14 @@ by function, never by ministry (`lib/domain/navigation.ts`).
   the planned times. From the first tap on, `liveState` counts each item's
   planned length from when it really started, so a late start doesn't shorten
   it, and the difference to the plan is the delay. The planned times don't
-  change. Tapping an item of the list starts that one; "Voltar" undoes the last
+  change. An item of the list opens to "Começar agora"; "Voltar" undoes the last
   tap. A tap of another day doesn't count, so people can rehearse. Screens ask
   `/ao-vivo/[id]/estado` every 3 seconds and count with the server's clock.
+- **Quick changes, live.** On the item that is on, −5, −1, +1 and +5 minutes; on
+  one to come, also "Pular hoje" and "Recuperar N min aqui", which takes the
+  delay out of it. Every time after it moves, on all screens, and the list says
+  when the program should end. The plan is untouched and any change goes back.
+  Changes of another day don't count. Who may tap "Começar o próximo" may do it.
 - **Tela de apoio.** The projection is the browser's screen sharing
   (`getDisplayMedia`), shown on the same computer and sent nowhere. It needs
   Chrome or Edge on a computer, the TV as its own screen ("Estender", not

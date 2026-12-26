@@ -179,6 +179,24 @@ try {
   };
   const readStarts = (who: Who) => () =>
     who.db.from("program_item_starts").select("program_item_id").eq("program_item_id", liveItem.id);
+  const adjust = (who: Who, minutes?: number) => async () => {
+    const answer = await who.db.rpc("adjust_program_item", {
+      item: liveItem.id,
+      skip: false,
+      new_minutes: minutes,
+    });
+    return { error: answer.error, data: "adjusted" };
+  };
+  const readAdjustments = (who: Who) => () =>
+    who.db.from("program_item_adjustments").select("minutes").eq("program_item_id", liveItem.id);
+  await check("a member doesn't adjust a length", "no", adjust(victor, 4));
+  await check("who organizes the event does", "yes", adjust(juliana, 4));
+  await check("leaders see it", "yes", readAdjustments(debora));
+  await check("a member who doesn't serve that day doesn't", "no", readAdjustments(victor));
+  await check("nobody writes an adjustment by hand", "no", () =>
+    juliana.db.from("program_item_adjustments").delete().eq("program_item_id", liveItem.id).select("minutes"));
+  await check("a leader of Mídia goes back to the plan", "yes", adjust(debora));
+  await check("and the adjustment is gone", "no", readAdjustments(debora));
   await check("a member doesn't run the program", "no", start(victor));
   await check("who organizes the event does", "yes", start(juliana));
   await check("leaders follow it", "yes", readStarts(debora));
@@ -228,7 +246,8 @@ try {
     victor.db.from("reader_messages").select("id").like("body", `${MARK}%`));
 
   console.log("\nA visitor");
-  for (const table of ["people", "unavailability", "assignments", "answer_links", "access_grants", "program_item_notes", "program_item_starts", "team_messages", "meeting_records", "readers"] as const) {
+  for (const table of ["people", "unavailability", "assignments", "answer_links", "access_grants", "program_item_notes", "program_item_starts",
+    "program_item_adjustments", "team_messages", "meeting_records", "readers"] as const) {
     await check(`reads nothing of ${table}`, "no", () => visitor.from(table).select("*").limit(1));
   }
   await check("reads a public event, but not the leadership's observations", "no", () =>

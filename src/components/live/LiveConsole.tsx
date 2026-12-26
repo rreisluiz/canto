@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LoaderCircle, Maximize, Tv, Undo2, WifiOff, X } from "lucide-react";
+import { LoaderCircle, Maximize, Minus, Play, Plus, RotateCcw, SkipForward, Tv, Undo2, WifiOff, X } from "lucide-react";
 import { ErrorText, goldButton } from "@/components/kit";
 import { LiveDot } from "@/components/LiveProgram";
 import { EpopeiaMark } from "@/components/Logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAction } from "@/components/useAction";
-import { startItem, undoStart } from "@/lib/actions/live";
-import { countdown, type LiveState } from "@/lib/domain/live";
+import { adjustItem, startItem, undoStart } from "@/lib/actions/live";
+import { countdown, minutesToday, minutesToRecover, plannedMinutes, type Adjustment, type LiveState } from "@/lib/domain/live";
 import { passedPart } from "@/lib/domain/program";
 import { formatDateLong, formatTime } from "@/lib/domain/time";
 import type { LiveDay, LiveItem } from "@/lib/queries/live";
@@ -19,25 +19,41 @@ import { toggleFullscreen, useAwake, useLive } from "./useLive";
 
 const copy = t.live;
 type State = LiveState<LiveItem>;
+type Changes = ReadonlyMap<string, Adjustment>;
+/** Another length for an item (null = as planned), or left out of today. */
+type Adjust = (item: LiveItem, minutes: number | null, skipped?: boolean) => void;
 
 /**
  * The live screen of Mídia and of who leads, on a computer or a tablet: what
- * is on and how long it still has, the whole program, and the two taps that
- * keep every screen at the real time.
+ * is on and how long it still has, the whole program, the taps that keep every
+ * screen at the real time, and quick changes when the time runs short.
  */
 export function LiveConsole({ day, now: serverNow }: { day: LiveDay; now: Date }) {
-  const { now, state, offline, tapped, ask } = useLive(day, serverNow);
+  const { now, state, changes, offline, tapped, ask } = useLive(day, serverNow);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const { pending, error, run } = useAction();
   useAwake();
-  const chosen = day.items.find((item) => item.id === chosenId) ?? null;
-  const target = chosen ?? state.next;
+  const { next } = state;
   // Each tap names its item, so two people tapping at once start the same one.
   const act = (action: () => Promise<string | null>) =>
     run(action, () => {
       setChosenId(null);
       void ask();
     });
+
+  // The chosen item stays open: a length is often tapped more than once.
+  const adjust: Adjust = (item, minutes, skipped = false) =>
+    run(
+      () =>
+        adjustItem({
+          itemId: item.id,
+          minutes: minutes === plannedMinutes(item) ? null : minutes,
+          skipped,
+        }),
+      () => void ask(),
+    );
+  const start = (item: LiveItem) => act(() => startItem(item.id));
+  const may = day.canRun ? { adjust, start, pending } : null;
 
   return (
     <div data-theme="dark" className="flex min-h-dvh flex-col bg-page text-ink lg:h-dvh lg:overflow-hidden">
@@ -79,12 +95,12 @@ export function LiveConsole({ day, now: serverNow }: { day: LiveDay; now: Date }
       </header>
 
       <main className="grid min-h-0 flex-1 content-start lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:content-stretch">
-        <Now day={day} state={state} now={now} />
-        <Program day={day} state={state} chosenId={chosenId} choose={day.canRun ? setChosenId : null} />
+        <Now day={day} state={state} now={now} changes={changes} may={may} />
+        <Program day={day} state={state} changes={changes} chosenId={chosenId} choose={setChosenId} may={may} />
       </main>
 
       <footer className="sticky bottom-0 bg-night px-4 pt-4 pb-5 text-on-night sm:px-8">
-        <Strip items={day.items} state={state} now={now} />
+        <Strip items={day.items} state={state} now={now} changes={changes} />
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="min-w-0 grow basis-56">
             {state.next && (
@@ -99,31 +115,25 @@ export function LiveConsole({ day, now: serverNow }: { day: LiveDay; now: Date }
           </div>
           {day.canRun ? (
             <div className="flex max-w-full items-center gap-3 max-sm:w-full">
-              {chosen ? (
-                <Button type="button" variant="outline" className="min-h-14 px-4 sm:min-h-16 sm:px-6 sm:text-lg" onClick={() => setChosenId(null)}>
-                  {copy.cancelChoice}
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-14 px-4 sm:min-h-16 sm:px-6 sm:text-lg"
-                  disabled={pending || !tapped}
-                  onClick={() => act(() => undoStart(day.id))}
-                >
-                  <Undo2 aria-hidden />
-                  {copy.back}
-                </Button>
-              )}
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-14 px-4 sm:min-h-16 sm:px-6 sm:text-lg"
+                disabled={pending || !tapped}
+                onClick={() => act(() => undoStart(day.id))}
+              >
+                <Undo2 aria-hidden />
+                {copy.back}
+              </Button>
               <Button
                 type="button"
                 className={cn(goldButton, "min-h-14 max-w-[24rem] min-w-0 shrink px-4 max-sm:flex-1 sm:min-h-16 sm:px-7 sm:text-lg")}
-                disabled={pending || !target}
+                disabled={pending || !next}
                 aria-busy={pending}
-                onClick={() => target && act(() => startItem(target.id))}
+                onClick={() => next && act(() => startItem(next.id))}
               >
                 {pending && <LoaderCircle aria-hidden className="animate-spin" />}
-                <span className="truncate">{chosen ? copy.startThis(chosen.title) : copy.startNext}</span>
+                {copy.startNext}
               </Button>
             </div>
           ) : (
@@ -165,7 +175,39 @@ function Pace({ state, tapped }: { state: State; tapped: boolean }) {
 
 const countdownSize = "tabular text-[clamp(5rem,24vw,9rem)] leading-none font-extrabold lg:text-[min(13vw,26vh)]";
 
-function Now({ day, state, now }: { day: LiveDay; state: State; now: Date }) {
+type May = { adjust: Adjust; start: (item: LiveItem) => void; pending: boolean } | null;
+
+/** "−1 min", "+1 min", "+5 min": the new length goes up or down from today's. */
+function Lengths({ item, minutes, may }: { item: LiveItem; minutes: number; may: NonNullable<May> }) {
+  return [-5, -1, 1, 5].map((step) => (
+    <Button
+      key={step}
+      type="button"
+      variant="outline"
+      className="tabular min-h-12 px-4 text-base"
+      disabled={may.pending || minutes + step < 1 || minutes + step > 300}
+      aria-label={copy.changeBy(step, item.title)}
+      onClick={() => may.adjust(item, minutes + step)}
+    >
+      {step < 0 ? <Minus aria-hidden /> : <Plus aria-hidden />}
+      {Math.abs(step)}
+    </Button>
+  ));
+}
+
+function Now({
+  day,
+  state,
+  now,
+  changes,
+  may,
+}: {
+  day: LiveDay;
+  state: State;
+  now: Date;
+  changes: Changes;
+  may: May;
+}) {
   const { current, next, to, phase } = state;
   const box = "flex min-w-0 flex-col gap-3 px-5 py-6 sm:px-10 lg:overflow-y-auto lg:py-8";
   const big = "text-[clamp(2.4rem,7vw,4.6rem)] leading-[1.05] font-extrabold text-balance lg:text-[min(5vw,9vh)]";
@@ -222,6 +264,15 @@ function Now({ day, state, now }: { day: LiveDay; state: State; now: Date }) {
           {to && (late ? copy.endedAt(formatTime(to)) : copy.endsAt(formatTime(to)))}
         </p>
       </div>
+      {may && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-lg text-soft max-sm:basis-full">{copy.minutesOfThis}</span>
+          <Lengths item={current} minutes={minutesToday(current, changes.get(current.id))} may={may} />
+          {changes.get(current.id)?.minutes != null && (
+            <span className="text-soft">{copy.plannedLength(plannedMinutes(current))}</span>
+          )}
+        </div>
+      )}
       {current.songs.length > 0 && (
         <ul className="flex flex-wrap gap-x-7 gap-y-1 text-xl sm:text-2xl">
           {current.songs.map((song) => (
@@ -245,16 +296,35 @@ function Now({ day, state, now }: { day: LiveDay; state: State; now: Date }) {
   );
 }
 
+/** When it should end at the present pace, and how far that is from the plan. */
+function End({ end }: { end: State["end"] }) {
+  if (!end) return null;
+  return (
+    <p aria-live="polite" className="text-base">
+      {copy.willEnd(formatTime(end.at))}
+      {end.delay !== 0 && (
+        <b className={end.delay > 0 ? "text-warn" : "text-ok"}>
+          , {end.delay > 0 ? copy.minutesOver(end.delay) : copy.minutesUnder(-end.delay)}
+        </b>
+      )}
+    </p>
+  );
+}
+
 function Program({
   day,
   state,
+  changes,
   chosenId,
   choose,
+  may,
 }: {
   day: LiveDay;
   state: State;
+  changes: Changes;
   chosenId: string | null;
-  choose: ((id: string | null) => void) | null;
+  choose: (id: string | null) => void;
+  may: May;
 }) {
   const list = useRef<HTMLOListElement>(null);
   const currentId = state.current?.id;
@@ -270,41 +340,94 @@ function Program({
   const done = state.phase === "over" ? day.items.length : at >= 0 ? at : Math.max(0, nextAt);
   return (
     <section aria-labelledby="programa" className="relative min-h-0 bg-surface px-3 py-5 sm:px-6 lg:overflow-y-auto">
-      <h2 id="programa" className="mb-2 px-3 text-xl font-extrabold">
-        {copy.program}
-      </h2>
+      <div className="z-10 mb-2 flex flex-wrap items-baseline justify-between gap-x-4 bg-surface px-3 pb-1 lg:sticky lg:-top-5 lg:-mt-5 lg:pt-5">
+        <h2 id="programa" className="text-xl font-extrabold">
+          {copy.program}
+        </h2>
+        <End end={state.end} />
+      </div>
       <ol ref={list}>
         {day.items.map((item, i) => {
           const current = item.id === currentId;
           const past = i < done;
-          const minutes = Math.round((item.effectiveEndsAt.getTime() - item.startsAt.getTime()) / 60_000);
+          const change = changes.get(item.id);
+          const skipped = !!change?.skipped && !current;
+          const planned = plannedMinutes(item);
+          const minutes = minutesToday(item, change);
+          const expected = state.times.get(item.id);
+          const moved = !!expected && formatTime(expected) !== formatTime(item.startsAt);
           const chosen = item.id === chosenId;
           return (
-            <li key={item.id} aria-current={current ? "time" : undefined}>
+            <li
+              key={item.id}
+              aria-current={current ? "time" : undefined}
+              className={cn("rounded-lg border-2 border-transparent", chosen && "border-gold")}
+            >
               <button
                 type="button"
-                disabled={!choose || current}
-                aria-pressed={choose ? chosen : undefined}
-                onClick={() => choose?.(chosen ? null : item.id)}
+                disabled={!may || current}
+                aria-expanded={may && !current ? chosen : undefined}
+                onClick={() => choose(chosen ? null : item.id)}
                 className={cn(
-                  "grid min-h-12 w-full grid-cols-[3.6rem_1rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg border-2 border-transparent px-3 py-1.5 text-left leading-tight transition-colors duration-300",
-                  choose && !current && "cursor-pointer hover:bg-white/5",
+                  "grid min-h-12 w-full grid-cols-[3.6rem_1rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-2.5 py-1.5 text-left leading-tight transition-colors duration-300",
+                  may && !current && "cursor-pointer hover:bg-white/5",
                   current && "bg-mine",
-                  past && "text-soft",
-                  chosen && "border-gold",
+                  (past || skipped) && "text-soft",
                 )}
               >
-                <span className="tabular font-extrabold">{formatTime(item.startsAt)}</span>
+                <span className="tabular font-extrabold">
+                  {formatTime(expected ?? item.startsAt)}
+                  {moved && (
+                    <span className="block text-sm font-medium text-soft">
+                      <span className="sr-only">{copy.plannedAt} </span>
+                      <s>{formatTime(item.startsAt)}</s>
+                    </span>
+                  )}
+                </span>
                 <span
                   aria-hidden
-                  className={cn("size-3 rounded-full bg-primary", past && "bg-gold/60", current && "size-4 bg-gold")}
+                  className={cn("size-3 rounded-full bg-primary", past && "bg-gold/60", skipped && "bg-white/25", current && "size-4 bg-gold")}
                 />
                 <span className="min-w-0">
-                  <span className={cn("block", past ? "font-medium" : "font-bold")}>{item.title}</span>
+                  <span className={cn("block", past || skipped ? "font-medium" : "font-bold", skipped && "line-through")}>{item.title}</span>
                   {item.people && <span className="block truncate text-sm text-soft">{item.people}</span>}
                 </span>
-                {minutes > 0 && <span className="text-sm text-soft">{copy.minutes(minutes)}</span>}
+                {skipped ? (
+                  <b className="text-sm">{copy.skipped}</b>
+                ) : (
+                  minutes > 0 && (
+                    <span className={cn("text-sm", minutes === planned ? "text-soft" : "font-bold text-gold-text")}>
+                      {copy.minutes(minutes)}
+                    </span>
+                  )
+                )}
               </button>
+              {may && chosen && !current && (
+                <div className="flex flex-wrap items-center gap-2 px-2.5 pt-1 pb-3">
+                  {!past && !skipped && minutes > 0 && (
+                    <>
+                      <Lengths item={item} minutes={minutes} may={may} />
+                      <Recover item={item} minutes={minutes} late={state.end?.delay ?? 0} may={may} />
+                    </>
+                  )}
+                  {!past && !skipped && (
+                    <Button type="button" variant="outline" className="min-h-12" disabled={may.pending} onClick={() => may.adjust(item, null, true)}>
+                      <SkipForward aria-hidden />
+                      {copy.skip}
+                    </Button>
+                  )}
+                  {!past && change && (
+                    <Button type="button" variant="outline" className="min-h-12" disabled={may.pending} onClick={() => may.adjust(item, null)}>
+                      <RotateCcw aria-hidden />
+                      {skipped ? copy.unskip : copy.asPlanned(planned)}
+                    </Button>
+                  )}
+                  <Button type="button" variant="outline" className="min-h-12" disabled={may.pending} onClick={() => may.start(item)}>
+                    <Play aria-hidden />
+                    {past ? copy.startAgain : copy.startNow}
+                  </Button>
+                </div>
+              )}
             </li>
           );
         })}
@@ -313,8 +436,40 @@ function Program({
   );
 }
 
+/** One tap that takes the whole delay, or what fits of it, out of this item. */
+function Recover({
+  item,
+  minutes,
+  late,
+  may,
+}: {
+  item: LiveItem;
+  minutes: number;
+  late: number;
+  may: NonNullable<May>;
+}) {
+  const shorter = minutesToRecover(minutes, late);
+  if (minutes - shorter < 2) return null;
+  return (
+    <Button type="button" className="min-h-12" disabled={may.pending} onClick={() => may.adjust(item, shorter)}>
+      {copy.recover(minutes - shorter)}
+    </Button>
+  );
+}
+
 /** The program as one line: done, running, to come. */
-function Strip({ items, state, now }: { items: readonly LiveItem[]; state: State; now: Date }) {
+function Strip({
+  items: all,
+  state,
+  now,
+  changes,
+}: {
+  items: readonly LiveItem[];
+  state: State;
+  now: Date;
+  changes: Changes;
+}) {
+  const items = all.filter((item) => item.id === state.current?.id || !changes.get(item.id)?.skipped);
   const at = items.findIndex((item) => item.id === state.current?.id);
   const next = items.findIndex((item) => item.id === state.next?.id);
   const done = state.phase === "over" ? items.length : at >= 0 ? at : Math.max(0, next);
@@ -323,7 +478,7 @@ function Strip({ items, state, now }: { items: readonly LiveItem[]; state: State
       {items.map((item, i) => {
         const part =
           i < done ? 1 : i === at && state.from && state.to ? passedPart(state.from, state.to, now) : 0;
-        const length = item.effectiveEndsAt.getTime() - item.startsAt.getTime();
+        const length = minutesToday(item, changes.get(item.id));
         return (
           <span
             key={item.id}

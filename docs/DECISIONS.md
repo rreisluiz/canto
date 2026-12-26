@@ -11,6 +11,10 @@ that still hold are listed in `docs/v1/README.md`. A code comment that says
 - **"Começar o próximo" instead of only the planned clock** (developer). Why: a
   celebration rarely keeps to the minute, and a wrong "Agora" is worse than
   none. Whoever serves in Mídia that day may tap too: they are at the notebook.
+- **Quick changes kept apart from the program** (developer asked to adjust it
+  when there are delays). Why: during the celebration nobody should fear
+  breaking the plan, and the public page and the escalas keep the agreed times.
+  The app shows the delay and where it fits; a person decides what to shorten.
 - **Asked every 3 seconds, not realtime.** Why: two or three screens for three
   hours a week; the countdown runs in each browser, so only taps travel.
 - **The browser's screen sharing instead of Holyrics.** Why: it copies any

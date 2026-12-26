@@ -81,3 +81,46 @@ revoke execute on function public.undo_program_start(uuid) from public, anon;
 grant execute on function public.can_run_program(uuid) to authenticated;
 grant execute on function public.start_program_item(uuid) to authenticated;
 grant execute on function public.undo_program_start(uuid) to authenticated;
+
+-- Quick changes while it happens: another length, or an item left out today.
+-- The program itself stays as it was planned; taking the row away goes back.
+create table public.program_item_adjustments (
+  program_item_id uuid primary key references public.program_items (id) on delete cascade,
+  minutes integer check (minutes between 1 and 300),
+  skipped boolean not null default false,
+  adjusted_at timestamptz not null default now(),
+  adjusted_by uuid references public.people (id) on delete set null
+);
+create index program_item_adjustments_adjusted_by_idx on public.program_item_adjustments (adjusted_by);
+
+alter table public.program_item_adjustments enable row level security;
+create policy "the team reads" on public.program_item_adjustments
+  for select to authenticated
+  using (public.on_event_team(public.event_of_item(program_item_id)));
+revoke all on public.program_item_adjustments from anon, authenticated;
+grant select on public.program_item_adjustments to authenticated;
+
+-- The new length, not "one more": two people tapping at once don't add up.
+-- No minutes and not skipped = as planned.
+create function public.adjust_program_item(item uuid, skip boolean, new_minutes integer default null)
+returns void
+language plpgsql security definer
+set search_path = public
+as $$
+begin
+  if not coalesce(public.can_run_program(public.event_of_item(item)), false) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  if new_minutes is null and not coalesce(skip, false) then
+    delete from public.program_item_adjustments where program_item_id = item;
+    return;
+  end if;
+  insert into public.program_item_adjustments (program_item_id, minutes, skipped, adjusted_by)
+  values (item, new_minutes, coalesce(skip, false), public.current_person_id())
+  on conflict (program_item_id) do update
+    set minutes = excluded.minutes, skipped = excluded.skipped,
+        adjusted_at = now(), adjusted_by = excluded.adjusted_by;
+end
+$$;
+revoke execute on function public.adjust_program_item(uuid, boolean, integer) from public, anon;
+grant execute on function public.adjust_program_item(uuid, boolean, integer) to authenticated;

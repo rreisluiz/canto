@@ -1041,6 +1041,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"program_item_adjustments": {
+                  Row: {
+                    "adjusted_at": string,"adjusted_by": string | null,"minutes": number | null,"program_item_id": string,"skipped": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "adjusted_at"?: string,"adjusted_by"?: string | null,"minutes"?: number | null,"program_item_id": string,"skipped"?: boolean
+                  }
+                  Update: {
+                    "adjusted_at"?: string,"adjusted_by"?: string | null,"minutes"?: number | null,"program_item_id"?: string,"skipped"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "program_item_adjustments_adjusted_by_fkey"
+      columns: ["adjusted_by"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "program_item_adjustments_adjusted_by_fkey"
+      columns: ["adjusted_by"]
+isOneToOne: false
+      referencedRelation: "people_public"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "program_item_adjustments_program_item_id_fkey"
+      columns: ["program_item_id"]
+isOneToOne: true
+      referencedRelation: "program_items"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"program_item_notes": {
                   Row: {
                     "author_id": string | null,"body": string,"id": string,"ministry_id": string | null,"program_item_id": string,"updated_at": string
@@ -1685,7 +1717,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "announcement_targets_me":
+            "adjust_program_item":
+{ Args: { "item": string,"new_minutes"?: number,"skip": boolean }; Returns: undefined
+                           },
+"announcement_targets_me":
 { Args: { "a": string }; Returns: boolean
                            },
 "announcement_visible":
