@@ -5,6 +5,41 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — A live screen, and the stage's TV (developer)
+- **What:** a full page to follow the program during the celebration, and one
+  for the TV on the stage: the projection, and beside it the countdown.
+- **"Começar o próximo" instead of only the planned clock** (developer). Why: a
+  celebration rarely keeps to the minute, and a wrong "Agora" is worse than
+  none. Whoever serves in Mídia that day may tap too: they are at the notebook.
+- **Quick changes kept apart from the program** (developer asked to adjust it
+  when there are delays). Why: during the celebration nobody should fear
+  breaking the plan, and the public page and the escalas keep the agreed times.
+  The app shows the delay and where it fits; a person decides what to shorten.
+- **Asked every 3 seconds, not realtime.** Why: two or three screens for three
+  hours a week; the countdown runs in each browser, so only taps travel.
+- **The browser's screen sharing instead of Holyrics.** Why: it copies any
+  program that projects and has no setup in Holyrics. Holyrics has an API for
+  text and countdowns if we need it later (github.com/holyrics/API-Server).
+- **Sizes are changed on the TV itself.** Why: only someone on the stage can say
+  whether the letters are readable.
+
+## 2026-12-26 — Canto's logo is its name; Epopeia's logo goes beside it (developer)
+- **What:** the symbol we had (the Λ of Marcellus over Epopeia's three dots) is
+  gone. Canto is written CΛNTO, and the community's own logo accompanies it.
+- **Why:** our symbol was their logo with another letter, so it looked like the
+  community's logo changed. A different symbol for Canto was drawn in ten ways
+  and set aside: the app belongs to the community, it doesn't need one.
+- Epopeia's logo was redrawn over the community's flyers, because nobody has the
+  original file. If it appears, replace the paths in `components/Logo.tsx`.
+- Icons and the share image have new file names, for the reason below.
+
+## 2026-12-26 — The community's day, address and Instagram on the public page (developer)
+- **What:** after the next Saturdays, and in the footer of every public page.
+  New keys `service_time` and `instagram` in `site_texts`; the address existed,
+  empty. Migration `20261226100900` fills the three from the flyers.
+- **Why texts and not code:** they change without a developer, like every other
+  text of that page. The migration only writes where nothing was written.
+
 ## 2026-12-26 — The phone's top bar is dark in Gestão, with a gold line (developer)
 - **What:** petróleo-noite in Gestão, light in Meu canto, a 3 px gold line under
   both.

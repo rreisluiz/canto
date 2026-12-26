@@ -1,4 +1,4 @@
-import { FilePen, Pencil, Printer, RotateCcw } from "lucide-react";
+import { FilePen, MonitorPlay, Pencil, Printer, RotateCcw } from "lucide-react";
 import { AnswerButtons } from "@/components/AnswerButtons";
 import { AttachmentChips } from "@/components/AttachmentChips";
 import { CelebrationBand } from "@/components/CelebrationBand";
@@ -13,7 +13,7 @@ import {
   Notice,
   SectionTitle,
 } from "@/components/kit";
-import { LogoSymbol } from "@/components/Logo";
+import { EpopeiaMark } from "@/components/Logo";
 import { MinistryGuidelines } from "@/components/MinistryGuidelines";
 import { ProgramTimeline } from "@/components/ProgramTimeline";
 import { SongRow } from "@/components/SongRow";
@@ -39,6 +39,7 @@ export function CelebrationView({
   agora,
   canEdit,
   canReactivate = false,
+  mayFollow = false,
   programVisible,
   share = null,
 }: {
@@ -47,6 +48,8 @@ export function CelebrationView({
   agora: string | string[] | undefined;
   canEdit: boolean;
   canReactivate?: boolean;
+  /** Leaders open the live screen; who serves that day does too. */
+  mayFollow?: boolean;
   programVisible: boolean;
   /** Leaders: "Copiar p/ WhatsApp" and the team's wa.me links. */
   share?: ShareData | null;
@@ -151,6 +154,12 @@ export function CelebrationView({
             {t.sheet.open}
           </LinkButton>
         )}
+        {!cancelled && items.length > 0 && (mayFollow || mine.length > 0) && (
+          <LinkButton href={`/ao-vivo/${event.id}`}>
+            <MonitorPlay aria-hidden />
+            {t.live.open}
+          </LinkButton>
+        )}
         {share && <CopyWhatsAppButton text={share.text} />}
         {canEdit && (
           <LinkButton href={`/gestao/programacao/${event.id}`}>
@@ -198,7 +207,7 @@ export function CelebrationView({
                 {/* The template usually ends with its own "Fim da celebração" item. */}
                 {items.every((item) => item.startsAt < event.endsAt) && (
                 <p className="mt-3 flex items-center gap-5 pl-1">
-                  <LogoSymbol className="h-[40px] w-[32px] text-primary" dots="fill-gold" />
+                  <EpopeiaMark className="h-[40px] w-[32px] text-primary" dots="fill-gold" />
                   <span>
                     <b className="tabular mr-3">{formatTime(event.endsAt)}</b>
                     {t.program.end}

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Send } from "lucide-react";
 import { ErrorText, Mark, Rows } from "@/components/kit";
-import { LogoSymbol } from "@/components/Logo";
+import { EpopeiaMark } from "@/components/Logo";
 import { PersonAvatar } from "@/components/PersonName";
 import { Sheet } from "@/components/Sheet";
 import { Button } from "@/components/ui/button";
@@ -133,7 +133,7 @@ export function AskConfirmation({
                 <div className="overflow-hidden rounded-lg bg-ok-tint p-2.5">
                   <div className="overflow-hidden rounded-md bg-surface">
                     <div className="grid h-[84px] place-items-center bg-band text-white">
-                      <LogoSymbol className="h-12" dots="fill-gold-night" />
+                      <EpopeiaMark className="h-12" dots="fill-gold-night" />
                     </div>
                     <p className="px-3.5 py-3 text-sm">
                       <b className="block">

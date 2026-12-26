@@ -37,6 +37,7 @@ export async function CelebrationById({
         agora={query.agora}
         canEdit={canEditProgram(access, celebration.organizerId, celebration.fixed, extra)}
         canReactivate={canEditEvent(access, celebration.organizerId, celebration.fixed, extra)}
+        mayFollow={access.canManage}
         share={
           access.canManage && celebration.event.status === "scheduled"
             ? await loadCelebrationShare(celebration)

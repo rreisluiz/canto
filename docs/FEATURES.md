@@ -42,6 +42,8 @@ by function, never by ministry (`lib/domain/navigation.ts`).
 | `/gestao/comunicacao` | Canto Diário (write, review, publish, schedule), Avisos, Leitores | `TextEditor`, `TextReview`, `AnnouncementForm` |
 | `/gestao/pessoas` | People, Ministérios (one form), Quem pode o quê | `components/people` |
 | `/gestao/configuracoes` | Models, lists, public texts, reminders, emails, storage | `components/settings` |
+| `/ao-vivo/[id]` | Following the program while it happens, on a computer or tablet: what is on, the countdown, the delay, "Começar o próximo" | `components/live/LiveConsole` |
+| `/ao-vivo/[id]/apoio` | The stage's TV: a copy of the projector and the countdown beside it | `components/live/StageScreen` |
 | `/calendario` in Gestão | Proposals, Publicar agenda, use of spaces, restricted periods, notes, Decisões | `components/agenda` |
 | `/calendario/[id]` | An event that isn't a celebration, with pauta and ata | `components/meeting` |
 
@@ -58,6 +60,23 @@ by function, never by ministry (`lib/domain/navigation.ts`).
   Publishing stays allowed: the app helps people see, it doesn't command.
 - **Warnings when escalar.** Same day, same hour, or "Não posso" show with what
   and where. Nobody is hidden or suggested.
+- **Ao vivo.** Until somebody taps "Começar o próximo", the live screens follow
+  the planned times. From the first tap on, `liveState` counts each item's
+  planned length from when it really started, so a late start doesn't shorten
+  it, and the difference to the plan is the delay. The planned times don't
+  change. An item of the list opens to "Começar agora"; "Voltar" undoes the last
+  tap. A tap of another day doesn't count, so people can rehearse. Screens ask
+  `/ao-vivo/[id]/estado` every 3 seconds and count with the server's clock.
+- **Quick changes, live.** On the item that is on, −5, −1, +1 and +5 minutes; on
+  one to come, also "Pular hoje" and "Recuperar N min aqui", which takes the
+  delay out of it. Every time after it moves, on all screens, and the list says
+  when the program should end. The plan is untouched and any change goes back.
+  Changes of another day don't count. Who may tap "Começar o próximo" may do it.
+- **Tela de apoio.** The projection is the browser's screen sharing
+  (`getDisplayMedia`), shown on the same computer and sent nowhere. It needs
+  Chrome or Edge on a computer, the TV as its own screen ("Estender", not
+  "Duplicar"), and one permission each time the page opens. The arrangement and
+  size stay in that browser. "Só o tempo" needs no projection.
 - **WhatsApp.** The app writes texts and opens `wa.me`; a person always sends.
   There is no paid API.
 - **Emails.** Everything goes into `email_outbox` first and leaves with the

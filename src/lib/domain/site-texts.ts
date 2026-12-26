@@ -12,8 +12,10 @@ export const SITE_TEXT_KEYS = [
   "about_4_title",
   "about_4",
   "diary_intro",
+  "service_time",
   "address",
   "map_url",
+  "instagram",
   "comments_open",
 ] as const;
 
@@ -42,4 +44,12 @@ export function mapHref(texts: Pick<SiteTexts, "address" | "map_url">): string |
   if (texts.map_url.startsWith("https://")) return texts.map_url;
   if (texts.address === "") return null;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(texts.address)}`;
+}
+
+/** The account written as "@name", "name" or its link; null when it isn't one. */
+export function instagramAccount(text: string): { name: string; href: string } | null {
+  const name = /^(?:(?:https?:\/\/)?(?:www\.)?instagram\.com\/|@)?([\w.]{1,30})\/?(?:\?.*)?$/i.exec(
+    text.trim(),
+  )?.[1];
+  return name ? { name: `@${name}`, href: `https://www.instagram.com/${name}/` } : null;
 }

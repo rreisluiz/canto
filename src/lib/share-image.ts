@@ -1,7 +1,7 @@
-import { LAMBDA } from "@/components/Logo";
+import { EPOPEIA, LAMBDA } from "@/components/Logo";
 
 // The square image of "Compartilhar", drawn on a <canvas>: petróleo, the
-// large Λ behind, the sentence in Marcellus, who said it, and the symbol.
+// large Λ behind, the sentence in Marcellus, who said it, and Epopeia's symbol.
 // Always the light theme's petróleo: it leaves the app.
 const SIZE = 1080;
 const MARGIN = 96;
@@ -22,18 +22,29 @@ function wrapWords(ctx: CanvasRenderingContext2D, text: string, width: number): 
   return line ? [...lines, line] : lines;
 }
 
-/** Λ and its three dots, `height` tall, with its left foot at x and its base at y. */
-function symbol(ctx: CanvasRenderingContext2D, x: number, y: number, height: number, ink: string, dots: string) {
+/** The large Λ of the name, `height` tall, with its left foot at x and its base at y. */
+function bigLambda(ctx: CanvasRenderingContext2D, x: number, y: number, height: number) {
   ctx.save();
   const scale = height / 1475;
   ctx.translate(x - 1374 * scale, y);
   ctx.scale(scale, scale);
-  ctx.fillStyle = ink;
+  ctx.fillStyle = "rgba(255,255,255,.06)";
   ctx.fill(new Path2D(LAMBDA));
-  ctx.fillStyle = dots;
-  for (const cx of [1499, 2089, 2679]) {
+  ctx.restore();
+}
+
+/** Epopeia's symbol, `height` tall, its bottom right corner at x and y. */
+function epopeiaMark(ctx: CanvasRenderingContext2D, x: number, y: number, height: number) {
+  ctx.save();
+  const scale = height / 330;
+  ctx.translate(x - 672 * scale, y - 460 * scale);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill(new Path2D(EPOPEIA.letter));
+  ctx.fillStyle = GOLD;
+  for (const { cx, cy, r } of EPOPEIA.dots) {
     ctx.beginPath();
-    ctx.arc(cx, 290, 150, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -53,7 +64,7 @@ export async function drawShareImage(canvas: HTMLCanvasElement, quote: string, s
 
   ctx.fillStyle = BAND;
   ctx.fillRect(0, 0, SIZE, SIZE);
-  symbol(ctx, 250, 800, 960, "rgba(255,255,255,.06)", "rgba(255,255,255,.06)");
+  bigLambda(ctx, 250, 800, 960);
 
   ctx.fillStyle = "#FFFFFF";
   ctx.textBaseline = "alphabetic";
@@ -68,5 +79,5 @@ export async function drawShareImage(canvas: HTMLCanvasElement, quote: string, s
 
   ctx.font = `700 38px ${text}`;
   ctx.fillText(signature, MARGIN, SIZE - MARGIN, SIZE - MARGIN * 2 - 130);
-  symbol(ctx, SIZE - MARGIN - 84, SIZE - MARGIN - 26, 86, "#FFFFFF", GOLD);
+  epopeiaMark(ctx, SIZE - MARGIN, SIZE - MARGIN, 104);
 }

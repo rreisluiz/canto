@@ -17,10 +17,10 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: brandColors.page,
     theme_color: brandColors.night,
     icons: [
-      { src: "/icons/canto-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/canto-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/epopeia-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/epopeia-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       {
-        src: "/icons/canto-maskable-512.png",
+        src: "/icons/epopeia-maskable-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

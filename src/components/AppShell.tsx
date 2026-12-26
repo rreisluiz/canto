@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Bell, Copy, Eye, List, LogOut, PanelLeft, Pin, Plus, X } from "lucide-react";
-import { Logo, LogoSymbol } from "@/components/Logo";
+import { Logo, EpopeiaMark } from "@/components/Logo";
 import { navIcons } from "@/components/navIcons";
 import { PersonAvatar } from "@/components/PersonName";
 import { Sheet } from "@/components/Sheet";
@@ -598,7 +598,7 @@ function ManagementBars({
             aria-current={here === "/gestao" ? "page" : undefined}
             className={cn(barItem, bar === 1 && barItemOn)}
           >
-            <LogoSymbol className="size-6" dots="fill-current" />
+            <EpopeiaMark className="size-6" dots="fill-current" />
             {t.nav.saturday}
           </Link>
         </li>

@@ -1041,6 +1041,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"program_item_adjustments": {
+                  Row: {
+                    "adjusted_at": string,"adjusted_by": string | null,"minutes": number | null,"program_item_id": string,"skipped": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "adjusted_at"?: string,"adjusted_by"?: string | null,"minutes"?: number | null,"program_item_id": string,"skipped"?: boolean
+                  }
+                  Update: {
+                    "adjusted_at"?: string,"adjusted_by"?: string | null,"minutes"?: number | null,"program_item_id"?: string,"skipped"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "program_item_adjustments_adjusted_by_fkey"
+      columns: ["adjusted_by"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "program_item_adjustments_adjusted_by_fkey"
+      columns: ["adjusted_by"]
+isOneToOne: false
+      referencedRelation: "people_public"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "program_item_adjustments_program_item_id_fkey"
+      columns: ["program_item_id"]
+isOneToOne: true
+      referencedRelation: "program_items"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"program_item_notes": {
                   Row: {
                     "author_id": string | null,"body": string,"id": string,"ministry_id": string | null,"program_item_id": string,"updated_at": string
@@ -1102,6 +1134,38 @@ isOneToOne: false
       columns: ["song_id"]
 isOneToOne: false
       referencedRelation: "songs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"program_item_starts": {
+                  Row: {
+                    "program_item_id": string,"started_at": string,"started_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "program_item_id": string,"started_at"?: string,"started_by"?: string | null
+                  }
+                  Update: {
+                    "program_item_id"?: string,"started_at"?: string,"started_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "program_item_starts_program_item_id_fkey"
+      columns: ["program_item_id"]
+isOneToOne: true
+      referencedRelation: "program_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "program_item_starts_started_by_fkey"
+      columns: ["started_by"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "program_item_starts_started_by_fkey"
+      columns: ["started_by"]
+isOneToOne: false
+      referencedRelation: "people_public"
       referencedColumns: ["id"]
     }
                   ]
@@ -1653,7 +1717,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "announcement_targets_me":
+            "adjust_program_item":
+{ Args: { "item": string,"new_minutes"?: number,"skip": boolean }; Returns: undefined
+                           },
+"announcement_targets_me":
 { Args: { "a": string }; Returns: boolean
                            },
 "announcement_visible":
@@ -1736,6 +1803,9 @@ isOneToOne: false
                            },
 "can_publish_texts":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"can_run_program":
+{ Args: { "e": string }; Returns: boolean
                            },
 "can_view_announcement":
 { Args: { "a": string }; Returns: boolean
@@ -1928,6 +1998,9 @@ isOneToOne: false
 "set_template_times":
 { Args: { "durations": (number)[],"ids": (string)[],"offsets": (number)[],"template": string }; Returns: undefined
                            },
+"start_program_item":
+{ Args: { "item": string }; Returns: undefined
+                           },
 "storage_usage":
 { Args: Record<PropertyKey, never>; Returns: {
               "bucket": string,"bytes": number,"files": number
@@ -1935,6 +2008,9 @@ isOneToOne: false
                            },
 "undo_program":
 { Args: { "e": string }; Returns: string
+                           },
+"undo_program_start":
+{ Args: { "e": string }; Returns: undefined
                            },
 "update_events":
 { Args: { "changes": Json,"guest_event_ids"?: (string)[],"guest_ids"?: (string)[] }; Returns: undefined
