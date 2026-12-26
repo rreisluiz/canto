@@ -105,6 +105,8 @@ folder `canto-logo/` (light, dark, one color, small, icons). In the code: `compo
 - Who manages something has **"Meu canto | Gestão"** under the top bar on every
   page. It is the only door to Gestão on a phone: never remove it without
   putting another in its place.
+- The top bar is **dark in Gestão** and light in Meu canto, like the menus on
+  computers. Both end in a **3 px gold line**.
 - The bottom bar marks where I am with a **full petróleo block and a thick gold
   line on top**; the block slides to the item tapped.
 - The computer's layout starts at **960 px** (`--breakpoint-lg`), not 1024: a

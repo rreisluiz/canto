@@ -5,6 +5,13 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — The phone's top bar is dark in Gestão, with a gold line (developer)
+- **What:** petróleo-noite in Gestão, light in Meu canto, a 3 px gold line under
+  both.
+- **Why:** the line makes clear where the menu ends and the page starts. The dark
+  bar matches the Gestão menu on computers, so the color says which side of the
+  app this is.
+
 ## 2026-12-26 — A new drawing of the app icon gets a new file name
 - **What:** `public/icons/canto-*.png` replaces `icon-*.png`. The drawings are
   the same approved ones, already in production.
