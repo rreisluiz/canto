@@ -1,15 +1,14 @@
 # DESIGN — the approved look
 
-**Source of truth:** the approved design merged with the best of the December
-one (bigger, bolder letters), chosen by the developer on 2026-12-26.
+**Source of truth:** the final design, 80 screens on computer and phone, light
+and dark: https://claude.ai/artifact/ML95J3zcMJvgq4CYzevZnv (source: project
+folder `canto-design-final/`, styles in `project/canto.css`). It is the approved
+design merged with the best of the December one (bigger, bolder letters), a
+merge the developer chose on 2026-12-26 from this comparison:
+https://claude.ai/artifact/B7fPEGniVpLGRkG8SWb6cp.
 
-- **The merge**, compared page by page, ten screens and the month view:
-  https://claude.ai/artifact/B7fPEGniVpLGRkG8SWb6cp
-- **Every other screen**, until it is redrawn with the merge:
-  https://claude.ai/artifact/G9VtFBJFiCK83BXvBtHgdP. Its colors, content,
-  layout and states hold; its letters and logo follow the rules below.
-
-A drawing shows layout, content and states; it is not code to copy.
+A drawing shows layout, content and states; it is not code to copy. If this
+file and the drawing disagree, the drawing wins.
 
 **The code still has the v1 look** (`docs/v1/DESIGN.md`, `design/tokens.css`)
 until Slice 8 replaces it.
@@ -31,6 +30,18 @@ inscriptions; papyrus as a flat color, never as a texture.
 | Aguardando | `#855300` | `#F0C063` | Status, warnings |
 | Não pode | `#9C2F2C` | `#F5A79E` | Status, cancelled |
 
+Agenda and highlights:
+
+| Name | Light | Dark |
+| --- | --- | --- |
+| Highlight band | Petróleo | `#0E6460`, labels `#FFE2A0` |
+| Use of a space | `#DCE8EC`, border `#4C8390` | `#214A55` |
+| Reservado | `#ECEAE3` | `#3A4442` |
+| Saturday column | `#EFF4F1` | `#123437` |
+| Month grid | the page | `#0D2B2D` |
+| Note | see `canto.css` | `#3A3420` |
+| Proposed, outline | see `canto.css` | `#F0C063` |
+
 No navy, lilac or purple. Components use tokens, never a hex value.
 
 ## Letters
@@ -46,6 +57,29 @@ No navy, lilac or purple. Components use tokens, never a hex value.
   text, with tabular numbers for times.
 - Only **one element per page** gets the biggest size: bigger letters mean
   less fits on the screen.
+
+Sizes in px, already multiplied by the scale below:
+
+| Element | Computer | Phone |
+| --- | --- | --- |
+| "Agora" hour | 167 | 116 |
+| Day on the public home | 179 | 128 |
+| Day on the personal link | 128 | 105 |
+| Day of the next celebration | 95 | 78 |
+| Day on the Saturday page | 112 | 82 |
+| Day in Minhas escalas | 88 | 70 |
+| Day in the escala columns | 53 | 53 |
+| Day in the week list | 46 | 46 |
+| Page title, members / management | 51 / 44 | 41 / 41 |
+| Section title | 29 | 27 |
+| Program hour, management | 23 | see the drawing |
+| Theme (Marcellus), public / Saturday page | 88 / 48 | 54 / 33 |
+| Body / small text | 20 / 18 | 20 / 18 |
+
+**One variable scales every highlight** (`--dz`, now `.85`). Keep it in the
+code: the developer expects the leadership to ask for fine adjustments, and
+then one number changes instead of every screen.
+
 - Emails use Georgia and Arial: mail apps don't load our fonts.
 - Roman numerals ("Canto XLIII") only as a small detail after the date and
   theme, never as the way to identify a Saturday.

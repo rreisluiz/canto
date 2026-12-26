@@ -30,7 +30,8 @@ Everything in Slices 9 to 14, also when the drawing of a page already shows it.
 
 ## Step 8.0 — Foundations
 Tokens light and dark, the two typefaces with `next/font` (Ysabeau Office up to
-800) and one text style per role of `DESIGN.md` (name, guide, text), logo and app icons
+800) and one text style per role of `DESIGN.md` (name, guide, text),
+the highlight scale in one variable, logo and app icons
 (`make-icons.mjs` replaced by the approved files), theme color, `canto-ui`
 skill rewritten for the new tokens.
 **Done when:** contrast is AA in both themes for every pair in use; the

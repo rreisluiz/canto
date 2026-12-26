@@ -9,7 +9,7 @@
 | Design and logo | Approved: `DESIGN.md` |
 | Next slice | 8, `SPEC-8.md`, then 9, `SPEC-9.md` |
 | Integration branch | **`v2`**, created from `main` on 2026-12-26. Pull requests go into it |
-| Before building | The developer chose the merge of the two designs. It is being applied to the remaining screens; Slice 8 starts after that, with the developer's go |
+| Before building | The merge of the two designs is drawn on all screens (`DESIGN.md`) and waits for the developer's review. Slice 8 starts after that, with the developer's go |
 
 ## To check before the first deploy of the new version
 
