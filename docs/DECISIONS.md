@@ -7,10 +7,17 @@ that still hold are listed in `docs/v1/README.md`. A code comment that says
 
 ## 2026-12-26 — Straight to production, without trying it on dev first (developer)
 - **What:** the nine migrations and the code go to production following Part 2
-  of `deploy/V2-DEPLOY.md`; the developer runs every step.
+  of `deploy/V2-DEPLOY.md`; the developer was away from the
+  computer, so Claude Code ran it through the Supabase connector, with the
+  developer approving on the phone the two that Supabase asks about.
 - **Why:** the developer's choice between three ways offered; the reason wasn't
-  written. What replaces the trial on dev: a backup made the same day, a dry
-  run that must list exactly nine files, and a check after each step.
+  written. What replaced the trial on dev: production's structure compared
+  with the rehearsed one before and after, and a copy of the data in the schema
+  `backup_20261226`. That copy undoes a bad conversion, but it isn't a backup
+  outside Supabase.
+- **Worth knowing:** migrations 3 to 9 ran in one transaction. The history table
+  was then corrected to the names of the files, so `db push` doesn't repeat
+  them.
 
 ## 2026-12-26 — The whole direction is built at once (developer)
 - **What:** Slices 8 to 14 were built in one thread and enter `v2` in one pull
