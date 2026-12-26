@@ -137,6 +137,7 @@ export const toNewEventJson = (row: NewEventRow) => ({
     description: item.description,
     needed_position_id: item.neededPositionId,
     needs_song: item.needsSong,
+    fixed_time: item.fixedTime ?? false,
   })),
 });
 

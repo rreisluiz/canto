@@ -1925,6 +1925,9 @@ isOneToOne: false
 "set_template_order":
 { Args: { "ids": (string)[],"template": string }; Returns: undefined
                            },
+"set_template_times":
+{ Args: { "durations": (number)[],"ids": (string)[],"offsets": (number)[],"template": string }; Returns: undefined
+                           },
 "storage_usage":
 { Args: Record<PropertyKey, never>; Returns: {
               "bucket": string,"bytes": number,"files": number

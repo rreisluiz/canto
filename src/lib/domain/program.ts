@@ -113,6 +113,7 @@ export function instantiateTemplate(
       description: item.description,
       neededPositionId: item.neededPositionId,
       needsSong: item.needsSong,
+      ...(item.fixedTime ? { fixedTime: true } : {}),
     };
   });
 }

@@ -90,6 +90,8 @@ export type TemplateItem = {
   description: string | null;
   neededPositionId: string | null;
   needsSong: boolean;
+  /** "Hora fixa": it doesn't move when the others do. */
+  fixedTime?: boolean;
 };
 
 /** A program item made from a template item, ready to insert into `program_items`. */
@@ -103,6 +105,7 @@ export type NewProgramItem = {
   description: string | null;
   neededPositionId: string | null;
   needsSong: boolean;
+  fixedTime?: boolean;
 };
 
 /** Where and when someone serves: the overload rule's view of an assignment. */

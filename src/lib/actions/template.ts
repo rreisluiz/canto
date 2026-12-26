@@ -4,8 +4,8 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { canConfigure } from "@/lib/domain/access";
-import { insertionIndex, moveInOrder } from "@/lib/domain/program";
-import { OTHER_TEMPLATE_START, templateOffsets } from "@/lib/domain/template";
+import { insertionIndex } from "@/lib/domain/program";
+import { OTHER_TEMPLATE_START, reorderTemplate, templateOffsets } from "@/lib/domain/template";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
 
@@ -40,6 +40,7 @@ export type TemplateItemInput = {
   visibility: "public" | "members" | "team";
   neededPositionId: string | null;
   needsSong: boolean;
+  fixedTime: boolean;
 };
 
 const localTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -62,11 +63,11 @@ const itemInput = z.object({
   visibility: level,
   neededPositionId: z.uuid().nullable(),
   needsSong: z.boolean(),
+  fixedTime: z.boolean(),
 });
 const moveInput = z.object({
   templateId: z.uuid(),
-  itemId: z.uuid(),
-  direction: z.enum(["up", "down"]),
+  order: z.array(z.uuid()).min(1).max(100),
 });
 const itemRef = z.object({ templateId: z.uuid(), itemId: z.uuid() });
 const scheduleRef = z.object({ scheduleId: z.uuid() });
@@ -176,6 +177,7 @@ export async function saveTemplateItem(raw: TemplateItemInput): Promise<Template
     visibility: input.visibility,
     needed_position_id: input.neededPositionId,
     needs_song: input.needsSong,
+    fixed_time: input.fixedTime,
   };
 
   if (input.itemId) {
@@ -213,27 +215,50 @@ export async function saveTemplateItem(raw: TemplateItemInput): Promise<Template
   return ok();
 }
 
-/** ↑ ↓ on a template item (`set_template_order`); times don't change. */
-export async function moveTemplateItem(raw: {
+/**
+ * Dragging (or ↑ ↓) an item: the items follow each other again in the new
+ * order (`reorderTemplate`), saved in one step (`set_template_times`).
+ */
+export async function orderTemplate(raw: {
   templateId: string;
-  itemId: string;
-  direction: "up" | "down";
+  order: string[];
 }): Promise<TemplateActionResult> {
   const parsed = moveInput.safeParse(raw);
   if (!parsed.success) return failed;
-  const { templateId, itemId, direction } = parsed.data;
+  const { templateId, order } = parsed.data;
 
   const template = await editableTemplate(templateId);
   if ("error" in template) return template.error;
-  const order = moveInOrder(
-    template.items.map((item) => item.id),
-    itemId,
-    direction,
+  const { data, error: readError } = await template.supabase
+    .from("program_template_items")
+    .select("id, position, offset_minutes, duration_minutes, fixed_time")
+    .eq("template_id", templateId)
+    .order("position");
+  // Somebody else added or removed an item meanwhile: say so, change nothing.
+  if (readError || data.length !== order.length || !data.every((item) => order.includes(item.id))) {
+    return failed;
+  }
+  const times = reorderTemplate(
+    data.map((item) => ({
+      id: item.id,
+      position: item.position,
+      offsetMinutes: item.offset_minutes,
+      durationMinutes: item.duration_minutes,
+      fixedTime: item.fixed_time,
+      title: "",
+      typeId: null,
+      visibility: "public" as const,
+      description: null,
+      neededPositionId: null,
+      needsSong: false,
+    })),
+    order,
   );
-  if (!order) return ok(); // already first or last
-  const { error: orderError } = await template.supabase.rpc("set_template_order", {
+  const { error: orderError } = await template.supabase.rpc("set_template_times", {
     template: templateId,
-    ids: order,
+    ids: times.map((item) => item.id),
+    offsets: times.map((item) => item.offsetMinutes),
+    durations: times.map((item) => item.durationMinutes) as number[],
   });
   if (orderError) return failed;
   return ok();

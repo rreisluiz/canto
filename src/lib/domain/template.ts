@@ -1,4 +1,5 @@
-import type { LocalTime } from "./types";
+import { flowTimes, itemEndTimes } from "./program";
+import type { LocalTime, TemplateItem } from "./types";
 
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -65,4 +66,29 @@ export function templateOffsets(
   const to = minutesOf(times.end);
   if (to === null || to <= from) return null;
   return { offsetMinutes: from - base, durationMinutes: to - from };
+}
+
+/**
+ * A model's items in a new order, following each other again like a
+ * program (`flowTimes`): each keeps the minutes it had until the next one,
+ * and an item with a fixed time stays where it is.
+ */
+export function reorderTemplate(
+  items: readonly (TemplateItem & { id: string })[],
+  order: readonly string[],
+): { id: string; offsetMinutes: number; durationMinutes: number | null }[] {
+  const at = (minutes: number) => new Date(minutes * 60_000);
+  const minutes = (date: Date) => Math.round(date.getTime() / 60_000);
+  const timed = items.map((item) => ({
+    ...item,
+    fixedTime: item.fixedTime ?? false,
+    startsAt: at(item.offsetMinutes),
+    endsAt: item.durationMinutes === null ? null : at(item.offsetMinutes + item.durationMinutes),
+  }));
+  const end = Math.max(0, ...items.map((item) => item.offsetMinutes + (item.durationMinutes ?? 0)));
+  return flowTimes(itemEndTimes(timed, at(end)), order).rows.map((row) => ({
+    id: row.id,
+    offsetMinutes: minutes(row.startsAt),
+    durationMinutes: row.endsAt ? minutes(row.endsAt) - minutes(row.startsAt) : null,
+  }));
 }

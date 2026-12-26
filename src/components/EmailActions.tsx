@@ -7,8 +7,6 @@ import { resendEmail, sendTestEmail } from "@/lib/actions/emails";
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.emailsPage;
-const secondary =
-  "h-11 gap-1.5 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 
 /** The answer under a button: an error, or a quiet check. */
 function Feedback({ error, done }: { error: string | null; done: string | null }) {
@@ -42,7 +40,6 @@ export function SendTestEmailButton() {
         type="button"
         variant="outline"
         disabled={pending}
-        className={secondary}
         onClick={() =>
           startTransition(async () => {
             setDone(null);
@@ -71,7 +68,6 @@ export function ResendEmailButton({ id }: { id: string }) {
         type="button"
         variant="outline"
         disabled={pending}
-        className={secondary}
         onClick={() =>
           startTransition(async () => {
             const failed = await resendEmail(id);

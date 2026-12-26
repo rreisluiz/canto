@@ -5,7 +5,6 @@ import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { canConfigure } from "@/lib/domain/access";
 import { findSimilarNames } from "@/lib/domain/people";
-import { moveInOrder } from "@/lib/domain/program";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
 
@@ -128,14 +127,11 @@ export async function saveListItem(kindRaw: ListKind, raw: ListItemInput): Promi
   return null;
 }
 
-/** ↑ ↓ on a list: the item swaps places with its neighbour (`sort_order` 1…n). */
-export async function moveListItem(
-  kindRaw: ListKind,
-  id: string,
-  direction: "up" | "down",
-): Promise<string | null> {
+/** A list in its new order (dragged, or ↑ ↓): `sort_order` 1…n; the archived ones follow. */
+export async function orderList(kindRaw: ListKind, order: string[]): Promise<string | null> {
   const kind = kindInput.safeParse(kindRaw);
-  if (!kind.success || !z.uuid().safeParse(id).success) return errors.generic;
+  const ids = z.array(z.uuid()).max(200).safeParse(order);
+  if (!kind.success || !ids.success) return errors.generic;
   const supabase = await configClient(kind.data);
   if (!supabase) return errors.notAllowed;
   const { data, error } = await list(supabase, kind.data)
@@ -144,13 +140,9 @@ export async function moveListItem(
     .order("created_at");
   if (error) return errors.generic;
   const rows = data as unknown as { id: string; sort_order: number }[];
-  const order = moveInOrder(
-    rows.map((row) => row.id),
-    id,
-    direction,
-  );
-  if (!order) return null;
-  for (const [i, rowId] of order.entries()) {
+  const known = ids.data.filter((id) => rows.some((row) => row.id === id));
+  const rest = rows.map((row) => row.id).filter((id) => !known.includes(id));
+  for (const [i, rowId] of [...known, ...rest].entries()) {
     if (rows.find((row) => row.id === rowId)?.sort_order === i + 1) continue;
     const { error: moveError } = await list(supabase, kind.data)
       .update({ sort_order: i + 1 } as never)

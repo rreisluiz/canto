@@ -101,7 +101,7 @@ export async function loadOtherTemplate(id: string): Promise<OtherTemplateData |
     supabase
       .from("program_templates")
       .select(
-        "id, name, archived_at, items:program_template_items(id, position, offset_minutes, duration_minutes, title, type_id, visibility, description, needed_position_id, needs_song)",
+        "id, name, archived_at, items:program_template_items(id, position, offset_minutes, duration_minutes, title, type_id, visibility, description, needed_position_id, needs_song, fixed_time)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -131,6 +131,7 @@ export async function loadOtherTemplate(id: string): Promise<OtherTemplateData |
       description: item.description,
       neededPositionId: item.needed_position_id,
       needsSong: item.needs_song,
+      fixedTime: item.fixed_time,
     }));
   return {
     id: row.id,

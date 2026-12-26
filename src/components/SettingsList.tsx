@@ -1,35 +1,25 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import {
-  Archive,
-  ArchiveRestore,
-  ArrowDown,
-  ArrowUp,
-  ChevronRight,
-  CircleAlert,
-  Pencil,
-  Plus,
-} from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, Pencil, Plus } from "lucide-react";
+import { Disclosure } from "@/components/Disclosure";
+import { DragList, moved } from "@/components/DragList";
+import { Empty, ErrorText, Field, textLink } from "@/components/kit";
+import { RowMenu } from "@/components/RowMenu";
 import { Button } from "@/components/ui/button";
 import { fieldClass, Input } from "@/components/ui/input";
 import {
-  moveListItem,
+  orderList,
   saveListItem,
   setListItemArchived,
   type ListItemInput,
   type ListKind,
 } from "@/lib/actions/settings";
 import { renderMarkdownLite } from "@/lib/domain/markdown";
-import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.settingsLists;
-const control = fieldClass;
-const labelText = "font-bold";
-const iconButton = "size-11 text-soft hover:bg-sunken hover:text-ink";
-const ghost = "h-11 gap-1.5 px-2 text-sm text-ink hover:bg-sunken";
 
 /** The fields a list adds to its name. */
 export type SettingsField = "public" | "visibility" | "template" | "body";
@@ -39,11 +29,11 @@ export type SettingsRow = {
   id: string;
   name: string;
   archived: boolean;
-  /** A quiet line under the name ("fora da agenda pública", "3 itens"). */
+  /** A quiet line under the name ("Só para membros", "3 itens"). */
   detail?: string | null;
-  /** A neutral tag after the name ("Celebração"). */
+  /** A word after the name ("Celebração"). */
   tag?: string | null;
-  /** A link on the row ("Editar a programação"). */
+  /** A link on the row ("Editar o programa"). */
   link?: { href: string; label: string } | null;
   public?: boolean;
   visibility?: "public" | "members" | "team";
@@ -63,10 +53,10 @@ const draftOf = (row: SettingsRow | null): Draft => ({
 });
 
 /**
- * A Configurações list (Step 7.6): its items in order with ↑ ↓, Editar in
- * place (the name and the list's own fields), Arquivar / Restaurar (an
- * archived item leaves the pickers and stays on old events; nothing is
- * deleted), "Mostrar arquivados", and "+ Novo …" at the end.
+ * A Configurações list: its items in the order the pickers show them
+ * (dragged, or Subir / Descer in the "⋯"), Editar in place, and Arquivar:
+ * an archived item leaves the pickers and stays where it is used. Nothing is
+ * deleted, so there is no question to answer before archiving.
  */
 export function SettingsList({
   kind,
@@ -79,7 +69,7 @@ export function SettingsList({
   kind: ListKind;
   rows: SettingsRow[];
   fields?: SettingsField[];
-  /** Categorias: the templates to pick from. */
+  /** Tipos de evento: the models to pick from. */
   templates?: { id: string; name: string }[];
   addLabel: string;
   nameLabel?: string;
@@ -87,13 +77,12 @@ export function SettingsList({
   const id = useId();
   const [open, setOpen] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(draftOf(null));
-  const [showArchived, setShowArchived] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-
   const active = rows.filter((row) => !row.archived);
   const archived = rows.filter((row) => row.archived);
-  const shown = showArchived ? [...active, ...archived] : active;
+  const [order, setOrder] = useOptimistic(active.map((row) => row.id));
+  const shown = order.flatMap((rowId) => active.find((row) => row.id === rowId) ?? []);
 
   const run = (action: () => Promise<string | null>, done?: () => void) =>
     startTransition(async () => {
@@ -101,7 +90,13 @@ export function SettingsList({
       setError(failed);
       if (!failed) done?.();
     });
-
+  const move = (rowId: string, to: number) => {
+    const next = moved(order, rowId, to);
+    startTransition(async () => {
+      setOrder(next);
+      setError(await orderList(kind, next));
+    });
+  };
   const edit = (row: SettingsRow | null) => {
     setError(null);
     setDraft(draftOf(row));
@@ -109,45 +104,47 @@ export function SettingsList({
   };
 
   const form = (
-    <div
-      role="group"
+    <form
       aria-label={draft.id ? copy.editItem(draft.name) : addLabel}
-      className="flex animate-fade-down flex-col gap-3 px-4 py-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        run(() => saveListItem(kind, draft), () => setOpen(null));
+      }}
+      className="my-2 flex animate-fade-down flex-col gap-4 rounded-lg bg-primary/10 px-5 py-5"
     >
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-name`} className={labelText}>
-          {nameLabel}
-        </label>
+      <Field label={nameLabel} htmlFor={`${id}-name`}>
         <Input
           id={`${id}-name`}
           required
+          autoFocus
           maxLength={kind === "lembretes" ? 120 : 80}
           value={draft.name}
           onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-          className="h-11 bg-surface text-base"
         />
-      </div>
+      </Field>
       {fields.includes("public") && (
-        <label className="flex min-h-11 items-center gap-3 text-base">
+        <label className="flex min-h-11 cursor-pointer items-start gap-3">
           <input
             type="checkbox"
             checked={draft.public}
             onChange={(e) => setDraft({ ...draft, public: e.target.checked })}
-            className="size-6 accent-primary"
+            className="mt-1 size-5 shrink-0 accent-primary"
           />
-          {t.settingsLists.pages.locais.public}
+          <span>
+            {copy.pages.locais.public}
+            <span className="block text-sm text-soft">{copy.pages.locais.publicHint}</span>
+          </span>
         </label>
       )}
       {fields.includes("visibility") && (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-visibility`} className={labelText}>
-            {t.settingsLists.pages.categorias.visibility}
-          </label>
+        <Field label={copy.pages.categorias.visibility} htmlFor={`${id}-visibility`}>
           <select
             id={`${id}-visibility`}
             value={draft.visibility}
-            onChange={(e) => setDraft({ ...draft, visibility: e.target.value as Draft["visibility"] })}
-            className={control}
+            onChange={(e) =>
+              setDraft({ ...draft, visibility: e.target.value as Draft["visibility"] })
+            }
+            className={fieldClass}
           >
             {(["public", "members", "team"] as const).map((level) => (
               <option key={level} value={level}>
@@ -155,205 +152,163 @@ export function SettingsList({
               </option>
             ))}
           </select>
-        </div>
+        </Field>
       )}
       {fields.includes("template") && (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-template`} className={labelText}>
-            {t.settingsLists.pages.categorias.template}
-          </label>
+        <Field label={copy.pages.categorias.template} htmlFor={`${id}-template`}>
           <select
             id={`${id}-template`}
             value={draft.templateId ?? ""}
             onChange={(e) => setDraft({ ...draft, templateId: e.target.value || null })}
-            className={control}
+            className={fieldClass}
           >
-            <option value="">{t.settingsLists.pages.categorias.noTemplate}</option>
+            <option value="">{copy.pages.categorias.noTemplate}</option>
             {templates.map((template) => (
               <option key={template.id} value={template.id}>
                 {template.name}
               </option>
             ))}
           </select>
-        </div>
+        </Field>
       )}
       {fields.includes("body") && (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-body`} className={labelText}>
-            {t.settingsLists.pages.lembretes.body}
-          </label>
+        <Field
+          label={copy.pages.lembretes.body}
+          htmlFor={`${id}-body`}
+          hint={copy.pages.lembretes.bodyHint}
+        >
           <textarea
             id={`${id}-body`}
             rows={4}
             maxLength={2000}
             value={draft.body}
             onChange={(e) => setDraft({ ...draft, body: e.target.value })}
-            aria-describedby={`${id}-body-hint`}
-            className={cn(control, "py-2.5 ")}
+            className={fieldClass}
           />
-          <p id={`${id}-body-hint`} className="text-sm text-soft">
-            {t.settingsLists.pages.lembretes.bodyHint}
-          </p>
-          {draft.body?.trim() && (
-            <div
-              className="markdown-lite rounded-md bg-sunken px-3 py-2.5 text-sm"
-              // Safe: renderMarkdownLite escapes everything typed.
-              dangerouslySetInnerHTML={{ __html: renderMarkdownLite(draft.body) }}
-            />
-          )}
-        </div>
+        </Field>
       )}
-      <div className="flex gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={() => run(() => saveListItem(kind, draft), () => setOpen(null))}
-          className="border-line text-ink hover:bg-sunken"
-        >
-          {pending ? copy.saving : draft.id ? copy.save : copy.add}
+      {fields.includes("body") && draft.body?.trim() && (
+        <div
+          className="markdown-lite rounded-md bg-page px-4 py-3"
+          // Safe: renderMarkdownLite escapes everything typed.
+          dangerouslySetInnerHTML={{ __html: renderMarkdownLite(draft.body) }}
+        />
+      )}
+      {error && <ErrorText>{error}</ErrorText>}
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" disabled={pending}>
+          {pending ? t.kit.saving : t.kit.save}
         </Button>
-        <Button type="button" variant="ghost" onClick={() => setOpen(null)}>
-          {copy.cancel}
+        <Button type="button" variant="outline" onClick={() => setOpen(null)}>
+          {t.kit.cancel}
         </Button>
       </div>
-    </div>
+    </form>
+  );
+
+  const words = (row: SettingsRow) => (
+    <span className="min-w-0 grow">
+      <b>{row.name}</b>
+      {row.tag && <span className="text-sm text-soft">, {row.tag}</span>}
+      {row.detail && <span className="block text-sm text-soft">{row.detail}</span>}
+      {row.link && (
+        <Link href={row.link.href} className={textLink}>
+          {row.link.label}
+        </Link>
+      )}
+    </span>
   );
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-lg border border-line bg-surface">
-        {shown.length === 0 && open !== "new" && (
-          <p className="px-4 py-3 text-base text-soft">{copy.empty}</p>
-        )}
-        <ol className="stagger">
-          {shown.map((row) => {
-            const index = active.indexOf(row);
-            return (
-              <li key={row.id} className="border-t border-line first:border-t-0">
-                {open === row.id ? (
-                  form
-                ) : (
-                  <div className={cn("flex items-center gap-2 py-1.5 pr-2 pl-4", row.archived && "bg-sunken/50")}>
-                    <div className="flex min-w-0 grow flex-col py-1.5">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className={cn("text-base font-medium", row.archived && "text-soft")}>
-                          {row.name}
-                        </span>
-                        {row.tag && (
-                          <span className="rounded-sm bg-sunken px-2 py-0.5 text-xs font-medium text-ink">
-                            {row.tag}
-                          </span>
-                        )}
-                        {row.archived && (
-                          <span className="inline-flex items-center gap-1 rounded-sm bg-sunken px-2 py-0.5 text-xs font-medium text-soft">
-                            <Archive aria-hidden className="size-3.5" />
-                            {copy.archived}
-                          </span>
-                        )}
-                      </span>
-                      {row.detail && <span className="text-sm text-soft">{row.detail}</span>}
-                      {row.link && (
-                        <Link
-                          href={row.link.href}
-                          className="inline-flex min-h-11 items-center gap-0.5 self-start text-sm font-bold text-primary underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-gold"
-                        >
-                          {row.link.label}
-                          <ChevronRight aria-hidden className="size-4" />
-                        </Link>
-                      )}
-                    </div>
-                    {!row.archived && (
-                      <>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          disabled={pending}
-                          onClick={() => run(() => moveListItem(kind, row.id, "up"))}
-                          aria-label={copy.moveUp(row.name)}
-                          className={cn(iconButton, index === 0 && "invisible")}
-                        >
-                          <ArrowUp aria-hidden />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          disabled={pending}
-                          onClick={() => run(() => moveListItem(kind, row.id, "down"))}
-                          aria-label={copy.moveDown(row.name)}
-                          className={cn(iconButton, index === active.length - 1 && "invisible")}
-                        >
-                          <ArrowDown aria-hidden />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => edit(row)}
-                          aria-label={copy.editItem(row.name)}
-                          className={ghost}
-                        >
-                          <Pencil aria-hidden className="size-4" />
-                          <span className="max-sm:sr-only">{copy.edit}</span>
-                        </Button>
-                      </>
-                    )}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      disabled={pending}
-                      onClick={() => run(() => setListItemArchived(kind, row.id, !row.archived))}
-                      aria-label={row.archived ? copy.restoreItem(row.name) : copy.archiveItem(row.name)}
-                      className={cn(ghost, "text-soft hover:text-ink")}
-                    >
-                      {row.archived ? (
-                        <ArchiveRestore aria-hidden className="size-4" />
-                      ) : (
-                        <Archive aria-hidden className="size-4" />
-                      )}
-                      <span className="max-sm:sr-only">{row.archived ? copy.restore : copy.archive}</span>
-                    </Button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-          {open === "new" && <li className="border-t border-line first:border-t-0">{form}</li>}
-        </ol>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {open !== "new" && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => edit(null)}
-            className="gap-1.5 border-line text-ink hover:bg-sunken"
-          >
-            <Plus aria-hidden className="size-4" />
-            {addLabel}
-          </Button>
-        )}
-        {archived.length > 0 && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setShowArchived(!showArchived)}
-            className="text-soft hover:text-ink"
-          >
-            {showArchived ? copy.hideArchived : copy.showArchived(archived.length)}
-          </Button>
-        )}
-      </div>
-      <p className="text-xs text-soft">{copy.archivedHint}</p>
-
-      {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
-          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {error}
-        </p>
+    <div className="max-w-3xl">
+      {shown.length === 0 && open !== "new" && <Empty>{copy.empty}</Empty>}
+      <DragList
+        items={shown}
+        nameOf={(row) => row.name}
+        onMove={move}
+        className="border-b border-line"
+        rowClassName="border-t border-line"
+        render={(row, handle, index) =>
+          open === row.id ? (
+            form
+          ) : (
+            <div className="flex min-h-[68px] items-center gap-2 py-2">
+              {handle}
+              {words(row)}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label={copy.editItem(row.name)}
+                onClick={() => edit(row)}
+              >
+                <Pencil aria-hidden className="sm:hidden" />
+                <span className="max-sm:sr-only">{copy.edit}</span>
+              </Button>
+              <RowMenu
+                of={row.name}
+                actions={[
+                  index > 0 && {
+                    label: t.kit.moveUp,
+                    icon: ArrowUp,
+                    onSelect: () => move(row.id, index - 1),
+                  },
+                  index < shown.length - 1 && {
+                    label: t.kit.moveDown,
+                    icon: ArrowDown,
+                    onSelect: () => move(row.id, index + 1),
+                  },
+                  {
+                    label: copy.archive,
+                    icon: Archive,
+                    onSelect: () => run(() => setListItemArchived(kind, row.id, true)),
+                  },
+                ]}
+              />
+            </div>
+          )
+        }
+      />
+      {open === "new" ? (
+        form
+      ) : (
+        <Button type="button" variant="outline" className="mt-5" onClick={() => edit(null)}>
+          <Plus aria-hidden />
+          {addLabel}
+        </Button>
       )}
+      {error && open === null && (
+        <div className="mt-4">
+          <ErrorText>{error}</ErrorText>
+        </div>
+      )}
+      {archived.length > 0 && (
+        <Disclosure
+          className="mt-8 border-y border-line"
+          triggerClassName="font-bold"
+          summary={copy.showArchived(archived.length)}
+        >
+          <ul className="pb-3">
+            {archived.map((row) => (
+              <li key={row.id} className="flex min-h-[60px] items-center gap-3 border-t border-line py-2">
+                {words(row)}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={pending}
+                  aria-label={copy.restoreItem(row.name)}
+                  onClick={() => run(() => setListItemArchived(kind, row.id, false))}
+                >
+                  <ArchiveRestore aria-hidden />
+                  {copy.restore}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Disclosure>
+      )}
+      <p className="mt-6 text-soft">{copy.archivedHint}</p>
     </div>
   );
 }

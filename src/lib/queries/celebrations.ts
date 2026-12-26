@@ -209,7 +209,7 @@ export async function loadFixedSchedule(supabase?: Supabase): Promise<FixedSched
   const { data, error } = await client
     .from("fixed_schedules")
     .select(
-      "id, name, category_id, weekday, start_time, end_time, location_id, visibility, template_id, location:locations(name), template:program_templates(name, items:program_template_items(id, position, offset_minutes, duration_minutes, title, type_id, visibility, description, needed_position_id, needs_song))",
+      "id, name, category_id, weekday, start_time, end_time, location_id, visibility, template_id, location:locations(name), template:program_templates(name, items:program_template_items(id, position, offset_minutes, duration_minutes, title, type_id, visibility, description, needed_position_id, needs_song, fixed_time))",
     )
     .order("created_at")
     .limit(1)
@@ -242,6 +242,7 @@ export async function loadFixedSchedule(supabase?: Supabase): Promise<FixedSched
         description: item.description,
         neededPositionId: item.needed_position_id,
         needsSong: item.needs_song,
+        fixedTime: item.fixed_time,
       })),
   };
 }

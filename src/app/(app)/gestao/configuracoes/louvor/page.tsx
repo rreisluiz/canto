@@ -1,53 +1,36 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
-import { AdminGate } from "@/components/AdminGate";
-import { BackLink } from "@/components/BackLink";
-import { Loading } from "@/components/Loading";
+import { SectionTitle } from "@/components/kit";
 import { SettingsList } from "@/components/SettingsList";
+import { SettingsShell } from "@/components/settings/SettingsShell";
 import { loadWorshipRows } from "@/lib/queries/settings";
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.settingsLists.pages.louvor;
-const sectionTitle = "text-section font-extrabold tracking-tight";
 
 export const metadata: Metadata = { title: `${copy.title} · ${t.app.name}` };
 
-// Configurações · Grupos e formatos do louvor (Step 7.6, admin): the
-// choices of "Louvor com …". Groups and formats keep their Slice 2 `active`
-// flag ("Arquivar" turns it off). Desktop: the two lists side by side.
+// Grupos e formatos do louvor: the choices of "Louvor com …". They keep
+// their `active` flag from Slice 2 ("Arquivar" turns it off).
 export default function WorshipListsPage() {
   return (
-    <>
-      <BackLink fallbackHref="/gestao/configuracoes" />
-      <h1 className="text-title font-extrabold tracking-tight">{copy.title}</h1>
-      <Suspense fallback={<Loading />}>
-        <AdminGate part="lists">
-          <WorshipLists />
-        </AdminGate>
-      </Suspense>
-    </>
+    <SettingsShell part="lists" title={copy.title} intro={copy.intro}>
+      <WorshipLists />
+    </SettingsShell>
   );
 }
 
 async function WorshipLists() {
   const { groups, formats } = await loadWorshipRows();
   return (
-    <>
-      <p className="-mt-2 max-w-2xl text-base text-soft">{copy.intro}</p>
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <section aria-labelledby="grupos" className="flex min-w-0 flex-col gap-3">
-          <h2 id="grupos" className={sectionTitle}>
-            {copy.groups}
-          </h2>
-          <SettingsList kind="grupos" rows={groups} addLabel={copy.addGroup} />
-        </section>
-        <section aria-labelledby="formatos" className="flex min-w-0 flex-col gap-3">
-          <h2 id="formatos" className={sectionTitle}>
-            {copy.formats}
-          </h2>
-          <SettingsList kind="formatos" rows={formats} addLabel={copy.addFormat} />
-        </section>
-      </div>
-    </>
+    <div className="grid items-start gap-12 xl:grid-cols-2">
+      <section>
+        <SectionTitle className="mb-3">{copy.groups}</SectionTitle>
+        <SettingsList kind="grupos" rows={groups} addLabel={copy.addGroup} />
+      </section>
+      <section>
+        <SectionTitle className="mb-3">{copy.formats}</SectionTitle>
+        <SettingsList kind="formatos" rows={formats} addLabel={copy.addFormat} />
+      </section>
+    </div>
   );
 }
