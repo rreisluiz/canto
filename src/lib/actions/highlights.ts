@@ -1,11 +1,11 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 /** What saving "Mensagem e louvor" answers; on "ok" the page has re-rendered. */
 export type LinesResult = { status: "ok" } | { status: "error"; message: string };
@@ -91,7 +91,7 @@ export async function saveEventLines(raw: {
     .eq("id", eventId)
     .select("id");
   if (saveError || updated.length === 0) return failed;
-  refresh();
+  refreshWithAgenda();
   return { status: "ok" };
 }
 
@@ -116,7 +116,7 @@ export async function addWorshipGroup(raw: {
     .insert({ id, name: parsed.data.name, sort_order: 100 });
   if (insertError?.code === UNIQUE_VIOLATION) return error(t.highlightsForm.errors.duplicateGroup);
   if (insertError) return failed;
-  refresh();
+  refreshWithAgenda();
   return { status: "ok", id };
 }
 
@@ -138,6 +138,6 @@ export async function addSermonSeries(raw: {
   const id = crypto.randomUUID();
   const { error: insertError } = await supabase.from("sermon_series").insert({ id, ...parsed.data });
   if (insertError) return failed;
-  refresh();
+  refreshWithAgenda();
   return { status: "ok", id };
 }

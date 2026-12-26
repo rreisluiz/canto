@@ -248,8 +248,8 @@ export const t = {
     today: "hoje",
     tomorrow: "amanhã",
     digest: {
-      subject: (day: string) => `Suas escalas, ${day}`,
-      reminderSubject: (day: string) => `Amanhã você serve, ${day}`,
+      subject: (day: string) => `Suas escalas: ${day}`,
+      reminderSubject: (day: string) => `Amanhã você serve: ${day}`,
       title: "Suas escalas",
       added: "Novas escalas",
       removed: "Escalas removidas",
@@ -266,7 +266,7 @@ export const t = {
       open: "Ver os avisos",
     },
     summary: {
-      subject: (weekday: string, ministry: string) => `Falta para ${weekday}, ${ministry}`,
+      subject: (weekday: string, ministry: string) => `Falta para ${weekday}: ${ministry}`,
       intro: (ministry: string, event: string, day: string) =>
         `${ministry} em ${event} de ${day}: o que ainda falta.`,
       open: "Sem responsável",
@@ -1902,6 +1902,20 @@ export const t = {
     warning: "Mudar aqui altera esta música em todas as programações.",
     edit: "Editar música",
     files: "Arquivos",
+  },
+  sheet: {
+    title: "Folha do programa",
+    open: "Folha para imprimir",
+    which: "Qual folha",
+    forPublic: "Para o público",
+    forTeam: "Para a equipe",
+    print: "Imprimir ou salvar em PDF",
+    empty: "O programa ainda está vazio, então não há o que imprimir.",
+    team: "Equipe",
+    vacant: "Em aberto",
+    teamFooter: "Folha da equipe, com apontamentos. Não distribuir.",
+    publicFooter: (place: string | null, times: string) =>
+      `Comunidade Epopeia. ${place ? `${place}, ` : ""}${times}.`,
   },
   saturday: {
     program: "Programa",

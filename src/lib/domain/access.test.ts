@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { accessOf, canEditEvent, canEditMinistry, canEditProgram } from "./access";
+import { accessOf, canConfigure, canEditEvent, canEditMinistry, canEditProgram } from "./access";
 
 // Test people and ministries as seeded (docs/SEED.md)
 const victor = { id: "victor", role: "member" as const };
@@ -12,7 +12,7 @@ const lideranca = { ministryId: "lideranca", area: null };
 
 describe("accessOf", () => {
   it("gives a member who leads nothing no management access", () => {
-    expect(accessOf(victor, [])).toEqual({
+    expect(accessOf(victor, [])).toMatchObject({
       personId: "victor",
       isAdmin: false,
       leads: [],
@@ -174,5 +174,29 @@ describe("canEditMinistry", () => {
 
   it("gives a member nothing, even one serving in the ministry", () => {
     expect(canEditMinistry(accessOf(victor, []), "louvor")).toBe(false);
+  });
+});
+
+describe("the two levels of administration", () => {
+  const director = accessOf({ id: "alexandre", role: "director" }, []);
+  const technical = accessOf(luiz, []);
+
+  it("the director runs the community like the technical admin", () => {
+    expect(director.isAdmin).toBe(true);
+    expect(canEditEvent(director, "beatriz")).toBe(true);
+    expect(canEditMinistry(director, "louvor")).toBe(true);
+  });
+
+  it("only the technical admin changes ministries, lists and the system", () => {
+    expect(director.isSystem).toBe(false);
+    expect(canConfigure(director, "texts")).toBe(true);
+    expect(canConfigure(director, "system")).toBe(false);
+    expect(canConfigure(technical, "system")).toBe(true);
+  });
+
+  it("a coordinated Saturday is its coordinator's, not every leader's", () => {
+    const leader = accessOf(beatriz, [louvor]);
+    expect(canEditEvent(leader, null, true, { coordinatorId: "victor" })).toBe(false);
+    expect(canEditEvent(accessOf(victor, []), null, true, { coordinatorId: "victor" })).toBe(true);
   });
 });

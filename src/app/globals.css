@@ -180,6 +180,9 @@
 
 /* ===== End of design/tokens.css ===== */
 
+/* A printed page shown on screen is paper in the dark theme too. */
+.paper-sheet { --ink: #12282A; --soft: #55605D; --line: #CFCBBE; }
+
 .tabular { font-variant-numeric: tabular-nums; }
 
 /* The days and hours that guide the page: Ysabeau at its boldest, tight.

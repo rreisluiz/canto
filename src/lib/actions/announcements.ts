@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAccess, requirePerson } from "@/lib/auth";
@@ -15,6 +14,7 @@ import { atLocalDateTime } from "@/lib/domain/time";
 import type { Audience } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 /**
  * Opening Avisos: everything published until now counts as seen, so the
@@ -29,7 +29,7 @@ export async function markAnnouncementsSeen(): Promise<void> {
     .update({ announcements_seen_at: new Date().toISOString() })
     .eq("id", person.id);
   if (error) return;
-  refresh();
+  refreshWithAgenda();
 }
 
 export type SaveAnnouncementInput = {
@@ -172,7 +172,7 @@ export async function saveAnnouncement(raw: SaveAnnouncementInput): Promise<Save
   // with the daily job.
   if (fields.send_email && publishAt <= now) await notifyAnnouncement(id);
 
-  refresh();
+  refreshWithAgenda();
   redirect(
     withStatus(
       AVISOS,
@@ -200,7 +200,7 @@ async function updateAnnouncement(
     .eq("id", id)
     .select("id");
   if (error || data.length === 0) return t.avisosEditor.actionError;
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
@@ -227,6 +227,6 @@ export async function deleteAnnouncement(id: string): ListAction {
     .eq("source", "manual")
     .select("id");
   if (error || data.length === 0) return t.avisosEditor.actionError;
-  refresh();
+  refreshWithAgenda();
   redirect(withStatus(AVISOS, "aviso_excluido"));
 }

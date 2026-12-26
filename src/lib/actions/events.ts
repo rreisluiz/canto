@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
@@ -31,6 +30,7 @@ import {
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 export type { ConflictDay } from "@/lib/queries/event-writes";
 
@@ -113,7 +113,7 @@ const guestsFor = (input: EventFormInput) =>
 
 /** After a save: the event's own page, so the person sees what changed. */
 function goToEvent(id: string): never {
-  refresh();
+  refreshWithAgenda();
   redirect(`/calendario/${id}`);
 }
 
@@ -354,7 +354,7 @@ export async function reactivateEvent(raw: ReactivateEventInput): Promise<SaveEv
     if (saveError) return failed;
     await notifyEventChanges(rows.map((row) => ({ eventId: row.id, kind: "reactivated" as const })));
   }
-  refresh();
+  refreshWithAgenda();
   const week = `/calendario?vista=semana&semana=${weekStartOf(localDayKey(found.event.row.startsAt))}`;
   redirect(withStatus(internalPath(backHref) ?? week, "reativado"));
 }
@@ -389,7 +389,7 @@ export async function deleteEvents(raw: DeleteEventsInput): Promise<SaveEventRes
   const { error: deleteError } = await supabase.rpc("delete_events", { ids: target.ids });
   if (deleteError) return failed;
   await notifyDeletedEvents(serving);
-  refresh();
+  refreshWithAgenda();
   const back = internalPath(backHref);
   const safe = back && !target.ids.some((id) => back.includes(id)) ? back : "/calendario";
   redirect(withStatus(safe, target.ids.length > 1 ? "excluidos" : "excluido"));

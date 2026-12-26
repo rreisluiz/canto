@@ -149,6 +149,7 @@ export async function loadTextOptions(now: Date): Promise<TextOptions> {
       .select("id, starts_at, message_theme, category:event_categories!inner(is_worship)")
       .eq("category.is_worship", true)
       .eq("status", "scheduled")
+      .is("proposed_at", null)
       .gte("starts_at", weeks(-26))
       .lt("starts_at", weeks(16))
       .order("starts_at", { ascending: false }),

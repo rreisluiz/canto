@@ -1,16 +1,15 @@
 "use server";
 
-import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { buildNewEvents } from "@/lib/domain/events";
 import { atLocalDateTime, isLocalDate } from "@/lib/domain/time";
 import { loadTemplateItems } from "@/lib/queries/event-form";
 import { findConflicts, toNewEventJson, type ConflictDay } from "@/lib/queries/event-writes";
-import { PUBLIC_AGENDA_TAG } from "@/lib/queries/tags";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 // The Agenda's panels: use of a space, restricted periods, notes, proposals
 // and "Publicar agenda". RLS is the guard; the answers here only say it well.
@@ -100,8 +99,7 @@ export async function saveBooking(raw: BookingInput): Promise<PanelResult> {
     });
     if (error) return no(failed);
   }
-  updateTag(PUBLIC_AGENDA_TAG);
-  refresh();
+  refreshWithAgenda();
   return { status: "ok" };
 }
 
@@ -112,8 +110,7 @@ export async function freeSpace(id: string): Answer {
   const { data, error } = await supabase.from("space_bookings").delete().eq("id", id).select("id");
   if (error) return failed;
   if (data.length === 0) return denied;
-  updateTag(PUBLIC_AGENDA_TAG);
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
@@ -144,7 +141,7 @@ export async function saveNote(raw: z.input<typeof note>): Answer {
     const { error } = await supabase.from("calendar_notes").insert(row);
     if (error) return error.code === "23514" ? t.agendaApp.tooLong : denied;
   }
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
@@ -154,7 +151,7 @@ export async function deleteNote(id: string): Answer {
   const { data, error } = await supabase.from("calendar_notes").delete().eq("id", id).select("id");
   if (error) return failed;
   if (data.length === 0) return denied;
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
@@ -213,7 +210,7 @@ export async function createProposal(raw: z.input<typeof proposal>): Promise<Pan
     })) as Json,
   });
   if (error) return no(failed);
-  refresh();
+  refreshWithAgenda();
   return { status: "ok" };
 }
 
@@ -224,7 +221,6 @@ export async function publishProposals(ids: string[]): Answer {
   const supabase = await createClient();
   const { error } = await supabase.rpc("publish_proposals", { ids: parsed.data });
   if (error) return error.code === "42501" ? denied : failed;
-  updateTag(PUBLIC_AGENDA_TAG);
-  refresh();
+  refreshWithAgenda();
   return null;
 }

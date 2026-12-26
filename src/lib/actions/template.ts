@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { canConfigure } from "@/lib/domain/access";
@@ -8,6 +7,7 @@ import { insertionIndex } from "@/lib/domain/program";
 import { OTHER_TEMPLATE_START, reorderTemplate, templateOffsets } from "@/lib/domain/template";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 // The Modelo da Celebração (Step 3.6, admin only; RLS too). Saving the
 // schedule or the template never changes the celebrations that exist: only
@@ -75,7 +75,7 @@ const scheduleRef = z.object({ scheduleId: z.uuid() });
 const error = (message: string): TemplateActionResult => ({ status: "error", message });
 const failed = error(t.template.errors.generic);
 const ok = (): TemplateActionResult => {
-  refresh();
+  refreshWithAgenda();
   return { status: "ok" };
 };
 
@@ -302,6 +302,6 @@ export async function applyTemplate(raw: { scheduleId: string }): Promise<Templa
   });
   const counts = data?.[0];
   if (applyError || !counts) return failed;
-  refresh();
+  refreshWithAgenda();
   return { status: "applied", updated: counts.updated, skipped: counts.skipped };
 }

@@ -159,7 +159,7 @@ describe("systemAnnouncementText", () => {
   it("cancelled: when, where and why", () => {
     expect(systemAnnouncementText("cancelled", rehearsal)).toEqual({
       title: "Cancelado: Ensaio do louvor",
-      body: "Sábado, 31 de outubro, 14:30 · Salão principal. Motivo: chuva forte.",
+      body: "Sábado, 31 de outubro, 14:30, Salão principal. Motivo: chuva forte.",
     });
   });
 
@@ -182,7 +182,7 @@ describe("systemAnnouncementText", () => {
     const later = { ...rehearsal, startsAt: at("2026-10-31T15:00:00"), reason: null };
     expect(systemAnnouncementText("rescheduled", later)).toEqual({
       title: "Horário alterado: Ensaio do louvor",
-      body: "Sábado, 31 de outubro: de 14:30 para 15:00 · Salão principal.",
+      body: "Sábado, 31 de outubro: de 14:30 para 15:00, Salão principal.",
     });
   });
 
@@ -199,32 +199,32 @@ describe("systemAnnouncementText", () => {
       reason: null,
     };
     expect(systemAnnouncementText("rescheduled", meeting).body).toBe(
-      "Mudou para quarta-feira, 28 de outubro, 19:30 · Sala 2 (antes: quarta-feira, 21 de outubro, 19:30 · Salão principal).",
+      "Mudou para quarta-feira, 28 de outubro, 19:30, Sala 2 (antes: quarta-feira, 21 de outubro, 19:30, Salão principal).",
     );
     const samePlace = { ...meeting, oldLocation: "Sala 2" };
     expect(systemAnnouncementText("rescheduled", samePlace).body).toBe(
-      "Mudou para quarta-feira, 28 de outubro, 19:30 · Sala 2 (antes: quarta-feira, 21 de outubro, 19:30).",
+      "Mudou para quarta-feira, 28 de outubro, 19:30, Sala 2 (antes: quarta-feira, 21 de outubro, 19:30).",
     );
   });
 
   it("moved: the new place and the old one", () => {
     expect(systemAnnouncementText("moved", { ...rehearsal, location: "Sala 2" })).toEqual({
       title: "Local alterado: Ensaio do louvor",
-      body: "Agora em Sala 2 (antes: Salão principal) · sábado, 31 de outubro, 14:30.",
+      body: "Agora em Sala 2 (antes: Salão principal), sábado, 31 de outubro, 14:30.",
     });
     expect(systemAnnouncementText("moved", { ...rehearsal, location: null }).body).toBe(
-      "Agora sem local definido (antes: Salão principal) · sábado, 31 de outubro, 14:30.",
+      "Agora sem local definido (antes: Salão principal), sábado, 31 de outubro, 14:30.",
     );
   });
 
   it("reactivated and deleted", () => {
     expect(systemAnnouncementText("reactivated", { ...rehearsal, reason: null })).toEqual({
       title: "Reativado: Ensaio do louvor",
-      body: "Volta a acontecer: sábado, 31 de outubro, 14:30 · Salão principal.",
+      body: "Volta a acontecer: sábado, 31 de outubro, 14:30, Salão principal.",
     });
     expect(systemAnnouncementText("deleted", rehearsal)).toEqual({
       title: "Desmarcado: Ensaio do louvor",
-      body: "Sábado, 31 de outubro, 14:30 · Salão principal. Saiu do calendário, com as escalas.",
+      body: "Sábado, 31 de outubro, 14:30, Salão principal. Saiu do calendário, com as escalas.",
     });
   });
 });

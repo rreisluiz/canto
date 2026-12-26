@@ -1,10 +1,10 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 // The day around the program: recados entre equipes and who coordinates.
 // RLS decides who writes; a write that reaches no row says so.
@@ -29,7 +29,7 @@ export async function leaveMessage(
     author_id: access.personId,
   });
   if (error) return t.kit.notAllowed;
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
@@ -41,7 +41,7 @@ export async function deleteMessage(messageId: string): Answer {
     .eq("id", z.uuid().parse(messageId))
     .select("id");
   if (error || data.length === 0) return t.kit.notAllowed;
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
@@ -55,6 +55,6 @@ export async function setCoordinator(eventId: string, personId: string | null): 
     .select("id");
   // Handing the day over can hide the row's edit right from me: no error is enough.
   if (error || data.length === 0) return t.kit.notAllowed;
-  refresh();
+  refreshWithAgenda();
   return null;
 }

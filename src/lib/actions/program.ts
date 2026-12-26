@@ -1,12 +1,12 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { canEditEvent } from "@/lib/domain/access";
 import { insertionIndex, itemTimesOnDay } from "@/lib/domain/program";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 /** What a program change answers; on "ok" the page has already re-rendered. */
 export type ProgramActionResult = { status: "ok"; id?: string } | { status: "error"; message: string };
@@ -66,7 +66,7 @@ const eventRef = z.object({ eventId: z.uuid() });
 const error = (message: string): ProgramActionResult => ({ status: "error", message });
 const failed = error(t.programEditor.errors.generic);
 const ok = (): ProgramActionResult => {
-  refresh();
+  refreshWithAgenda();
   return { status: "ok" };
 };
 
@@ -183,7 +183,7 @@ export async function saveProgramItem(raw: ProgramItemInput): Promise<ProgramAct
     // Saved, at the end of the program: ↑ still moves it.
     if (orderError) return failed;
   }
-  refresh();
+  refreshWithAgenda();
   return { status: "ok", id };
 }
 

@@ -59,7 +59,7 @@ async function DeleteEvent({ params, searchParams }: PageProps<"/calendario/[id]
   const { event } = deletion;
   const backHref = internalPath(query.voltar) ?? "/calendario";
   const cancelHref =
-    editable.row.status === "scheduled" && canEditEvent(access, editable.organizerId, event.fixed)
+    editable.row.status === "scheduled" && canEditEvent(access, editable.organizerId, event.fixed, editable)
       ? `/calendario/${id}/cancelar`
       : null;
   return (

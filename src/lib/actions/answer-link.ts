@@ -1,9 +1,9 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { createPublicClient } from "@/lib/supabase/public";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 const input = z.object({
   token: z.string().regex(/^[\w-]{10,64}$/),
@@ -22,6 +22,6 @@ export async function replyByLink(raw: z.input<typeof input>): Promise<string | 
     ...(reason ? { reason } : {}),
   });
   if (error || !data) return t.kit.failed;
-  refresh();
+  refreshWithAgenda();
   return null;
 }

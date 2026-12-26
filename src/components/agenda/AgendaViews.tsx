@@ -424,7 +424,7 @@ export function AgendaYearView({
   return (
     <>
       <AgendaLegend kinds={["event", "proposal", "restriction", "note"]} />
-      <div className="mt-5 grid gap-x-12 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-5 grid gap-x-12 gap-y-9 sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-3 print:gap-x-6 print:gap-y-5">
         {monthsOf(year).map((month) => {
           const own = lines.filter((line) => line.firstDay.slice(0, 7) === month);
           return (

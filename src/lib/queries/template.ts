@@ -36,6 +36,8 @@ export async function loadTemplatePage(now: Date): Promise<TemplatePageData | nu
     supabase
       .from("ministries")
       .select("id, name, positions(id, name, sort_order)")
+      .is("archived_at", null)
+      .is("positions.archived_at", null)
       .order("sort_order")
       .order("name"),
     supabase
@@ -110,6 +112,8 @@ export async function loadOtherTemplate(id: string): Promise<OtherTemplateData |
     supabase
       .from("ministries")
       .select("id, name, positions(id, name, sort_order)")
+      .is("archived_at", null)
+      .is("positions.archived_at", null)
       .order("sort_order")
       .order("name"),
   ]);

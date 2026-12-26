@@ -1,4 +1,4 @@
-import { FilePen, Pencil, RotateCcw } from "lucide-react";
+import { FilePen, Pencil, Printer, RotateCcw } from "lucide-react";
 import { AnswerButtons } from "@/components/AnswerButtons";
 import { AttachmentChips } from "@/components/AttachmentChips";
 import { CelebrationBand } from "@/components/CelebrationBand";
@@ -11,12 +11,10 @@ import {
   Mark,
   MyPart,
   Notice,
-
   SectionTitle,
 } from "@/components/kit";
 import { LogoSymbol } from "@/components/Logo";
 import { MinistryGuidelines } from "@/components/MinistryGuidelines";
-import { PrintButton } from "@/components/PrintButton";
 import { ProgramTimeline } from "@/components/ProgramTimeline";
 import { SongRow } from "@/components/SongRow";
 import { TeamList } from "@/components/TeamList";
@@ -146,7 +144,12 @@ export function CelebrationView({
       </CelebrationBand>
 
       <div className="no-print my-6 flex flex-wrap items-center gap-3 empty:hidden">
-        {programVisible && <PrintButton />}
+        {programVisible && items.length > 0 && (
+          <LinkButton href={`/celebracoes/${event.id}/folha`}>
+            <Printer aria-hidden />
+            {t.sheet.open}
+          </LinkButton>
+        )}
         {share && <CopyWhatsAppButton text={share.text} />}
         {canEdit && (
           <LinkButton href={`/gestao/programacao/${event.id}`}>

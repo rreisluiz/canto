@@ -1,12 +1,12 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { canConfigure } from "@/lib/domain/access";
 import { findSimilarNames } from "@/lib/domain/people";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 /** The lists of Configurações (Step 7.6). */
 export type ListKind = "locais" | "categorias" | "tipos" | "modelos" | "grupos" | "formatos" | "lembretes";
@@ -123,7 +123,7 @@ export async function saveListItem(kindRaw: ListKind, raw: ListItemInput): Promi
     } as never);
     if (error) return error.code === "23505" ? errors.duplicate : errors.generic;
   }
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
@@ -149,7 +149,7 @@ export async function orderList(kindRaw: ListKind, order: string[]): Promise<str
       .eq("id", rowId);
     if (moveError) return errors.generic;
   }
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
@@ -184,6 +184,6 @@ export async function setListItemArchived(
     .eq("id", id)
     .select("id");
   if (error || data.length === 0) return errors.generic;
-  refresh();
+  refreshWithAgenda();
   return null;
 }

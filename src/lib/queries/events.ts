@@ -34,7 +34,7 @@ const EVENT_COLUMNS =
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-/** Events starting in [from, to) that I may see (RLS filters by visibility). */
+/** Events on in [from, to) that I may see (RLS filters by visibility); no proposals. */
 async function loadEvents(
   supabase: Supabase,
   { from, to }: { from: Date; to: Date },
@@ -43,7 +43,9 @@ async function loadEvents(
   let query = supabase
     .from("events")
     .select(EVENT_COLUMNS)
-    .gte("starts_at", from.toISOString())
+    .is("proposed_at", null)
+    // By its end: an event of several days stays until its last one.
+    .gt("ends_at", from.toISOString())
     .lt("starts_at", to.toISOString());
   if (worshipOnly) query = query.eq("category.is_worship", true);
 

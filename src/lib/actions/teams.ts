@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
-import { canConfigure, canEditMinistry } from "@/lib/domain/access";
+import { canEditMinistry } from "@/lib/domain/access";
 import { canChangeLeader, canRemoveFromTeam } from "@/lib/domain/team";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
@@ -24,7 +24,6 @@ const NOT_ALLOWED = "42501";
 const UNIQUE_VIOLATION = "23505";
 
 const member = z.object({ ministryId: z.uuid(), personId: z.uuid() });
-const name = z.string().trim().min(1).max(80);
 
 /** The leaders of a ministry or group now, for the last-leader rule. */
 async function leadersOf(ministryId: string): Promise<string[] | null> {

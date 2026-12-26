@@ -18,7 +18,7 @@ describe("eventHighlights and highlightLines", () => {
   it("31 Oct: preacher with theme, group with format", () => {
     expect(
       lines(event("A graça que sustenta", "Ministério EON", "Acústico"), [preacher("Alexandre")]),
-    ).toEqual(["Mensagem com Alexandre — A graça que sustenta", "Louvor com Ministério EON · Acústico"]);
+    ).toEqual(["Mensagem com Alexandre — A graça que sustenta", "Louvor com Ministério EON, Acústico"]);
   });
 
   it("joins two preachers in the order given", () => {
@@ -44,7 +44,7 @@ describe("eventHighlights and highlightLines", () => {
 
   it("shows only the group, or only the format", () => {
     expect(lines(event(null, "Ministério EON"), [])).toEqual(["Louvor com Ministério EON"]);
-    expect(lines(event(null, null, "Acústico"), [])).toEqual(["Louvor · Acústico"]);
+    expect(lines(event(null, null, "Acústico"), [])).toEqual(["Louvor, Acústico"]);
   });
 
   it("gives no lines when nothing is set", () => {

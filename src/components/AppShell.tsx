@@ -470,7 +470,7 @@ function ManagementBars({
                   aria-current={on ? "page" : undefined}
                   onDoubleClick={() => pin(tab)}
                   className={cn(
-                    "flex min-h-11 max-w-52 items-center rounded-sm text-sm font-semibold",
+                    "flex min-h-11 max-w-52 min-w-0 flex-1 items-center rounded-sm text-sm font-semibold",
                     tab.pinned ? "pr-4" : "pl-3",
                     on && "font-bold",
                   )}

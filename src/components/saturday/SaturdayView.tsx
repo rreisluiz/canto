@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, Lock, Pencil } from "lucide-react";
+import { FileText, Lock, Pencil, Printer } from "lucide-react";
 import { AttachmentsPanel } from "@/components/AttachmentsPanel";
 import { CommentsSection } from "@/components/CommentsSection";
 import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
@@ -77,6 +77,12 @@ export async function SaturdayView({ day, access }: { day: Day; access: Access }
     <>
       <SaturdayHead data={data} points={points}>
         {share && <CopyWhatsAppButton text={share.text} label={copy.copy} />}
+        {items.length > 0 && (
+          <LinkButton href={`/celebracoes/${event.id}/folha?para=equipe`}>
+            <Printer aria-hidden />
+            {t.sheet.open}
+          </LinkButton>
+        )}
         {event.isWorship && (mayMessage || mayWorship) && (
           <DayDetails
             key={`${lines.theme}|${lines.passage}|${lines.seriesId}|${lines.groupId}|${lines.formatId}|${event.coordinatorId}`}
