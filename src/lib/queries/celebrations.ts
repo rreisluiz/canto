@@ -188,8 +188,10 @@ export type FixedScheduleData = {
   name: string;
   categoryId: string;
   weekday: number;
-  /** "09:30" */
+  /** "09:30": when the team arrives. */
   startTime: string;
+  /** How much later the program begins. */
+  arrivalMinutes: number;
   /** "12:25" */
   endTime: string;
   locationId: string | null;
@@ -209,7 +211,7 @@ export async function loadFixedSchedule(supabase?: Supabase): Promise<FixedSched
   const { data, error } = await client
     .from("fixed_schedules")
     .select(
-      "id, name, category_id, weekday, start_time, end_time, location_id, visibility, template_id, location:locations(name), template:program_templates(name, items:program_template_items(id, position, offset_minutes, duration_minutes, title, type_id, visibility, description, needed_position_id, needs_song, fixed_time))",
+      "id, name, category_id, weekday, start_time, end_time, arrival_minutes, location_id, visibility, template_id, location:locations(name), template:program_templates(name, items:program_template_items(id, position, offset_minutes, duration_minutes, title, type_id, visibility, description, needed_position_id, needs_song, fixed_time))",
     )
     .order("created_at")
     .limit(1)
@@ -223,6 +225,7 @@ export async function loadFixedSchedule(supabase?: Supabase): Promise<FixedSched
     weekday: data.weekday,
     // Postgres time is "09:30:00".
     startTime: data.start_time.slice(0, 5),
+    arrivalMinutes: data.arrival_minutes,
     endTime: data.end_time.slice(0, 5),
     locationId: data.location_id,
     locationName: data.location?.name ?? null,

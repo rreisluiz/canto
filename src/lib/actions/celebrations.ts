@@ -78,6 +78,12 @@ export async function createExtraCelebration(raw: ExtraCelebrationInput): Promis
     new_events: rows.map(toNewEventJson) as Json,
   });
   if (saveError || !data?.[0]) return error(t.eventForm.errors.generic);
+  // Its program is the Saturday's model, so the team arrives as much earlier.
+  const { error: arrivalError } = await supabase
+    .from("events")
+    .update({ arrival_minutes: schedule.arrivalMinutes })
+    .eq("id", data[0]);
+  if (arrivalError) console.error(`Extra celebration: ${arrivalError.message}`);
   refreshWithAgenda();
   redirect(`/gestao/programacao/${data[0]}`);
 }

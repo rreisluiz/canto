@@ -83,6 +83,22 @@ describe("liveState with taps", () => {
   });
 });
 
+describe("liveState with the team's items before the program", () => {
+  const day = itemEndTimes(
+    [
+      { id: "portoes", position: 1, startsAt: at("12:00"), endsAt: null },
+      { id: "preparacao", position: 2, startsAt: at("12:50"), endsAt: null },
+      { id: "abertura", position: 3, startsAt: at("13:00"), endsAt: null },
+      { id: "louvor", position: 4, startsAt: at("13:05"), endsAt: null },
+    ],
+    at("13:20"),
+  );
+  it("counts the delay from the program's own time, not from the arrival", () => {
+    expect(liveState(day, starts({ abertura: at("13:00") }), at("13:01"))).toMatchObject({ to: at("13:05"), delay: 0 });
+    expect(liveState(day, starts({ abertura: at("13:04") }), at("13:05")).delay).toBe(4);
+  });
+});
+
 describe("liveState with quick changes", () => {
   const change = (entries: Record<string, Partial<Adjustment>>) =>
     new Map(

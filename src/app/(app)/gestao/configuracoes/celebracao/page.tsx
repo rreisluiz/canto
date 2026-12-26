@@ -4,6 +4,7 @@ import { FixedScheduleForm } from "@/components/FixedScheduleForm";
 import { Empty, SectionTitle } from "@/components/kit";
 import { SettingsShell } from "@/components/settings/SettingsShell";
 import { TemplateEditor } from "@/components/TemplateEditor";
+import { publicStartTime } from "@/lib/domain/events";
 import { formatDateLong } from "@/lib/domain/time";
 import { loadTemplatePage } from "@/lib/queries/template";
 import { t } from "@/i18n/pt-BR";
@@ -50,6 +51,7 @@ async function Template() {
           locations={data.locations}
           initial={{
             startTime: schedule.startTime,
+            publicStart: publicStartTime(schedule.startTime, schedule.arrivalMinutes),
             endTime: schedule.endTime,
             locationId: schedule.locationId,
             visibility: schedule.visibility === "ministry" ? "team" : schedule.visibility,

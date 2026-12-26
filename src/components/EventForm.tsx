@@ -72,13 +72,14 @@ export function EventForm({
    * reaches (itself included). A fixed celebration keeps its date and
    * category (a Saturday without celebration is cancelled, never moved).
    */
-  edit?: { eventId: string; followingCount: number; organizerId: string | null; fixed?: boolean; state: "published" | "proposal" | "cancelled" };
+  edit?: { eventId: string; followingCount: number; organizerId: string | null; fixed?: boolean; publicStart: string; state: "published" | "proposal" | "cancelled" };
 }) {
   const id = useId();
   const [values, setValues] = useState(initial);
   const [rule, setRule] = useState<RecurrenceRule>("none");
   const [until, setUntil] = useState("");
   const [several, setSeveral] = useState(Boolean(initial.endDate && initial.endDate !== initial.date));
+  const [publicStart, setPublicStart] = useState(edit?.publicStart ?? "");
   const [scope, setScope] = useState<EditScope>("this");
   const [result, setResult] = useState<SaveEventResult | null>(null);
   const [pending, startTransition] = useTransition();
@@ -146,7 +147,12 @@ export function EventForm({
     startTransition(async () => {
       // Only returns when it didn't save: on success the action redirects.
       const answer = edit
-        ? await updateEvents({ ...input, eventId: edit.eventId, scope })
+        ? await updateEvents({
+            ...input,
+            eventId: edit.eventId,
+            scope,
+            publicStart: category?.isWorship ? publicStart : null,
+          })
         : await createEvents({
             ...input,
             meeting,
@@ -323,6 +329,29 @@ export function EventForm({
                 className="tabular"
               />
             </div>
+            {edit && category?.isWorship && (
+              <div className={cn(field, "col-span-2 sm:col-span-3")}>
+                <label htmlFor={`${id}-public`} className={labelText}>
+                  {t.eventForm.publicStart}
+                </label>
+                <Input
+                  id={`${id}-public`}
+                  type="time"
+                  required
+                  value={publicStart}
+                  onChange={(e) => {
+                    setPublicStart(e.target.value);
+                    setResult(null);
+                    setDirty(true);
+                  }}
+                  aria-describedby={`${id}-public-hint`}
+                  className="tabular sm:max-w-48"
+                />
+                <p id={`${id}-public-hint`} className={hint}>
+                  {t.eventForm.publicStartHint}
+                </p>
+              </div>
+            )}
             {several && (
               <div className={cn(field, "col-span-2 sm:col-span-1")}>
                 <label htmlFor={`${id}-last`} className={labelText}>

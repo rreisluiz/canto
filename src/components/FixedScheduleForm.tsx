@@ -56,6 +56,9 @@ export function FixedScheduleForm({
           <Input id={`${id}-end`} type="time" required value={values.endTime} onChange={(e) => set({ endTime: e.target.value })} />
         </Field>
       </div>
+      <Field label={copy.publicStart} htmlFor={`${id}-public`} hint={copy.publicStartHint}>
+        <Input id={`${id}-public`} type="time" required value={values.publicStart} onChange={(e) => set({ publicStart: e.target.value })} />
+      </Field>
       <Field label={copy.location} htmlFor={`${id}-location`}>
         <select
           id={`${id}-location`}
