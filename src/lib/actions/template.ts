@@ -160,7 +160,7 @@ export async function saveFixedSchedule(raw: FixedScheduleInput): Promise<Templa
 }
 
 /**
- * A template item's "Salvar" or "Adicionar item": clock times become
+ * A template item's "Guardar" or "Adicionar item": clock times become
  * minutes from the schedule's start (`templateOffsets`); a new item goes in
  * at its time, an edited one keeps its place.
  */

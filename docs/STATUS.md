@@ -7,12 +7,12 @@
 | Code | `main` = `v2` (pull requests 3 and 4) |
 | Built | Slices 8 to 14 of `ROADMAP.md`: `FEATURES.md` lists every page |
 | Production database | Has every `20261226…` migration, up to `20261226101100` (applied 2026-12-26) |
-| Dev database | **Paused, and without the eleven `20261226…` migrations**: restore it in the Supabase dashboard, then `npx supabase db push` |
-| Next | Publish the first corrections (`DECISIONS.md`, 2026-12-26), then the "Open points" below |
+| Dev database | **Paused, and without the twelve `20261226…` migrations**: restore it in the Supabase dashboard, then `npx supabase db push` |
+| Next | Publish the corrections of the check-up (below), then the "Open points" |
 
 ## Checked
 - Domain tests, `lint`, `typecheck` and `build`.
-- The rules in the database: 122 checks of version 1 and 35 new ones, on a
+- The rules in the database: 122 checks of version 1 and 53 new ones, on a
   local Supabase.
 - The conversion of old data: a database with version 1 and its sample data got
   the nine new migrations. People, events, program items, escalas, songs and
@@ -22,6 +22,16 @@
 - Production after the deploy: functions, policies, constraints and triggers
   are the same as in the rehearsal (fingerprints compared), every table has RLS,
   and no table lost a row.
+
+## Check-up of 2026-12-26
+Every page was opened as visitor, member, leader and administration (1440, 390
+and 360 px, light and dark), and the main jobs were done for real on a local
+database: create, move, assign, publish, answer by link, the live screen.
+Corrected: words lost when a save had no internet, the ministry page wider than
+the phone, an old Mídia link opening the wrong tab, "Celebração extra" leaving
+Gestão, a missing page drawn inside another page, two tabs with the same name,
+proposals left out of the reminder emails, and "salvar" where the rule is
+"guardar".
 
 ## Not checked, because it needs the real services
 - The signed-in pages with production's data.

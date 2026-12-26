@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: `${t.celebrations.extraTitle} · ${t.
 export default function ExtraCelebrationPage() {
   return (
     <div className="flex flex-col gap-4">
-      <BackLink fallbackHref="/celebracoes" />
+      <BackLink fallbackHref="/gestao/celebracoes" />
       <h1 className="text-title font-extrabold tracking-tight">
         {t.celebrations.extraTitle}
       </h1>

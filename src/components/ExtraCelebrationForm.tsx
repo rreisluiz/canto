@@ -18,7 +18,7 @@ type Values = Omit<ExtraCelebrationInput, "confirmConflicts">;
 /**
  * "+ Celebração extra" (admin): title, date and times; the place, who sees
  * it and the program come from the Modelo da Celebração (`from` says which).
- * Warns about a place already taken ("Salvar mesmo assim"); on success the
+ * Warns about a place already taken ("Guardar mesmo assim"); on success the
  * action opens the new celebration's Programação.
  */
 export function ExtraCelebrationForm({

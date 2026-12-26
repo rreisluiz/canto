@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { SlidersHorizontal } from "lucide-react";
 import { CrumbLink } from "@/components/CrumbLink";
 import { GuidelinesEditor } from "@/components/GuidelinesEditor";
@@ -11,13 +12,20 @@ import { TeamEditor } from "@/components/TeamEditor";
 import { getAccess } from "@/lib/auth";
 import { canConfigure, canEditMinistry } from "@/lib/domain/access";
 import { teamRows } from "@/lib/domain/team";
-import { loadPeople } from "@/lib/queries/people";
+import { loadMinistryName, loadPeople } from "@/lib/queries/people";
 import { t } from "@/i18n/pt-BR";
 
-export const metadata: Metadata = { title: `${t.teams.team} · ${t.app.name}` };
+type Props = PageProps<"/gestao/pessoas/ministerios/[id]">;
+
+/** The tab says which ministry, so two open ones don't look the same. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await connection();
+  const { id } = await params;
+  const name = await loadMinistryName(id);
+  return { title: `${name ?? t.teams.team} · ${t.app.name}` };
+}
 
 const { teams: copy } = t;
-type Props = PageProps<"/gestao/pessoas/ministerios/[id]">;
 
 // One ministry: who serves in it, in what, and its orientações. Its leaders
 // and the admins edit; other leaders read.
