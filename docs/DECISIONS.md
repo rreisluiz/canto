@@ -46,6 +46,8 @@ that still hold are listed in `docs/v1/README.md`. A code comment that says
   text and countdowns if we need it later (github.com/holyrics/API-Server).
 - **Sizes are changed on the TV itself.** Why: only someone on the stage can say
   whether the letters are readable.
+- **Before the program begins the TV says only "Começa em"** (developer). Why:
+  who comes early sees it, and the team's preparation isn't for them.
 
 ## 2026-12-26 — Canto's logo is its name; Epopeia's logo goes beside it (developer)
 - **What:** the symbol we had (the Λ of Marcellus over Epopeia's three dots) is

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdown, liveState, minutesToRecover, minutesToday, type Adjustment } from "./live";
+import { countdown, liveState, minutesToRecover, minutesToday, stageState, type Adjustment } from "./live";
 import { itemEndTimes } from "./program";
 
 // São Paulo is UTC-3: 13:00Z = 10:00.
@@ -166,5 +166,42 @@ describe("countdown", () => {
     expect(before(0.2).text).toBe("00:01");
     expect(before(0).text).toBe("00:00");
     expect(before(-80)).toEqual({ text: "+01:20", urgency: "late" });
+  });
+});
+
+describe("stageState", () => {
+  const day = itemEndTimes(
+    [
+      { id: "portoes", position: 1, startsAt: at("12:00"), endsAt: null },
+      { id: "ambientacao", position: 2, startsAt: at("12:55"), endsAt: null },
+      { id: "abertura", position: 3, startsAt: at("13:00"), endsAt: null },
+      { id: "louvor", position: 4, startsAt: at("13:05"), endsAt: null },
+    ],
+    at("13:20"),
+  );
+  const stage = (now: Date, taps = none, begins = at("13:00")) =>
+    stageState(liveState(day, taps, now), day, begins, now);
+
+  it("only counts to the program's start before it, whatever the team is doing", () => {
+    const waiting = { phase: "before", current: null, next: { id: "abertura" }, to: at("13:00") };
+    expect(stage(at("11:30"))).toMatchObject(waiting);
+    expect(stage(at("12:20"))).toMatchObject(waiting);
+    expect(stage(at("12:57"))).toMatchObject(waiting);
+    expect(stage(at("12:40"), starts({ portoes: at("12:10") }))).toMatchObject(waiting);
+  });
+  it("follows the program from its start on", () => {
+    expect(stage(at("13:00")).current?.id).toBe("abertura");
+    expect(stage(at("13:06")).current?.id).toBe("louvor");
+  });
+  it("shows a program that began early", () => {
+    expect(stage(at("12:59"), starts({ abertura: at("12:58") })).current?.id).toBe("abertura");
+  });
+  it("follows this Saturday's own time", () => {
+    expect(stage(at("13:02"), none, at("13:05"))).toMatchObject({ current: null, next: { id: "louvor" }, to: at("13:05") });
+  });
+  it("leaves another day's rehearsal alone", () => {
+    const thursday = at("12:10", "2026-12-24");
+    expect(stage(thursday, starts({ portoes: thursday })).current?.id).toBe("portoes");
+    expect(stage(thursday).phase).toBe("other-day");
   });
 });
