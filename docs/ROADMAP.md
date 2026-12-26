@@ -26,7 +26,7 @@ The same routine as v1, with threads and pull requests:
 
 1. **One step per thread**, with `/feature N.M`. Show the plan and wait.
 2. The thread works on its own branch and opens a pull request into the
-   **integration branch** (`STATUS.md` names it). Never into `main`: a push to
+   **integration branch**, `v2`. Never into `main`: a push to
    `main` is a production deploy.
 3. Before "done": `lint`, `typecheck`, `test`, `build`, with the results.
 4. A migration on dev needs the developer's yes. Never touch prod.

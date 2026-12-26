@@ -494,7 +494,7 @@ designs before any building starts. State and open points: `docs/STATUS.md`.
 
 **Branches and deploys:**
 - One SPEC step per thread, on the thread's own branch, with a pull request
-  into the **integration branch** named in `docs/STATUS.md`. Pushing the
+  into the **integration branch, `v2`**. Pushing the
   thread's branch is allowed.
 - **Never merge or push to `main`:** it is a production deploy, and only the
   developer does it, with the slice's guide (`docs/deploy/SPEC-N-DEPLOY.md`).

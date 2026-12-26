@@ -8,7 +8,7 @@
 | Features | Approved: `PRODUCT.md` |
 | Design and logo | Approved: `DESIGN.md` |
 | Next slice | 8, `SPEC-8.md`, then 9, `SPEC-9.md` |
-| Integration branch | **To be chosen by the developer.** Until then no build step starts |
+| Integration branch | **`v2`**, created from `main` on 2026-12-26. Pull requests go into it |
 | Before building | The developer asked for a presentation comparing the first design with this one |
 
 ## To check before the first deploy of the new version

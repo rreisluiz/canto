@@ -5,6 +5,12 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — `v2` is the integration branch (developer)
+- **What:** `v2` starts from `main`; every step enters it by pull request.
+  `main`, and so the site online, changes only when the developer decides.
+- **Why:** the new menu and design touch every screen. Merging slice by slice
+  into `main`, as in v1, would leave the site half new and half old.
+
 ## 2026-12-26 — Docs reorganized: v1 is history (developer)
 - **What:** the specs, status, roadmap, design, setup guide, decisions and
   deploy guides of Slices 1–7 moved to `docs/v1/`, unchanged. New docs with the
