@@ -272,7 +272,7 @@ export function AttachmentsPanel({
         >
           {mode === "file" && file && (
             <p className="text-sm break-all text-soft">
-              {file.name} · {formatBytes(file.size)}
+              {file.name}, {formatBytes(file.size)}
             </p>
           )}
           <div className="flex flex-col gap-1.5">

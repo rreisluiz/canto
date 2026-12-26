@@ -40,7 +40,7 @@ export function whenFromNow(at: Date, now: Date): string {
 
 /** "sábado, 31 de outubro, 14:30 · Celebração · Louvor · Vocal" */
 const escalaText = (line: EscalaLine) =>
-  `${formatDateLong(line.startsAt)}, ${formatTime(line.startsAt)} · ${line.title} · ${line.positionLabel}`;
+  `${formatDateLong(line.startsAt)}, ${formatTime(line.startsAt)}, ${line.title}, ${line.positionLabel}`;
 
 /** A part of an email: a heading with lines, or a paragraph (html and its text). */
 type Section = { heading?: string; lines?: string[]; html?: string; text?: string };

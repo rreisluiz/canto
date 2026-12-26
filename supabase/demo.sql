@@ -147,3 +147,34 @@ where e.title = 'Reunião de liderança' and not exists (select 1 from meeting_t
 insert into event_guests (event_id, person_id)
 select e.id, p.id from events e, people p
 where e.title = 'Reunião de liderança' and p.name similar to '(Andréa|Beatriz|Débora|Juliana)%' on conflict do nothing;
+
+-- The Saturday page: a fixed time, notes on two items and two recados.
+do $$
+declare
+  day uuid;
+  item uuid;
+begin
+  select e.id into day from public.events e
+  where e.message_theme = 'A mesa posta' order by e.starts_at limit 1;
+  if day is null or exists (select 1 from public.team_messages where event_id = day) then
+    return;
+  end if;
+  update public.program_items set fixed_time = true
+  where event_id = day and title in ('Abertura com oração', 'Vem pra Poltrona');
+  update public.program_items set description = 'Boas-vindas e uma oração para começar.'
+  where event_id = day and title = 'Abertura com oração' and description is null;
+  select id into item from public.program_items where event_id = day and title = 'Ofertório' limit 1;
+  insert into public.program_item_notes (program_item_id, ministry_id, body, author_id)
+  select item, null, 'Recepção se posiciona às 10:14.', (select id from public.people where name like 'Alexandre%' limit 1)
+  where item is not null;
+  insert into public.program_item_notes (program_item_id, ministry_id, body, author_id)
+  select item, m.id, 'abrir o microfone 3 para a oração.', (select id from public.people where name like 'Lucas%' limit 1)
+  from public.ministries m where m.name = 'Áudio' and item is not null;
+  insert into public.team_messages (event_id, from_ministry_id, to_ministry_id, body, author_id)
+  select day, f.id, g.id, x.body, (select id from public.people where name like 'Alexandre%' limit 1)
+  from (values ('Mensagem', 'Louvor', 'Uma música calma logo antes da mensagem, por favor.'),
+               ('Louvor', 'Áudio', 'Violão e duas vozes. Não vamos usar teclado neste sábado.')) as x (a, b, body)
+  join public.ministries f on f.name = x.a
+  join public.ministries g on g.name = x.b;
+end
+$$;

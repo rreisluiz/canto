@@ -89,7 +89,7 @@ export function songMeta(song: SongSummary, now: Date): string {
     songUsage(song, now),
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }
 
 const titleKey = (title: string) => searchKey(title).replace(/\s+/g, " ");

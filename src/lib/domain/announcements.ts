@@ -220,7 +220,7 @@ const sentences = (...parts: (string | null | false)[]) =>
     .join(" ");
 
 const place = (at: Date, location: string | null) =>
-  location ? `${when(at)} · ${location}` : when(at);
+  location ? `${when(at)}, ${location}` : when(at);
 
 /**
  * The pt-BR title and body of an automatic aviso, from its kind and the
@@ -259,7 +259,7 @@ export function systemAnnouncementText(
       // Times changed, maybe the place too: then the old place is said as well.
       const moved = change.location !== change.oldLocation;
       const sameDay = localDayKey(change.startsAt) === localDayKey(change.oldStartsAt);
-      const at = change.location ? ` · ${change.location}` : "";
+      const at = change.location ? `, ${change.location}` : "";
       const body = sameDay
         ? `${s.sameDay(formatDateLong(change.startsAt), formatTime(change.oldStartsAt), formatTime(change.startsAt))}${at}${moved && change.oldLocation ? ` (${s.before(change.oldLocation)})` : ""}`
         : `${s.movedTo(place(change.startsAt, change.location))} (${s.before(moved ? place(change.oldStartsAt, change.oldLocation) : when(change.oldStartsAt))})`;
@@ -269,7 +269,7 @@ export function systemAnnouncementText(
       return {
         title: s.moved(change.title),
         body: sentences(
-          `${change.location ? s.placeNow(change.location) : s.noPlace}${change.oldLocation ? ` (${s.before(change.oldLocation)})` : ""} · ${when(change.startsAt)}`,
+          `${change.location ? s.placeNow(change.location) : s.noPlace}${change.oldLocation ? ` (${s.before(change.oldLocation)})` : ""}, ${when(change.startsAt)}`,
         ),
       };
     case "deleted":

@@ -43,7 +43,7 @@ export type ScheduleData = {
 };
 
 /** A ministry's "Serve em", as the domain reads it. */
-function servesOf(row: {
+export function servesOf(row: {
   serves: "every_celebration" | "categories" | "one_event" | "none";
   serves_event_id: string | null;
   categories: { category_id: string }[];

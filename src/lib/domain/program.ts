@@ -178,3 +178,105 @@ export function timesOutOfOrder<T extends { id: string; position: number; starts
     ordered.filter((item, i) => i > 0 && item.startsAt < ordered[i - 1].startsAt).map((item) => item.id),
   );
 }
+
+/** An item as "Mudar os horários?" needs it; `effectiveEndsAt` from `itemEndTimes`. */
+export type FlowItem = {
+  id: string;
+  title: string;
+  startsAt: Date;
+  endsAt: Date | null;
+  effectiveEndsAt: Date;
+  /** "Hora fixa": it never moves when the others do. */
+  fixedTime: boolean;
+};
+
+export type FlowRow = {
+  id: string;
+  title: string;
+  fixedTime: boolean;
+  before: Date;
+  startsAt: Date;
+  endsAt: Date | null;
+  /** Minutes it moved: 4 = "4 min depois", negative = earlier. */
+  moved: number;
+};
+
+export type TimeFlow = {
+  rows: FlowRow[];
+  /** Whether any item would start or end at another time. */
+  changes: boolean;
+  /** Items that got shorter because the next one has a fixed time. */
+  squeezed: { title: string; minutes: number; before: string }[];
+};
+
+/**
+ * What the program's times would be if the items just followed each other
+ * again. Each item keeps the time it had until the next one (`items` = the
+ * program as it was, in order), in the new `order`; `changed` gives one item
+ * a new start and end. A fixed item stays where it is: what comes before it
+ * gets shorter or longer instead. Nothing is saved here: the person decides.
+ */
+export function flowTimes(
+  items: readonly FlowItem[],
+  order: readonly string[],
+  changed?: { id: string; startsAt: Date; endsAt: Date },
+): TimeFlow {
+  if (items.length === 0) return { rows: [], changes: false, squeezed: [] };
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const slot = new Map(
+    items.map((item, i) => {
+      const until = items[i + 1]?.startsAt ?? item.effectiveEndsAt;
+      if (changed?.id === item.id) {
+        // A pause left on purpose after the item stays.
+        const pause = Math.max(0, until.getTime() - item.effectiveEndsAt.getTime());
+        const length = changed.endsAt.getTime() - changed.startsAt.getTime();
+        return [item.id, Math.max(0, length) + pause];
+      }
+      return [item.id, Math.max(0, until.getTime() - item.startsAt.getTime())];
+    }),
+  );
+  const ordered = order.flatMap((id) => byId.get(id) ?? []);
+  const starts: number[] = [];
+  let next = items[0].startsAt.getTime();
+  ordered.forEach((item, i) => {
+    const own = changed?.id === item.id ? changed.startsAt.getTime() : null;
+    const start = own ?? (item.fixedTime ? item.startsAt.getTime() : next);
+    starts.push(start);
+    // Nothing before a fixed time may start after it.
+    if (own !== null || item.fixedTime) {
+      for (let j = i - 1; j >= 0 && starts[j] > start && !ordered[j].fixedTime; j--) starts[j] = start;
+    }
+    next = start + (slot.get(item.id) ?? 0);
+  });
+
+  const squeezed: TimeFlow["squeezed"] = [];
+  const rows = ordered.map((item, i): FlowRow => {
+    const start = starts[i];
+    const following = starts[i + 1];
+    const wanted = slot.get(item.id) ?? 0;
+    if (following !== undefined && ordered[i + 1].fixedTime && following - start < wanted) {
+      squeezed.push({
+        title: item.title,
+        minutes: Math.max(0, Math.round((following - start) / MINUTE)),
+        before: ordered[i + 1].title,
+      });
+    }
+    // An explicit end moves with its item and never passes the next start.
+    const end =
+      changed?.id === item.id
+        ? changed.endsAt.getTime()
+        : item.endsAt && start + (item.endsAt.getTime() - item.startsAt.getTime());
+    const endsAt =
+      end === null || (following !== undefined && end >= following) ? null : new Date(end);
+    return {
+      id: item.id,
+      title: item.title,
+      fixedTime: item.fixedTime,
+      before: item.startsAt,
+      startsAt: new Date(start),
+      endsAt,
+      moved: Math.round((start - item.startsAt.getTime()) / MINUTE),
+    };
+  });
+  return { rows, changes: rows.some((row) => row.moved !== 0 && row.id !== changed?.id), squeezed };
+}

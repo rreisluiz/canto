@@ -59,7 +59,7 @@ export function PersonPicker({
                 after={
                   <>
                     {!person.hasLogin && (
-                      <span className="text-xs text-soft">· {t.eventForm.noLogin}</span>
+                      <span className="text-xs text-soft">{t.eventForm.noLogin}</span>
                     )}
                     {/* The icon is 16 px; ::after grows the touch area to 44 px. */}
                     <button
@@ -108,7 +108,7 @@ export function PersonPicker({
                   className="flex min-h-11 items-center justify-between gap-2 px-3 text-base"
                 >
                   <PersonChip name={person.name} photoPath={person.photoPath} isMe={person.id === meId} />
-                  {extra.length > 0 && <span className="text-xs text-soft">{extra.join(" · ")}</span>}
+                  {extra.length > 0 && <span className="text-xs text-soft">{extra.join(", ")}</span>}
                 </CommandItem>
               );
             })}

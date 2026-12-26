@@ -80,9 +80,7 @@ export function highlightLines(highlights: EventHighlights): string[] {
   }
   if (w) {
     lines.push(
-      [h.worship, w.group && `${h.with} ${w.group}`, w.format && `${h.formatSeparator} ${w.format}`]
-        .filter(Boolean)
-        .join(" "),
+      [`${h.worship}${w.group ? ` ${h.with} ${w.group}` : ""}`, w.format].filter(Boolean).join(", "),
     );
   }
   return lines;

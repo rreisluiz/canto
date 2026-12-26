@@ -29,9 +29,14 @@ import { loadComments } from "@/lib/queries/comments";
 import { loadEventFormOptions } from "@/lib/queries/event-form";
 import { loadEventMeta } from "@/lib/queries/event-meta";
 import { loadMeeting } from "@/lib/queries/meeting";
+import { eventTitle } from "@/lib/queries/event-title";
 import { t } from "@/i18n/pt-BR";
 
-export const metadata: Metadata = { title: `${t.event.detailTitle} · ${t.app.name}` };
+export async function generateMetadata({
+  params,
+}: Pick<PageProps<"/calendario/[id]">, "params">): Promise<Metadata> {
+  return eventTitle((await params).id, "day", t.nav.calendar);
+}
 const copy = t.agendaApp;
 
 // Any event that isn't a celebration: when, where, who; a meeting also has

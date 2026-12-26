@@ -198,7 +198,7 @@ export function teamsLine(
   return teams
     .map((team) => {
       const name = team.isLeader ? `${team.name} (${t.people.leaderTag})` : team.name;
-      return team.positions.length > 0 ? `${name} · ${team.positions.join(", ")}` : name;
+      return team.positions.length > 0 ? `${name}: ${team.positions.join(", ")}` : name;
     })
     .join("; ");
 }

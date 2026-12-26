@@ -150,7 +150,7 @@ export function PersonDetail({
                   >
                     {team.name}
                     {team.isGroup && (
-                      <span className="font-normal text-soft"> · {t.people.groupTag}</span>
+                      <span className="font-normal text-soft">, {t.people.groupTag}</span>
                     )}
                   </Link>
                   {team.positions.length > 0 && (

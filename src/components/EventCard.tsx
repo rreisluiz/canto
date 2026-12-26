@@ -102,7 +102,7 @@ export function EventCard({
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {event.isWorship && <CelebrationBadge startsAt={event.startsAt} />}
         <span className="text-sm text-soft">
-          {dateLabel && <span className="first-letter:uppercase">{dateLabel} · </span>}
+          {dateLabel && <span className="first-letter:uppercase">{dateLabel}, </span>}
           <span className="tabular">{formatTimeRange(event.startsAt, event.endsAt)}</span>
         </span>
         {isPrivate && event.visibility && (
@@ -152,7 +152,7 @@ export function EventCard({
           {mine.map(({ ministry, people: [me] }) => (
             <li key={ministry.id} className="flex items-center justify-between gap-2 text-sm">
               <span>
-                {t.event.you}: {ministry.name} ·{" "}
+                {t.event.you}: {ministry.name},{" "}
                 <strong className="font-semibold">{positionNames(me.assignments)}</strong>
               </span>
               <AssignmentStatusBadge status={me.status} />
@@ -174,7 +174,7 @@ export function EventCard({
               href={actions.programHref}
               label={
                 actions.programLabel
-                  ? `${actions.programLabel} · ${event.title}`
+                  ? `${actions.programLabel}, ${event.title}`
                   : t.calendar.programOf(event.title)
               }
             >

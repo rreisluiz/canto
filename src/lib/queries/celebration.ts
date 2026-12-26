@@ -176,7 +176,7 @@ export async function loadCelebration(
       key: song.key,
       links: song.links,
       files: song.files,
-      meta: [item.title, song.notes].filter(Boolean).join(" · "),
+      meta: [item.title, song.notes].filter(Boolean).join(", "),
     }),
   );
 

@@ -76,7 +76,7 @@ async function Storage() {
           <p className={cn("flex items-start gap-1.5 text-sm ", look.text)}>
             <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>
-              <span className="tabular font-semibold">{copy.percent(percent)}</span> · {copy.levels[level]}
+              <span className="tabular font-semibold">{copy.percent(percent)}</span>, {copy.levels[level]}
             </span>
           </p>
           <ul className="flex flex-col border-t border-line pt-2">
@@ -110,7 +110,7 @@ async function Storage() {
                     <span className="truncate text-base font-medium">{file.label}</span>
                     <span className="text-sm text-soft">
                       {copy.parents[file.parent]}
-                      {file.parentTitle && " · "}
+                      {file.parentTitle && ", "}
                       {file.href ? (
                         <Link
                           href={file.href}

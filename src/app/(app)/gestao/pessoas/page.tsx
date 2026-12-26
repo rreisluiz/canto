@@ -228,7 +228,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
             {list.map((person) => {
               const contact = [person.phone && maskPhone(person.phone), person.email && copy.emailShort]
                 .filter(Boolean)
-                .join(" · ");
+                .join(", ");
               const current = person.id === selected?.id;
               return (
                 <li key={person.id} className="border-t border-line first:border-t-0">

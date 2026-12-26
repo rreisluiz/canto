@@ -72,7 +72,7 @@ export function MyMinistries({
                   <span>
                     <span className="font-medium">{ministry.name}</span>
                     {positions.length > 0 && (
-                      <span className="text-soft"> · {positions.join(", ")}</span>
+                      <span className="text-soft">, {positions.join(", ")}</span>
                     )}
                   </span>
                   {isLeader && <RoleTag>{t.home.leader}</RoleTag>}

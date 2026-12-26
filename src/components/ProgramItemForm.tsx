@@ -219,7 +219,7 @@ export function ProgramItemForm({
               <optgroup key={group.ministry} label={group.ministry}>
                 {group.positions.map((position) => (
                   <option key={position.id} value={position.id}>
-                    {group.ministry} · {position.name}
+                    {group.ministry}, {position.name}
                   </option>
                 ))}
               </optgroup>

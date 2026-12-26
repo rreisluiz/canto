@@ -42,7 +42,7 @@ export function HighlightLines({
           <span className="font-medium">{h.worship}</span>
           {worship.group && ` ${h.with} ${worship.group}`}
           {worship.format && (
-            <span className="text-soft">{` ${h.formatSeparator} ${worship.format}`}</span>
+            <span className="text-soft">{`, ${worship.format}`}</span>
           )}
         </p>
       )}

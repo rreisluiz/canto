@@ -170,7 +170,7 @@ async function Emails({
                   </span>
                   {row.last_error && (
                     <span className="text-xs text-danger">
-                      {copy.attempts(row.attempts)} · {row.last_error}
+                      {copy.attempts(row.attempts)}, {row.last_error}
                     </span>
                   )}
                 </Link>

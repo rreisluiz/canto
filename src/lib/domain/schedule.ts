@@ -396,7 +396,7 @@ export function buildMonthWhatsAppText(
   const lines = [`*${heading}*`];
   grid.columns.forEach((event, column) => {
     const date = formatDateLong(event.startsAt);
-    lines.push("", `*${event.isWorship ? date : `${date} · ${event.title}`}*`);
+    lines.push("", `*${event.isWorship ? date : `${date}, ${event.title}`}*`);
     if (event.status === "cancelled") {
       lines.push(whatsappMonth.cancelled(event.cancelReason));
       return;

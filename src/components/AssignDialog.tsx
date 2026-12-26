@@ -295,7 +295,7 @@ export function AssignDialog({
                       <option key={place.itemId ?? "event"} value={i}>
                         {place.itemId === null
                           ? place.title
-                          : `${formatTimeRange(place.startsAt, place.endsAt)} · ${place.title}`}
+                          : `${formatTimeRange(place.startsAt, place.endsAt)}, ${place.title}`}
                       </option>
                     ))}
                   </select>
@@ -321,7 +321,7 @@ export function AssignDialog({
                         <option key={position.id} value={position.id}>
                           {position.name === group.ministry
                             ? group.ministry
-                            : `${group.ministry} · ${position.name}`}
+                            : `${group.ministry}, ${position.name}`}
                         </option>
                       ))}
                     </optgroup>

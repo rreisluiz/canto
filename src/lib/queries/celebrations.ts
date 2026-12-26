@@ -70,6 +70,7 @@ export async function loadCelebrationList(
       .from("events")
       .select(`${CARD_COLUMNS}, ${READINESS_COLUMNS}`)
       .eq("category.is_worship", true)
+      .is("proposed_at", null)
       .gte("starts_at", today.toISOString())
       .order("starts_at")
       .limit(upcomingCount + 2),
@@ -77,6 +78,7 @@ export async function loadCelebrationList(
       .from("events")
       .select(CARD_COLUMNS)
       .eq("category.is_worship", true)
+      .is("proposed_at", null)
       .gte("starts_at", yearStart.toISOString())
       .lt("starts_at", pastEnd.toISOString())
       .order("starts_at", { ascending: false }),
@@ -84,6 +86,7 @@ export async function loadCelebrationList(
       .from("events")
       .select("starts_at, category:event_categories!inner(is_worship)")
       .eq("category.is_worship", true)
+      .is("proposed_at", null)
       .lt("starts_at", today.toISOString())
       .order("starts_at")
       .limit(1)
@@ -241,4 +244,21 @@ export async function loadFixedSchedule(supabase?: Supabase): Promise<FixedSched
         needsSong: item.needs_song,
       })),
   };
+}
+
+/** The celebration happening today, or the next one that isn't cancelled. */
+export async function loadNextCelebrationId(now: Date): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .select("id, category:event_categories!inner(is_worship)")
+    .eq("category.is_worship", true)
+    .eq("status", "scheduled")
+    .is("proposed_at", null)
+    .gte("ends_at", now.toISOString())
+    .order("starts_at")
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`Next celebration: ${error.message}`);
+  return data?.id ?? null;
 }

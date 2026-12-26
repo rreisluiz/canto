@@ -45,7 +45,7 @@ export function TemplateEditor({
   const [pending, startTransition] = useTransition();
   const typeNames = new Map(types.map((type) => [type.id, type.name]));
   const positionLabels = new Map(
-    positions.flatMap((g) => g.positions.map((p) => [p.id, `${g.ministry} · ${p.name}`] as const)),
+    positions.flatMap((g) => g.positions.map((p) => [p.id, `${g.ministry}, ${p.name}`] as const)),
   );
 
   const valuesOf = (item: TemplateItem): ProgramItemValues => ({
@@ -134,7 +134,7 @@ export function TemplateEditor({
                       <span className="text-sm text-soft">
                         {[item.description, times.end && t.program.until(times.end)]
                           .filter(Boolean)
-                          .join(" · ")}
+                          .join(", ")}
                       </span>
                     )}
                     {outOfOrder && (

@@ -68,7 +68,7 @@ export function TeamPanel({
         <h2 id={`equipe-${team.id}`} className="font-extrabold text-section">
           {team.name}
         </h2>
-        <p className="text-sm text-soft">{details.join(" · ")}</p>
+        <p className="text-sm text-soft">{details.join(", ")}</p>
         {!editable && (
           <p className="flex items-center gap-2 text-sm text-soft">
             <Lock aria-hidden className="size-4 shrink-0" />

@@ -45,7 +45,7 @@ export function Sheet({
         side === "panel" &&
           "fixed inset-x-0 top-auto bottom-0 max-h-[92dvh] w-full rounded-t-[16px] lg:inset-y-0 lg:right-0 lg:left-auto lg:h-dvh lg:max-h-none lg:w-[460px] lg:rounded-none lg:border-l lg:border-line",
         side === "menu" && "fixed inset-y-0 left-0 h-dvh w-[300px] max-w-[88vw]",
-        side === "ask" && "fixed inset-0 m-auto h-fit w-[min(92vw,480px)] rounded-xl",
+        side === "ask" && "fixed inset-0 m-auto h-fit max-h-[94dvh] w-[min(92vw,480px)] rounded-xl",
         className,
       )}
       data-side={side}

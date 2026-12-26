@@ -77,7 +77,7 @@ export function CommentsSection({
                     />
                     <span className="tabular text-xs text-soft">
                       {formatShortDate(comment.createdAt, now)}, {formatTime(comment.createdAt)}
-                      {comment.editedAt && !removed && ` · ${copy.edited}`}
+                      {comment.editedAt && !removed && `, ${copy.edited}`}
                     </span>
                   </div>
                   {removed ? (

@@ -65,7 +65,7 @@ async function DeleteEvent({ params, searchParams }: PageProps<"/calendario/[id]
   return (
     <>
       <p className="-mt-2 text-base text-soft first-letter:uppercase">
-        {event.title} · {formatDateLong(event.startsAt)} ·{" "}
+        {event.title}, {formatDateLong(event.startsAt)} ·{" "}
         <span className="tabular">{formatTimeRange(event.startsAt, event.endsAt)}</span>
       </p>
       <DeleteEventForm
