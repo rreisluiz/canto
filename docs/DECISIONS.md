@@ -2,6 +2,41 @@
 
 One short entry per decision: what, why, date. Newest first.
 
+## 2026-12-26 — New direction for the features (developer)
+The developer approved the features proposal with adjustments. It changes how
+the app is organized, in six stages: the year's agenda (`docs/SPEC-9.md`),
+the Saturday page with Mensagem and programs, ministries and access, entry
+from WhatsApp, the public side, reader accounts. Until a stage is built, the
+older entries describe the app.
+- **Menu by function, not by ministry**, and no own menu for Louvor and Mídia
+  (their exclusive tools become Repertório and Comunicação). Why: the lack of
+  visibility between leaders is the problem Canto exists to solve. On `main`,
+  whoever picks the songs in the Louvor area doesn't see who preaches or the
+  theme. Replaces the "Áreas" group of 2026-10-18.
+- **One page per Saturday, and a "Contexto do dia" band** (preacher, theme,
+  passage, worship group and format) on every escala screen. Everyone sees the
+  whole day, each edits their part.
+- **A coordinator per celebration** edits its structure, with the admin.
+  Replaces "any leader edits a fixed celebration" (2026-10-19), because one
+  team must not interfere in another's part.
+- **Two texts per program item**, one for the public and one for the team:
+  today's single description shows only in the editor.
+- **Spaces:** any leader books and frees them, the app warns and never blocks
+  a leader, and everybody sees when a space is in use, also for cleaning or
+  preparing. A plain member books only with access given to them.
+- **Access by area** (Ver · Editar · Publicar), and an area can be given to a
+  person who isn't a leader. No free permission grid: with about 10 active
+  users it has more boxes than people, and one wrong tick exposes phones or
+  stops a leader on a Saturday.
+- **Canto Diário** (the developer's name) for the public texts; "Mensagem"
+  stays the Saturday sermon. Reading and sharing need no login. Reader
+  accounts (Google or email code) come last, only to comment, and never reach
+  the members' side. Before sign-ups open, `link_person_to_auth_user` must
+  wait for a confirmed email: today it links on insert.
+- **Drag to reorder and swipe on phones**, wherever they fit. A swipe only
+  reveals actions; the same ones are always in a visible button, because
+  nothing crucial may depend on a gesture.
+
 ## 2026-10-19 — Slice 7 choices while building (Steps 7.0–7.8)
 - **Files go from the browser straight to Storage** with the person's own
   session: an action first writes the attachment row (checked like the
