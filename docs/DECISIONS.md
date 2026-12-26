@@ -5,6 +5,14 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — Next.js 16.4.2 to 16.5.3, in a step of its own (developer)
+- **What:** `next` and `eslint-config-next`, exact versions. No code changed.
+- **Why:** 16.4.4 and older have seven moderate advisories, several about cached
+  pages, which we use (`cacheComponents`). `npm audit --omit=dev` finds nothing
+  now; what is left is in development tools and never reaches the site.
+- **Why alone:** if a page breaks, the cause is clear, and undoing it is one
+  revert.
+
 ## 2026-12-26 — A save that can't reach the server is an answer, not an error page
 - **What:** `useAction` and the forms where people write call Server Actions
   through `attempt()` (`src/lib/attempt.ts`). Small controls (photo, theme,
