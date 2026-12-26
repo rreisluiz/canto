@@ -13,8 +13,6 @@ import { t } from "@/i18n/pt-BR";
 const control = fieldClass;
 const field = "flex flex-col gap-1.5";
 const labelText = "font-bold";
-const secondary =
-  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 
 const { detail, form } = t.people;
 type Problem = keyof typeof form.problems;
@@ -33,7 +31,7 @@ function ProblemLine({ id, text }: { id: string; text: string }) {
  * `personId` it is "Adicionar pessoa": a name already registered ("Andrea"
  * and "Andréa") shows "Já existe 'Andréa'" with a link to that person and
  * "Adicionar mesmo assim"; once added, the page opens the new person
- * (`personHref` + its id). With `personId` it saves in place ("Salvo"). `emailLocked`:
+ * (`personHref` + its id). With `personId` it saves in place ("Guardado"). `emailLocked`:
  * the email is the person's login and can't change here.
  */
 export function PersonForm({
@@ -104,10 +102,10 @@ export function PersonForm({
           <ProblemLine id={`${id}-name_required`} text={form.problems.name_required} />
         )}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+      <div className="grid gap-4">
         <div className={field}>
           <label htmlFor={`${id}-phone`} className={labelText}>
-            {detail.phone} <span className="font-normal text-soft">· {detail.optional}</span>
+            {detail.phone} <span className="font-normal text-soft">({detail.optional})</span>
           </label>
           <Input
             id={`${id}-phone`}
@@ -128,7 +126,7 @@ export function PersonForm({
         </div>
         <div className={field}>
           <label htmlFor={`${id}-email`} className={labelText}>
-            {detail.email} <span className="font-normal text-soft">· {detail.optional}</span>
+            {detail.email} <span className="font-normal text-soft">({detail.optional})</span>
           </label>
           <Input
             id={`${id}-email`}
@@ -152,7 +150,7 @@ export function PersonForm({
             className={`${control} read-only:bg-sunken read-only:text-soft`}
           />
           {emailLocked && (
-            <p id={`${id}-email-locked`} className="flex items-start gap-1.5 text-xs text-soft">
+            <p id={`${id}-email-locked`} className="flex items-start gap-1.5 text-sm text-soft">
               <Lock aria-hidden className="size-3.5 shrink-0" />
               {detail.emailIsLogin}
             </p>
@@ -167,7 +165,7 @@ export function PersonForm({
       </div>
       <div className={field}>
         <label htmlFor={`${id}-notes`} className={labelText}>
-          {detail.notes} <span className="font-normal text-soft">· {detail.optional}</span>
+          {detail.notes} <span className="font-normal text-soft">({detail.optional})</span>
         </label>
         <textarea
           id={`${id}-notes`}
@@ -202,7 +200,7 @@ export function PersonForm({
             variant="outline"
             disabled={pending}
             onClick={() => save(true)}
-            className={`${secondary} self-start`}
+            className="self-start"
           >
             {form.addAnyway}
           </Button>

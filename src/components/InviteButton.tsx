@@ -7,8 +7,6 @@ import { invitePerson, type InviteResult } from "@/lib/actions/invites";
 import { t } from "@/i18n/pt-BR";
 
 const { invite } = t.people;
-const secondary =
-  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 
 /**
  * "Convidar para o app" (no login yet) or "Reenviar convite" (invited,
@@ -31,7 +29,6 @@ export function InviteButton({ personId, resend }: { personId: string; resend: b
             setResult(await invitePerson({ personId }));
           })
         }
-        className={secondary}
       >
         <Send aria-hidden />
         {pending ? invite.sending : resend ? invite.resend : invite.send}

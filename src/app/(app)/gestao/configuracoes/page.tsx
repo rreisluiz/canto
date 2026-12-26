@@ -34,7 +34,7 @@ async function Settings() {
       title: t.settings.community,
       cards: [
         { href: "/gestao/configuracoes/celebracao", title: t.settings.celebration, hint: t.settings.celebrationHint },
-        { href: "/gestao/pessoas?aba=ministerios", title: t.settings.teams, hint: t.settings.teamsHint },
+        { href: "/gestao/pessoas/ministerios", title: t.settings.teams, hint: t.settings.teamsHint },
         { href: "/gestao/configuracoes/lembretes", title: lists.lembretes.title, hint: lists.lembretes.hint },
         { href: "/gestao/configuracoes/emails", title: t.settings.emails, hint: t.settings.emailsHint },
         { href: "/gestao/configuracoes/armazenamento", title: lists.armazenamento.title, hint: lists.armazenamento.hint },

@@ -48,3 +48,16 @@ export async function loadSermons(year: number): Promise<SermonDay[]> {
       .map((a) => ({ personId: a.person_id, name: a.person?.name ?? "", status: a.status })),
   }));
 }
+
+/** The ministry whose leaders edit the message: the one with the sermon position. */
+export async function loadSermonMinistryId(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("positions")
+    .select("ministry_id")
+    .eq("is_sermon", true)
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`Sermon ministry: ${error.message}`);
+  return data?.ministry_id ?? null;
+}

@@ -2,7 +2,6 @@
 
 import { useId, useState, useTransition } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
-import { Disclosure } from "@/components/Disclosure";
 import { Button } from "@/components/ui/button";
 import { saveGuidelines } from "@/lib/actions/teams";
 import { guidelineItems } from "@/lib/domain/ministries";
@@ -15,7 +14,7 @@ const control = fieldClass;
 
 function GuidelineList({ items }: { items: string[] }) {
   return (
-    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+    <ul className="flex list-disc flex-col gap-1 pl-5">
       {items.map((item, i) => (
         <li key={i}>{item}</li>
       ))}
@@ -24,7 +23,7 @@ function GuidelineList({ items }: { items: string[] }) {
 }
 
 /**
- * A ministry's "Orientações" in its team panel (Step 7.6), in an accordion.
+ * A ministry's "Orientações" in its team panel (Step 7.6).
  * Its leaders and admin edit the text (one per line) with a preview drawn
  * as Minhas escalas shows it, and "Salvar orientações"; everyone else reads
  * the list.
@@ -54,14 +53,9 @@ export function GuidelinesEditor({
     });
 
   return (
-    <Disclosure
-      className="mx-4 rounded-md border border-line"
-      triggerClassName="px-3 py-1.5"
-      contentClassName="px-3 pb-3"
-      summary={<span className="font-extrabold text-base">{copy.title}</span>}
-    >
+    <div>
       {editable ? (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${id}-text`} className="sr-only">
               {copy.title}
@@ -88,7 +82,6 @@ export function GuidelinesEditor({
                   variant="outline"
                   disabled={pending}
                   onClick={save}
-                  className="border-line text-ink hover:bg-sunken"
                 >
                   {pending ? copy.saving : copy.save}
                 </Button>
@@ -108,7 +101,7 @@ export function GuidelinesEditor({
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <p className="text-xs font-semibold tracking-wide text-soft uppercase">{copy.preview}</p>
+            <p className="font-bold">{copy.preview}</p>
             <div className={cn("rounded-md bg-sunken px-3 py-2.5", items.length === 0 && "text-sm text-soft")}>
               {items.length > 0 ? <GuidelineList items={items} /> : copy.empty}
             </div>
@@ -119,6 +112,6 @@ export function GuidelinesEditor({
       ) : (
         <p className="text-sm text-soft">{copy.empty}</p>
       )}
-    </Disclosure>
+    </div>
   );
 }

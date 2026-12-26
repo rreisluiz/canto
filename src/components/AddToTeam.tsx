@@ -8,8 +8,6 @@ import { t } from "@/i18n/pt-BR";
 import { fieldClass } from "@/components/ui/input";
 
 const control = fieldClass;
-const secondary =
-  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 
 /**
  * "+ Adicionar a um ministério ou grupo" on a person: the ministries and
@@ -58,7 +56,6 @@ export function AddToTeam({
               if (answer.status === "error") setError(answer.message);
             })
           }
-          className={secondary}
         >
           <Plus aria-hidden />
           {t.people.detail.addToButton}

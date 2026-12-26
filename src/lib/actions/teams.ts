@@ -160,61 +160,6 @@ export async function removeFromTeam(raw: {
   return ok();
 }
 
-/** "+ Novo grupo" (admin): a ministry with no positions. Answers its id. */
-export async function createGroup(raw: { name: string }): Promise<TeamResult> {
-  const parsed = z.object({ name }).safeParse(raw);
-  if (!parsed.success) return fail(errors.nameRequired);
-  const access = await getAccess();
-  if (!canConfigure(access, "ministries")) return fail(errors.adminOnly);
-
-  const supabase = await createClient();
-  const id = crypto.randomUUID();
-  const { error } = await supabase.from("ministries").insert({ id, name: parsed.data.name });
-  if (error) return failed;
-  return ok(id);
-}
-
-/** "+ Função" (admin): a new position at the end of a ministry's list. */
-export async function addPosition(raw: { ministryId: string; name: string }): Promise<TeamResult> {
-  const parsed = z.object({ ministryId: z.uuid(), name }).safeParse(raw);
-  if (!parsed.success) return fail(errors.nameRequired);
-  const access = await getAccess();
-  if (!canConfigure(access, "ministries")) return fail(errors.adminOnly);
-
-  const supabase = await createClient();
-  const { data: last, error: readError } = await supabase
-    .from("positions")
-    .select("sort_order")
-    .eq("ministry_id", parsed.data.ministryId)
-    .order("sort_order", { ascending: false })
-    .limit(1);
-  if (readError) return failed;
-  const { error } = await supabase.from("positions").insert({
-    ministry_id: parsed.data.ministryId,
-    name: parsed.data.name,
-    sort_order: (last[0]?.sort_order ?? 0) + 1,
-  });
-  if (error) return failed;
-  return ok();
-}
-
-/** Renomear a position (admin): everywhere it shows, old escalas too. */
-export async function renamePosition(raw: { positionId: string; name: string }): Promise<TeamResult> {
-  const parsed = z.object({ positionId: z.uuid(), name }).safeParse(raw);
-  if (!parsed.success) return fail(errors.nameRequired);
-  const access = await getAccess();
-  if (!canConfigure(access, "ministries")) return fail(errors.adminOnly);
-
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("positions")
-    .update({ name: parsed.data.name })
-    .eq("id", parsed.data.positionId)
-    .select("id");
-  if (error || data.length === 0) return failed;
-  return ok();
-}
-
 /**
  * "Salvar orientações": a ministry's Orientações (one per line), shown to
  * the people serving in it (Minhas escalas, the celebration). Its leaders

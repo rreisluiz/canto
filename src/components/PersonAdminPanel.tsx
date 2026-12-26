@@ -10,25 +10,25 @@ import { fieldClass } from "@/components/ui/input";
 
 const { detail, roles } = t.people;
 const control = fieldClass;
-const secondary =
-  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 const ROLES: AppRole[] = ["member", "secretary", "director", "admin"];
 
 /**
- * Admin only: the person's Papel no app (Membro · Secretaria ·
- * Administrador, each with what it does) and Desativar (asked first) or
- * Reativar. The last active admin stays (the server says why).
+ * The person's Papel no app (technical admin only, each with what it does)
+ * and Desativar (asked first) or Reativar (the director too). The last active admin stays (the server says why).
  */
 export function PersonAdminPanel({
   personId,
   name,
   role,
   active,
+  canSetRole,
 }: {
   personId: string;
   name: string;
   role: AppRole;
   active: boolean;
+  /** Roles are given by the technical admin; the director only deactivates. */
+  canSetRole: boolean;
 }) {
   const id = useId();
   const [chosen, setChosen] = useState<AppRole>(role);
@@ -48,7 +48,7 @@ export function PersonAdminPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      {active && (
+      {active && canSetRole && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-role`} className="font-bold">
             {detail.role}
@@ -76,13 +76,13 @@ export function PersonAdminPanel({
                 variant="outline"
                 disabled={pending}
                 onClick={() => run({ role: chosen, active }, () => setSaved(true))}
-                className={`${secondary} animate-fade-down`}
+                className="animate-fade-down"
               >
                 {detail.saveRole}
               </Button>
             )}
           </div>
-          <p id={`${id}-role-hint`} className="text-xs text-soft">
+          <p id={`${id}-role-hint`} className="text-sm text-soft">
             {detail.roleHints[chosen]}
           </p>
           {saved && (
@@ -136,7 +136,7 @@ export function PersonAdminPanel({
           variant="outline"
           disabled={pending}
           onClick={() => run({ role, active: true })}
-          className={`${secondary} self-start`}
+          className="self-start"
         >
           <RotateCcw aria-hidden />
           {detail.reactivate}

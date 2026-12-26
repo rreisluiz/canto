@@ -25,12 +25,13 @@ const nextConfig: NextConfig = {
     return [
       to("/gestao/louvor", "/gestao/repertorio", "musicas"),
       to("/gestao/louvor", "/gestao/repertorio", "repertorio"),
-      to("/gestao/louvor", "/gestao/pessoas?aba=ministerios", "equipe"),
+      to("/gestao/louvor", "/gestao/pessoas/ministerios", "equipe"),
       to("/gestao/louvor", "/gestao/escalas"),
       to("/gestao/midia", "/gestao/comunicacao", "avisos"),
-      to("/gestao/midia", "/gestao/pessoas?aba=ministerios", "equipe"),
+      to("/gestao/midia", "/gestao/pessoas/ministerios", "equipe"),
       to("/gestao/midia", "/gestao/escalas"),
       to("/gestao/midia/avisos/:path*", "/gestao/comunicacao/avisos/:path*"),
+      to("/gestao/pessoas", "/gestao/pessoas/ministerios", "ministerios"),
       to("/gestao/programacao", "/gestao/celebracoes"),
     ];
   },
