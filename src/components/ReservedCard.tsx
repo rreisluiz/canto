@@ -20,7 +20,7 @@ export function ReservedCard({
       <p className="tabular text-sm text-soft">
         {formatTimeRange(startsAt, endsAt)}
       </p>
-      <h3 className="flex items-center gap-2 font-extrabold text-lg ">
+      <h3 className="flex items-center gap-2 font-extrabold text-lg">
         <Lock aria-hidden className="size-4 shrink-0 text-soft" />
         {t.calendar.reserved}
         <span className="sr-only">. {t.calendar.reservedHint}</span>

@@ -71,7 +71,7 @@ export function WorshipYear<E>({
                 <h3 className="font-extrabold text-lg first-letter:uppercase">
                   <Link
                     href={monthHref(month.month)}
-                    className="inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold"
+                    className="inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-gold"
                   >
                     {formatMonthName(month.month)}
                   </Link>
@@ -87,7 +87,7 @@ export function WorshipYear<E>({
                           aria-label={label}
                           title={label}
                           className={cn(
-                            "inline-flex size-11 flex-col items-center justify-center gap-0.5 rounded-md text-xs leading-none font-semibold tabular focus-visible:outline-2 focus-visible:outline-gold",
+                            "inline-flex size-11 flex-col items-center justify-center gap-0.5 rounded-md text-xs leading-none font-semibold tabular focus-visible:outline-3 focus-visible:outline-gold",
                             className,
                             day === today && "ring-2 ring-ink",
                           )}

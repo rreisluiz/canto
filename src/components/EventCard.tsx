@@ -232,7 +232,7 @@ function ActionLink({
     <Link
       href={href}
       aria-label={label}
-      className="inline-flex min-h-11 items-center rounded-md px-2 first:-ml-2 text-sm font-medium text-ink underline underline-offset-4 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold"
+      className="inline-flex min-h-11 items-center rounded-md px-2 first:-ml-2 text-sm font-bold text-primary underline underline-offset-4 hover:bg-sunken focus-visible:outline-3 focus-visible:outline-gold"
     >
       {children}
     </Link>

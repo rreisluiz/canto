@@ -15,7 +15,7 @@ import { t } from "@/i18n/pt-BR";
 // Desktop columns: Início, Item, Tipo, Visível, Precisa de, actions.
 const columns = "md:grid-cols-[56px_minmax(0,1fr)_120px_96px_180px_148px]";
 const iconButton =
-  "size-11 text-ink hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold";
+  "size-11 text-ink hover:bg-sunken focus-visible:outline-3 focus-visible:outline-gold";
 const chip =
   "inline-flex shrink-0 items-center gap-1 rounded-sm bg-sunken px-2 py-0.5 text-xs  font-medium text-ink";
 
@@ -152,7 +152,7 @@ export function TemplateEditor({
                   </span>
                   <span className="col-start-2 flex flex-wrap gap-1.5 md:col-start-auto">
                     {item.neededPositionId && (
-                      <span className="text-sm ">
+                      <span className="text-sm">
                         {positionLabels.get(item.neededPositionId)}
                       </span>
                     )}

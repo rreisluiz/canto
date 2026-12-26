@@ -26,7 +26,7 @@ export default function PublicAgendaPage({ searchParams }: PageProps<"/agenda">)
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="font-extrabold text-title ">{agenda.title}</h1>
+        <h1 className="text-title font-extrabold tracking-tight">{agenda.title}</h1>
         <p className="text-base text-soft">{agenda.intro}</p>
       </div>
       <Suspense fallback={<Loading />}>
@@ -61,7 +61,7 @@ async function Agenda({ searchParams }: Pick<PageProps<"/agenda">, "searchParams
               href={id ? `/agenda?local=${id}` : "/agenda"}
               aria-current={id === locationId ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-gold",
+                "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium focus-visible:outline-3 focus-visible:outline-gold",
                 id === locationId
                   ? "border-ink bg-sunken text-ink"
                   : "border-line bg-surface text-soft hover:text-ink",
@@ -79,7 +79,7 @@ async function Agenda({ searchParams }: Pick<PageProps<"/agenda">, "searchParams
             aria-labelledby="agenda-avisos"
             className="flex flex-col gap-3 lg:sticky lg:top-20 lg:order-2"
           >
-            <h2 id="agenda-avisos" className="font-extrabold text-lg ">
+            <h2 id="agenda-avisos" className="text-section font-extrabold tracking-tight">
               {agenda.avisos}
             </h2>
             <ul className="stagger flex flex-col gap-3">
@@ -130,7 +130,7 @@ async function Agenda({ searchParams }: Pick<PageProps<"/agenda">, "searchParams
         {agenda.member}
         <Link
           href="/entrar"
-          className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+          className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-gold"
         >
           {agenda.signIn}
         </Link>
@@ -209,7 +209,7 @@ function PublicAnnouncementCard({ aviso }: { aviso: PublicAnnouncement }) {
       </h3>
       {aviso.html && (
         <div
-          className="markdown-lite text-sm "
+          className="markdown-lite text-sm"
           // Safe: renderMarkdownLite escapes everything typed.
           dangerouslySetInnerHTML={{ __html: aviso.html }}
         />

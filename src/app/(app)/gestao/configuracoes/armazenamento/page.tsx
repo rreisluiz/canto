@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.storagePage;
-const sectionTitle = "font-extrabold text-lg ";
+const sectionTitle = "text-section font-extrabold tracking-tight";
 
 export const metadata: Metadata = { title: `${copy.title} · ${t.app.name}` };
 
@@ -29,7 +29,7 @@ export default function StoragePage() {
   return (
     <>
       <BackLink fallbackHref="/gestao/configuracoes" />
-      <h1 className="font-extrabold text-title ">{copy.title}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{copy.title}</h1>
       <Suspense fallback={<Loading />}>
         <AdminGate part="system">
           <Storage />
@@ -115,7 +115,7 @@ async function Storage() {
                         <Link
                           href={file.href}
                           aria-label={copy.openParent(file.parentTitle)}
-                          className="font-medium text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold"
+                          className="font-bold text-primary underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-gold"
                         >
                           {file.parentTitle}
                         </Link>

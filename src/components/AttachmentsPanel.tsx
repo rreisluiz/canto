@@ -28,7 +28,7 @@ const copy = t.attachments;
 const control = fieldClass;
 const secondary =
   "h-11 gap-1.5 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
-const labelText = "text-sm  font-medium";
+const labelText = "font-bold";
 
 /**
  * Sends a file straight from the browser to the private bucket, with the

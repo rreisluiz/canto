@@ -18,7 +18,7 @@ const copy = t.highlightsForm;
 const NEW_GROUP = "__new";
 
 const control = fieldClass;
-const labelText = "text-sm  font-medium";
+const labelText = "font-bold";
 const hint = "text-sm  text-soft";
 const secondary =
   "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
@@ -102,14 +102,14 @@ export function LinesEditor({
         aria-labelledby={`${id}-title`}
         className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
       >
-        <h2 id={`${id}-title`} className="font-extrabold text-lg ">
+        <h2 id={`${id}-title`} className="text-section font-extrabold tracking-tight">
           {copy.title}
         </h2>
         {preview ? (
           <HighlightLines
             highlights={lines.highlights}
             meId={meId}
-            className="text-base "
+            className="text-base"
           />
         ) : (
           <p className="text-base text-soft">{copy.readOnlyEmpty}</p>
@@ -127,7 +127,7 @@ export function LinesEditor({
         triggerClassName="px-4 py-2.5"
         summary={
           <span className="flex min-w-0 flex-col">
-            <span className="font-extrabold text-lg ">{copy.title}</span>
+            <span className="text-section font-extrabold tracking-tight">{copy.title}</span>
             <span className="truncate text-sm font-normal text-soft">
               {preview || copy.intro}
             </span>
@@ -138,7 +138,7 @@ export function LinesEditor({
           <div className="flex flex-col gap-1">
             <span className={labelText}>{copy.preacher}</span>
             {preachers.length > 0 ? (
-              <p className="text-base ">
+              <p className="text-base">
                 <PeopleNames people={preachers} meId={meId} />
               </p>
             ) : (
@@ -177,7 +177,7 @@ export function LinesEditor({
                 className={control}
               />
             ) : (
-              <p id={`${id}-theme`} className="text-base ">
+              <p id={`${id}-theme`} className="text-base">
                 {lines.theme ?? "—"}
               </p>
             )}
@@ -207,7 +207,7 @@ export function LinesEditor({
                   {canAddGroup && <option value={NEW_GROUP}>{copy.otherGroup}</option>}
                 </select>
               ) : (
-                <p id={`${id}-group`} className="text-base ">
+                <p id={`${id}-group`} className="text-base">
                   {lines.groups.find((g) => g.id === lines.groupId)?.name ?? "—"}
                 </p>
               )}
@@ -234,7 +234,7 @@ export function LinesEditor({
                   ))}
                 </select>
               ) : (
-                <p id={`${id}-format`} className="text-base ">
+                <p id={`${id}-format`} className="text-base">
                   {lines.formats.find((f) => f.id === lines.formatId)?.name ?? "—"}
                 </p>
               )}

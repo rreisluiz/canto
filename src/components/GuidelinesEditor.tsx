@@ -15,7 +15,7 @@ const control = fieldClass;
 
 function GuidelineList({ items }: { items: string[] }) {
   return (
-    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm ">
+    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
       {items.map((item, i) => (
         <li key={i}>{item}</li>
       ))}
@@ -58,7 +58,7 @@ export function GuidelinesEditor({
       className="mx-4 rounded-md border border-line"
       triggerClassName="px-3 py-1.5"
       contentClassName="px-3 pb-3"
-      summary={<span className="font-extrabold text-base ">{copy.title}</span>}
+      summary={<span className="font-extrabold text-base">{copy.title}</span>}
     >
       {editable ? (
         <div className="grid gap-3 md:grid-cols-2">

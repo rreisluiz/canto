@@ -14,7 +14,7 @@ import { Disclosure } from "@/components/Disclosure";
 import { PersonPicker } from "@/components/PersonPicker";
 import { ConflictWarning } from "@/components/ConflictWarning";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import { createEvents, updateEvents, type SaveEventResult } from "@/lib/actions/events";
 import { eventTimesOnDay, type EventFields } from "@/lib/domain/events";
 import { generateSeries, nthWeekdayOf, seriesEndLimit } from "@/lib/domain/series";
@@ -36,11 +36,10 @@ const levels: { value: VisibilityLevel; icon: LucideIcon }[] = [
 
 const rules: RecurrenceRule[] = ["none", "weekly", "biweekly", "monthly_nth_weekday"];
 
-const select =
-  "min-h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-gold disabled:text-soft";
+const select = fieldClass;
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm  font-medium";
-const hint = "text-sm  text-soft";
+const labelText = "font-bold";
+const hint = "text-sm text-soft";
 
 /**
  * "Novo evento" and "Editar evento". Category fills the title (while it is
@@ -56,11 +55,17 @@ export function EventForm({
   backHref,
   meId,
   edit,
+  meeting = false,
+  decisionId = null,
 }: {
   options: EventFormOptions;
   initial: EventFormValues;
   backHref: string;
   meId: string;
+  /** "Reunião": the event opens with a pauta. */
+  meeting?: boolean;
+  /** The decision this event comes from. */
+  decisionId?: string | null;
   /**
    * When editing: the event, and how many events "Este e os seguintes"
    * reaches (itself included). A fixed celebration keeps its date and
@@ -72,6 +77,7 @@ export function EventForm({
   const [values, setValues] = useState(initial);
   const [rule, setRule] = useState<RecurrenceRule>("none");
   const [until, setUntil] = useState("");
+  const [several, setSeveral] = useState(Boolean(initial.endDate && initial.endDate !== initial.date));
   const [scope, setScope] = useState<EditScope>("this");
   const [result, setResult] = useState<SaveEventResult | null>(null);
   const [pending, startTransition] = useTransition();
@@ -101,7 +107,13 @@ export function EventForm({
   };
 
   // Recurrence preview (new events only)
-  const times = eventTimesOnDay(values.date, values.startTime, values.endTime);
+  const endDate = several && values.endDate && values.endDate > values.date ? values.endDate : null;
+  const times = eventTimesOnDay(
+    values.date,
+    values.startTime,
+    values.endTime,
+    endDate ?? values.date,
+  );
   const limit = times ? seriesEndLimit(times.startsAt) : null;
   const count =
     times && rule !== "none" && isLocalDate(until)
@@ -127,12 +139,18 @@ export function EventForm({
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const confirmConflicts = submitter?.getAttribute("value") === "confirm";
-    const input = { ...values, confirmConflicts };
+    const input = { ...values, endDate: endDate ?? values.date, confirmConflicts };
     startTransition(async () => {
       // Only returns when it didn't save: on success the action redirects.
       const answer = edit
         ? await updateEvents({ ...input, eventId: edit.eventId, scope })
-        : await createEvents({ ...input, rule, until: rule === "none" ? null : until || null });
+        : await createEvents({
+            ...input,
+            meeting,
+            decisionId,
+            rule,
+            until: rule === "none" ? null : until || null,
+          });
       if (answer) setResult(answer);
     });
   }
@@ -149,10 +167,10 @@ export function EventForm({
   return (
     <form
       onSubmit={submit}
-      className="flex max-w-5xl flex-col gap-5 rounded-lg border border-line bg-surface p-4 lg:p-6"
+      className="flex max-w-5xl flex-col gap-7"
     >
       {/* Desktop: two columns, what and when on the left, who sees it on the right. */}
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
+      <div className="flex flex-col gap-7 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
         <div className="flex flex-col gap-5">
           <div className={field}>
             <label htmlFor={`${id}-category`} className={labelText}>
@@ -193,7 +211,6 @@ export function EventForm({
               maxLength={120}
               value={values.title}
               onChange={(e) => change({ title: e.target.value })}
-              className="h-11 bg-surface text-base"
             />
           </div>
 
@@ -232,7 +249,7 @@ export function EventForm({
                       if (value === "following") change({ date: initial.date });
                       else setResult(null);
                     }}
-                    className="size-5 accent-[var(--ink)]"
+                    className="size-6 accent-primary"
                   />
                   {value === "this"
                     ? t.eventForm.scopeThis
@@ -255,7 +272,7 @@ export function EventForm({
                 value={values.date}
                 onChange={(e) => change({ date: e.target.value })}
                 aria-describedby={dateLocked ? `${id}-date-locked` : undefined}
-                className="tabular h-11 bg-surface text-base"
+                className="tabular"
               />
             </div>
             <div className={field}>
@@ -268,7 +285,7 @@ export function EventForm({
                 required
                 value={values.startTime}
                 onChange={(e) => change({ startTime: e.target.value })}
-                className="tabular h-11 bg-surface text-base"
+                className="tabular"
               />
             </div>
             <div className={field}>
@@ -281,9 +298,39 @@ export function EventForm({
                 required
                 value={values.endTime}
                 onChange={(e) => change({ endTime: e.target.value })}
-                className="tabular h-11 bg-surface text-base"
+                className="tabular"
               />
             </div>
+            {several && (
+              <div className={cn(field, "col-span-2 sm:col-span-1")}>
+                <label htmlFor={`${id}-last`} className={labelText}>
+                  {t.eventForm.lastDay}
+                </label>
+                <Input
+                  id={`${id}-last`}
+                  type="date"
+                  required
+                  min={values.date}
+                  value={values.endDate ?? values.date}
+                  onChange={(e) => change({ endDate: e.target.value })}
+                />
+              </div>
+            )}
+            {!fixed && (
+              <label className="col-span-2 flex min-h-11 items-center gap-3 sm:col-span-3">
+                <input
+                  type="checkbox"
+                  checked={several}
+                  onChange={(e) => {
+                    setSeveral(e.target.checked);
+                    if (e.target.checked) setRule("none");
+                    setResult(null);
+                  }}
+                  className="size-6 accent-primary"
+                />
+                {t.eventForm.severalDays}
+              </label>
+            )}
             {dateLocked && (
               <p id={`${id}-date-locked`} className={cn(hint, "col-span-2 sm:col-span-3")}>
                 {fixed ? t.eventForm.fixedLocked : t.eventForm.dateLocked}
@@ -291,7 +338,7 @@ export function EventForm({
             )}
           </div>
 
-          {!edit && (
+          {!edit && !several && (
             <Disclosure
               defaultOpen={rule !== "none"}
               className="rounded-md border border-line"
@@ -344,7 +391,7 @@ export function EventForm({
                         setResult(null);
                       }}
                       aria-describedby={`${id}-until-hint`}
-                      className="tabular h-11 bg-surface text-base"
+                      className="tabular"
                     />
                     <p id={`${id}-until-hint`} className={hint} aria-live="polite">
                       {limit && t.eventForm.untilHint(formatLocalDate(limit))}{" "}
@@ -369,8 +416,8 @@ export function EventForm({
                   key={value}
                   className={cn(
                     "flex min-h-11 cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5",
-                    values.visibility === value ? "border-ink bg-sunken" : "border-line",
-                    "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-gold",
+                    values.visibility === value ? "border-primary bg-saturday" : "border-line",
+                    "has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-gold",
                   )}
                 >
                   <input
@@ -384,10 +431,10 @@ export function EventForm({
                         ...(value !== "ministry" && { visibilityMinistryId: null }),
                       })
                     }
-                    className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
+                    className="mt-0.5 size-6 shrink-0 accent-primary"
                   />
                   <span className="flex flex-col">
-                    <span className="flex items-center gap-1.5 text-base font-medium">
+                    <span className="flex items-center gap-1.5 font-bold">
                       <Icon aria-hidden className="size-4 text-soft" />
                       {t.eventVisibility[value]}
                     </span>
@@ -464,7 +511,7 @@ export function EventForm({
       <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
         <Button
           type="submit"
-          value={conflicts ?"confirm" :"save"}
+          value={conflicts ? "confirm" : "save"}
           disabled={pending}
           className="sm:min-w-40"
         >
@@ -473,7 +520,6 @@ export function EventForm({
         <Button
           asChild
           variant="outline"
-          className="border-line"
         >
           <Link href={backHref}>{t.eventForm.back}</Link>
         </Button>

@@ -26,9 +26,9 @@ export default function DeleteEventPage({
   searchParams,
 }: PageProps<"/calendario/[id]/excluir">) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <BackLink fallbackHref="/calendario" />
-      <h1 className="font-extrabold text-title ">{t.deleteEvent.title}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{t.deleteEvent.title}</h1>
       <Suspense fallback={<Loading />}>
         <DeleteEvent params={params} searchParams={searchParams} />
       </Suspense>

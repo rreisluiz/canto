@@ -6,7 +6,7 @@ import { t } from "@/i18n/pt-BR";
 
 /** A square ‹ › link (44 px). */
 export const iconLink =
-  "inline-flex size-11 items-center justify-center rounded-md border border-line bg-surface text-ink hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold";
+  "inline-flex size-11 items-center justify-center rounded-md border border-line bg-surface text-ink hover:bg-sunken focus-visible:outline-3 focus-visible:outline-gold";
 
 /**
  * An area's tabs as links (`?aba=`), so the server renders each one and
@@ -35,7 +35,7 @@ export function AreaTabs<T extends string>({
           href={href(tab)}
           aria-current={tab === current ? "page" : undefined}
           className={cn(
-            "flex min-h-11 shrink-0 items-center px-4 text-sm whitespace-nowrap transition-[box-shadow,color] duration-200 ease-soft focus-visible:outline-2 focus-visible:outline-gold",
+            "flex min-h-11 shrink-0 items-center px-4 text-sm whitespace-nowrap transition-[box-shadow,color] duration-200 ease-soft focus-visible:outline-3 focus-visible:outline-gold",
             tab === current
               ? "font-semibold text-ink shadow-[inset_0_-2px_0_var(--ink)]"
               : "font-medium text-soft hover:text-ink",

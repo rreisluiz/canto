@@ -18,7 +18,7 @@ export default function ExtraCelebrationPage() {
   return (
     <div className="flex flex-col gap-4">
       <BackLink fallbackHref="/celebracoes" />
-      <h1 className="font-extrabold text-title ">
+      <h1 className="text-title font-extrabold tracking-tight">
         {t.celebrations.extraTitle}
       </h1>
       <Suspense fallback={<Loading />}>

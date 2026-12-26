@@ -11,7 +11,7 @@ import type { SaveEventResult } from "@/lib/actions/events";
 import { t } from "@/i18n/pt-BR";
 
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm  font-medium";
+const labelText = "font-bold";
 
 type Values = Omit<ExtraCelebrationInput, "confirmConflicts">;
 
@@ -53,7 +53,7 @@ export function ExtraCelebrationForm({
   return (
     <form
       onSubmit={submit}
-      className="flex max-w-2xl flex-col gap-5 rounded-lg border border-line bg-surface p-4 lg:p-6"
+      className="flex max-w-2xl flex-col gap-6"
     >
       <p className="text-base text-soft">{t.celebrations.extraIntro}</p>
       <p className="text-sm font-medium">{from}</p>
@@ -139,7 +139,6 @@ export function ExtraCelebrationForm({
         <Button
           asChild
           variant="outline"
-          className="border-line"
         >
           <Link href="/celebracoes">{t.eventForm.back}</Link>
         </Button>

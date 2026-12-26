@@ -48,11 +48,11 @@ export function ApplyTemplatePanel({
 
   const counts = (
     <>
-      <p className="text-base ">
+      <p className="text-base">
         {t.template.applyCounts(updateCount, skippedDays.length)}
       </p>
       {skippedDays.length > 0 && (
-        <div className="flex flex-col gap-1 text-sm ">
+        <div className="flex flex-col gap-1 text-sm">
           <p className="font-medium">{t.template.applySkipped}</p>
           <ul className="flex flex-col gap-0.5 text-soft">
             {skippedDays.map((day) => (
@@ -71,7 +71,7 @@ export function ApplyTemplatePanel({
       aria-labelledby="aplicar"
       className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
     >
-      <h2 id="aplicar" className="font-extrabold text-lg ">
+      <h2 id="aplicar" className="text-section font-extrabold tracking-tight">
         {t.template.apply}
       </h2>
       {updateCount === 0 ? (
@@ -111,7 +111,7 @@ export function ApplyTemplatePanel({
           showCloseButton={false}
           className="rounded-lg border-line bg-surface text-ink shadow-none"
         >
-          <DialogTitle className="font-extrabold text-lg ">
+          <DialogTitle className="text-section font-extrabold tracking-tight">
             {t.template.applyTitle}
           </DialogTitle>
           <DialogDescription className="text-base text-soft">

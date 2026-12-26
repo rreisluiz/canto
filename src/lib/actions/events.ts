@@ -45,7 +45,18 @@ export type EventFormInput = EventFields & {
   /** "Salvar mesmo assim": save even with location conflicts. */
   confirmConflicts: boolean;
 };
-export type CreateEventsInput = EventFormInput & { rule: RecurrenceRule; until: LocalDate | null };
+export type CreateEventsInput = EventFormInput & {
+  rule: RecurrenceRule;
+  until: LocalDate | null;
+  /** "Reunião": opens with a pauta, and goes to its page. */
+  meeting?: boolean;
+  /** Only the leaders see it until the agenda is published. */
+  proposed?: boolean;
+  /** "Responsável" of a proposal; null = me. */
+  organizerId?: string | null;
+  /** The decision of a meeting that became this event. */
+  decisionId?: string | null;
+};
 export type UpdateEventsInput = EventFormInput & { eventId: string; scope: EditScope };
 export type CancelEventsInput = { eventId: string; scope: EditScope; reason: string };
 export type DeleteEventsInput = { eventId: string; scope: EditScope; backHref: string | null };
@@ -63,6 +74,7 @@ const formInput = z.object({
   categoryId: z.uuid(),
   locationId: z.uuid().nullable(),
   date: localDate,
+  endDate: localDate.nullable().optional(),
   startTime: localTime,
   endTime: localTime,
   visibility: z.enum(["public", "members", "team", "ministry"]),
@@ -73,6 +85,10 @@ const formInput = z.object({
 const createInput = formInput.extend({
   rule: z.enum(["none", "weekly", "biweekly", "monthly_nth_weekday"]),
   until: localDate.nullable(),
+  meeting: z.boolean().optional(),
+  proposed: z.boolean().optional(),
+  organizerId: z.uuid().nullable().optional(),
+  decisionId: z.uuid().nullable().optional(),
 });
 const scope = z.enum(["this", "following"]);
 const updateInput = formInput.extend({ eventId: z.uuid(), scope });
@@ -95,10 +111,10 @@ const failed = error(t.eventForm.errors.generic);
 const guestsFor = (input: EventFormInput) =>
   input.visibility === "team" || input.visibility === "ministry" ? [...new Set(input.guestIds)] : [];
 
-/** After a save: the week of the (first) event, so the person sees what changed. */
-function goToWeek(startsAt: Date): never {
+/** After a save: the event's own page, so the person sees what changed. */
+function goToEvent(id: string): never {
   refresh();
-  redirect(`/calendario?vista=semana&semana=${weekStartOf(localDayKey(startsAt))}`);
+  redirect(`/calendario/${id}`);
 }
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -126,7 +142,7 @@ export async function createEvents(raw: CreateEventsInput): Promise<SaveEventRes
   const input = parsed.data;
 
   const access = await getAccess();
-  if (!access.canManage) return error(t.eventForm.errors.notAllowedCreate);
+  if (!access.editsAgenda) return error(t.eventForm.errors.notAllowedCreate);
   if (input.visibility === "ministry" && !input.visibilityMinistryId) {
     return error(t.eventForm.errors.ministryRequired);
   }
@@ -142,7 +158,13 @@ export async function createEvents(raw: CreateEventsInput): Promise<SaveEventRes
     { rule: input.rule, until: input.rule === "none" ? null : input.until },
     await loadTemplateItems(input.categoryId),
   );
-  if (!rows) return error(t.eventForm.errors.invalidTimes);
+  if (!rows) {
+    return error(
+      input.rule !== "none" && input.endDate
+        ? t.eventForm.errors.severalDaysRepeat
+        : t.eventForm.errors.invalidTimes,
+    );
+  }
   if (input.rule !== "none") {
     const limit = seriesEndLimit(rows[0].startsAt);
     if (!input.until) return error(t.eventForm.errors.untilRequired);
@@ -155,18 +177,31 @@ export async function createEvents(raw: CreateEventsInput): Promise<SaveEventRes
     if (days.length > 0) return { status: "conflicts", days };
   }
 
-  const { error: saveError } = await supabase.rpc("create_events", {
-    new_events: rows.map(toNewEventJson) as Json,
+  const { data: ids, error: saveError } = await supabase.rpc("create_events", {
+    new_events: rows.map((row) => ({
+      ...toNewEventJson(row),
+      proposed: input.proposed ?? false,
+      organizer_id: input.proposed ? (input.organizerId ?? null) : null,
+      decision_id: input.decisionId ?? null,
+    })) as Json,
     guest_ids: guestsFor(input),
   });
   if (saveError) return failed;
-  goToWeek(rows[0].startsAt);
+  if (input.meeting && ids.length > 0) {
+    // Whoever calls the meeting writes its ata, until they choose someone else.
+    const { error: meetingError } = await supabase
+      .from("meeting_records")
+      .insert(ids.map((id) => ({ event_id: id, secretary_id: access.personId })));
+    // The event exists anyway: its page offers "Abrir pauta e ata".
+    if (meetingError) console.error(`Meeting: ${meetingError.message}`);
+  }
+  goToEvent(ids[0]);
 }
 
 /** The events an edit or cancel of `eventId` reaches, if I may change them. */
 async function scopeOf(eventId: string, scopeChoice: EditScope) {
   const [access, event] = await Promise.all([getAccess(), loadEditableEvent(eventId)]);
-  if (!event || !canEditEvent(access, event.organizerId, event.fixed)) return null;
+  if (!event || !canEditEvent(access, event.organizerId, event.fixed, event)) return null;
   const series = event.series.map((row) => ({ ...row, seriesId: event.seriesId }));
   return { event, scopeEvents: selectScope(series, eventId, scopeChoice) };
 }
@@ -262,7 +297,7 @@ export async function updateEvents(raw: UpdateEventsInput): Promise<SaveEventRes
       }),
     );
   }
-  goToWeek(rows.find((row) => row.id === event.row.id)?.startsAt ?? event.row.startsAt);
+  goToEvent(event.row.id);
 }
 
 /**
@@ -287,7 +322,7 @@ export async function cancelEvents(raw: CancelEventsInput): Promise<SaveEventRes
     if (saveError) return failed;
     await notifyEventChanges(rows.map((row) => ({ eventId: row.id, kind: "cancelled" as const })));
   }
-  goToWeek(found.event.row.startsAt);
+  goToEvent(input.eventId);
 }
 
 /**

@@ -35,7 +35,7 @@ export function SegmentedLinks({ label, items }: { label: string; items: Item[] 
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "relative flex min-h-11 items-center justify-center rounded-sm px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-gold",
+            "relative flex min-h-11 items-center justify-center rounded-sm px-3 text-sm font-medium focus-visible:outline-3 focus-visible:outline-gold",
             item.active ? "text-ink" : "text-soft hover:text-ink",
           )}
         >

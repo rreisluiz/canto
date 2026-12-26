@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: `${t.nav.program} · ${t.app.name}` }
 export default function ProgramListPage({ searchParams }: PageProps<"/gestao/programacao">) {
   return (
     <>
-      <h1 className="font-extrabold text-title ">{t.nav.program}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{t.nav.program}</h1>
       <Suspense fallback={<Loading />}>
         <ProgramList searchParams={searchParams} />
       </Suspense>

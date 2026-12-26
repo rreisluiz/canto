@@ -22,7 +22,7 @@ export function BackLink({ fallbackHref }: { fallbackHref: string }) {
           router.back();
         }
       }}
-      className="no-print -my-3 inline-flex min-h-11 items-center gap-1 self-start text-sm text-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
+      className="no-print -my-3 inline-flex min-h-11 items-center gap-1 self-start text-sm text-soft hover:text-ink focus-visible:outline-3 focus-visible:outline-gold"
     >
       <ChevronLeft aria-hidden className="size-4" />
       {t.common.back}

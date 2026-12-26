@@ -41,7 +41,7 @@ export function EventTeam({
   return (
     <section aria-labelledby="equipe" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="equipe" className="font-extrabold text-lg ">
+        <h2 id="equipe" className="text-section font-extrabold tracking-tight">
           {t.programEditor.teamTitle}
         </h2>
         {assign && (

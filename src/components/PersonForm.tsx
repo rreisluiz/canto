@@ -12,7 +12,7 @@ import { t } from "@/i18n/pt-BR";
 
 const control = fieldClass;
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm  font-medium";
+const labelText = "font-bold";
 const secondary =
   "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 
@@ -190,7 +190,7 @@ export function PersonForm({
               {form.duplicate(match.name)}
               <Link
                 href={`${personHref}${match.id}`}
-                className="text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+                className="text-ink underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-gold"
               >
                 {form.see}
               </Link>
@@ -226,7 +226,7 @@ export function PersonForm({
         {cancelHref && (
           <Link
             href={cancelHref}
-            className="inline-flex min-h-11 items-center px-2 text-base font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+            className="inline-flex min-h-11 items-center px-2 text-base font-bold text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-gold"
           >
             {form.cancel}
           </Link>

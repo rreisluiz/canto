@@ -50,7 +50,7 @@ export function PersonAdminPanel({
     <div className="flex flex-col gap-4">
       {active && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-role`} className="text-sm font-medium">
+          <label htmlFor={`${id}-role`} className="font-bold">
             {detail.role}
           </label>
           <div className="flex gap-2">

@@ -65,7 +65,7 @@ export function TeamPanel({
       className="flex min-w-0 flex-col gap-3 rounded-lg border border-line bg-surface pb-4"
     >
       <header className="flex flex-col gap-1 border-b border-line px-4 py-3">
-        <h2 id={`equipe-${team.id}`} className="font-extrabold text-section ">
+        <h2 id={`equipe-${team.id}`} className="font-extrabold text-section">
           {team.name}
         </h2>
         <p className="text-sm text-soft">{details.join(" · ")}</p>
@@ -129,7 +129,7 @@ export function TeamsView({
           href={`${hrefPrefix}${team.id}`}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex min-h-11 items-center justify-between gap-2 rounded-md px-2 text-sm focus-visible:outline-2 focus-visible:outline-gold",
+            "flex min-h-11 items-center justify-between gap-2 rounded-md px-2 text-sm focus-visible:outline-3 focus-visible:outline-gold",
             active ? "bg-sunken font-semibold" : "font-medium hover:bg-sunken",
           )}
         >

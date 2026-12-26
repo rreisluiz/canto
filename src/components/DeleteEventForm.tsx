@@ -64,13 +64,13 @@ export function DeleteEventForm({
           if (answer?.status === "error") setError(answer.message);
         });
       }}
-      className="flex max-w-2xl flex-col gap-5 rounded-lg border border-line bg-surface p-4 lg:p-6"
+      className="flex max-w-2xl flex-col gap-6"
     >
       <p className="text-base text-soft">{t.deleteEvent.intro}</p>
 
       {scopes.following && (
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-medium">{t.eventForm.scope}</legend>
+          <legend className="mb-1.5 font-bold">{t.eventForm.scope}</legend>
           {(["this", "following"] as const).map((value) => (
             <label key={value} className="flex min-h-11 items-center gap-3 text-base">
               <input
@@ -82,7 +82,7 @@ export function DeleteEventForm({
                   setScope(value);
                   setError(null);
                 }}
-                className="size-5 accent-[var(--ink)]"
+                className="size-6 accent-primary"
               />
               {value === "this"
                 ? t.eventForm.scopeThis
@@ -94,12 +94,12 @@ export function DeleteEventForm({
 
       {allowed ? (
         <section aria-labelledby={`${id}-question`} className="flex flex-col gap-2">
-          <h2 id={`${id}-question`} className="font-extrabold text-lg ">
+          <h2 id={`${id}-question`} className="text-section font-extrabold tracking-tight">
             {view.count > 1
               ? t.deleteEvent.questionMany(title, view.count)
               : t.deleteEvent.question(title, dateLabel)}
           </h2>
-          <p className="text-base ">
+          <p className="text-base">
             {view.summary.map((part, i) =>
               part.strong && verdict.kind === "admin_only" ? (
                 <strong key={i} className="font-semibold">
@@ -111,7 +111,7 @@ export function DeleteEventForm({
             )}
           </p>
           {verdict.kind === "admin_only" && (
-            <p className="flex items-start gap-2 rounded-md bg-sunken px-3 py-2.5 text-sm ">
+            <p className="flex items-start gap-2 rounded-md bg-sunken px-3 py-2.5 text-sm">
               <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-soft" />
               <span>
                 {t.deleteEvent.adminOnly} {verdict.started && `${t.deleteEvent.started} `}
@@ -123,7 +123,7 @@ export function DeleteEventForm({
           )}
         </section>
       ) : (
-        <p className="flex items-start gap-2 text-base ">
+        <p className="flex items-start gap-2 text-base">
           <Lock aria-hidden className="mt-1 size-4 shrink-0 text-soft" />
           {verdict.kind === "fixed"
             ? t.deleteEvent.fixed
@@ -153,14 +153,13 @@ export function DeleteEventForm({
         <Button
           asChild
           variant="outline"
-          className="border-line"
         >
           <Link href={backHref}>{t.eventForm.back}</Link>
         </Button>
         {cancelHref && (
           <Link
             href={cancelHref}
-            className="inline-flex min-h-11 items-center self-start text-base font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold sm:mr-auto sm:self-center"
+            className="inline-flex min-h-11 items-center self-start text-base font-bold text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-gold sm:mr-auto sm:self-center"
           >
             {cancelLabel}
           </Link>

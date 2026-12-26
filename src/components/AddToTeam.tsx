@@ -31,7 +31,7 @@ export function AddToTeam({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`${id}-team`} className="text-sm font-medium">
+      <label htmlFor={`${id}-team`} className="font-bold">
         {t.people.detail.addTo}
       </label>
       <div className="flex gap-2">

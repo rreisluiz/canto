@@ -42,7 +42,7 @@ export function AttachmentChips({
                 href={attachmentHref(item)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative inline-flex h-8 max-w-full items-center gap-1.5 rounded-sm bg-sunken px-3 text-xs font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-line focus-visible:outline-2 focus-visible:outline-gold print:h-auto print:bg-transparent print:px-0"
+                className="relative inline-flex h-8 max-w-full items-center gap-1.5 rounded-sm bg-sunken px-3 text-xs font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-line focus-visible:outline-3 focus-visible:outline-gold print:h-auto print:bg-transparent print:px-0"
               >
                 <Icon aria-hidden className="size-3.5 shrink-0 text-soft print:hidden" />
                 <span className="truncate">{item.label}</span>

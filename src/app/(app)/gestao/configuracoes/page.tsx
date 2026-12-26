@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: `${t.nav.settings} · ${t.app.name}` 
 export default function SettingsPage() {
   return (
     <>
-      <h1 className="font-extrabold text-title ">{t.nav.settings}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{t.nav.settings}</h1>
       <Suspense fallback={<Loading />}>
         <Settings />
       </Suspense>

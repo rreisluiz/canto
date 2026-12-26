@@ -40,7 +40,7 @@ async function OtherTemplate({ params }: Pick<PageProps<"/gestao/configuracoes/m
       <p className={notice}>
         <Link
           href="/gestao/configuracoes/celebracao"
-          className="font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+          className="font-bold text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-gold"
         >
           {copy.saturday}
         </Link>
@@ -49,7 +49,7 @@ async function OtherTemplate({ params }: Pick<PageProps<"/gestao/configuracoes/m
   }
   return (
     <>
-      <h1 className="font-extrabold text-title ">{copy.editorTitle(data.name)}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{copy.editorTitle(data.name)}</h1>
       <p className="-mt-2 max-w-2xl text-base text-soft">
         {copy.editorIntro(data.startTime)}
       </p>

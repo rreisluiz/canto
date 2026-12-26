@@ -64,7 +64,7 @@ export function PersonDetail({
     >
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-extrabold text-section ">{person.name}</h2>
+          <h2 className="font-extrabold text-section">{person.name}</h2>
           <RoleChip role={person.role} />
           <PersonAccessChip access={person.access} active={person.active} />
         </div>
@@ -97,7 +97,7 @@ export function PersonDetail({
           />
         ) : (
           <>
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm ">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
               <dt className="text-soft">{detail.phone}</dt>
               <dd className="flex flex-wrap items-center gap-2">
                 <span className="tabular">{person.phone ?? detail.noPhone}</span>
@@ -107,7 +107,7 @@ export function PersonDetail({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${detail.whatsapp(person.name)} ${t.common.opensInNewTab}`}
-                    className="relative inline-flex text-soft after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
+                    className="relative inline-flex text-soft after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-3 focus-visible:outline-gold"
                   >
                     <MessageCircle aria-hidden className="size-4" />
                   </a>
@@ -146,7 +146,7 @@ export function PersonDetail({
                 <span className="flex min-w-0 flex-col">
                   <Link
                     href={teamHref(team.ministryId)}
-                    className="self-start text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold"
+                    className="self-start text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-gold"
                   >
                     {team.name}
                     {team.isGroup && (

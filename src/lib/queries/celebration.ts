@@ -56,9 +56,13 @@ export type Celebration = {
 /**
  * One celebration as I may see it (RLS hides team-only items from people
  * outside the team), or null when it doesn't exist, I can't see it, or it is
- * not a celebration.
+ * not a celebration (with `worshipOnly` false, any event).
  */
-export async function loadCelebration(id: string, person: Person): Promise<Celebration | null> {
+export async function loadCelebration(
+  id: string,
+  person: Person,
+  worshipOnly = true,
+): Promise<Celebration | null> {
   const supabase = await createClient();
   const [eventResult, itemsResult, assignmentsResult, filesResult] = await Promise.all([
     supabase
@@ -89,7 +93,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
   if (assignmentsResult.error) throw new Error(`Team: ${assignmentsResult.error.message}`);
 
   const row = eventResult.data;
-  if (!row?.category.is_worship) return null;
+  if (!row || (worshipOnly && !row.category.is_worship)) return null;
 
   const event: EventCardData = {
     id: row.id,
@@ -98,7 +102,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     endsAt: new Date(row.ends_at),
     status: row.status,
     cancelReason: row.cancel_reason,
-    isWorship: true,
+    isWorship: row.category.is_worship,
     locationName: row.location?.name ?? null,
     highlights: highlightsOf(row),
   };

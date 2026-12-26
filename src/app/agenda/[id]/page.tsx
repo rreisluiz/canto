@@ -28,7 +28,7 @@ export default function PublicEventPage({ params }: PageProps<"/agenda/[id]">) {
     <>
       <Link
         href="/agenda"
-        className="-my-3 inline-flex min-h-11 items-center gap-1 self-start text-sm text-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
+        className="-my-3 inline-flex min-h-11 items-center gap-1 self-start text-sm text-soft hover:text-ink focus-visible:outline-3 focus-visible:outline-gold"
       >
         <ChevronLeft aria-hidden className="size-4" />
         {agenda.back}
@@ -60,7 +60,7 @@ async function PublicEvent({ params }: Pick<PageProps<"/agenda/[id]">, "params">
         </p>
         <h1
           className={cn(
-            "font-extrabold text-title ",
+            "text-title font-extrabold tracking-tight",
             cancelled && "text-soft line-through",
           )}
         >
@@ -75,14 +75,14 @@ async function PublicEvent({ params }: Pick<PageProps<"/agenda/[id]">, "params">
         {cancelled ? (
           <p className="text-base font-medium text-danger">{agenda.cancelled(event.cancelReason)}</p>
         ) : (
-          <HighlightLines highlights={event.highlights} className="text-base " />
+          <HighlightLines highlights={event.highlights} className="text-base" />
         )}
         <AttachmentChips items={files} className="mt-1" />
       </header>
 
       {!cancelled && (
         <section aria-labelledby="programacao" className="flex flex-col gap-3">
-          <h2 id="programacao" className="font-extrabold text-lg ">
+          <h2 id="programacao" className="text-section font-extrabold tracking-tight">
             {agenda.program}
           </h2>
           {!event.published ? (

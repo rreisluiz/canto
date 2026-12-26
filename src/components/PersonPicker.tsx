@@ -66,7 +66,7 @@ export function PersonPicker({
                       type="button"
                       aria-label={t.eventForm.removeGuest(person.name)}
                       onClick={() => onChange(selectedIds.filter((id) => id !== person.id))}
-                      className="relative inline-flex text-soft after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
+                      className="relative inline-flex text-soft after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-3 focus-visible:outline-gold"
                     >
                       <X aria-hidden className="size-4" />
                     </button>

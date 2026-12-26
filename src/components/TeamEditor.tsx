@@ -47,7 +47,7 @@ function Check({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="size-[18px] accent-[var(--ink)]"
+        className="size-[18px] accent-primary"
       />
       <span className="sr-only">{label}</span>
     </label>
@@ -130,7 +130,7 @@ export function TeamEditor({
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-max border-collapse text-sm ">
+          <table className="w-full min-w-max border-collapse text-sm">
             <thead>
               <tr className="border-b border-line text-xs font-semibold text-soft">
                 <th scope="col" className="sticky left-0 z-[1] bg-surface px-4 py-2 text-left">
@@ -328,7 +328,7 @@ export function TeamEditor({
                     {canRegister ? (
                       <Link
                         href={`/gestao/pessoas?novo=1&nome=${encodeURIComponent(query.trim())}`}
-                        className="self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+                        className="self-start font-bold text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-gold"
                       >
                         {copy.registerLink}
                       </Link>
@@ -425,7 +425,7 @@ function PositionsAdmin({
         })}
       </ul>
       <div className="flex max-w-md flex-col gap-1.5">
-        <label htmlFor={`${id}-new`} className="text-sm font-medium">
+        <label htmlFor={`${id}-new`} className="font-bold">
           {t.teams.newPositionName}
         </label>
         <div className="flex gap-2">

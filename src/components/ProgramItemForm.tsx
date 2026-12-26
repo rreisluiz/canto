@@ -30,7 +30,7 @@ const levels = ["public", "members", "team"] as const;
 
 const control = fieldClass;
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm  font-medium";
+const labelText = "font-bold";
 const hint = "text-sm  text-soft";
 const secondary =
   "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
@@ -237,7 +237,7 @@ export function ProgramItemForm({
               checked={values.needsSong}
               onChange={(e) => change({ needsSong: e.target.checked })}
               aria-describedby={`${id}-song-hint`}
-              className="size-5 accent-[var(--ink)]"
+              className="size-6 accent-primary"
             />
             {t.programEditor.form.needsSong}
           </label>
@@ -294,7 +294,7 @@ export function ProgramItemForm({
             showCloseButton={false}
             className="rounded-lg border-line bg-surface text-ink shadow-none"
           >
-            <DialogTitle className="font-extrabold text-lg ">
+            <DialogTitle className="text-section font-extrabold tracking-tight">
               {t.programEditor.removeTitle(itemTitle ?? values.title)}
             </DialogTitle>
             <DialogDescription className="text-base text-soft">

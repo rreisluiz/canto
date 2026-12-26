@@ -11,7 +11,7 @@ import { t } from "@/i18n/pt-BR";
 const { songPicker } = t;
 
 const iconButton =
-  "size-11 text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-gold";
+  "size-11 text-ink hover:bg-surface focus-visible:outline-3 focus-visible:outline-gold";
 
 /**
  * One program item's songs, under its row in the editor (Louvor leaders and

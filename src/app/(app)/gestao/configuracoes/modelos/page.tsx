@@ -18,7 +18,7 @@ export default function TemplatesPage() {
   return (
     <>
       <BackLink fallbackHref="/gestao/configuracoes" />
-      <h1 className="font-extrabold text-title ">{copy.title}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{copy.title}</h1>
       <Suspense fallback={<Loading />}>
         <AdminGate part="templates">
           <Templates />

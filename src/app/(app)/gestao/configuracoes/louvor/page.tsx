@@ -8,7 +8,7 @@ import { loadWorshipRows } from "@/lib/queries/settings";
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.settingsLists.pages.louvor;
-const sectionTitle = "font-extrabold text-lg ";
+const sectionTitle = "text-section font-extrabold tracking-tight";
 
 export const metadata: Metadata = { title: `${copy.title} · ${t.app.name}` };
 
@@ -19,7 +19,7 @@ export default function WorshipListsPage() {
   return (
     <>
       <BackLink fallbackHref="/gestao/configuracoes" />
-      <h1 className="font-extrabold text-title ">{copy.title}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{copy.title}</h1>
       <Suspense fallback={<Loading />}>
         <AdminGate part="lists">
           <WorshipLists />

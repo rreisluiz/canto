@@ -44,13 +44,13 @@ export function CancelEventForm({
   return (
     <form
       onSubmit={submit}
-      className="flex max-w-2xl flex-col gap-5 rounded-lg border border-line bg-surface p-4 lg:p-6"
+      className="flex max-w-2xl flex-col gap-6"
     >
       <p className="text-base text-soft">{t.cancelEvent.keepsHistory}</p>
 
       {followingCount > 1 && (
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-medium">{t.eventForm.scope}</legend>
+          <legend className="mb-1.5 font-bold">{t.eventForm.scope}</legend>
           {(["this", "following"] as const).map((value) => (
             <label key={value} className="flex min-h-11 items-center gap-3 text-base">
               <input
@@ -59,7 +59,7 @@ export function CancelEventForm({
                 value={value}
                 checked={scope === value}
                 onChange={() => setScope(value)}
-                className="size-5 accent-[var(--ink)]"
+                className="size-6 accent-primary"
               />
               {value === "this"
                 ? t.eventForm.scopeThis
@@ -70,7 +70,7 @@ export function CancelEventForm({
       )}
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-reason`} className="text-sm font-medium">
+        <label htmlFor={`${id}-reason`} className="font-bold">
           {t.cancelEvent.reason}
         </label>
         <textarea
@@ -85,7 +85,7 @@ export function CancelEventForm({
             setResult(null);
           }}
           aria-describedby={`${id}-reason-hint`}
-          className="min-h-11 rounded-md border border-line bg-surface px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-gold"
+          className="min-h-11 rounded-md border border-line bg-surface px-3 py-2 text-base focus-visible:outline-3 focus-visible:outline-gold"
         />
         <p id={`${id}-reason-hint`} className="text-sm text-soft">
           {t.cancelEvent.reasonHint}
@@ -110,7 +110,6 @@ export function CancelEventForm({
         <Button
           asChild
           variant="outline"
-          className="border-line"
         >
           <Link href={backHref}>{t.eventForm.back}</Link>
         </Button>

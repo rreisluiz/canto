@@ -46,13 +46,13 @@ export function SongsByCelebration({
                   </p>
                   <h3
                     className={cn(
-                      "font-extrabold text-lg ",
+                      "text-section font-extrabold tracking-tight",
                       cancelled && "text-soft line-through",
                     )}
                   >
                     <Link
                       href={`/gestao/programacao/${celebration.id}`}
-                      className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold"
+                      className="underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-gold"
                     >
                       {celebration.title}
                     </Link>
@@ -68,7 +68,7 @@ export function SongsByCelebration({
                         key={item.id}
                         className="flex flex-col gap-1.5 border-t border-line py-2.5 first:border-t-0"
                       >
-                        <p className="flex items-baseline gap-2 text-sm ">
+                        <p className="flex items-baseline gap-2 text-sm">
                           <span className="tabular text-soft">{formatTime(item.startsAt)}</span>
                           <span className="font-medium">{item.title}</span>
                         </p>
@@ -89,7 +89,7 @@ export function SongsByCelebration({
                                 }
                                 className={cn(
                                   chip,
-                                  "hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold",
+                                  "hover:bg-sunken focus-visible:outline-3 focus-visible:outline-gold",
                                 )}
                               >
                                 <Music aria-hidden className="size-3.5 shrink-0 text-soft" />
@@ -118,7 +118,7 @@ export function SongsByCelebration({
                               }
                               className={cn(
                                 chip,
-                                "border-dashed text-soft hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-gold",
+                                "border-dashed text-soft hover:bg-sunken hover:text-ink focus-visible:outline-3 focus-visible:outline-gold",
                               )}
                             >
                               <Plus aria-hidden className="size-3.5 shrink-0" />

@@ -12,13 +12,13 @@ export function PublicHeader() {
       <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-1 px-4 sm:px-6 lg:px-8">
         <Link
           href="/agenda"
-          className="-mx-2 inline-flex min-h-11 items-center rounded-md px-2 font-extrabold text-section focus-visible:outline-2 focus-visible:outline-gold"
+          className="-mx-2 inline-flex min-h-11 items-center rounded-md px-2 font-extrabold text-section focus-visible:outline-3 focus-visible:outline-gold"
         >
           {t.app.name}
         </Link>
         <Link
           href="/entrar"
-          className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium hover:bg-on-night/10 focus-visible:outline-2 focus-visible:outline-gold"
+          className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium hover:bg-on-night/10 focus-visible:outline-3 focus-visible:outline-gold"
         >
           <LogIn aria-hidden className="size-4" />
           {t.agenda.signIn}

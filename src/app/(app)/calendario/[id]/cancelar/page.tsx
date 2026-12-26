@@ -20,9 +20,9 @@ export const metadata: Metadata = { title: `${t.cancelEvent.title} · ${t.app.na
 // Suspense.
 export default function CancelEventPage({ params }: PageProps<"/calendario/[id]/cancelar">) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <BackLink fallbackHref="/calendario" />
-      <h1 className="font-extrabold text-title ">{t.cancelEvent.title}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{t.cancelEvent.title}</h1>
       <Suspense fallback={<Loading />}>
         <CancelEvent params={params} />
       </Suspense>
@@ -35,7 +35,7 @@ async function CancelEvent({ params }: Pick<PageProps<"/calendario/[id]/cancelar
   if (!z.uuid().safeParse(id).success) notFound();
   const event = await loadEditableEvent(id);
   if (!event) notFound();
-  if (!canEditEvent(access, event.organizerId, event.fixed)) {
+  if (!canEditEvent(access, event.organizerId, event.fixed, event)) {
     return <RestrictedNotice title={t.eventForm.errors.notAllowedEdit} />;
   }
 
@@ -48,7 +48,7 @@ async function CancelEvent({ params }: Pick<PageProps<"/calendario/[id]/cancelar
   return (
     <>
       <p className="-mt-2 text-base text-soft first-letter:uppercase">
-        {row.title} · {formatDateLong(row.startsAt)} ·{" "}
+        {row.title}, {formatDateLong(row.startsAt)},{" "}
         <span className="tabular">{formatTimeRange(row.startsAt, row.endsAt)}</span>
       </p>
       {row.status === "cancelled" ? (
@@ -58,7 +58,7 @@ async function CancelEvent({ params }: Pick<PageProps<"/calendario/[id]/cancelar
       ) : (
         <>
           {event.fixed && (
-            <p className="flex flex-col gap-0.5 text-base ">
+            <p className="flex flex-col gap-0.5 text-base">
               <strong className="font-semibold">{t.cancelEvent.noCelebration}</strong>
               <span className="text-soft">{t.cancelEvent.noCelebrationHint}</span>
             </p>
@@ -66,7 +66,7 @@ async function CancelEvent({ params }: Pick<PageProps<"/calendario/[id]/cancelar
           <CancelEventForm
             eventId={id}
             followingCount={following.length}
-            backHref="/calendario"
+            backHref={`/calendario/${id}`}
             reasonPlaceholder={event.fixed ? t.cancelEvent.noCelebrationPlaceholder : undefined}
           />
         </>

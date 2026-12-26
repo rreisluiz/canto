@@ -31,7 +31,7 @@ export const metadata: Metadata = { title: `${t.people.title} · ${t.app.name}` 
 
 const { people: copy } = t;
 const control =
-  "min-h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-gold";
+  "min-h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-ink focus-visible:outline-3 focus-visible:outline-gold";
 const secondary = cn(
   buttonVariants({ variant: "outline" }),
   "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken",
@@ -60,7 +60,7 @@ const uuid = (value: string | string[] | undefined) =>
 export default function PeoplePage({ searchParams }: PageProps<"/gestao/pessoas">) {
   return (
     <>
-      <h1 className="font-extrabold text-title ">{copy.title}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{copy.title}</h1>
       <Suspense fallback={<Loading />}>
         <People searchParams={searchParams} />
       </Suspense>
@@ -156,7 +156,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
       >
         <Form action="/gestao/pessoas" className="flex flex-wrap items-end gap-2">
           <div className="flex min-w-48 grow flex-col gap-1.5">
-            <label htmlFor="pessoas-busca" className="text-sm font-medium">
+            <label htmlFor="pessoas-busca" className="font-bold">
               {copy.searchLabel}
             </label>
             <div className="relative">
@@ -175,7 +175,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
             </div>
           </div>
           <div className="flex min-w-48 grow flex-col gap-1.5">
-            <label htmlFor="pessoas-ministerio" className="text-sm font-medium">
+            <label htmlFor="pessoas-ministerio" className="font-bold">
               {copy.ministryFilter}
             </label>
             <select
@@ -207,7 +207,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
               href={href({ acesso: filter === "all" ? null : ACCESS_SLUGS[filter], pessoa: null })}
               aria-current={filter === accessFilter ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-gold",
+                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium focus-visible:outline-3 focus-visible:outline-gold",
                 filter === accessFilter
                   ? "border-ink bg-sunken text-ink"
                   : "border-line bg-surface text-soft hover:text-ink",
@@ -288,7 +288,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
         {panelOpen && (
           <Link
             href={href({ pessoa: null })}
-            className="inline-flex min-h-11 items-center gap-1 self-start text-base font-medium text-ink focus-visible:outline-2 focus-visible:outline-gold lg:hidden"
+            className="inline-flex min-h-11 items-center gap-1 self-start text-base font-medium text-ink focus-visible:outline-3 focus-visible:outline-gold lg:hidden"
           >
             <ChevronLeft aria-hidden className="size-4" />
             {copy.backToList}
@@ -296,7 +296,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
         )}
         {adding ? (
           <section className="flex animate-fade-down flex-col gap-4 rounded-lg border border-line bg-surface p-4">
-            <h2 className="font-extrabold text-section ">{copy.form.title}</h2>
+            <h2 className="font-extrabold text-section">{copy.form.title}</h2>
             <PersonForm
               personId={null}
               initial={{ name: text(params.nome).slice(0, 120), phone: "", email: "", notes: "" }}

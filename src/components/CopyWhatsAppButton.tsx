@@ -15,8 +15,7 @@ import { t } from "@/i18n/pt-BR";
 
 const { whatsapp } = t;
 
-const secondary =
-  "no-print h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
+const secondary = "no-print";
 
 /**
  * "Copiar p/ WhatsApp": copies the program text, then says "Copiado" for a
@@ -73,7 +72,7 @@ export function CopyWhatsAppButton({
           }}
           className="rounded-lg border-line bg-surface text-ink shadow-none"
         >
-          <DialogTitle className="font-extrabold text-lg ">
+          <DialogTitle className="text-section font-extrabold tracking-tight">
             {whatsapp.manualTitle}
           </DialogTitle>
           <DialogDescription className="text-base text-soft">
@@ -84,14 +83,14 @@ export function CopyWhatsAppButton({
             readOnly
             value={text}
             rows={12}
-            className="w-full rounded-md border border-line bg-sunken p-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-gold"
+            className="w-full rounded-md border border-line bg-sunken p-3 text-sm text-ink focus-visible:outline-3 focus-visible:outline-gold"
           />
           <DialogFooter className="gap-2">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(text)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center justify-center rounded-md border border-line bg-surface px-4 text-base font-medium text-ink hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold"
+              className="inline-flex h-11 items-center justify-center rounded-md border border-line bg-surface px-4 text-base font-medium text-ink hover:bg-sunken focus-visible:outline-3 focus-visible:outline-gold"
             >
               {whatsapp.openWhatsApp}
               <span className="sr-only"> {t.common.opensInNewTab}</span>

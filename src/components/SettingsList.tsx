@@ -27,7 +27,7 @@ import { t } from "@/i18n/pt-BR";
 
 const copy = t.settingsLists;
 const control = fieldClass;
-const labelText = "text-sm  font-medium";
+const labelText = "font-bold";
 const iconButton = "size-11 text-soft hover:bg-sunken hover:text-ink";
 const ghost = "h-11 gap-1.5 px-2 text-sm text-ink hover:bg-sunken";
 
@@ -133,7 +133,7 @@ export function SettingsList({
             type="checkbox"
             checked={draft.public}
             onChange={(e) => setDraft({ ...draft, public: e.target.checked })}
-            className="size-5 accent-[var(--ink)]"
+            className="size-6 accent-primary"
           />
           {t.settingsLists.pages.locais.public}
         </label>
@@ -196,7 +196,7 @@ export function SettingsList({
           </p>
           {draft.body?.trim() && (
             <div
-              className="markdown-lite rounded-md bg-sunken px-3 py-2.5 text-sm "
+              className="markdown-lite rounded-md bg-sunken px-3 py-2.5 text-sm"
               // Safe: renderMarkdownLite escapes everything typed.
               dangerouslySetInnerHTML={{ __html: renderMarkdownLite(draft.body) }}
             />
@@ -256,7 +256,7 @@ export function SettingsList({
                       {row.link && (
                         <Link
                           href={row.link.href}
-                          className="inline-flex min-h-11 items-center gap-0.5 self-start text-sm font-medium text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold"
+                          className="inline-flex min-h-11 items-center gap-0.5 self-start text-sm font-bold text-primary underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-gold"
                         >
                           {row.link.label}
                           <ChevronRight aria-hidden className="size-4" />

@@ -202,7 +202,7 @@ export function AnnouncementForm({
               <p className="text-base font-semibold">{title.trim() || "—"}</p>
               {preview ? (
                 <div
-                  className="markdown-lite mt-1 text-sm "
+                  className="markdown-lite mt-1 text-sm"
                   // Safe: renderMarkdownLite escapes everything typed.
                   dangerouslySetInnerHTML={{ __html: preview }}
                 />
@@ -236,7 +236,7 @@ export function AnnouncementForm({
                       setAudience(value);
                       touched();
                     }}
-                    className="mt-0.5 size-5 shrink-0 accent-primary"
+                    className="mt-0.5 size-6 shrink-0 accent-primary"
                   />
                   <span className="flex flex-col">
                     <span className="flex items-center gap-1.5 text-base font-medium">
@@ -275,7 +275,7 @@ export function AnnouncementForm({
                           setTargets(targets.filter((x) => key(x) !== key(option)));
                           touched();
                         }}
-                        className="relative inline-flex text-soft after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
+                        className="relative inline-flex text-soft after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-3 focus-visible:outline-gold"
                       >
                         <X aria-hidden className="size-4" />
                       </button>
@@ -346,7 +346,7 @@ export function AnnouncementForm({
             </section>
           )}
 
-          <p className="flex flex-col text-sm " aria-live="polite">
+          <p className="flex flex-col text-sm" aria-live="polite">
             <span className="font-medium">{reach}</span>
             {audience !== "public" && <span className="text-soft">{t.announcements.reach.hint}</span>}
           </p>
@@ -390,7 +390,7 @@ export function AnnouncementForm({
                     setPublishMode(mode);
                     touched();
                   }}
-                  className="size-5 accent-primary"
+                  className="size-6 accent-primary"
                 />
                 {mode === "keep" && initial
                   ? form.keepPublished(`${formatDateLong(initial.publishAt)}, ${formatTime(initial.publishAt)}`)
@@ -486,7 +486,7 @@ export function AnnouncementForm({
                 setPinned(e.target.checked);
                 touched();
               }}
-              className="mt-0.5 size-5 shrink-0 accent-primary"
+              className="mt-0.5 size-6 shrink-0 accent-primary"
             />
             <span className="flex flex-col">
               <span className="font-medium">{form.pinned}</span>
@@ -509,7 +509,7 @@ export function AnnouncementForm({
                     setSendEmail(e.target.checked);
                     touched();
                   }}
-                  className="mt-0.5 size-5 shrink-0 accent-primary"
+                  className="mt-0.5 size-6 shrink-0 accent-primary"
                 />
                 <span className="flex flex-col">
                   <span className="font-medium">{form.sendEmail}</span>
@@ -534,7 +534,6 @@ export function AnnouncementForm({
         <Button
           asChild
           variant="outline"
-          className="border-line"
         >
           <Link href="/gestao/comunicacao?ver=avisos">{form.back}</Link>
         </Button>

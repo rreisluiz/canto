@@ -54,7 +54,7 @@ export default function EmailsPage({ searchParams }: PageProps<"/gestao/configur
   return (
     <>
       <BackLink fallbackHref="/gestao/configuracoes" />
-      <h1 className="font-extrabold text-title ">{copy.title}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{copy.title}</h1>
       <Suspense fallback={<Loading />}>
         <Emails searchParams={searchParams} />
       </Suspense>
@@ -187,7 +187,7 @@ async function Emails({
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 flex-col gap-1">
                 <p className="text-xs font-medium text-soft">{copy.detail}</p>
-                <h2 id="email-aberto" className="font-extrabold text-lg ">
+                <h2 id="email-aberto" className="text-section font-extrabold tracking-tight">
                   {email.subject}
                 </h2>
                 <p className="text-sm break-all text-soft">{email.to_email}</p>
@@ -195,7 +195,7 @@ async function Emails({
               <Link
                 href={href({ email: null })}
                 aria-label={copy.close}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-soft hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-soft hover:bg-sunken hover:text-ink focus-visible:outline-3 focus-visible:outline-gold"
               >
                 <X aria-hidden className="size-5" />
               </Link>

@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: `${t.auth.noAccessTitle} · ${t.app.n
 export default function NoAccessPage() {
   return (
     <PlainPage line={t.auth.line}>
-          <h1 className="font-extrabold text-title">{t.auth.noAccessTitle}</h1>
-          <p className="text-base ">{t.auth.noAccess}</p>
+          <h1 className="text-title font-extrabold tracking-tight">{t.auth.noAccessTitle}</h1>
+          <p className="text-base">{t.auth.noAccess}</p>
           <Suspense fallback={null}>
             <SignedInAs />
           </Suspense>

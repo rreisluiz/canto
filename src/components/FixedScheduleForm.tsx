@@ -17,7 +17,7 @@ const levels: { value: Values["visibility"]; icon: LucideIcon }[] = [
 ];
 
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm  font-medium";
+const labelText = "font-bold";
 const control = fieldClass;
 
 /**
@@ -65,7 +65,7 @@ export function FixedScheduleForm({
       className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4"
     >
       <div className="flex flex-col gap-0.5">
-        <h2 id={`${id}-title`} className="font-extrabold text-lg ">
+        <h2 id={`${id}-title`} className="text-section font-extrabold tracking-tight">
           {t.template.schedule}
         </h2>
         <p className="text-sm text-soft">{weekday}</p>
@@ -136,7 +136,7 @@ export function FixedScheduleForm({
               value={value}
               checked={values.visibility === value}
               onChange={() => change({ visibility: value })}
-              className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
+              className="mt-0.5 size-6 shrink-0 accent-primary"
             />
             <span className="flex flex-col">
               <span className="flex items-center gap-1.5 text-base font-medium">

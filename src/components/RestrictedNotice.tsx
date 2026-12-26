@@ -13,7 +13,7 @@ export function RestrictedNotice({ title }: { title: string }) {
       <p className="text-base text-soft">{t.gestao.restrictedHint}</p>
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+        className="inline-flex min-h-11 items-center self-start font-bold text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-gold"
       >
         {t.common.goHome}
       </Link>

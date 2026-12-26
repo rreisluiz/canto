@@ -31,10 +31,10 @@ import { t } from "@/i18n/pt-BR";
 // Desktop columns: Início, Item e músicas, Tipo, Visível, Responsável, actions.
 const columns = "md:grid-cols-[56px_minmax(0,1fr)_120px_96px_160px_148px]";
 const iconButton =
-  "size-11 text-ink hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold";
+  "size-11 text-ink hover:bg-sunken focus-visible:outline-3 focus-visible:outline-gold";
 // Looks like a chip; ::after grows the touch area to 44 px.
 const songButton =
-  "relative inline-flex shrink-0 items-center gap-1 rounded-sm border border-line px-2 py-0.5 text-xs  font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-3 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold";
+  "relative inline-flex shrink-0 items-center gap-1 rounded-sm border border-line px-2 py-0.5 text-xs  font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-3 hover:bg-sunken focus-visible:outline-3 focus-visible:outline-gold";
 const amberChip =
   "inline-flex shrink-0 items-center gap-1 rounded-sm bg-warn-tint px-2 py-0.5 text-xs  font-medium text-warn";
 

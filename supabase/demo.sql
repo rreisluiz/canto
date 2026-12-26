@@ -107,3 +107,43 @@ from (values
   ('rascunho-demo0001', 'music', 'Por que cantamos juntos', '', 'Ainda pensando nisto.', '', 'draft', 'Andréa', null, null, false)
 ) v(slug, kind, title, summary, body, quote, status, who, series, days, featured)
 on conflict (slug) do nothing;
+
+-- Agenda: a space in use, a restricted period, a note, two proposals (one clashes) and a meeting.
+with places as (select id, name from locations), who as (select id from people where name ilike 'Andréa%' limit 1),
+b as (
+  insert into space_bookings (kind, reason, starts_at, ends_at, created_by)
+  select v.kind::space_booking_kind, v.reason, v.a::timestamptz, v.b::timestamptz, who.id
+  from who, (values
+    ('use', 'Limpeza', (current_date + 2) || ' 14:00-03', (current_date + 2) || ' 16:00-03'),
+    ('restriction', 'Retiro de Carnaval', '2027-02-05 00:00-03', '2027-02-09 23:59-03')) v(kind, reason, a, b)
+  where not exists (select 1 from space_bookings s where s.reason = v.reason)
+  returning id, kind)
+insert into space_booking_locations (booking_id, location_id)
+select b.id, p.id from b join places p on b.kind = 'restriction' or p.name = 'Salão principal';
+
+insert into calendar_notes (body, starts_on, ends_on, created_by)
+select 'Confirmar o lanche com as famílias', current_date + 3, current_date + 3, id from people
+where name ilike 'Andréa%' and not exists (select 1 from calendar_notes) limit 1;
+
+insert into events (title, category_id, location_id, starts_at, ends_at, organizer_id, visibility, proposed_at, program_published_at)
+select v.title, c.id, l.id, v.a::timestamptz, v.b::timestamptz, p.id, 'members', now(), now()
+from (values ('Santa Ceia', '2027-03-27 17:00-03', '2027-03-27 19:00-03'),
+             ('Noite de louvor', '2027-03-27 18:00-03', '2027-03-27 20:00-03'),
+             ('Encontro de casais', '2027-05-14 19:00-03', '2027-05-16 12:00-03')) v(title, a, b),
+  (select id from event_categories where name = 'Evento extra') c,
+  (select id from locations where name = 'Salão principal') l,
+  (select id from people where name ilike 'Andréa%' limit 1) p
+where not exists (select 1 from events e where e.title = v.title);
+
+insert into meeting_records (event_id, secretary_id)
+select e.id, p.id from events e, (select id from people where name ilike 'Débora%' limit 1) p
+where e.title = 'Reunião de liderança' on conflict do nothing;
+insert into meeting_topics (event_id, position, title, added_by)
+select e.id, v.n, v.title, p.id
+from events e
+cross join (values (0, 'Datas da Santa Ceia', 'Beatriz%'), (1, 'Retiro de Carnaval', 'Andréa%'), (2, 'Equipamento de som', 'Luiz%')) v(n, title, who)
+join lateral (select id from people where name ilike v.who limit 1) p on true
+where e.title = 'Reunião de liderança' and not exists (select 1 from meeting_topics t where t.event_id = e.id);
+insert into event_guests (event_id, person_id)
+select e.id, p.id from events e, people p
+where e.title = 'Reunião de liderança' and p.name similar to '(Andréa|Beatriz|Débora|Juliana)%' on conflict do nothing;

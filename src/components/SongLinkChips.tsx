@@ -23,7 +23,7 @@ export function SongLinkChips({
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative inline-flex h-8 items-center rounded-sm bg-sunken px-3 text-xs font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-line focus-visible:outline-2 focus-visible:outline-gold"
+            className="relative inline-flex h-8 items-center rounded-sm bg-sunken px-3 text-xs font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-line focus-visible:outline-3 focus-visible:outline-gold"
           >
             {link.label}
             <span className="sr-only"> {t.common.opensInNewTab}</span>

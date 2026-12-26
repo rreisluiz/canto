@@ -42,7 +42,7 @@ export function NewGroupForm({ teamHref }: { teamHref: string }) {
         }}
         className="flex flex-col gap-2"
       >
-        <label htmlFor={`${id}-name`} className="text-sm font-medium">
+        <label htmlFor={`${id}-name`} className="font-bold">
           {t.teams.newGroupName}
         </label>
         <Input

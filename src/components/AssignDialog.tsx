@@ -228,7 +228,7 @@ export function AssignDialog({
                       ) : (
                         <div className="flex items-start gap-2">
                           <div className="flex min-w-0 grow flex-col gap-1">
-                            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm ">
+                            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                               <PersonChip
                                 name={a.personName}
                                 photoPath={a.personPhoto}
@@ -353,7 +353,7 @@ export function AssignDialog({
                         (canRegister ? (
                           <Link
                             href={`/gestao/pessoas?novo=1&nome=${encodeURIComponent(query.trim())}`}
-                            className="self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+                            className="self-start font-bold text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-gold"
                           >
                             {t.teams.registerLink}
                           </Link>
@@ -408,7 +408,7 @@ export function AssignDialog({
                 variant="ghost"
                 onClick={() => setShowAll(!showAll)}
                 className={cn(
-                  "h-11 self-start text-base font-medium text-ink underline underline-offset-4",
+                  "h-11 self-start text-base font-bold text-primary underline underline-offset-4",
                 )}
               >
                 {showAll ? assign.showFillers : assign.showAll}

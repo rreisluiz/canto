@@ -41,7 +41,7 @@ const { songPicker } = t;
 const SEARCH_DELAY_MS = 250;
 
 const control = fieldClass;
-const labelText = "text-sm  font-medium";
+const labelText = "font-bold";
 const hint = "text-sm  text-soft";
 const caption = "text-xs  font-semibold tracking-wide text-soft uppercase";
 const row =
@@ -173,7 +173,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
         className={sheetContent}
       >
         <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-4">
-          <DialogTitle className="font-extrabold text-lg ">{title}</DialogTitle>
+          <DialogTitle className="text-section font-extrabold tracking-tight">{title}</DialogTitle>
           <DialogClose asChild>
             <Button
               type="button"
@@ -324,7 +324,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                     </h3>
                     <Link
                       href={`/gestao/repertorio?musica=${library.id}`}
-                      className="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+                      className="inline-flex min-h-11 items-center text-sm font-bold text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-gold"
                     >
                       {songPicker.editInLibrary}
                     </Link>

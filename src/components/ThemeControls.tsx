@@ -50,7 +50,7 @@ export function ThemeButton({ saved }: { saved: ThemePref }) {
       onClick={() => change(nextTheme(pref))}
       aria-label={label}
       title={label}
-      className="inline-flex size-11 items-center justify-center rounded-md hover:bg-on-night/10 focus-visible:outline-2 focus-visible:outline-gold"
+      className="inline-flex size-11 items-center justify-center rounded-md hover:bg-on-night/10 focus-visible:outline-3 focus-visible:outline-gold"
     >
       <Icon aria-hidden className="size-5" />
     </button>

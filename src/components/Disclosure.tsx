@@ -41,7 +41,7 @@ export function Disclosure({
     >
       <Collapsible.Trigger
         className={cn(
-          "flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md text-left font-medium focus-visible:outline-2 focus-visible:outline-gold",
+          "flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md text-left font-medium focus-visible:outline-3 focus-visible:outline-gold",
           triggerClassName,
         )}
       >

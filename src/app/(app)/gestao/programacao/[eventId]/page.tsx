@@ -43,7 +43,7 @@ const secondaryLink = cn(
   buttonVariants({ variant: "outline" }),
   "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken",
 );
-const sectionTitle = "font-extrabold text-lg ";
+const sectionTitle = "text-section font-extrabold tracking-tight";
 
 // One event's program in detail (mockup "Gestão · Programação do evento").
 // The back link shows at once; the session, the URL and the queries stream
@@ -168,7 +168,7 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1
             className={cn(
-              "font-extrabold text-title ",
+              "text-title font-extrabold tracking-tight",
               cancelled && "text-soft line-through",
             )}
           >
@@ -324,7 +324,7 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
               aria-labelledby="anexos-evento"
               className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
             >
-              <h2 id="anexos-evento" className="font-extrabold text-lg ">
+              <h2 id="anexos-evento" className="text-section font-extrabold tracking-tight">
                 {t.attachments.title}
               </h2>
               <AttachmentsPanel

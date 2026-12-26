@@ -12,7 +12,7 @@ import { t } from "@/i18n/pt-BR";
 
 const copy = t.comments;
 const textarea =
-  "w-full rounded-md border border-line bg-surface px-3 py-2.5 text-base  text-ink focus-visible:outline-2 focus-visible:outline-gold";
+  "w-full rounded-md border border-line bg-surface px-3 py-2.5 text-base  text-ink focus-visible:outline-3 focus-visible:outline-gold";
 const ghost = "h-11 gap-1.5 px-2 text-sm text-ink hover:bg-sunken";
 
 /**
@@ -53,7 +53,7 @@ export function CommentsSection({
   return (
     <section aria-labelledby={`${id}-title`} className="no-print flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
-        <h2 id={`${id}-title`} className="font-extrabold text-lg ">
+        <h2 id={`${id}-title`} className="text-section font-extrabold tracking-tight">
           {copy.title}
         </h2>
         <p className="text-xs text-soft">{copy.hint}</p>
@@ -185,7 +185,7 @@ export function CommentsSection({
         )}
 
         <div className="flex flex-col gap-2 border-t border-line pt-3">
-          <label htmlFor={`${id}-new`} className="text-sm font-medium">
+          <label htmlFor={`${id}-new`} className="font-bold">
             {copy.write}
           </label>
           <textarea

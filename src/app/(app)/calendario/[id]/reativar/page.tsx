@@ -25,9 +25,9 @@ export default function ReactivateEventPage({
   searchParams,
 }: PageProps<"/calendario/[id]/reativar">) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <BackLink fallbackHref="/calendario" />
-      <h1 className="font-extrabold text-title ">
+      <h1 className="text-title font-extrabold tracking-tight">
         {t.reactivateEvent.title}
       </h1>
       <Suspense fallback={<Loading />}>
@@ -47,7 +47,7 @@ async function ReactivateEvent({ params, searchParams }: PageProps<"/calendario/
   if (!z.uuid().safeParse(id).success) notFound();
   const event = await loadEditableEvent(id);
   if (!event) notFound();
-  if (!canEditEvent(access, event.organizerId, event.fixed)) {
+  if (!canEditEvent(access, event.organizerId, event.fixed, event)) {
     return <RestrictedNotice title={t.eventForm.errors.notAllowedEdit} />;
   }
 
@@ -56,7 +56,7 @@ async function ReactivateEvent({ params, searchParams }: PageProps<"/calendario/
   return (
     <>
       <p className="-mt-2 text-base text-soft first-letter:uppercase">
-        {row.title} · {formatDateLong(row.startsAt)} ·{" "}
+        {row.title}, {formatDateLong(row.startsAt)},{" "}
         <span className="tabular">{formatTimeRange(row.startsAt, row.endsAt)}</span>
       </p>
       {row.status === "cancelled" ? (

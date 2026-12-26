@@ -25,7 +25,7 @@ export function ReadinessPanel({ issues, weekday }: { issues: ReadinessIssue[]; 
         <Clock aria-hidden className="size-4 shrink-0" />
         {t.programEditor.readinessTitle(weekday)}
       </h2>
-      <ul className="stagger flex list-disc flex-col gap-1 pl-6 text-sm ">
+      <ul className="stagger flex list-disc flex-col gap-1 pl-6 text-sm">
         {issues.map((issue, i) => (
           <li key={i}>{readinessLabel(issue)}</li>
         ))}

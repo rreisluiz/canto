@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 export function SettingsCard({ href, title, hint }: { href: string; title: string; hint: string }) {
   return (
     <article className="relative flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 pr-11 transition-[background-color,border-color,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:border-soft/40 hover:bg-sunken has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-gold">
-      <h2 className="font-extrabold text-lg ">
+      <h2 className="text-section font-extrabold tracking-tight">
         <Link href={href} className="outline-none after:absolute after:inset-0">
           {title}
         </Link>

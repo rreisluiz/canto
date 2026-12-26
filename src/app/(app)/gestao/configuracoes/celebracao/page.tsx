@@ -14,7 +14,7 @@ import { t } from "@/i18n/pt-BR";
 
 export const metadata: Metadata = { title: `${t.template.title} · ${t.app.name}` };
 
-const sectionTitle = "font-extrabold text-lg ";
+const sectionTitle = "text-section font-extrabold tracking-tight";
 
 // Configurações · Modelo da Celebração (Step 3.6, admin): the fixed
 // schedule ("Todo sábado", times, place, who sees it) and the template's
@@ -25,7 +25,7 @@ export default function TemplatePage() {
   return (
     <>
       <BackLink fallbackHref="/gestao/configuracoes" />
-      <h1 className="font-extrabold text-title ">{t.template.title}</h1>
+      <h1 className="text-title font-extrabold tracking-tight">{t.template.title}</h1>
       <Suspense fallback={<Loading />}>
         <Template />
       </Suspense>
