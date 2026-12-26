@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
 import { findSimilarNames, formatPhone } from "@/lib/domain/people";
@@ -13,6 +13,7 @@ import {
   type PersonFormValues,
 } from "@/lib/domain/team";
 import type { AppRole } from "@/lib/domain/types";
+import { PUBLIC_TEXTS_TAG } from "@/lib/queries/tags";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
 
@@ -115,6 +116,21 @@ export async function saveMyPhone(raw: { phone: string }): Promise<PeopleResult>
     .eq("id", access.personId)
     .select("id");
   if (error || data.length === 0) return failed;
+  return ok();
+}
+
+/** "Posso assinar textos na página pública": my name shown to visitors, or not (LGPD: dated, any time). */
+export async function setPublicAuthor(allow: boolean): Promise<PeopleResult> {
+  const access = await getAccess();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("people")
+    .update({ public_author_at: allow === true ? new Date().toISOString() : null })
+    .eq("id", access.personId)
+    .select("id");
+  if (error || data.length === 0) return failed;
+  // Taking the name back is immediate on the public pages.
+  updateTag(PUBLIC_TEXTS_TAG);
   return ok();
 }
 

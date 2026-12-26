@@ -30,6 +30,13 @@ export const announcementsItem: NavItem = {
 
 const diaryItem: NavItem = { key: "diary", href: "/canto-diario", label: nav.diary };
 
+/** The visitors' menu: the public pages, no login. */
+export const publicItems = [
+  { href: "/epopeia", label: nav.home },
+  { href: "/agenda", label: nav.calendar },
+  { href: diaryItem.href, label: diaryItem.label },
+] as const;
+
 const gestao = (key: string, slug: string, label: string): NavItem => ({
   key,
   href: `/gestao${slug}`,

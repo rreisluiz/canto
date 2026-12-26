@@ -5,6 +5,7 @@ import { PageHead, SectionTitle } from "@/components/kit";
 import { Loading } from "@/components/Loading";
 import { MyPhoneForm } from "@/components/MyPhoneForm";
 import { PhotoInput } from "@/components/PhotoInput";
+import { PublicAuthorForm } from "@/components/PublicAuthorForm";
 import { ThemeChoice } from "@/components/ThemeControls";
 import { Button } from "@/components/ui/button";
 import { getAccess, requirePerson } from "@/lib/auth";
@@ -20,7 +21,7 @@ const { profile } = t;
 
 // Meu perfil: my photo and phone, the only things a person changes about
 // themself; the email is the login (the secretary changes it); where I
-// serve; the theme; which emails I get. Emails link to #notificacoes.
+// serve; the theme; which emails I get; whether my name signs public texts. Emails link to #notificacoes.
 export default function ProfilePage() {
   return (
     <>
@@ -43,7 +44,7 @@ async function Profile() {
   const supabase = await createClient();
   // RLS: my own row.
   const [{ data: me, error }, ministries, access] = await Promise.all([
-    supabase.from("people").select("phone, email, email_prefs").eq("id", person.id).single(),
+    supabase.from("people").select("phone, email, email_prefs, public_author_at").eq("id", person.id).single(),
     loadMyMinistries(person),
     getAccess(),
   ]);
@@ -99,6 +100,12 @@ async function Profile() {
           ) : (
             <p className="text-soft">{profile.notifications.noEmail}</p>
           )}
+        </section>
+        <section aria-labelledby="canto-diario">
+          <SectionTitle id="canto-diario" className="pb-3">
+            {t.nav.diary}
+          </SectionTitle>
+          <PublicAuthorForm allowed={me.public_author_at !== null} />
         </section>
       </div>
     </div>
