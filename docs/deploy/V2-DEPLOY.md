@@ -7,6 +7,11 @@ There are two parts. **Part 1 is safe to do any day** and gives you a working
 address to try, with the dev data. **Part 2 changes the community's site.** Do it
 after you and the director have tried Part 1.
 
+> **2026-12-26:** the developer chose to go straight to Part 2. So the backup,
+> the dry run and the checks after each step are what protects the data: don't
+> skip them. The migrations were rehearsed only on a local database with the
+> example data.
+
 Why the order matters: the database and the code must change together. The code
 online today stops working when the new migrations run (`events` gets a second
 relation to `ministries`, and the old query no longer knows which one to use),
@@ -55,26 +60,39 @@ real data. This is worth keeping after this deploy.
 ## Part 2 — Production
 
 ### 1. Before
-- [ ] Part 1 was tried in each role: technical admin, director, a leader, a
-      member, and with no login.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` pass.
-- [ ] Both checks print only ✓ on dev: `scripts/check-rls.mts` and
-      `scripts/check-access.mts` (`node --env-file=.env.local …`).
-- [ ] **A backup made today** (`docs/PRODUCTION.md`, Part C). The migrations
-      only add and convert, but a backup is what lets you be calm about it.
+- [ ] A quiet hour, never a Saturday before or during the celebration.
+- [ ] **A backup made today**, and its check (`docs/PRODUCTION.md`, Part C).
+      Without the two lines of the check, stop.
+- [ ] In the SQL editor of `canto-prod`, write down today's numbers:
+      `select (select count(*) from public.people) as people, (select count(*) from public.events) as events;`
+- [ ] Pull request 3 merged into `v2` on GitHub. The migrations and the code
+      both come from `v2`, so they must be the same version.
+- [ ] If you can, Part 1 tried in each role, with `scripts/check-rls.mts` and
+      `scripts/check-access.mts` on dev (skipped on 2026-12-26, see above).
 
 ### 2. Migrations
 ```powershell
+git status          # must be clean: a migration file left from slice-8 would run too
+git fetch origin
+git switch v2
+git pull
+npm install
 $env:PROD_DB_URL = Read-Host "Prod DB URL"
 npx supabase db push --db-url $env:PROD_DB_URL --dry-run
 ```
-Read the list. **It may show older files** (`20261019…`): `docs/v1/STATUS.md`
-says Slices 5 to 7 were not deployed when it was written. If they appear, first
-read their guides in `docs/v1/deploy/`, because they also ask for environment
+**It must list exactly the 9 files `20261226100000` to `20261226100800`.** A
+file you don't know: stop.
+
+Older files (`20261019…`) are not expected: the code online is already
+Slice 7 (checked on Vercel, 2026-12-26). If they appear, stop: their migrations
+never ran, so first read their guides in `docs/v1/deploy/`, because they also ask for environment
 variables. Then:
 ```powershell
 npx supabase db push --db-url $env:PROD_DB_URL
+Remove-Item Env:PROD_DB_URL
 ```
+If one file fails, the ones before it stay applied and the failed one does not.
+Don't go on to the code: copy the error message (never the address) to Claude.
 
 | Migration | What it does |
 | --- | --- |
@@ -104,6 +122,7 @@ Between the migrations and the end of this deploy (about two minutes), parts of
 the site online show an error. Choose a quiet hour, not a Saturday morning.
 ```powershell
 git switch main
+git pull
 git merge --no-ff v2
 git push
 ```

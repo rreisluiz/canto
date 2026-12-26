@@ -5,6 +5,13 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — Straight to production, without trying it on dev first (developer)
+- **What:** the nine migrations and the code go to production following Part 2
+  of `deploy/V2-DEPLOY.md`; the developer runs every step.
+- **Why:** the developer's choice between three ways offered; the reason wasn't
+  written. What replaces the trial on dev: a backup made the same day, a dry
+  run that must list exactly nine files, and a check after each step.
+
 ## 2026-12-26 — The whole direction is built at once (developer)
 - **What:** Slices 8 to 14 were built in one thread and enter `v2` in one pull
   request, instead of one step per thread.

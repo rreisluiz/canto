@@ -8,7 +8,7 @@ not on dev nor on production yet.**
 | Code | Branch `claude/project-thread-5vbrjr`, pull request into `v2` |
 | Built | Slices 8 to 14 of `ROADMAP.md`: `FEATURES.md` lists every page |
 | Site online | Still version 1 (`main`) |
-| Next | `deploy/V2-DEPLOY.md`: Part 1 (try it on dev), then Part 2 (production) |
+| Next | `deploy/V2-DEPLOY.md`, Part 2 (production), run by the developer. Part 1 (dev) skipped by choice, 2026-12-26 |
 
 ## Checked
 - Domain tests, `lint`, `typecheck` and `build`.
