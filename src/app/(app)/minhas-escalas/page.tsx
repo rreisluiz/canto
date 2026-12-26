@@ -1,50 +1,35 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { DaySection } from "@/components/EventDayList";
+import Link from "next/link";
 import { GeneralReminders } from "@/components/GeneralReminders";
+import { Empty, Mark, PageHead, Rows, SectionTitle, textLink } from "@/components/kit";
+import { MinistryGuidelines } from "@/components/MinistryGuidelines";
 import { MyScheduleCard } from "@/components/MyScheduleCard";
 import { UnavailabilityPanel } from "@/components/UnavailabilityPanel";
 import { Loading } from "@/components/Loading";
 import { requirePerson } from "@/lib/auth";
+import { combinedStatus, groupTeamByMinistry } from "@/lib/domain/assignments";
 import { localDayKey } from "@/lib/domain/time";
 import { upcomingUnavailability } from "@/lib/domain/unavailability";
 import { loadMySchedule } from "@/lib/queries/my-schedule";
 import { loadGeneralReminders } from "@/lib/queries/settings";
 import { createClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
-import { PeriodTabs, PeriodTabsFallback } from "./PeriodTabs";
 
 export const metadata: Metadata = { title: `${t.mySchedules.title} · ${t.app.name}` };
 
-// The title and tabs show at once; the session, ?anteriores=1 and the
-// queries stream in behind this page's own Suspense (as in /calendario).
-// The Lembretes gerais (Step 7.6) and "Indisponibilidade" close the page
-// on phones, in both tabs; on wide screens they stay in a column on the right.
+// My escalas: how many wait for an answer, then each day with its buttons.
+// "Quando não posso", my ministries' Orientações and the general reminders
+// stay beside them (below, on phones).
 export default function MySchedulesPage({ searchParams }: PageProps<"/minhas-escalas">) {
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.mySchedules.title}</h1>
-      <div className="sm:max-w-sm">
-        <Suspense fallback={<PeriodTabsFallback />}>
-          <PeriodTabs />
-        </Suspense>
-      </div>
-      <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-8">
-        <div className="flex flex-col gap-4">
-          <Suspense fallback={<Loading />}>
-            <MySchedule searchParams={searchParams} />
-          </Suspense>
-        </div>
-        <aside className="flex flex-col gap-4 xl:sticky xl:top-20">
-          <Suspense fallback={null}>
-            <Reminders />
-          </Suspense>
-          <Suspense fallback={null}>
-            <MyUnavailability />
-          </Suspense>
-        </aside>
-      </div>
-    </div>
+    <>
+      <PageHead title={t.mySchedules.title} className="mb-3" />
+      <Suspense fallback={<Loading />}>
+        <MySchedule searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 
@@ -52,36 +37,86 @@ async function MySchedule({ searchParams }: Pick<PageProps<"/minhas-escalas">, "
   const person = await requirePerson();
   const showPast = (await searchParams).anteriores === "1";
   const now = new Date();
-  const { upcoming, past } = await loadMySchedule(person, now);
-  const days = showPast ? past : upcoming;
+  const [{ upcoming, past }, reminders] = await Promise.all([
+    loadMySchedule(person, now),
+    loadGeneralReminders(),
+  ]);
+  const events = (showPast ? past : upcoming).flatMap((day) => day.events);
+  const coming = upcoming.flatMap((day) => day.events).filter((e) => e.status === "scheduled");
+  const statusOf = (e: (typeof coming)[number]) => combinedStatus(e.mine.map((a) => a.status));
+  const waiting = coming.filter((e) => e.mine.some((a) => a.status === "pending")).length;
+  const confirmed = coming.filter((e) => statusOf(e) === "confirmed").length;
+  const ministries = [
+    ...new Map(
+      coming.flatMap((e) => groupTeamByMinistry(e.mine).map((g) => [g.ministry.id, g.ministry])),
+    ).values(),
+  ];
 
-  if (days.length === 0) {
-    return (
-      <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
-        {showPast ? t.mySchedules.emptyPast : t.mySchedules.empty}
-      </p>
-    );
-  }
-
-  // A fragment: each day is an item of the page's flex column.
   return (
     <>
-      {days.map((day) => (
-        <DaySection key={day.day} day={day}>
-          {day.events.map((event) => (
-            <li key={event.id}>
-              <MyScheduleCard event={event} now={now} />
-            </li>
-          ))}
-        </DaySection>
-      ))}
+      {!showPast && (waiting > 0 || confirmed > 0) && (
+        <p className="mb-6 flex flex-wrap gap-x-10 gap-y-3">
+          {waiting > 0 && (
+            <Count n={waiting} tone="warn">
+              {t.mySchedules.waiting(waiting)}
+            </Count>
+          )}
+          {confirmed > 0 && (
+            <Count n={confirmed} tone="ok">
+              {t.mySchedules.confirmed(confirmed)}
+            </Count>
+          )}
+        </p>
+      )}
+      <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <section aria-label={showPast ? t.mySchedules.pastTitle : t.mySchedules.title}>
+          {showPast && <SectionTitle className="pb-4">{t.mySchedules.pastTitle}</SectionTitle>}
+          {events.length === 0 ? (
+            <Empty>{showPast ? t.mySchedules.emptyPast : t.mySchedules.empty}</Empty>
+          ) : (
+            <Rows>
+              {events.map((event) => (
+                <li key={event.id}>
+                  <MyScheduleCard event={event} now={now} />
+                </li>
+              ))}
+            </Rows>
+          )}
+          <Link
+            href={showPast ? "/minhas-escalas" : "/minhas-escalas?anteriores=1"}
+            className={cn(textLink, "mt-4")}
+          >
+            {showPast ? t.mySchedules.seeNext : t.mySchedules.seePast}
+          </Link>
+        </section>
+        <aside className="flex flex-col gap-11">
+          <MyUnavailability />
+          {ministries.some((m) => m.guidelines?.trim()) && (
+            <section aria-labelledby="orientacoes">
+              <SectionTitle id="orientacoes" className="pb-3">
+                {t.mySchedules.guidelines}
+              </SectionTitle>
+              <div className="border-y border-line [&>*+*]:border-t [&>*+*]:border-line">
+                <MinistryGuidelines ministries={ministries} />
+              </div>
+            </section>
+          )}
+          <GeneralReminders reminders={reminders} />
+        </aside>
+      </div>
     </>
   );
 }
 
-async function Reminders() {
-  await requirePerson();
-  return <GeneralReminders reminders={await loadGeneralReminders()} />;
+function Count({ n, tone, children }: { n: number; tone: "ok" | "warn"; children: React.ReactNode }) {
+  return (
+    <span className={cn("inline-flex items-center gap-2.5", tone === "ok" ? "text-ok" : "text-warn")}>
+      <span className="dz" style={{ "--s": 60, "--S": 66 } as React.CSSProperties}>
+        {n}
+      </span>
+      <Mark tone={tone}>{children}</Mark>
+    </span>
+  );
 }
 
 async function MyUnavailability() {

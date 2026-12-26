@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CircleCheck, Clock, Lock, Minus, Plus, TriangleAlert, UserRoundX } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Plus, TriangleAlert } from "lucide-react";
 import { AssignDialog } from "@/components/AssignDialog";
-import { PersonChip } from "@/components/PersonName";
-import { AssignmentStatusIcon } from "@/components/StatusBadge";
-import type { GridAssignment, GridCell, GridEvent, GridPosition, SongsStatus } from "@/lib/domain/schedule";
-import { songsStatusLabel } from "@/lib/domain/schedule";
-import { formatDateLong, formatShortDate, localDayKey, weekdayAndDay } from "@/lib/domain/time";
+import { AnswerMark, dayParts, EditedBy } from "@/components/kit";
+import { PersonName } from "@/components/PersonName";
+import { dayContext, type EventHighlights } from "@/lib/domain/highlights";
+import { joinNames } from "@/lib/domain/people";
+import type { GridAssignment, GridCell, GridEvent, GridPosition } from "@/lib/domain/schedule";
+import { songsProgress } from "@/lib/domain/schedule";
+import { formatDateLong, toLocal } from "@/lib/domain/time";
 import { warningText } from "@/lib/domain/warnings";
 import { positionLabel } from "@/lib/domain/whatsapp";
 import type { AssignOptions, EditorAssignment } from "@/lib/queries/programacao";
@@ -22,90 +24,110 @@ export type GridSection = {
   ministryId: string;
   ministryName: string;
   editable: boolean;
-  /** Shown above its rows when the grid has several ministries. */
-  heading: boolean;
+  /** "Outras equipes": folded until somebody opens them. */
+  folded: boolean;
+  /** Louvor shows how many songs are chosen, under its positions. */
+  songs: boolean;
   rows: { position: GridPosition; cells: GridCell[] }[];
 };
 
-/** A read-only summary row for an area (Louvor, Mídia): a link and a word per column. */
-export type SummaryRow = { label: string; href: string; cells: string[] };
+export type GridColumn = GridEvent & { highlights: EventHighlights };
 
-const songsIcon: Record<SongsStatus["kind"], React.ReactNode> = {
-  ok: <CircleCheck aria-hidden className="size-4 shrink-0 text-olive" />,
-  missing: <Clock aria-hidden className="size-4 shrink-0 text-amber" />,
-  none: <Minus aria-hidden className="size-4 shrink-0 text-stone" />,
-  no_program: <Minus aria-hidden className="size-4 shrink-0 text-stone" />,
-  cancelled: <Minus aria-hidden className="size-4 shrink-0 text-stone" />,
-};
-
-function ColumnHeading({ event, now, href }: { event: GridEvent; now: Date; href: string }) {
-  const { weekday } = weekdayAndDay(localDayKey(event.startsAt));
+/** The day over a column: number, month, theme, preacher and group, on papyrus. */
+function ColumnHead({ event, href }: { event: GridColumn; href: string }) {
   const cancelled = event.status === "cancelled";
+  const { message, worship } = event.highlights;
   return (
     <Link
       href={href}
-      className="flex min-h-11 flex-col justify-center rounded-[6px] px-1 focus-visible:outline-2 focus-visible:outline-brass hover:underline hover:underline-offset-4"
-    >
-      <span className={cn("text-sm leading-5 font-semibold", cancelled && "line-through")}>
-        {weekday} {formatShortDate(event.startsAt, now)}
-      </span>
-      {(cancelled || !event.isWorship || event.title !== t.event.celebration) && (
-        <span className="truncate text-xs leading-4 font-medium text-stone">
-          {cancelled ? schedule.cancelled : event.title}
-        </span>
+      className={cn(
+        "flex h-full flex-col rounded-lg bg-papyrus px-4 py-4 text-left hover:bg-gold-tint",
+        cancelled && "bg-sunken text-soft",
       )}
+    >
+      <span className="flex items-baseline gap-1.5">
+        <span className="dz text-primary" style={{ "--s": 53, "--S": 53 } as React.CSSProperties}>
+          {toLocal(event.startsAt).getDate()}
+        </span>
+        <span className="font-bold">{dayParts.month(event.startsAt)}</span>
+      </span>
+      <span
+        className={cn(
+          "mt-1.5",
+          event.isWorship && !cancelled ? "font-display text-[1.375rem] leading-tight" : "font-bold",
+          cancelled && "line-through",
+        )}
+      >
+        {event.isWorship && !cancelled ? (message?.theme ?? schedule.themeOpen) : event.title}
+      </span>
+      <span className="mt-2 text-xs">
+        {cancelled
+          ? schedule.cancelled
+          : event.isWorship && (
+              <>
+                <span className="block">
+                  {message && message.preachers.length > 0
+                    ? joinNames(message.preachers.map((p) => p.personName))
+                    : schedule.noPreacher}
+                </span>
+                <span className="block">
+                  {worship
+                    ? [worship.group, worship.format].filter(Boolean).join(", ")
+                    : schedule.noGroup}
+                </span>
+              </>
+            )}
+      </span>
     </Link>
   );
 }
 
 /**
- * A month's schedule (Louvor · Escalas, Escalas gerais; mockups "Gestão ·
- * Louvor" and "Escalas gerais"): one row per position, one column per
- * event, sticky first column and header, scrolling inside its own box on
- * narrow screens. Each cell: the people (photo labels with status, mine
- * highlighted), "Vaga aberta", and the warnings in amber (icon + words).
- * Where I may staff, the cell opens Escalar for that event and position
- * (the item that needs it first; "Em" for the others), and an empty one
- * says "+ Escalar". `accentId` is the column of today or the next
- * celebration (`bg-brass-tint`, the view's one accent). Never blocks,
- * never suggests.
+ * Escalas: every team on one screen, so whoever plans sees the whole day.
+ * Computers get a table (a day per column, a position per row); phones one
+ * day at a time. Mine comes first and opens Escalar; the others show a lock
+ * and who edits them. "+ Escalar" while the position has open slots.
+ * Warnings are words and an icon, and never block or suggest anyone.
  */
 export function ScheduleGrid({
   columns,
   sections,
-  summaries = [],
-  songs = null,
   assignments,
-  accentId,
+  firstId,
   options,
   canRegister,
   meId,
-  now,
   eventHrefPrefix,
 }: {
-  columns: GridEvent[];
+  columns: GridColumn[];
   sections: GridSection[];
-  /** Read-only rows of other areas (Escalas gerais), before the sections. */
-  summaries?: SummaryRow[];
-  /** The Louvor grid's "Músicas" row, one status per column. */
-  songs?: SongsStatus[] | null;
   /** Every assignment of the columns, for Escalar's "Escalados aqui". */
   assignments: readonly (GridAssignment & { ministryId: string })[];
-  accentId: string | null;
+  /** The day phones open first: today's or the next celebration. */
+  firstId: string | null;
   options: AssignOptions;
   canRegister: boolean;
   meId: string;
-  now: Date;
-  /** Where a column's heading links, before the event's id (the program editor). */
+  /** Where a column's heading links, before the event's id. */
   eventHrefPrefix: string;
 }) {
-  // The open cell; read from the props on each render, so the dialog shows
+  // The open cell; read from the props on each render, so the panel shows
   // each new assignment as soon as the page refreshes.
   const [open, setOpen] = useState<{ eventId: string; positionId: string } | null>(null);
+  const [unfolded, setUnfolded] = useState(false);
+  const [day, setDay] = useState(() =>
+    Math.max(
+      columns.findIndex((c) => c.id === firstId),
+      0,
+    ),
+  );
+  const folded = sections.filter((s) => s.folded);
+  const shown = sections.filter((s) => !s.folded || unfolded);
+
   const openSection = sections.find((s) => s.rows.some((r) => r.position.id === open?.positionId));
   const openRow = openSection?.rows.find((r) => r.position.id === open?.positionId);
   const openCell = openRow?.cells.find((c) => c.eventId === open?.eventId);
-  const accent = (eventId: string) => eventId === accentId && "bg-brass-tint";
+  const openEvent = columns.find((c) => c.id === open?.eventId);
 
   const cellAssignments = (eventId: string, position: GridPosition): EditorAssignment[] =>
     assignments
@@ -124,207 +146,149 @@ export function ScheduleGrid({
         status: a.status,
       }));
 
-  const columnCount = columns.length + 1;
+  const cellOf = (section: GridSection, position: GridPosition, cell: GridCell) => {
+    const event = columns.find((c) => c.id === cell.eventId);
+    if (!event) return null;
+    return (
+      <Cell
+        cell={cell}
+        editable={section.editable && event.status !== "cancelled" && cell.targets.length > 0}
+        cancelled={event.status === "cancelled"}
+        meId={meId}
+        label={schedule.assignIn(position.name, formatDateLong(event.startsAt))}
+        onOpen={() => setOpen({ eventId: cell.eventId, positionId: position.id })}
+      />
+    );
+  };
+  const current = columns[Math.min(day, columns.length - 1)];
 
   return (
-    <div className="max-h-[75vh] overflow-auto rounded-[12px] border border-hairline bg-paper">
-      <table className="w-full min-w-max border-separate border-spacing-0 text-sm leading-5">
-        <thead>
-          <tr>
-            <th
-              scope="col"
-              className="sticky top-0 left-0 z-20 w-36 border-b border-hairline bg-paper px-3 py-2 text-left text-xs leading-4 font-semibold text-stone"
-            >
-              {schedule.position}
-            </th>
-            {columns.map((event) => (
-              <th
-                key={event.id}
-                scope="col"
-                className={cn(
-                  "sticky top-0 z-10 min-w-40 border-b border-l border-hairline bg-paper px-2 py-1 text-left",
-                  accent(event.id),
-                )}
-              >
-                <ColumnHeading event={event} now={now} href={`${eventHrefPrefix}${event.id}`} />
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {summaries.map((summary) => (
-            <tr key={summary.label}>
-              <th
-                scope="row"
-                className="sticky left-0 z-[5] border-b border-hairline bg-paper px-3 py-2 text-left font-medium"
-              >
-                <Link
-                  href={summary.href}
-                  className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brass"
-                >
-                  <Lock aria-hidden className="size-3.5 shrink-0 text-stone" />
-                  {summary.label} ›
-                </Link>
-              </th>
-              {summary.cells.map((word, i) => (
-                <td
-                  key={columns[i].id}
-                  className={cn(
-                    "border-b border-l border-hairline px-3 py-2 text-stone",
-                    accent(columns[i].id),
-                  )}
-                >
-                  {word}
-                </td>
-              ))}
-            </tr>
-          ))}
-
-          {sections.map((section) => [
-            section.heading && (
-              <tr key={`${section.ministryId}-heading`}>
-                <th
-                  scope="colgroup"
-                  colSpan={columnCount}
-                  className="border-b border-hairline bg-paper-sunk px-3 py-1.5 text-left text-xs leading-4 font-semibold tracking-wide text-stone uppercase"
-                >
-                  <span className="sticky left-3 inline-flex items-center gap-1.5">
-                    {!section.editable && <Lock aria-hidden className="size-3.5" />}
-                    {section.ministryName}
-                    {!section.editable && (
-                      <span className="font-medium normal-case">· {schedule.readOnly}</span>
-                    )}
-                  </span>
-                </th>
-              </tr>
-            ),
-            ...section.rows.map(({ position, cells }) => (
-              <tr key={position.id}>
-                <th
-                  scope="row"
-                  className="sticky left-0 z-[5] border-b border-hairline bg-paper px-3 py-2 text-left align-top font-medium"
-                >
-                  {position.name}
-                </th>
-                {cells.map((cell, i) => {
-                  const event = columns[i];
-                  const editable =
-                    section.editable && event.status !== "cancelled" && cell.targets.length > 0;
-                  const warned = cell.people.some((p) => p.warnings.length > 0);
-                  const content = (
-                    <>
-                      {cell.people.length > 0 && (
-                        <ul className="flex flex-col items-start gap-1">
-                          {cell.people.map((person) => (
-                            <li key={person.personId} className="flex max-w-full flex-col gap-0.5">
-                              <PersonChip
-                                name={person.personName}
-                                photoPath={person.personPhoto}
-                                isMe={person.personId === meId}
-                                size="xs"
-                                before={<AssignmentStatusIcon status={person.status} />}
-                                className={cn(person.status === "declined" && "text-stone")}
-                              />
-                              {person.warnings.map((warning) => (
-                                <span
-                                  key={warning.kind}
-                                  className="flex items-start gap-1 text-xs leading-4 font-medium text-amber"
-                                >
-                                  <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
-                                  {warningText(warning)}
-                                </span>
-                              ))}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      {cell.open && (
-                        <span className="inline-flex items-center gap-1 rounded-[6px] bg-amber-tint px-2 py-0.5 text-xs leading-4 font-medium text-amber">
-                          <UserRoundX aria-hidden className="size-3.5" />
-                          {t.programEditor.openPosition}
-                        </span>
-                      )}
-                      {editable && cell.people.length === 0 && (
-                        <span className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-[8px] border border-dashed border-hairline bg-paper-sunk text-xs font-medium text-stone">
-                          <Plus aria-hidden className="size-3.5" />
-                          {schedule.assign}
-                        </span>
-                      )}
-                    </>
-                  );
-                  return (
-                    <td
-                      key={cell.eventId}
-                      className={cn(
-                        "border-b border-l border-hairline align-top",
-                        warned ? "bg-amber-tint/50" : accent(cell.eventId),
-                        event.status === "cancelled" && "opacity-60",
-                      )}
-                    >
-                      {editable ? (
-                        <button
-                          type="button"
-                          onClick={() => setOpen({ eventId: cell.eventId, positionId: position.id })}
-                          className="flex min-h-11 w-full flex-col items-start gap-1 px-2 py-1.5 text-left hover:bg-paper-sunk/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brass"
-                        >
-                          <span className="sr-only">
-                            {schedule.assignIn(position.name, formatDateLong(event.startsAt))}
-                          </span>
-                          {content}
-                        </button>
-                      ) : (
-                        <div className="flex min-h-11 flex-col items-start gap-1 px-2 py-1.5">
-                          {cell.people.length === 0 && !cell.open ? (
-                            <span className="text-stone">—</span>
-                          ) : (
-                            content
-                          )}
-                        </div>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            )),
-          ])}
-
-          {songs && (
+    <>
+      {/* Computers: the table. */}
+      <div className="max-lg:hidden overflow-x-auto pb-2">
+        <table
+          className="w-full table-fixed border-separate border-spacing-x-2 border-spacing-y-0"
+          style={{ minWidth: 150 + columns.length * 200 }}
+        >
+          <thead>
             <tr>
-              <th
-                scope="row"
-                className="sticky left-0 z-[5] bg-paper px-3 py-2 text-left align-top font-medium"
-              >
-                {schedule.songs}
+              <th scope="col" className="w-[150px]">
+                <span className="sr-only">{schedule.position}</span>
               </th>
-              {songs.map((status, i) => (
-                <td
-                  key={columns[i].id}
-                  className={cn("border-l border-hairline px-3 py-2 align-top", accent(columns[i].id))}
-                >
-                  <span
-                    className={cn(
-                      "inline-flex items-start gap-1 text-[13px] leading-[18px] font-medium",
-                      status.kind === "ok" && "text-olive",
-                      status.kind === "missing" && "text-amber",
-                      !["ok", "missing"].includes(status.kind) && "text-stone",
-                    )}
-                  >
-                    {songsIcon[status.kind]}
-                    {songsStatusLabel(status)}
-                  </span>
-                </td>
+              {columns.map((event) => (
+                <th key={event.id} scope="col" className="h-px p-0 align-top font-medium">
+                  <ColumnHead event={event} href={`${eventHrefPrefix}${event.id}`} />
+                </th>
               ))}
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          {shown.map((section) => (
+            <tbody key={section.ministryId}>
+              <tr>
+                <th scope="rowgroup" colSpan={columns.length + 1} className="pt-9 pb-3 text-left">
+                  <SectionHead section={section} />
+                </th>
+              </tr>
+              {section.rows.map(({ position, cells }) => (
+                <tr key={position.id}>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-[5] border-t border-line bg-page py-3.5 pr-2 text-left align-top font-medium"
+                  >
+                    {position.name}
+                  </th>
+                  {cells.map((cell) => (
+                    <td key={cell.eventId} className="border-t border-line p-0 align-top">
+                      {cellOf(section, position, cell)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              {section.songs && (
+                <tr>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-[5] border-t border-line bg-page py-3.5 pr-2 text-left font-medium"
+                  >
+                    {schedule.songs}
+                  </th>
+                  {columns.map((event) => (
+                    <td key={event.id} className="border-t border-line px-2 py-3.5">
+                      <Songs event={event} />
+                    </td>
+                  ))}
+                </tr>
+              )}
+            </tbody>
+          ))}
+        </table>
+      </div>
 
-      {open && openRow && openCell && openSection && openCell.targets.length > 0 && (
+      {/* Phones: one day. */}
+      <div className="lg:hidden">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <DayStep label={schedule.previousDay} disabled={day === 0} onClick={() => setDay(day - 1)}>
+            <ChevronLeft aria-hidden />
+          </DayStep>
+          <h2 aria-live="polite" className="text-center font-extrabold first-letter:uppercase">
+            {formatDateLong(current.startsAt)}
+          </h2>
+          <DayStep
+            label={schedule.nextDay}
+            disabled={day >= columns.length - 1}
+            onClick={() => setDay(day + 1)}
+          >
+            <ChevronRight aria-hidden />
+          </DayStep>
+        </div>
+        <ColumnHead event={current} href={`${eventHrefPrefix}${current.id}`} />
+        {shown.map((section) => (
+          <section key={section.ministryId} className="mt-6 border-t border-line pt-4">
+            <h3 className="mb-1">
+              <SectionHead section={section} />
+            </h3>
+            <dl className="grid grid-cols-[minmax(96px,120px)_minmax(0,1fr)] items-start gap-x-3">
+              {section.rows.map(({ position, cells }) => {
+                const cell = cells.find((c) => c.eventId === current.id);
+                return (
+                  <div key={position.id} className="contents">
+                    <dt className="py-3 text-soft">{position.name}</dt>
+                    <dd>{cell && cellOf(section, position, cell)}</dd>
+                  </div>
+                );
+              })}
+              {section.songs && (
+                <div className="contents">
+                  <dt className="py-3 text-soft">{schedule.songs}</dt>
+                  <dd className="px-2 py-3">
+                    <Songs event={current} />
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </section>
+        ))}
+      </div>
+
+      {folded.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setUnfolded(!unfolded)}
+          aria-expanded={unfolded}
+          className="mt-8 flex min-h-14 w-full items-center justify-between gap-3 border-y border-line text-left font-bold hover:bg-sunken/70"
+        >
+          {schedule.otherTeams(folded.map((s) => s.ministryName).join(", "))}
+          <ChevronDown aria-hidden className={cn("size-5 shrink-0", unfolded && "rotate-180")} />
+        </button>
+      )}
+
+      {open && openRow && openCell && openSection && openEvent && openCell.targets.length > 0 && (
         <AssignDialog
           key={`${open.eventId}|${open.positionId}`}
           eventId={open.eventId}
           target={{
             ...openCell.targets[openCell.defaultTarget],
+            title: `${openRow.position.name}, ${formatDateLong(openEvent.startsAt)}`,
             neededPositionId: openRow.position.id,
             assignments: cellAssignments(open.eventId, openRow.position),
           }}
@@ -344,9 +308,118 @@ export function ScheduleGrid({
           options={options}
           canRegister={canRegister}
           meId={meId}
+          facts={openEvent.isWorship ? dayContext(openEvent.highlights) : undefined}
           onClose={() => setOpen(null)}
         />
       )}
-    </div>
+    </>
+  );
+}
+
+function SectionHead({ section }: { section: GridSection }) {
+  return (
+    <span className="flex flex-wrap items-center gap-x-4">
+      <span className="text-section font-extrabold">{section.ministryName}</span>
+      <EditedBy mine={section.editable} name={section.ministryName} />
+    </span>
+  );
+}
+
+function Songs({ event }: { event: GridEvent }) {
+  const progress = songsProgress(event);
+  return (
+    <span className="font-bold">
+      {progress ? schedule.songsOf(progress.done, progress.total) : "—"}
+    </span>
+  );
+}
+
+function DayStep({
+  label,
+  ...props
+}: { label: string } & React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className="grid size-12 place-items-center rounded-md hover:bg-sunken disabled:opacity-30"
+      {...props}
+    />
+  );
+}
+
+/** Who serves in one position on one day, each with their answer, and the open slots. */
+function Cell({
+  cell,
+  editable,
+  cancelled,
+  meId,
+  label,
+  onOpen,
+}: {
+  cell: GridCell;
+  editable: boolean;
+  cancelled: boolean;
+  meId: string;
+  label: string;
+  onOpen: () => void;
+}) {
+  const groups = [...Map.groupBy(cell.people, (p) => (p.warnings.length > 0 ? p.personId : p.status))];
+  const people = groups.map(([key, rows]) => (
+    <span key={key} className="flex flex-col items-start gap-0.5">
+      <span className="font-bold">
+        {rows.map((p, i) => (
+          <span key={p.personId}>
+            {i > 0 && ", "}
+            <PersonName name={p.personName} isMe={p.personId === meId} />
+          </span>
+        ))}
+      </span>
+      <AnswerMark status={rows[0].status} />
+      {rows[0].warnings.map((warning) => (
+        <span key={warning.kind} className="flex items-start gap-1.5 text-xs font-bold text-warn">
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {warningText(warning)}
+        </span>
+      ))}
+    </span>
+  ));
+  const vacancy =
+    cell.open &&
+    (editable ? (
+      <span className="flex min-h-12 w-full items-center gap-2 rounded-md border-2 border-dashed border-gold px-3 font-bold">
+        <Plus aria-hidden className="size-5" />
+        {schedule.assign}
+        {cell.missing > 1 && <span className="text-xs text-soft">({cell.missing})</span>}
+      </span>
+    ) : (
+      <span className="font-bold">{t.programEditor.openPosition}</span>
+    ));
+  const content = (
+    <>
+      {people}
+      {vacancy}
+      {!vacancy && cell.people.length === 0 && (
+        <span className={cn("text-soft", editable && "inline-flex items-center gap-1.5")}>
+          {editable ? (
+            <>
+              <Plus aria-hidden className="size-4" />
+              {schedule.assign}
+            </>
+          ) : (
+            "—"
+          )}
+        </span>
+      )}
+    </>
+  );
+  const box = "flex min-h-12 w-full flex-col items-start gap-2 rounded-md px-2 py-3";
+  return editable ? (
+    <button type="button" onClick={onOpen} className={cn(box, "text-left hover:bg-sunken")}>
+      <span className="sr-only">{label}</span>
+      {content}
+    </button>
+  ) : (
+    <div className={cn(box, cancelled && "opacity-60")}>{content}</div>
   );
 }

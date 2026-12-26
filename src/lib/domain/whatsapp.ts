@@ -40,7 +40,7 @@ const byPositionOrder = (a: TeamAssignment, b: TeamAssignment) =>
 /** "Louvor · Vocal", or only "Recepção" when the position has the ministry's name. */
 export function positionLabel(assignment: Pick<TeamAssignment, "ministry" | "position">): string {
   const { ministry, position } = assignment;
-  return position.name === ministry.name ? ministry.name : `${ministry.name} · ${position.name}`;
+  return position.name === ministry.name ? ministry.name : `${ministry.name}, ${position.name}`;
 }
 
 /** A Cronograma line: "10:09 Louvor 2 — Tu és (G) + Águas Purificadoras (A)". */
@@ -51,7 +51,7 @@ function programLine(item: ShareItem): string {
     joinNames(item.people.map((person) => person.personName)),
   ].filter(Boolean);
   const line = `${formatTime(item.startsAt)} ${item.title}`;
-  return details.length > 0 ? `${line} — ${details.join(" · ")}` : line;
+  return details.length > 0 ? `${line} — ${details.join(", ")}` : line;
 }
 
 /**
@@ -95,8 +95,8 @@ export function buildWhatsAppText(
     .sort((a, b) => a.position - b.position);
   const from = program[0]?.startsAt ?? event.startsAt;
   const lines = [
-    `*${event.title} · ${formatDateLong(event.startsAt)}*`,
-    [event.locationName, formatTimeRange(from, event.endsAt)].filter(Boolean).join(" · "),
+    `*${event.title}, ${formatDateLong(event.startsAt)}*`,
+    [event.locationName, formatTimeRange(from, event.endsAt)].filter(Boolean).join(", "),
     ...(event.highlights ? highlightLines(event.highlights) : []),
   ];
   if (program.length > 0) {

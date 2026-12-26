@@ -1,13 +1,10 @@
 import "server-only";
 import type { EventCardData } from "@/components/EventCard";
 import { groupTeamByMinistry, servingPeople, type TeamGroup } from "@/lib/domain/assignments";
-import { calendarWindow } from "@/lib/domain/calendar";
 import { itemEndTimes } from "@/lib/domain/program";
 import {
   programReadiness,
-  readinessBadges,
   type ReadinessAssignment,
-  type ReadinessBadge,
   type ReadinessIssue,
 } from "@/lib/domain/readiness";
 import type { AttachmentView } from "@/lib/domain/attachments";
@@ -20,83 +17,13 @@ import type {
   Unavailability,
   VisibilityLevel,
 } from "@/lib/domain/types";
+import { buildScheduleGrid, type GridCell, type GridPosition } from "@/lib/domain/schedule";
+import { servesOf } from "@/lib/queries/schedule";
 import { localDayKey } from "@/lib/domain/time";
 import { positionLabel } from "@/lib/domain/whatsapp";
 import type { EventHighlights } from "@/lib/domain/highlights";
 import { HIGHLIGHT_COLUMNS, highlightsOf } from "@/lib/queries/highlights";
 import { createClient } from "@/lib/supabase/server";
-
-/** An event of the Programação list, with its readiness badges. */
-export type ProgramListEvent = EventCardData & {
-  visibility: VisibilityLevel;
-  ministryName: string | null;
-  badges: ReadinessBadge[];
-  organizerId: string | null;
-  /** Made from the fixed Saturday schedule: never deleted. */
-  fixed: boolean;
-  /** Escalas already confirmed or declined: deleting is then the admin's. */
-  answeredCount: number;
-};
-
-/**
- * The events of the next 8 weeks that I may see (RLS), each with its
- * badges: Rascunho, Falta música, Vaga aberta (`programReadiness`).
- */
-export async function loadProgramList(now: Date): Promise<ProgramListEvent[]> {
-  const supabase = await createClient();
-  const { from, to } = calendarWindow(now);
-  const { data, error } = await supabase
-    .from("events")
-    .select(
-      `id, title, starts_at, ends_at, status, cancel_reason, visibility, organizer_id, fixed_schedule_id, program_published_at, category:event_categories(is_worship), location:locations(name), ministry:ministries(name), items:program_items(id, position, title, needs_song, needed_position_id, songs:program_item_songs(id)), assignments(program_item_id, position_id, person_id, status), ${HIGHLIGHT_COLUMNS}` as const,
-    )
-    .gte("starts_at", from.toISOString())
-    .lt("starts_at", to.toISOString())
-    .order("starts_at");
-  if (error) throw new Error(`Program list: ${error.message}`);
-
-  return data.map((row): ProgramListEvent => {
-    const issues = programReadiness(
-      {
-        status: row.status,
-        programPublishedAt: row.program_published_at ? new Date(row.program_published_at) : null,
-      },
-      row.items.map((item) => ({
-        id: item.id,
-        position: item.position,
-        title: item.title,
-        needsSong: item.needs_song,
-        neededPositionId: item.needed_position_id,
-      })),
-      row.items.flatMap((item) => item.songs.map(() => ({ itemId: item.id }))),
-      // Names only matter for the editor's "… ainda não confirmou".
-      row.assignments.map((a) => ({
-        itemId: a.program_item_id,
-        positionId: a.position_id,
-        personId: a.person_id,
-        personName: "",
-        status: a.status,
-      })),
-    );
-    return {
-      id: row.id,
-      title: row.title,
-      startsAt: new Date(row.starts_at),
-      endsAt: new Date(row.ends_at),
-      status: row.status,
-      cancelReason: row.cancel_reason,
-      isWorship: row.category.is_worship,
-      locationName: row.location?.name ?? null,
-      visibility: row.visibility,
-      ministryName: row.ministry?.name ?? null,
-      highlights: highlightsOf(row),
-      badges: readinessBadges(issues),
-      organizerId: row.organizer_id,
-      fixed: row.fixed_schedule_id !== null,
-      answeredCount: row.assignments.filter((a) => a.status !== "pending").length,
-    };
-  });
-}
 
 /** One row of the program editor. */
 export type EditorItem = {
@@ -126,6 +53,28 @@ export type EditorItem = {
   openPosition: string | null;
   /** Its files and links ("Anexos", Slice 7). */
   files: AttachmentView[];
+  /** "Hora fixa": it doesn't move when the others do. */
+  fixedTime: boolean;
+  /** What only the team and the leaders read; the whole team's note first. */
+  notes: ItemNote[];
+};
+
+/** "Apontamento": the coordination's for everyone on duty, or one ministry's own. */
+export type ItemNote = {
+  id: string;
+  ministryId: string | null;
+  ministryName: string | null;
+  body: string;
+  authorName: string | null;
+};
+
+/** "Recados entre equipes": one sentence from a ministry to another. */
+export type TeamMessage = {
+  id: string;
+  fromName: string | null;
+  toName: string | null;
+  body: string;
+  authorId: string | null;
 };
 
 /** One assignment as the "Escalar" dialog lists it. */
@@ -211,6 +160,10 @@ export type EditorLines = {
   formats: { id: string; name: string }[];
   /** The position whose assignee is "Mensagem com …"; null when none is set. */
   sermonPositionId: string | null;
+  passage: string | null;
+  summary: string | null;
+  seriesId: string | null;
+  series: { id: string; name: string }[];
 };
 
 export type ProgramEditorData = {
@@ -223,6 +176,14 @@ export type ProgramEditorData = {
     publishedAt: Date | null;
     /** Made from the fixed Saturday schedule: any leader edits it, nobody deletes it. */
     fixed: boolean;
+    categoryId: string;
+    /** "Coordenação deste sábado"; null = any leader. */
+    coordinatorId: string | null;
+    coordinatorName: string | null;
+    /** A proposal of the year's agenda, not published yet. */
+    proposed: boolean;
+    /** The event's own observations. */
+    notes: string | null;
   };
   items: EditorItem[];
   /** Assignments for the whole event (no program item). */
@@ -235,6 +196,19 @@ export type ProgramEditorData = {
   positions: PositionGroup[];
   /** The event's own files and links ("Anexos", Slice 7). */
   files: AttachmentView[];
+  /** Every ministry with positions, with where it serves and its slots. */
+  ministries: DayMinistry[];
+  messages: TeamMessage[];
+  /** What "Desfazer" would undo: my last change to this program. */
+  undo: string | null;
+};
+
+/** A ministry as the day's teams need it. */
+export type DayMinistry = {
+  id: string;
+  name: string;
+  area: "worship" | "media" | null;
+  positions: GridPosition[];
 };
 
 /**
@@ -254,18 +228,21 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     formatsResult,
     sermonResult,
     filesResult,
+    seriesResult,
+    messagesResult,
+    undoResult,
   ] = await Promise.all([
     supabase
       .from("events")
       .select(
-        `id, title, starts_at, ends_at, status, cancel_reason, visibility, series_id, organizer_id, fixed_schedule_id, program_published_at, worship_group_id, worship_format_id, category:event_categories(is_worship), location:locations(name), ministry:ministries(name), organizer:people_public!organizer_id(name), ${HIGHLIGHT_COLUMNS}` as const,
+        `id, title, starts_at, ends_at, status, cancel_reason, visibility, series_id, organizer_id, fixed_schedule_id, program_published_at, worship_group_id, worship_format_id, sermon_series_id, coordinator_id, proposed_at, notes, category_id, category:event_categories(is_worship), location:locations(name), ministry:ministries!visibility_ministry_id(name), organizer:people_public!organizer_id(name), coordinator:people_public!coordinator_id(name), ${HIGHLIGHT_COLUMNS}` as const,
       )
       .eq("id", id)
       .maybeSingle(),
     supabase
       .from("program_items")
       .select(
-        `id, position, title, description, type_id, starts_at, ends_at, visibility, needed_position_id, needs_song, type:program_item_types(name), files:attachments(${ATTACHMENT_COLUMNS}), songs:program_item_songs(id, position, created_at, free_title, key, notes, files:attachments(${ATTACHMENT_COLUMNS}), song:songs(id, title, default_key, notes, links, files:attachments(${ATTACHMENT_COLUMNS})))` as const,
+        `id, position, title, description, type_id, starts_at, ends_at, visibility, needed_position_id, needs_song, fixed_time, team_notes:program_item_notes(id, ministry_id, body, author:people_public(name), ministry:ministries(name)), type:program_item_types(name), files:attachments(${ATTACHMENT_COLUMNS}), songs:program_item_songs(id, position, created_at, free_title, key, notes, files:attachments(${ATTACHMENT_COLUMNS}), song:songs(id, title, default_key, notes, links, files:attachments(${ATTACHMENT_COLUMNS})))` as const,
       )
       .eq("event_id", id)
       .order("position"),
@@ -278,13 +255,26 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     supabase.from("program_item_types").select("id, name, archived_at").order("sort_order").order("name"),
     supabase
       .from("ministries")
-      .select("id, name, positions(id, name, sort_order)")
+      .select("id, name, area, archived_at, serves, serves_event_id, categories:ministry_categories(category_id), positions(id, name, sort_order, slots, archived_at)")
       .order("sort_order")
       .order("name"),
     supabase.from("worship_groups").select("id, name, active").order("sort_order").order("name"),
     supabase.from("worship_formats").select("id, name, active").order("sort_order").order("name"),
     supabase.from("positions").select("id").eq("is_sermon", true).maybeSingle(),
     supabase.from("attachments").select(ATTACHMENT_COLUMNS).eq("event_id", id),
+    supabase.from("sermon_series").select("id, name, archived_at").order("created_at", { ascending: false }),
+    supabase
+      .from("team_messages")
+      .select("id, body, author_id, from:ministries!from_ministry_id(name), to:ministries!to_ministry_id(name)")
+      .eq("event_id", id)
+      .order("created_at"),
+    supabase
+      .from("program_history")
+      .select("label")
+      .eq("event_id", id)
+      .order("id", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
   for (const result of [
     eventResult,
@@ -296,6 +286,9 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     formatsResult,
     sermonResult,
     filesResult,
+    seriesResult,
+    messagesResult,
+    undoResult,
   ]) {
     if (result.error) throw new Error(`Program editor: ${result.error.message}`);
   }
@@ -335,9 +328,13 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       status: a.status,
     }));
 
-  const positions = toPositionGroups(ministriesResult.data ?? []);
+  // Archived ministries and positions leave the pickers.
+  const activeMinistries = (ministriesResult.data ?? [])
+    .filter((m) => m.archived_at === null)
+    .map((m) => ({ ...m, positions: m.positions.filter((p) => p.archived_at === null) }));
+  const positions = toPositionGroups(activeMinistries);
   const positionLabels = new Map(
-    positions.flatMap((g) => g.positions.map((p) => [p.id, `${g.ministry} · ${p.name}`] as const)),
+    positions.flatMap((g) => g.positions.map((p) => [p.id, `${g.ministry}, ${p.name}`] as const)),
   );
 
   const rawItems = itemsResult.data ?? [];
@@ -426,6 +423,16 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     assignments: forDialog(byItem.get(item.id) ?? []),
     openPosition: openPosition(item.id),
     files: toAttachmentViews(item.files),
+    fixedTime: item.fixed_time,
+    notes: item.team_notes
+      .map((note) => ({
+        id: note.id,
+        ministryId: note.ministry_id,
+        ministryName: note.ministry?.name ?? null,
+        body: note.body,
+        authorName: note.author?.name ?? null,
+      }))
+      .sort((a, b) => (a.ministryName ?? "").localeCompare(b.ministryName ?? "", "pt-BR")),
   }));
 
   return {
@@ -445,6 +452,11 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       organizerName: row.organizer?.name ?? null,
       publishedAt: row.program_published_at ? new Date(row.program_published_at) : null,
       fixed: row.fixed_schedule_id !== null,
+      categoryId: row.category_id,
+      coordinatorId: row.coordinator_id,
+      coordinatorName: row.coordinator?.name ?? null,
+      proposed: row.proposed_at !== null,
+      notes: row.notes,
     },
     items,
     eventAssignments: forDialog(assignments.filter((a) => a.itemId === null)),
@@ -463,6 +475,12 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
         .filter((f) => f.active || f.id === row.worship_format_id)
         .map(({ id, name }) => ({ id, name })),
       sermonPositionId: sermonResult.data?.id ?? null,
+      passage: row.passage,
+      summary: row.sermon_summary,
+      seriesId: row.sermon_series_id,
+      series: (seriesResult.data ?? [])
+        .filter((s) => s.archived_at === null || s.id === row.sermon_series_id)
+        .map(({ id, name }) => ({ id, name })),
     },
     // Archived types stay listed only while an item of this event has them.
     types: (typesResult.data ?? [])
@@ -470,7 +488,82 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
       .map(({ id, name }) => ({ id, name })),
     positions,
     files: toAttachmentViews(filesResult.data),
+    ministries: activeMinistries
+      .filter((m) => m.positions.length > 0)
+      .map((m) => ({
+        id: m.id,
+        name: m.name,
+        area: m.area,
+        positions: [...m.positions]
+          .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "pt-BR"))
+          .map((p) => ({
+            id: p.id,
+            name: p.name,
+            ministryId: m.id,
+            ministryName: m.name,
+            slots: p.slots,
+            serves: servesOf(m),
+          })),
+      })),
+    messages: (messagesResult.data ?? []).map((m) => ({
+      id: m.id,
+      fromName: m.from?.name ?? null,
+      toName: m.to?.name ?? null,
+      body: m.body,
+      authorId: m.author_id,
+    })),
+    undo: undoResult.data?.label ?? null,
   };
+}
+
+/** One ministry's part of a day: each position with who is in it and what is missing. */
+export type DayTeam = {
+  ministryId: string;
+  ministryName: string;
+  area: DayMinistry["area"];
+  editable: boolean;
+  rows: { position: GridPosition; cell: GridCell; assignments: EditorAssignment[] }[];
+};
+
+/** The day's teams from the same grid as Escalas, so both screens always agree. */
+export function dayTeams(
+  data: ProgramEditorData,
+  options: AssignOptions,
+  canEdit: (ministryId: string) => boolean,
+): DayTeam[] {
+  const { event } = data;
+  const own = [...data.eventAssignments.map((a) => ({ ...a, itemId: null as string | null }))].concat(
+    data.items.flatMap((item) => item.assignments.map((a) => ({ ...a, itemId: item.id }))),
+  );
+  const { rows } = buildScheduleGrid(
+    [
+      {
+        ...event,
+        items: data.items.map((item) => ({
+          ...item,
+          endsAt: item.effectiveEndsAt,
+          songCount: item.songs.length,
+        })),
+      },
+    ],
+    data.ministries.flatMap((m) => m.positions),
+    own.map((a) => ({ ...a, eventId: event.id })),
+    options.unavailability,
+    options.busy,
+  );
+  return data.ministries.map((ministry) => ({
+    ministryId: ministry.id,
+    ministryName: ministry.name,
+    area: ministry.area,
+    editable: canEdit(ministry.id),
+    rows: rows
+      .filter((row) => row.position.ministryId === ministry.id)
+      .map(({ position, cells }) => ({
+        position,
+        cell: cells[0],
+        assignments: own.filter((a) => a.positionId === position.id),
+      })),
+  }));
 }
 
 /** Someone the "Escalar" picker lists. */

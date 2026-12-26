@@ -3,25 +3,22 @@
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { CircleAlert, Plus, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import { saveSong, type SaveSongResult } from "@/lib/actions/songs";
 import type { SongFormProblem, SongFormValues } from "@/lib/domain/songs";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass aria-invalid:border-wine";
+const control = fieldClass;
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm leading-5 font-medium";
-const hint = "text-sm leading-5 text-stone";
-const secondary =
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
+const labelText = "font-bold";
+const hint = "text-sm  text-soft";
 
 const { form } = t.repertoire;
 
 function Problem({ id, text }: { id: string; text: string }) {
   return (
-    <p id={id} className="flex items-start gap-1.5 text-sm leading-5 text-wine">
+    <p id={id} className="flex items-start gap-1.5 text-sm text-danger">
       <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
       {text}
     </p>
@@ -79,10 +76,10 @@ export function SongForm({
       onSubmit={submit}
       noValidate
       aria-label={songId ? t.repertoire.editSong(songTitle ?? "") : t.repertoire.newSong}
-      className="flex animate-fade-down flex-col gap-4 bg-paper-sunk px-4 py-4"
+      className="flex animate-fade-down flex-col gap-4"
     >
       {songId && (
-        <p className="flex items-start gap-1.5 text-sm leading-5 text-amber">
+        <p className="flex items-start gap-1.5 text-sm text-warn">
           <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {form.editWarning}
         </p>
@@ -105,8 +102,8 @@ export function SongForm({
         {has("title") && <Problem id={`${id}-title-problem`} text={form.problems.title} />}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px_120px]">
-        <div className={field}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className={`${field} sm:col-span-2`}>
           <label htmlFor={`${id}-artist`} className={labelText}>
             {form.artist}
           </label>
@@ -153,7 +150,7 @@ export function SongForm({
             className={control}
           />
         </div>
-        <p id={`${id}-key-hint`} className={`${hint} sm:col-span-3`}>
+        <p id={`${id}-key-hint`} className={`${hint} sm:col-span-2`}>
           {form.defaultKeyHint}
         </p>
       </div>
@@ -168,7 +165,7 @@ export function SongForm({
             const n = index + 1;
             return (
               <li key={index} className="flex flex-col gap-1.5">
-                <div className="grid grid-cols-[minmax(0,1fr)_44px] gap-2 sm:grid-cols-[160px_minmax(0,1fr)_44px]">
+                <div className="grid grid-cols-[minmax(0,1fr)_44px] gap-2 sm:grid-cols-[140px_minmax(0,1fr)_44px]">
                   <Input
                     aria-label={form.linkLabel(n)}
                     placeholder={form.linkLabelPlaceholder}
@@ -197,7 +194,7 @@ export function SongForm({
                     size="icon"
                     aria-label={form.removeLink(n)}
                     onClick={() => change({ links: values.links.filter((_, i) => i !== index) })}
-                    className="col-start-2 row-start-1 size-11 text-stone hover:bg-paper hover:text-ink sm:col-start-auto"
+                    className="col-start-2 row-start-1 size-11 text-soft hover:hover:text-ink sm:col-start-auto"
                   >
                     <X aria-hidden />
                   </Button>
@@ -211,8 +208,8 @@ export function SongForm({
           <Button
             type="button"
             variant="ghost"
-            onClick={() => change({ links: [...values.links, { label: "", url: "" }] })}
-            className="h-11 self-start text-[15px] font-medium text-ink hover:bg-paper"
+            onClick={() => change({ links: [...values.links, { label:"", url:"" }] })}
+            className="self-start text-ink hover:"
           >
             <Plus aria-hidden />
             {form.addLink}
@@ -239,7 +236,7 @@ export function SongForm({
       </div>
 
       {result?.status === "error" && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {result.message}
         </p>
@@ -248,13 +245,11 @@ export function SongForm({
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button
           type="submit"
-          variant="outline"
           disabled={pending}
-          className={`${secondary} font-semibold sm:min-w-32`}
         >
           {pending ? form.saving : songId ? form.save : form.add}
         </Button>
-        <Button type="button" variant="ghost" onClick={onDone} className="h-11 text-[15px]">
+        <Button type="button" variant="ghost" onClick={onDone}>
           {form.cancel}
         </Button>
       </div>

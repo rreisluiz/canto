@@ -1,4 +1,5 @@
 import { t } from "@/i18n/pt-BR";
+import { joinNames } from "./people";
 import type { AssignmentStatus, EventStatus } from "./types";
 
 /** What readiness needs from a program item. */
@@ -105,4 +106,69 @@ export function readinessBadges(issues: readonly ReadinessIssue[]): ReadinessBad
   if (kinds.has("missing_song")) badges.push("missing_song");
   if (kinds.has("open_position")) badges.push("open_position");
   return badges;
+}
+
+/** One line of "Conferência do sábado" and of "Antes de publicar". */
+export type DayPoint =
+  | { kind: "song"; ok: false; itemId: string; itemTitle: string }
+  | { kind: "songs"; ok: true }
+  | {
+      kind: "vacancy";
+      ok: false;
+      ministryId: string;
+      ministryName: string;
+      /** The first one, to open Escalar on. */
+      positionId: string;
+      positions: string[];
+    }
+  | { kind: "teams"; ok: true }
+  | { kind: "theme"; ok: boolean; theme: string | null };
+
+/**
+ * What a leader checks before publishing: an item that needs a song and has
+ * none, a position with nobody (its slots, or an item that needs it), and on
+ * a celebration the theme. Points, never a block: publishing stays allowed.
+ */
+export function dayPoints(
+  isWorship: boolean,
+  items: readonly { id: string; title: string; missingSong: boolean; needsSong: boolean }[],
+  vacancies: readonly { positionId: string; positionName: string; ministryId: string; ministryName: string; missing: number }[],
+  theme: string | null,
+): DayPoint[] {
+  const songs = items.filter((item) => item.missingSong);
+  const open = vacancies.filter((v) => v.missing > 0);
+  return [
+    ...songs.map((item): DayPoint => ({ kind: "song", ok: false, itemId: item.id, itemTitle: item.title })),
+    // One point per ministry: it is one leader who solves it.
+    ...[...Map.groupBy(open, (v) => v.ministryId).values()].map(
+      (own): DayPoint => ({
+        kind: "vacancy",
+        ok: false,
+        ministryId: own[0].ministryId,
+        ministryName: own[0].ministryName,
+        positionId: own[0].positionId,
+        positions: own.map((v) => v.positionName),
+      }),
+    ),
+    ...(isWorship && !theme ? [{ kind: "theme", ok: false, theme } satisfies DayPoint] : []),
+    ...(songs.length === 0 && items.some((item) => item.needsSong) ? [{ kind: "songs", ok: true } satisfies DayPoint] : []),
+    ...(open.length === 0 && vacancies.length > 0 ? [{ kind: "teams", ok: true } satisfies DayPoint] : []),
+    ...(isWorship && theme ? [{ kind: "theme", ok: true, theme } satisfies DayPoint] : []),
+  ];
+}
+
+export function dayPointLabel(point: DayPoint): string {
+  const { points } = t.saturday;
+  switch (point.kind) {
+    case "song":
+      return points.song(point.itemTitle);
+    case "songs":
+      return points.songsOk;
+    case "vacancy":
+      return points.vacancy(point.ministryName, joinNames(point.positions.map((name) => name.toLowerCase())));
+    case "teams":
+      return points.teamsOk;
+    case "theme":
+      return point.theme ? points.themeOk(point.theme) : points.themeOpen;
+  }
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnnouncementCard } from "@/components/AnnouncementCard";
+import { Empty, Rows, SectionTitle } from "@/components/kit";
 import { markAnnouncementsSeen } from "@/lib/actions/announcements";
 import { isUnread } from "@/lib/domain/announcements";
 import type { AnnouncementView } from "@/lib/queries/announcements";
@@ -33,48 +34,29 @@ export function AnnouncementFeed({
   }, [unread]);
 
   const { announcements: copy } = t;
-  if (items.length === 0) {
-    return (
-      <div className="flex max-w-2xl flex-col gap-1 rounded-[12px] border border-hairline bg-paper p-4">
-        <p className="text-[15px] leading-[22px] font-medium">{copy.empty}</p>
-        <p className="text-[15px] leading-[22px] text-stone">{copy.emptyHint}</p>
-      </div>
-    );
-  }
+  if (items.length === 0) return <Empty>{copy.empty} {copy.emptyHint}</Empty>;
 
   const sections = [
     { id: "para-voce", title: copy.forYou, list: items.filter((item) => item.forMe) },
     { id: "comunidade", title: copy.community, list: items.filter((item) => !item.forMe) },
   ].filter((section) => section.list.length > 0);
 
-  return sections.map((section) => {
-    const fresh = section.list.filter((item) => isUnread(item, openedSeenAt, meId)).length;
-    return (
-      <section key={section.id} aria-labelledby={section.id} className="flex flex-col gap-3">
-        <h2
-          id={section.id}
-          className="flex flex-wrap items-baseline gap-x-2 font-display text-lg leading-6 font-medium"
-        >
-          {section.title}
-          {fresh > 0 && (
-            <span className="font-sans text-sm leading-5 font-medium text-stone">
-              · {copy.newCount(fresh)}
-            </span>
-          )}
-        </h2>
-        <ul className="stagger grid gap-3 md:grid-cols-2 2xl:grid-cols-3 [&>li]:grid">
-          {section.list.map((item) => (
-            <li key={item.id}>
-              <AnnouncementCard
-                item={item}
-                unread={isUnread(item, openedSeenAt, meId)}
-                meId={meId}
-                now={now}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
-  });
+  return (
+    <div className="flex max-w-[860px] flex-col gap-10">
+      {sections.map((section) => (
+        <section key={section.id} aria-labelledby={section.id}>
+          <SectionTitle id={section.id} className="pb-3">
+            {section.title}
+          </SectionTitle>
+          <Rows>
+            {section.list.map((item) => (
+              <li key={item.id}>
+                <AnnouncementCard item={item} unread={isUnread(item, openedSeenAt, meId)} now={now} />
+              </li>
+            ))}
+          </Rows>
+        </section>
+      ))}
+    </div>
+  );
 }

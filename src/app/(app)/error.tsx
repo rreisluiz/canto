@@ -13,15 +13,15 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
   return (
     <section
       role="alert"
-      className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
+      className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
     >
-      <p className="text-[15px] leading-[22px] font-medium">{t.common.loadError}</p>
-      <p className="text-sm text-stone">{t.common.loadErrorHint}</p>
+      <p className="text-base font-medium">{t.common.loadError}</p>
+      <p className="text-sm text-soft">{t.common.loadErrorHint}</p>
       <Button
         type="button"
         variant="outline"
         onClick={() => retry()}
-        className="h-11 self-start bg-paper text-[15px] shadow-none"
+        className="self-start"
       >
         {t.common.retry}
       </Button>

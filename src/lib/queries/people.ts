@@ -2,7 +2,10 @@ import "server-only";
 import { ministryFullName } from "@/lib/domain/ministries";
 import { personAccessState, type ListedPerson } from "@/lib/domain/people";
 import type { AppRole, MinistryArea } from "@/lib/domain/types";
+import type { Enums } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
+
+export type MinistryServes = Enums<"ministry_serves">;
 
 /** A ministry or group as Pessoas and Ministérios e grupos show it. */
 export type TeamOption = {
@@ -13,7 +16,11 @@ export type TeamOption = {
   area: MinistryArea | null;
   /** No positions: a group, never in escalas. */
   isGroup: boolean;
-  positions: { id: string; name: string }[];
+  positions: { id: string; name: string; slots: number }[];
+  serves: MinistryServes;
+  /** The kinds of event it serves in (`serves` = categories), or the event's title. */
+  servesIn: string[];
+  archived: boolean;
   /** "Orientações" (one per line, "- " bullets), edited by its leaders and admin. */
   guidelines: string | null;
 };
@@ -71,7 +78,7 @@ export async function loadPeople(): Promise<PeopleData> {
     supabase.from("person_positions").select("person_id, position_id"),
     supabase
       .from("ministries")
-      .select("id, name, full_name, area, sort_order, guidelines, positions(id, name, sort_order)")
+      .select("id, name, full_name, area, sort_order, guidelines, serves, archived_at, positions(id, name, sort_order, slots, archived_at), event:events!serves_event_id(title), categories:ministry_categories(category:event_categories(name))")
       .order("sort_order")
       .order("name"),
     supabase.rpc("people_access"),
@@ -80,7 +87,10 @@ export async function loadPeople(): Promise<PeopleData> {
     if (result.error) throw new Error(`People: ${result.error.message}`);
   }
 
-  const teams: TeamOption[] = (ministries.data ?? []).map((m) => ({
+  const teams: TeamOption[] = (ministries.data ?? []).map((row) => ({
+    ...row,
+    positions: row.positions.filter((p) => p.archived_at === null),
+  })).map((m) => ({
     id: m.id,
     name: m.name,
     fullName: ministryFullName({ name: m.name, fullName: m.full_name }),
@@ -88,7 +98,15 @@ export async function loadPeople(): Promise<PeopleData> {
     isGroup: m.positions.length === 0,
     positions: [...m.positions]
       .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "pt-BR"))
-      .map(({ id, name }) => ({ id, name })),
+      .map(({ id, name, slots }) => ({ id, name, slots })),
+    serves: m.serves,
+    servesIn:
+      m.serves === "one_event"
+        ? m.event
+          ? [m.event.title]
+          : []
+        : m.categories.flatMap((c) => (c.category ? [c.category.name] : [])),
+    archived: m.archived_at !== null,
     guidelines: m.guidelines,
   }));
   const teamOrder = new Map(teams.map((team, i) => [team.id, i]));

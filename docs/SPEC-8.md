@@ -1,5 +1,8 @@
 # SPEC — Slice 8: "New base"
 
+> Built on 2026-12-26. Kept as the reason behind the choices; what exists is in
+> `FEATURES.md`.
+
 Goal: the app that exists today, with the approved design and the menu by
 function, so every later slice is built once, in its final look. **No feature
 changes and no change of permissions.**
@@ -29,7 +32,9 @@ Everything in Slices 9 to 14, also when the drawing of a page already shows it.
 ---
 
 ## Step 8.0 — Foundations
-Tokens light and dark, the two typefaces with `next/font`, logo and app icons
+Tokens light and dark, the two typefaces with `next/font` (Ysabeau Office up to
+800) and one text style per role of `DESIGN.md` (name, guide, text),
+the highlight scale in one variable, logo and app icons
 (`make-icons.mjs` replaced by the approved files), theme color, `canto-ui`
 skill rewritten for the new tokens.
 **Done when:** contrast is AA in both themes for every pair in use; the

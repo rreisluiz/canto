@@ -1,51 +1,42 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-import { AppHeader } from "@/components/AppHeader";
-import { NavMenuButton, NavProvider, SideNav } from "@/components/AppNav";
-import { BottomNav } from "@/components/BottomNav";
-import { getAccess } from "@/lib/auth";
-import { NAV_COOKIE, navGroups } from "@/lib/domain/navigation";
+import { AppShell } from "@/components/AppShell";
+import { getAccess, requirePerson } from "@/lib/auth";
+import { NAV_COOKIE, navMenus } from "@/lib/domain/navigation";
 import { loadUnreadCount } from "@/lib/queries/announcements";
+import { loadPersonCaption } from "@/lib/queries/shell";
 
-// App pages: header with ☰, the navbar on the left (a drawer on phones),
-// content, and the bottom nav on phones. Each page checks the login itself
-// (requirePerson), because layouts don't run again on client navigation.
-// On desktop the content uses the width (up to 1440 px): each page lays its
-// parts out in columns, so cards keep their natural size (DESIGN rule 8).
+// App pages: the menu (Meu canto or Gestão), the tabs and the phone bars
+// around the page. Each page checks the login itself (requirePerson),
+// because layouts don't run again on client navigation.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <NavProvider>
-      <AppHeader menuButton={<NavMenuButton />} />
-      <div className="flex flex-1">
-        {/* Everyone's pages show at once; Gestão items stream in with my access. */}
-        <Suspense fallback={<SideNav groups={navGroups(null)} collapsed={false} />}>
-          <AppSideNav />
-        </Suspense>
-        <main className="mx-auto w-full max-w-[1440px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          {children}
-        </main>
-      </div>
-      {/* The Início tab's unread dot streams in with the session. */}
-      <Suspense fallback={<BottomNav />}>
-        <AppBottomNav />
+    <div className="flex min-h-dvh flex-col lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]">
+      {/* The members' menu shows at once; my card and Gestão stream in. */}
+      <Suspense
+        fallback={<AppShell menus={navMenus(null)} person={null} unread={0} collapsed={false} />}
+      >
+        <MyShell />
       </Suspense>
-    </NavProvider>
+      <main className="col-start-2 row-start-2 w-full min-w-0 flex-1 px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-14 print:p-0">
+        <div className="mx-auto w-full max-w-[1520px]">{children}</div>
+      </main>
+    </div>
   );
 }
 
-async function AppBottomNav() {
-  return <BottomNav unread={await loadUnreadCount()} />;
-}
-
-async function AppSideNav() {
-  const [access, cookieStore, unread] = await Promise.all([
+async function MyShell() {
+  const [person, access, cookieStore, unread] = await Promise.all([
+    requirePerson(),
     getAccess(),
     cookies(),
     loadUnreadCount(),
   ]);
   return (
-    <SideNav
-      groups={navGroups(access, unread)}
+    <AppShell
+      menus={navMenus(access, unread)}
+      person={{ ...person, caption: await loadPersonCaption(person) }}
+      unread={unread}
       collapsed={cookieStore.get(NAV_COOKIE)?.value === "collapsed"}
     />
   );

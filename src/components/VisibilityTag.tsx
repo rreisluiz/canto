@@ -31,7 +31,7 @@ export function VisibilityTag({
         ? t.eventVisibility[level]
         : t.visibility[level];
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium text-stone">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-sunken px-2 py-0.5 text-xs font-medium text-soft">
       <Icon aria-hidden className="size-3.5" />
       {label}
     </span>

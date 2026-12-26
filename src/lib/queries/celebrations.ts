@@ -18,6 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 export type CelebrationCardData = EventCardData & {
   visibility: VisibilityLevel;
   organizerId: string | null;
+  coordinatorId: string | null;
   /** Made from the fixed schedule: any leader edits it, nobody deletes it. */
   fixed: boolean;
   published: boolean;
@@ -39,7 +40,7 @@ export type CelebrationListData = {
 
 // !inner lets the filter on the category drop the other events.
 const CARD_COLUMNS =
-  `id, title, starts_at, ends_at, status, cancel_reason, visibility, organizer_id, fixed_schedule_id, program_published_at, category:event_categories!inner(is_worship), location:locations(name), ${HIGHLIGHT_COLUMNS}` as const;
+  `id, title, starts_at, ends_at, status, cancel_reason, visibility, organizer_id, coordinator_id, fixed_schedule_id, program_published_at, category:event_categories!inner(is_worship), location:locations(name), ${HIGHLIGHT_COLUMNS}` as const;
 const READINESS_COLUMNS =
   "items:program_items(id, position, title, needs_song, needed_position_id, songs:program_item_songs(id)), assignments(program_item_id, position_id, person_id, status)";
 
@@ -69,6 +70,7 @@ export async function loadCelebrationList(
       .from("events")
       .select(`${CARD_COLUMNS}, ${READINESS_COLUMNS}`)
       .eq("category.is_worship", true)
+      .is("proposed_at", null)
       .gte("starts_at", today.toISOString())
       .order("starts_at")
       .limit(upcomingCount + 2),
@@ -76,6 +78,7 @@ export async function loadCelebrationList(
       .from("events")
       .select(CARD_COLUMNS)
       .eq("category.is_worship", true)
+      .is("proposed_at", null)
       .gte("starts_at", yearStart.toISOString())
       .lt("starts_at", pastEnd.toISOString())
       .order("starts_at", { ascending: false }),
@@ -83,6 +86,7 @@ export async function loadCelebrationList(
       .from("events")
       .select("starts_at, category:event_categories!inner(is_worship)")
       .eq("category.is_worship", true)
+      .is("proposed_at", null)
       .lt("starts_at", today.toISOString())
       .order("starts_at")
       .limit(1)
@@ -152,6 +156,7 @@ type CardRow = {
   cancel_reason: string | null;
   visibility: VisibilityLevel;
   organizer_id: string | null;
+  coordinator_id: string | null;
   fixed_schedule_id: string | null;
   program_published_at: string | null;
   location: { name: string } | null;
@@ -170,6 +175,7 @@ function toCard(row: CardRow): CelebrationCardData {
     visibility: row.visibility,
     highlights: highlightsOf(row),
     organizerId: row.organizer_id,
+    coordinatorId: row.coordinator_id,
     fixed: row.fixed_schedule_id !== null,
     published: row.program_published_at !== null,
     state: null,
@@ -203,7 +209,7 @@ export async function loadFixedSchedule(supabase?: Supabase): Promise<FixedSched
   const { data, error } = await client
     .from("fixed_schedules")
     .select(
-      "id, name, category_id, weekday, start_time, end_time, location_id, visibility, template_id, location:locations(name), template:program_templates(name, items:program_template_items(id, position, offset_minutes, duration_minutes, title, type_id, visibility, description, needed_position_id, needs_song))",
+      "id, name, category_id, weekday, start_time, end_time, location_id, visibility, template_id, location:locations(name), template:program_templates(name, items:program_template_items(id, position, offset_minutes, duration_minutes, title, type_id, visibility, description, needed_position_id, needs_song, fixed_time))",
     )
     .order("created_at")
     .limit(1)
@@ -236,6 +242,24 @@ export async function loadFixedSchedule(supabase?: Supabase): Promise<FixedSched
         description: item.description,
         neededPositionId: item.needed_position_id,
         needsSong: item.needs_song,
+        fixedTime: item.fixed_time,
       })),
   };
+}
+
+/** The celebration happening today, or the next one that isn't cancelled. */
+export async function loadNextCelebrationId(now: Date): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .select("id, category:event_categories!inner(is_worship)")
+    .eq("category.is_worship", true)
+    .eq("status", "scheduled")
+    .is("proposed_at", null)
+    .gte("ends_at", now.toISOString())
+    .order("starts_at")
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`Next celebration: ${error.message}`);
+  return data?.id ?? null;
 }

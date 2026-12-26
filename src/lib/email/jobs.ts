@@ -195,6 +195,7 @@ export async function enqueueLeaderSummaries(now: Date, appUrl: string): Promise
         "id, title, starts_at, status, program_published_at, program_edited_at, category:event_categories!inner(is_worship), items:program_items(id, position, title, needed_position_id), assignments(program_item_id, position_id, status, person:people(name))",
       )
       .eq("category.is_worship", true)
+      .is("proposed_at", null)
       .gte("starts_at", from.toISOString())
       .lt("starts_at", to.toISOString()),
     admin.from("ministries").select("id, name, positions(id), leaders:ministry_members(person_id, is_leader)"),
@@ -396,6 +397,7 @@ export async function loadUrgentChanges(
           oldEndsAt: c.before?.endsAt ?? endsAt,
           oldLocation: c.before ? place(c.before.locationId) : place(event.location_id),
           reason: event.cancel_reason,
+          by: null,
         },
         team: event.assignments.map((a) => ({ personId: a.person_id, status: a.status })),
       },

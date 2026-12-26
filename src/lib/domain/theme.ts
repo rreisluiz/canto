@@ -19,8 +19,8 @@ export function resolveTheme(pref: ThemePref, systemPrefersDark: boolean): "ligh
   return pref === "escuro" ? "dark" : "light";
 }
 
-/** The status bar color (`theme-color`) of each theme: the header's chrome. */
-export const THEME_COLORS = { light: "#1E2A3F", dark: "#0E131D" } as const;
+/** The status bar color (`theme-color`) of each theme: the menu's petróleo-noite. */
+export const THEME_COLORS = { light: "#062E31", dark: "#041B1D" } as const;
 
 /**
  * The first script of every page (root layout, before anything paints):
@@ -28,9 +28,10 @@ export const THEME_COLORS = { light: "#1E2A3F", dark: "#0E131D" } as const;
  * Claro elsewhere), `data-theme="dark"` on <html> when dark, the status
  * bar color, and with Sistema it follows the phone when it changes. Plain
  * JavaScript, so it runs before React. Kept short and without outside
- * input: it only reads its own cookie.
+ * input: it only reads its own cookie. It also marks a page shown inside
+ * "Consultar ao lado" (`data-embed`), so its menus never flash.
  */
-export const THEME_SCRIPT = `(function(){try{var d=document,r=d.documentElement,m=d.cookie.match(/(?:^|; )${THEME_COOKIE}=([^;]*)/),p=m?m[1]:(["/entrar","/agenda","/sem-acesso"].some(function(x){return location.pathname.indexOf(x)===0})?"sistema":"claro"),q=window.matchMedia("(prefers-color-scheme: dark)");function a(){var k=p==="escuro"||(p==="sistema"&&q.matches);if(k)r.setAttribute("data-theme","dark");else r.removeAttribute("data-theme");r.style.colorScheme=k?"dark":"light";var t=d.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",k?"${THEME_COLORS.dark}":"${THEME_COLORS.light}")}a();if(p==="sistema"&&q.addEventListener)q.addEventListener("change",a);d.addEventListener("DOMContentLoaded",a)}catch(e){}})();`;
+export const THEME_SCRIPT = `(function(){try{var d=document,r=d.documentElement;if(self!==top)r.setAttribute("data-embed","");var m=d.cookie.match(/(?:^|; )${THEME_COOKIE}=([^;]*)/),p=m?m[1]:(["/entrar","/agenda","/epopeia","/canto-diario","/r/","/sem-acesso"].some(function(x){return location.pathname.indexOf(x)===0})?"sistema":"claro"),q=window.matchMedia("(prefers-color-scheme: dark)");function a(){var k=p==="escuro"||(p==="sistema"&&q.matches);if(k)r.setAttribute("data-theme","dark");else r.removeAttribute("data-theme");r.style.colorScheme=k?"dark":"light";var t=d.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",k?"${THEME_COLORS.dark}":"${THEME_COLORS.light}")}a();if(p==="sistema"&&q.addEventListener)q.addEventListener("change",a);d.addEventListener("DOMContentLoaded",a)}catch(e){}})();`;
 
 /** The next one when the header's button is pressed: Claro → Escuro → Sistema → Claro. */
 export function nextTheme(pref: ThemePref): ThemePref {

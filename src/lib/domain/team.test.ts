@@ -189,7 +189,7 @@ describe("teamsLine", () => {
         { name: "Louvor", isLeader: true, positions: ["Ministração", "Vocal"] },
         { name: "Liderança geral", isLeader: false, positions: [] },
       ]),
-    ).toBe("Louvor (líder) · Ministração, Vocal; Liderança geral");
+    ).toBe("Louvor (líder): Ministração, Vocal; Liderança geral");
   });
 
   it("is empty for someone in no ministry", () => {

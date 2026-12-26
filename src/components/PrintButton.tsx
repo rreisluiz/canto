@@ -14,7 +14,7 @@ export function PrintButton({ label = t.celebrations.print }: { label?: string }
       type="button"
       variant="outline"
       onClick={() => window.print()}
-      className="no-print h-11 self-start bg-paper text-[15px] shadow-none"
+      className="no-print self-start"
     >
       <FileDown aria-hidden />
       {label}

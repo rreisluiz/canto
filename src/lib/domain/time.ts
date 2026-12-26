@@ -100,6 +100,11 @@ export function addLocalDays(day: LocalDate, days: number): LocalDate {
   return localDayKey(new TZDate(year, month - 1, date + days, 12, 0, APP_TIMEZONE));
 }
 
+/** How many days from one São Paulo date to another: "2026-10-17" to "2026-10-19" = 2. */
+export function localDaysBetween(first: LocalDate, last: LocalDate): number {
+  return Math.round((Date.parse(`${last}T00:00Z`) - Date.parse(`${first}T00:00Z`)) / 86_400_000);
+}
+
 /** Short weekday and day of a São Paulo date, e.g. "sáb" and "17" (week grid). */
 export function weekdayAndDay(day: LocalDate): { weekday: string; day: string } {
   const noon = atLocalDateTime(day, "12:00") ?? new Date(Number.NaN);

@@ -8,10 +8,10 @@ import { t } from "@/i18n/pt-BR";
 type Variant = "ok" | "pending" | "no" | "sabado";
 
 const variants: Record<Variant, { className: string; color: string; icon: LucideIcon | null }> = {
-  ok: { className: "bg-olive-tint", color: "text-olive", icon: CircleCheck },
-  pending: { className: "bg-amber-tint", color: "text-amber", icon: Clock },
-  no: { className: "bg-wine-tint", color: "text-wine", icon: CircleX },
-  sabado: { className: "bg-brass-tint", color: "text-brass-text", icon: null },
+  ok: { className: "bg-ok-tint", color: "text-ok", icon: CircleCheck },
+  pending: { className: "bg-warn-tint", color: "text-warn", icon: Clock },
+  no: { className: "bg-danger-tint", color: "text-danger", icon: CircleX },
+  sabado: { className: "bg-papyrus", color: "text-gold-text", icon: null },
 };
 
 /** Small label with icon + word (status is never color alone). "sabado" marks celebrations. */
@@ -20,7 +20,7 @@ export function StatusBadge({ variant, children }: { variant: Variant; children:
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-[6px] px-2 py-0.5 text-xs leading-4 font-medium",
+        "inline-flex shrink-0 items-center gap-1 rounded-sm px-2 py-0.5 text-xs  font-medium",
         className,
         color,
       )}

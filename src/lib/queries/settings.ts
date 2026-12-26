@@ -54,7 +54,7 @@ export async function loadCategoryRows(): Promise<{
       tag: row.is_worship && row.name !== pages.categorias.worship ? pages.categorias.worship : null,
       visibility: row.default_visibility === "ministry" ? "team" : row.default_visibility,
       templateId: row.default_template_id,
-      detail: [t.eventVisibility[row.default_visibility], row.template?.name ?? pages.categorias.noTemplate].join(" · "),
+      detail: [t.eventVisibility[row.default_visibility], row.template?.name ?? pages.categorias.noTemplate].join(", "),
     })),
     // An archived template stays listed only where a category still uses it.
     templates: (templates.data ?? [])
@@ -180,7 +180,7 @@ export async function loadStorage(): Promise<StorageData> {
         parentTitle: row.parent_title ?? "",
         href:
           parent === "song" && row.song_id
-            ? `/gestao/louvor?aba=repertorio&editar=${row.song_id}`
+            ? `/gestao/repertorio?musica=${row.song_id}`
             : row.event_id
               ? `/gestao/programacao/${row.event_id}`
               : null,

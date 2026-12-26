@@ -202,7 +202,7 @@ describe("buildScheduleGrid", () => {
           eventStatus: "scheduled",
           startsAt: at("2026-10-17", "10:09"),
           endsAt: at("2026-10-17", "10:15"),
-          label: "Mídia e Comunicação · Filmagem",
+          label: "Mídia e Comunicação, Filmagem",
         },
         // His own Vocal assignment is never a clash with itself.
         {
@@ -213,12 +213,12 @@ describe("buildScheduleGrid", () => {
           eventStatus: "scheduled",
           startsAt: at("2026-10-17", "09:30"),
           endsAt: at("2026-10-17", "12:25"),
-          label: "Louvor · Vocal",
+          label: "Louvor, Vocal",
         },
       ],
     );
     expect(grid.rows[0].cells[0].people[0].warnings).toEqual([
-      { kind: "overlapping", labels: ["Mídia e Comunicação · Filmagem"] },
+      { kind: "overlapping", labels: ["Mídia e Comunicação, Filmagem"] },
     ]);
   });
 
@@ -358,13 +358,13 @@ describe("buildMonthWhatsAppText", () => {
     );
     expect(
       buildMonthWhatsAppText(
-        "Escala do Ministério de Louvor · outubro de 2026",
+        "Escala do Ministério de Louvor, outubro de 2026",
         grid,
         "https://canto-epopeia.vercel.app/minhas-escalas",
       ),
     ).toBe(
       [
-        "*Escala do Ministério de Louvor · outubro de 2026*",
+        "*Escala do Ministério de Louvor, outubro de 2026*",
         "",
         "*sábado, 17 de outubro*",
         "Vocal: Andréa, Rennan",
@@ -387,7 +387,7 @@ describe("buildMonthWhatsAppText", () => {
       startsAt: at("2026-10-21", "20:00"),
     };
     const text = buildMonthWhatsAppText("X", buildScheduleGrid([meeting], [], [], [], []), "u");
-    expect(text).toContain("· Ensaio*");
+    expect(text).toContain(", Ensaio*");
     expect(text).toContain("21 de outubro");
   });
 });

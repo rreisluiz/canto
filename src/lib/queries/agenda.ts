@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { parseSystemChange, sortAnnouncements, type Announcement } from "@/lib/domain/announcements";
 import type { AgendaSlot } from "@/lib/domain/agenda";
 import type { AttachmentView } from "@/lib/domain/attachments";
@@ -8,6 +8,7 @@ import { eventHighlights, type EventHighlights } from "@/lib/domain/highlights";
 import { addLocalDays, localDayKey, startOfLocalDay } from "@/lib/domain/time";
 import type { EventStatus } from "@/lib/domain/types";
 import { displayOf } from "@/lib/queries/announcements";
+import { PUBLIC_AGENDA_TAG } from "@/lib/queries/tags";
 import { createPublicClient } from "@/lib/supabase/public";
 
 /** A public event as a visitor sees it (`public_events`): no people but the Mensagem line. */
@@ -44,6 +45,10 @@ type EventRow = {
   message_theme: string | null;
   worship_group: string | null;
   worship_format: string | null;
+  /** Missing on a database without the 2026-12-26 migrations. */
+  passage?: string | null;
+  sermon_summary?: string | null;
+  sermon_series?: string | null;
 };
 
 function toPublicEvent(row: EventRow): PublicEvent {
@@ -64,6 +69,9 @@ function toPublicEvent(row: EventRow): PublicEvent {
         messageTheme: row.message_theme,
         worshipGroup: row.worship_group,
         worshipFormat: row.worship_format,
+        passage: row.passage,
+        summary: row.sermon_summary,
+        series: row.sermon_series,
       },
       row.preachers.map((name, i) => ({ personId: `preacher-${i}`, personName: name, status: "confirmed" })),
     ),
@@ -90,6 +98,7 @@ export async function loadPublicAgenda(): Promise<{
 }> {
   "use cache";
   cacheLife(FIVE_MINUTES);
+  cacheTag(PUBLIC_AGENDA_TAG);
   const supabase = createPublicClient();
   const now = new Date();
   const from = startOfLocalDay(now);
@@ -164,6 +173,7 @@ export async function loadPublicEvent(
 ): Promise<{ event: PublicEvent; items: PublicItem[]; files: AttachmentView[] } | null> {
   "use cache";
   cacheLife(FIVE_MINUTES);
+  cacheTag(PUBLIC_AGENDA_TAG);
   const supabase = createPublicClient();
   const [event, program, attachments] = await Promise.all([
     supabase.rpc("public_event", { e: id }),

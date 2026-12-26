@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { accessOf } from "./access";
-import { findGestaoSection, internalPath, navGroups, withStatus } from "./navigation";
+import { areaOf, internalPath, isCurrent, navMenus, withStatus } from "./navigation";
 
 // Test people as seeded (docs/SEED.md)
 const victor = accessOf({ id: "victor", role: "member" }, []);
@@ -9,71 +9,72 @@ const juliana = accessOf({ id: "juliana", role: "member" }, [
 ]);
 const luiz = accessOf({ id: "luiz", role: "admin" }, []);
 
-const members = ["Início", "Celebração", "Calendário", "Minhas escalas", "Avisos"];
-const labels = (access: Parameters<typeof navGroups>[0]) =>
-  navGroups(access).map((group) => [group.label, group.items.map((item) => item.label)]);
+const keys = (access: Parameters<typeof navMenus>[0]) =>
+  navMenus(access).management.map((item) => item.key);
 
-describe("navGroups", () => {
-  it("gives a member only the members' pages and Avisos", () => {
-    expect(labels(victor)).toEqual([[null, members]]);
+describe("navMenus", () => {
+  it("gives a member only Meu canto", () => {
+    expect(keys(victor)).toEqual([]);
+    expect(navMenus(victor).member.map((item) => item.label)).toEqual([
+      "Início",
+      "Celebração",
+      "Agenda",
+      "Minhas escalas",
+      "Avisos",
+      "Canto Diário",
+    ]);
   });
 
   it("puts the unread count on Avisos only", () => {
-    const items = navGroups(victor, 2).flatMap((group) => group.items);
-    expect(items.filter((item) => item.badge).map((item) => [item.href, item.badge])).toEqual([
-      ["/avisos", 2],
+    const badges = navMenus(victor, 2).member.filter((item) => item.badge);
+    expect(badges.map((item) => [item.href, item.badge])).toEqual([["/avisos", 2]]);
+  });
+
+  it("gives every leader the same menu, by function, and Configurações to the admin", () => {
+    const leader = keys(juliana);
+    expect(leader).toEqual([
+      "saturday",
+      "calendar",
+      "celebrations",
+      "sermon",
+      "schedules",
+      "songs",
+      "communication",
+      "people",
     ]);
-    expect(navGroups(victor)[0].items.at(-1)?.badge).toBe(0);
+    expect(keys(luiz)).toEqual([...leader, "settings"]);
   });
 
-  it("adds Gestão and the areas for a leader, without Admin", () => {
-    expect(labels(juliana)).toEqual([
-      [null, members],
-      ["Gestão", ["Programação", "Escalas gerais", "Pessoas"]],
-      ["Áreas", ["Louvor", "Mídia e Comunicação"]],
+  it("gives Secretaria only Pessoas, and a member the pages of the areas received", () => {
+    expect(keys(accessOf({ id: "s", role: "secretary" }, []))).toEqual(["people"]);
+    const alice = accessOf({ id: "a", role: "member" }, [], null, [
+      { area: "agenda", level: "edit", ministryId: null },
+      { area: "texts", level: "publish", ministryId: null },
     ]);
+    expect(keys(alice)).toEqual(["calendar", "communication"]);
   });
 
-  it("gives Secretaria (leading nothing) only Gestão · Pessoas", () => {
-    const secretaria = accessOf({ id: "s", role: "secretary" }, []);
-    expect(labels(secretaria)).toEqual([
-      [null, members],
-      ["Gestão", ["Pessoas"]],
-    ]);
-  });
-
-  it("adds Configurações last for an admin who leads nothing", () => {
-    const groups = navGroups(luiz);
-    expect(groups.map((group) => group.label)).toEqual([null, "Gestão", "Áreas", "Admin"]);
-    expect(groups.at(-1)?.items.map((item) => item.href)).toEqual(["/gestao/configuracoes"]);
-  });
-
-  it("gives the members' pages only while access is not known", () => {
-    expect(labels(null)).toEqual(labels(victor));
-  });
-
-  it("lists Calendário once, even for an admin (one calendar for everyone)", () => {
-    const calendars = navGroups(luiz)
-      .flatMap((group) => group.items)
-      .filter((item) => item.label === "Calendário");
-    expect(calendars.map((item) => item.href)).toEqual(["/calendario"]);
+  it("gives the members' menu only while access is not known", () => {
+    expect(keys(null)).toEqual([]);
   });
 });
 
-describe("findGestaoSection", () => {
-  it("finds a Gestão page by its slug", () => {
-    expect(findGestaoSection("pessoas")).toMatchObject({ label: "Pessoas", adminOnly: false });
+describe("areaOf and isCurrent", () => {
+  it("keeps the Agenda on the side the person came from", () => {
+    expect(areaOf("/calendario", "gestao", true)).toBe("gestao");
+    expect(areaOf("/calendario", "canto", true)).toBe("canto");
+    expect(areaOf("/calendario", "gestao", false)).toBe("canto");
+    expect(areaOf("/gestao/escalas", "canto", true)).toBe("gestao");
+    expect(areaOf("/avisos", "gestao", true)).toBe("canto");
   });
 
-  it("marks Configurações as admin only", () => {
-    expect(findGestaoSection("configuracoes")?.adminOnly).toBe(true);
-  });
-
-  it("has no Gestão calendar (it is /calendario) and no unknown slugs", () => {
-    expect(findGestaoSection("calendario")).toBeNull();
-    expect(findGestaoSection("nada")).toBeNull();
-    // A member page is not a Gestão section.
-    expect(findGestaoSection("minhas-escalas")).toBeNull();
+  it("marks Início only on itself, and the program under Celebrações", () => {
+    const [saturday, , celebrations] = navMenus(luiz).management;
+    expect(isCurrent(saturday, "/gestao")).toBe(true);
+    expect(isCurrent(saturday, "/gestao/escalas")).toBe(false);
+    expect(isCurrent(saturday, "/gestao/sabado/1")).toBe(true);
+    expect(isCurrent(celebrations, "/gestao/programacao/1")).toBe(true);
+    expect(isCurrent(navMenus(luiz).member[0], "/avisos")).toBe(false);
   });
 });
 

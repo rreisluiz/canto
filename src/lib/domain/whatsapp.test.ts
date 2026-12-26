@@ -113,7 +113,7 @@ const team: TeamAssignment[] = [
 
 describe("positionLabel", () => {
   it("joins ministry and position, or shows only the ministry when they share a name", () => {
-    expect(positionLabel(assign("Kadu", "louvor", "Vocal", 2))).toBe("Louvor · Vocal");
+    expect(positionLabel(assign("Kadu", "louvor", "Vocal", 2))).toBe("Louvor, Vocal");
     expect(positionLabel(assign("Juliana", "recepcao", "Recepção", 1))).toBe("Recepção");
   });
 });
@@ -122,11 +122,11 @@ describe("buildWhatsAppText", () => {
   it("writes the 17 Oct celebration as a WhatsApp message", () => {
     expect(buildWhatsAppText(event, program, team, confirmUrl)).toBe(
       [
-        "*Celebração · sábado, 17 de outubro*",
-        "Salão principal · 09:50–12:25",
+        "*Celebração, sábado, 17 de outubro*",
+        "Salão principal, 09:50–12:25",
         "",
         "*Cronograma*",
-        "09:50 Ambientação instrumental — (Instrumental) · Victor e Abimael",
+        "09:50 Ambientação instrumental — (Instrumental), Victor e Abimael",
         "10:00 Abertura com oração — Alexandre",
         "10:03 Louvor 1 — Sede (D)",
         "10:09 Louvor 2 — Tu és (G) + Águas Purificadoras (A)",
@@ -138,25 +138,25 @@ describe("buildWhatsAppText", () => {
         "11:10 Louvor de apelo — Eu me rendo (A)",
         "11:15 Oração final — Luiz",
         "11:17 Momento CASA — até 11:35",
-        "11:36 Vem pra Poltrona — até 12:20 · Pedro e Débora",
+        "11:36 Vem pra Poltrona — até 12:20, Pedro e Débora",
         "12:25 Fim da celebração",
         "",
         "*Equipe escalada*",
-        "Louvor · Ministração: Beatriz",
-        "Louvor · Vocal: Andréa, Kadu, Rennan",
-        "Louvor · Teclado: Victor",
-        "Louvor · Violão: Abimael",
-        "Louvor · Bateria: Manu",
-        "Mídia e Comunicação · Fotografia: Juliana",
-        "Mídia e Comunicação · Filmagem: Kadu",
+        "Louvor, Ministração: Beatriz",
+        "Louvor, Vocal: Andréa, Kadu, Rennan",
+        "Louvor, Teclado: Victor",
+        "Louvor, Violão: Abimael",
+        "Louvor, Bateria: Manu",
+        "Mídia e Comunicação, Fotografia: Juliana",
+        "Mídia e Comunicação, Filmagem: Kadu",
         "Recepção: Juliana",
-        "Epokids · Responsável: Adilza",
-        "Dízimos e Ofertas · Responsável: Alexandre",
-        "Dízimos e Ofertas · Oração da oferta: Alexandre",
-        "Áudio · Operação de som: Alice",
+        "Epokids, Responsável: Adilza",
+        "Dízimos e Ofertas, Responsável: Alexandre",
+        "Dízimos e Ofertas, Oração da oferta: Alexandre",
+        "Áudio, Operação de som: Alice",
         "Mensagem: Alexandre",
-        "Mensagem · Oração: Alexandre, Luiz",
-        "Vem pra Poltrona · Condução: Débora, Pedro",
+        "Mensagem, Oração: Alexandre, Luiz",
+        "Vem pra Poltrona, Condução: Débora, Pedro",
         "",
         "Confirme no app: http://localhost:3000/minhas-escalas",
       ].join("\n"),
@@ -167,7 +167,7 @@ describe("buildWhatsAppText", () => {
     const text = buildWhatsAppText(event, program, team, confirmUrl);
     expect(text).not.toContain("Abertura dos portões");
     expect(text).not.toContain("Preparação da celebração");
-    expect(text.split("\n")[1]).toBe("Salão principal · 09:50–12:25");
+    expect(text.split("\n")[1]).toBe("Salão principal, 09:50–12:25");
   });
 
   it("leaves out declined people, and a position nobody is left in", () => {
@@ -188,7 +188,7 @@ describe("buildWhatsAppText", () => {
 
   it("shows only the header for an event without a public program or a team", () => {
     expect(buildWhatsAppText({ ...event, locationName: null }, program.slice(0, 2), [], confirmUrl))
-      .toBe("*Celebração · sábado, 17 de outubro*\n09:30–12:25");
+      .toBe("*Celebração, sábado, 17 de outubro*\n09:30–12:25");
   });
 
   it("adds Mensagem com and Louvor com under the place, only when set", () => {
@@ -202,10 +202,10 @@ describe("buildWhatsAppText", () => {
     const text = buildWhatsAppText({ ...event, highlights }, program, team, confirmUrl);
     const lines = text.split("\n");
     expect(lines.slice(0, 5)).toEqual([
-      "*Celebração · sábado, 17 de outubro*",
-      "Salão principal · 09:50–12:25",
+      "*Celebração, sábado, 17 de outubro*",
+      "Salão principal, 09:50–12:25",
       "Mensagem com Alexandre — A graça que sustenta",
-      "Louvor com Ministério EON · Acústico",
+      "Louvor com Ministério EON, Acústico",
       "",
     ]);
     const none = { message: null, worship: null };
@@ -227,17 +227,17 @@ describe("buildAssignmentMessage", () => {
 
   it("names every position of the person, in ministry order", () => {
     expect(buildAssignmentMessage("Kadu", mine("Kadu"), event, confirmUrl)).toBe(
-      "Oi, Kadu! Você está escalado(a) em Louvor · Vocal e Mídia e Comunicação · Filmagem " +
+      "Oi, Kadu! Você está escalado(a) em Louvor, Vocal e Mídia e Comunicação, Filmagem " +
         "na Celebração de 17 de outubro. Confirme no app: http://localhost:3000/minhas-escalas",
     );
   });
 
   it("says a position once, and only the ministry when they share a name", () => {
     expect(buildAssignmentMessage("Victor", mine("Victor"), event, confirmUrl)).toContain(
-      "escalado(a) em Louvor · Teclado na",
+      "escalado(a) em Louvor, Teclado na",
     );
     expect(buildAssignmentMessage("Juliana", mine("Juliana"), event, confirmUrl)).toContain(
-      "em Mídia e Comunicação · Fotografia e Recepção na",
+      "em Mídia e Comunicação, Fotografia e Recepção na",
     );
   });
 
@@ -253,7 +253,7 @@ describe("buildAssignmentMessage", () => {
       assign("Juliana", "midia", "Fotografia", 1),
     ];
     expect(buildAssignmentMessage("Juliana", juliana, event, confirmUrl)).toContain(
-      "em Mídia e Comunicação · Fotografia na",
+      "em Mídia e Comunicação, Fotografia na",
     );
     expect(buildAssignmentMessage("Ruan", mine("Ruan"), event, confirmUrl)).toBeNull();
     expect(buildAssignmentMessage("Nicolas", [], event, confirmUrl)).toBeNull();

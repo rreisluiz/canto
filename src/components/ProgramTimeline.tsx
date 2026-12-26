@@ -18,6 +18,8 @@ export type TimelineItem = TimedProgramItem & {
   visibility: VisibilityLevel;
   /** Songs + keys: "Tu és (G) + Águas Purificadoras (A)"; "" without songs. */
   songs: string;
+  /** The same songs one by one, for the "Agora" band. */
+  songList?: { title: string; key: string | null }[];
   /** "até 11:35" for an explicit end; null = until the next item. */
   until: string | null;
   /** Who does it, in team order (declined left out). */
@@ -35,10 +37,10 @@ function DetailLine({ item, meId }: { item: TimelineItem; meId: string }) {
   ].filter(Boolean);
   if (parts.length === 0) return null;
   return (
-    <p className="text-[13px] leading-[18px] text-stone">
+    <p className="text-sm text-soft">
       {parts.map((part, i) => (
         <Fragment key={i}>
-          {i > 0 && " · "}
+          {i > 0 && ", "}
           {part}
         </Fragment>
       ))}
@@ -53,7 +55,7 @@ const REFRESH_MS = 30_000;
  * render in the browser matches the server's HTML; when `live`, it then
  * follows the device clock every 30 s and when the screen wakes up.
  */
-function useClock(serverNow: Date, live: boolean): Date {
+export function useClock(serverNow: Date, live: boolean): Date {
   const [now, setNow] = useState(serverNow);
   useEffect(() => {
     if (!live) return;
@@ -98,8 +100,8 @@ export function ProgramTimeline({
     : items.map((item) => ({ ...item, moment: null }));
 
   return (
-    <ol className="stagger rounded-[12px] border border-hairline bg-paper">
-      {rows.map((item) => {
+    <ol className="relative">
+      {rows.map((item, i) => {
         const current = item.moment === "now";
         const past = item.moment === "past";
         return (
@@ -107,42 +109,33 @@ export function ProgramTimeline({
             key={item.id}
             aria-current={current ? "time" : undefined}
             className={cn(
-              "grid grid-cols-[52px_1fr] gap-3 border-t border-hairline px-4 py-3 break-inside-avoid first:border-t-0 print:py-1.5",
-              current &&
-                "bg-brass-tint shadow-[inset_3px_0_0_var(--brass)] first:rounded-t-[11px] last:rounded-b-[11px] print:shadow-none",
+              "relative grid grid-cols-[62px_18px_minmax(0,1fr)] gap-x-4 rounded-lg px-1 py-3 break-inside-avoid print:py-1",
+              current && "-mx-3 bg-papyrus px-4 print:mx-0 print:bg-transparent print:px-1",
+              past && "text-soft print:text-ink",
             )}
           >
-            <span
-              className={cn(
-                "tabular text-[15px] leading-5 font-medium",
-                current && "text-brass-text print:text-ink",
-                past && "text-stone print:text-ink",
-              )}
-            >
+            <span className={cn("tabular font-bold", past && "font-medium print:font-bold")}>
               {formatTime(item.startsAt)}
             </span>
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span
-                  className={cn(
-                    "text-sm leading-5 font-medium",
-                    past && "text-stone print:text-ink",
-                  )}
-                >
+            {/* The rail: one dot per item, gold and bigger on "Agora". */}
+            <span aria-hidden className="relative flex justify-center">
+              {i < rows.length - 1 && (
+                <span className="absolute top-4 -bottom-7 w-0.5 bg-line print:hidden" />
+              )}
+              <span
+                className={cn(
+                  "relative mt-[9px] size-3 rounded-full bg-primary",
+                  past && "bg-line",
+                  current && "mt-[6px] size-[18px] bg-gold",
+                )}
+              />
+            </span>
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-x-3">
+                <span className={cn(current ? "font-extrabold" : "font-bold", past && "font-medium print:font-bold")}>
                   {item.title}
                 </span>
-                {current && (
-                  <span className="no-print inline-flex items-center gap-1.5 text-xs leading-4 font-medium text-brass-text">
-                    {/* A soft ring that breathes: the program is live. */}
-                    <span aria-hidden className="size-2 animate-soft-pulse rounded-full bg-brass" />
-                    {t.program.now}
-                  </span>
-                )}
-                {item.moment === "next" && (
-                  <span className="no-print text-xs leading-4 font-medium text-stone">
-                    {t.program.next}
-                  </span>
-                )}
+                {current && <span className="sr-only">({t.program.now})</span>}
                 {item.visibility !== "public" && <VisibilityTag level={item.visibility} />}
               </p>
               <DetailLine item={item} meId={meId} />

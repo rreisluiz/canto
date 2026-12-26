@@ -36,6 +36,8 @@ export async function loadTemplatePage(now: Date): Promise<TemplatePageData | nu
     supabase
       .from("ministries")
       .select("id, name, positions(id, name, sort_order)")
+      .is("archived_at", null)
+      .is("positions.archived_at", null)
       .order("sort_order")
       .order("name"),
     supabase
@@ -101,7 +103,7 @@ export async function loadOtherTemplate(id: string): Promise<OtherTemplateData |
     supabase
       .from("program_templates")
       .select(
-        "id, name, archived_at, items:program_template_items(id, position, offset_minutes, duration_minutes, title, type_id, visibility, description, needed_position_id, needs_song)",
+        "id, name, archived_at, items:program_template_items(id, position, offset_minutes, duration_minutes, title, type_id, visibility, description, needed_position_id, needs_song, fixed_time)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -110,6 +112,8 @@ export async function loadOtherTemplate(id: string): Promise<OtherTemplateData |
     supabase
       .from("ministries")
       .select("id, name, positions(id, name, sort_order)")
+      .is("archived_at", null)
+      .is("positions.archived_at", null)
       .order("sort_order")
       .order("name"),
   ]);
@@ -131,6 +135,7 @@ export async function loadOtherTemplate(id: string): Promise<OtherTemplateData |
       description: item.description,
       neededPositionId: item.needed_position_id,
       needsSong: item.needs_song,
+      fixedTime: item.fixed_time,
     }));
   return {
     id: row.id,

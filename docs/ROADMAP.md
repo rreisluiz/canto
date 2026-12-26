@@ -13,6 +13,9 @@ Version 1 (Slices 1–7) is in `docs/v1/`.
 | **13 — Open doors** | Public page, Canto Diário, sharing, editable public texts | Visitors | later |
 | **14 — Conversation** | Reader accounts, Google login, comments with approval | Readers | later |
 
+> **All seven were built together on 2026-12-26** (`STATUS.md`). The table stays
+> as the map of what each one brought. `SPEC-8.md` and `SPEC-9.md` are history.
+
 Slices 9 to 14 are the order the developer approved. **Slice 8 was added
 before them** when the design was approved: the agenda's screens are drawn in
 the new design, so building them in the old one would mean building them twice.

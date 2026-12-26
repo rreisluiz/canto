@@ -1,12 +1,12 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { canEditMinistry } from "@/lib/domain/access";
 import { canAnswer } from "@/lib/domain/assignments";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 export type AnswerState = { status: "idle" } | { status: "error"; message: string };
 
@@ -60,7 +60,7 @@ export async function answerMyAssignments(
   const { data: updated, error } = await update.select("id");
   if (error || updated.length === 0) return failed;
 
-  refresh();
+  refreshWithAgenda();
   return { status: "idle" };
 }
 
@@ -130,7 +130,7 @@ export async function addAssignment(raw: {
   });
   if (error?.code === UNIQUE_VIOLATION) return assignError(t.assign.errors.duplicate);
   if (error) return assignFailed;
-  refresh();
+  refreshWithAgenda();
   return { status: "ok" };
 }
 
@@ -161,6 +161,6 @@ export async function removeAssignment(raw: { assignmentId: string }): Promise<A
     .eq("id", assignmentId)
     .select("id");
   if (error || removed.length === 0) return assignFailed;
-  refresh();
+  refreshWithAgenda();
   return { status: "ok" };
 }

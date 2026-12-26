@@ -18,6 +18,8 @@ export type RepertoireSong = {
   files: AttachmentView[];
   /** "Diante do Trono · Hinário nº 234 · última vez 12 set · 6×" (`songMeta`). */
   meta: string;
+  lastSungAt: Date | null;
+  timesSung: number;
 };
 
 /**
@@ -54,6 +56,8 @@ export async function searchRepertoire(
       notes: row.notes ?? null,
       links: parseSongLinks(row.links),
       files: toAttachmentViews(filesOf.get(row.id)),
+      lastSungAt: lastSungAt ? new Date(lastSungAt) : null,
+      timesSung: Number(row.times_sung),
       meta: songMeta(
         {
           artist,

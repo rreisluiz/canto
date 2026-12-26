@@ -1,92 +1,109 @@
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { AnswerButtons } from "@/components/AnswerButtons";
+import { X } from "lucide-react";
 import { AssignmentLine } from "@/components/AssignmentLine";
 import { Disclosure } from "@/components/Disclosure";
-import { EventCard } from "@/components/EventCard";
-import { MinistryGuidelines } from "@/components/MinistryGuidelines";
-import { AssignmentStatusBadge } from "@/components/StatusBadge";
-import {
-  answerOptions,
-  canAnswer,
-  groupTeamByMinistry,
-  inTeamOrder,
-} from "@/lib/domain/assignments";
+import { themeOf } from "@/components/EventRow";
+import { AnswerMark, atTime, BigDay, dayParts, LinkButton, Mark } from "@/components/kit";
+import { ScheduleAnswer } from "@/components/ScheduleAnswer";
+import { answerOptions, canAnswer, combinedStatus, inTeamOrder } from "@/lib/domain/assignments";
+import { joinNames } from "@/lib/domain/people";
 import type { MyScheduleEvent } from "@/lib/queries/my-schedule";
 import { t } from "@/i18n/pt-BR";
 
+const copy = t.mySchedules;
+
 /**
- * One event of "Minhas escalas": the event card with each of my positions and
- * its status. While the event takes answers (`canAnswer`), Confirmar /
- * Recusar for all of them, "Responder por função" (one pair per position,
- * collapsed) when there are several, and my ministries' Orientações; past and
- * cancelled events show the positions only. Celebrations link to their page.
+ * One event of "Minhas escalas": the day, the theme (or the event), my
+ * positions, and my answer. While it takes answers (`canAnswer`), Confirmar
+ * and Não posso for all of them, and one answer per position when there are
+ * several. Past and cancelled events only say how it was.
  */
 export function MyScheduleCard({ event, now }: { event: MyScheduleEvent; now: Date }) {
   const mine = inTeamOrder(event.mine);
+  const status = combinedStatus(mine.map((a) => a.status));
   const answerable = canAnswer(event, now);
-  const linesId = `minhas-funcoes-${event.id}`;
-
+  const cancelled = event.status === "cancelled";
+  const theme = themeOf(event);
+  const id = `minha-escala-${event.id}`;
   return (
-    <EventCard event={event} meId={mine[0]?.personId}>
-      <div className="mt-2 flex flex-col gap-3 border-t border-hairline pt-3">
-        <ul id={linesId} className="flex flex-col gap-2">
-          {mine.map((a) => (
-            <li key={a.id} className="flex items-start justify-between gap-2 text-sm leading-5">
-              <span>
-                <AssignmentLine assignment={a} />
-              </span>
-              <AssignmentStatusBadge status={a.status} />
-            </li>
-          ))}
-        </ul>
-
-        {answerable && (
-          <>
-            <AnswerButtons
+    <article className="flex gap-6 py-7 sm:gap-10">
+      <BigDay
+        date={event.startsAt}
+        s={70}
+        S={88}
+        caption={`${dayParts.weekday(event.startsAt)}, ${dayParts.month(event.startsAt)}`}
+        className={cancelled ? "w-[104px] text-soft" : "w-[104px]"}
+        captionClassName="text-ink"
+      />
+      <div className="min-w-0 flex-1">
+        <h2
+          className={
+            theme && !cancelled
+              ? "font-display text-[1.875rem] leading-tight"
+              : "text-section font-extrabold"
+          }
+        >
+          {theme && !cancelled ? theme : event.title}
+        </h2>
+        <p id={id} className="font-bold">
+          {joinNames([...new Set(mine.map((a) => a.position.name))])}, {atTime(event.startsAt)}
+        </p>
+        <div className="mt-2">
+          {cancelled ? (
+            <Mark tone="danger" icon={X}>
+              {[t.event.cancelled, event.cancelReason].filter(Boolean).join(": ")}
+            </Mark>
+          ) : (
+            status !== "pending" && (
+              <Mark
+                tone={status === "confirmed" ? "ok" : "danger"}
+                icon={status === "confirmed" ? undefined : X}
+              >
+                {status === "confirmed" ? copy.youConfirmed : copy.youDeclined}
+              </Mark>
+            )
+          )}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+          {status !== "pending" || !answerable ? (
+            <LinkButton
+              href={event.isWorship ? `/celebracoes/${event.id}` : `/calendario/${event.id}`}
+            >
+              {event.isWorship ? copy.seeCelebration : copy.seeEvent}
+            </LinkButton>
+          ) : null}
+          {answerable && (
+            <ScheduleAnswer
+              key={status}
               eventId={event.id}
-              describedBy={linesId}
+              answered={status !== "pending"}
+              describedBy={id}
               {...answerOptions(mine.map((a) => a.status))}
             />
-            {mine.length > 1 && (
-              <Disclosure className="text-sm leading-5" summary={t.mySchedules.answerEach}>
-                <ul className="flex flex-col gap-4 pb-1">
-                  {mine.map((a) => (
-                    <li key={a.id} className="flex flex-col gap-2">
-                      <p className="flex items-start justify-between gap-2">
-                        <span id={`funcao-${a.id}`}>
-                          <AssignmentLine assignment={a} />
-                        </span>
-                        <AssignmentStatusBadge status={a.status} />
-                      </p>
-                      <AnswerButtons
-                        eventId={event.id}
-                        assignmentId={a.id}
-                        quiet
-                        describedBy={`funcao-${a.id}`}
-                        {...answerOptions([a.status])}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </Disclosure>
-            )}
-            <MinistryGuidelines
-              ministries={groupTeamByMinistry(event.mine).map((group) => group.ministry)}
-            />
-          </>
-        )}
-
-        {event.isWorship && (
-          <Link
-            href={`/celebracoes/${event.id}`}
-            className="-mb-2 inline-flex min-h-11 items-center gap-1 self-start text-sm font-medium text-ink hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
-          >
-            {t.mySchedules.seeProgram}
-            <ChevronRight aria-hidden className="size-4" />
-          </Link>
+          )}
+        </div>
+        {answerable && mine.length > 1 && (
+          <Disclosure className="mt-2 text-sm" summary={copy.answerEach}>
+            <ul className="[&>li]:border-t [&>li]:border-line">
+              {mine.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                  <span id={`funcao-${a.id}`} className="min-w-0 flex-1 basis-40">
+                    <AssignmentLine assignment={a} />
+                  </span>
+                  <AnswerMark status={a.status} />
+                  <ScheduleAnswer
+                    key={a.status}
+                    eventId={event.id}
+                    assignmentId={a.id}
+                    answered={a.status !== "pending"}
+                    describedBy={`funcao-${a.id}`}
+                    {...answerOptions([a.status])}
+                  />
+                </li>
+              ))}
+            </ul>
+          </Disclosure>
         )}
       </div>
-    </EventCard>
+    </article>
   );
 }

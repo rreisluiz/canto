@@ -64,15 +64,15 @@ export function DeleteEventForm({
           if (answer?.status === "error") setError(answer.message);
         });
       }}
-      className="flex max-w-2xl flex-col gap-5 rounded-[12px] border border-hairline bg-paper p-4 lg:p-6"
+      className="flex max-w-2xl flex-col gap-6"
     >
-      <p className="text-[15px] leading-[22px] text-stone">{t.deleteEvent.intro}</p>
+      <p className="text-base text-soft">{t.deleteEvent.intro}</p>
 
       {scopes.following && (
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm leading-5 font-medium">{t.eventForm.scope}</legend>
+          <legend className="mb-1.5 font-bold">{t.eventForm.scope}</legend>
           {(["this", "following"] as const).map((value) => (
-            <label key={value} className="flex min-h-11 items-center gap-3 text-[15px]">
+            <label key={value} className="flex min-h-11 items-center gap-3 text-base">
               <input
                 type="radio"
                 name={`${id}-scope`}
@@ -82,7 +82,7 @@ export function DeleteEventForm({
                   setScope(value);
                   setError(null);
                 }}
-                className="size-5 accent-[var(--ink)]"
+                className="size-6 accent-primary"
               />
               {value === "this"
                 ? t.eventForm.scopeThis
@@ -94,12 +94,12 @@ export function DeleteEventForm({
 
       {allowed ? (
         <section aria-labelledby={`${id}-question`} className="flex flex-col gap-2">
-          <h2 id={`${id}-question`} className="font-display text-lg leading-6 font-medium">
+          <h2 id={`${id}-question`} className="text-section font-extrabold tracking-tight">
             {view.count > 1
               ? t.deleteEvent.questionMany(title, view.count)
               : t.deleteEvent.question(title, dateLabel)}
           </h2>
-          <p className="text-[15px] leading-[22px]">
+          <p className="text-base">
             {view.summary.map((part, i) =>
               part.strong && verdict.kind === "admin_only" ? (
                 <strong key={i} className="font-semibold">
@@ -111,8 +111,8 @@ export function DeleteEventForm({
             )}
           </p>
           {verdict.kind === "admin_only" && (
-            <p className="flex items-start gap-2 rounded-[8px] bg-paper-sunk px-3 py-2.5 text-sm leading-5">
-              <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-stone" />
+            <p className="flex items-start gap-2 rounded-md bg-sunken px-3 py-2.5 text-sm">
+              <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-soft" />
               <span>
                 {t.deleteEvent.adminOnly} {verdict.started && `${t.deleteEvent.started} `}
                 {verdict.answered > 0 && (
@@ -123,8 +123,8 @@ export function DeleteEventForm({
           )}
         </section>
       ) : (
-        <p className="flex items-start gap-2 text-[15px] leading-[22px]">
-          <Lock aria-hidden className="mt-1 size-4 shrink-0 text-stone" />
+        <p className="flex items-start gap-2 text-base">
+          <Lock aria-hidden className="mt-1 size-4 shrink-0 text-soft" />
           {verdict.kind === "fixed"
             ? t.deleteEvent.fixed
             : verdict.kind === "not_allowed"
@@ -134,7 +134,7 @@ export function DeleteEventForm({
       )}
 
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>
@@ -145,7 +145,7 @@ export function DeleteEventForm({
           <Button
             type="submit"
             disabled={pending}
-            className="h-11 bg-wine text-[15px] text-paper hover:bg-wine/90 sm:min-w-40"
+            className="bg-danger text-surface hover:bg-danger/90 sm:min-w-40"
           >
             {pending ? t.deleteEvent.deleting : t.deleteEvent.confirm}
           </Button>
@@ -153,14 +153,13 @@ export function DeleteEventForm({
         <Button
           asChild
           variant="outline"
-          className="h-11 border-hairline bg-paper text-[15px] shadow-none"
         >
           <Link href={backHref}>{t.eventForm.back}</Link>
         </Button>
         {cancelHref && (
           <Link
             href={cancelHref}
-            className="inline-flex min-h-11 items-center self-start text-[15px] font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass sm:mr-auto sm:self-center"
+            className="inline-flex min-h-11 items-center self-start text-base font-bold text-primary underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-gold sm:mr-auto sm:self-center"
           >
             {cancelLabel}
           </Link>

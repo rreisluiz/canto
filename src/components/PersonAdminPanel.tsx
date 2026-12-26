@@ -6,29 +6,29 @@ import { Button } from "@/components/ui/button";
 import { setPersonAccess, type PeopleResult } from "@/lib/actions/people";
 import type { AppRole } from "@/lib/domain/types";
 import { t } from "@/i18n/pt-BR";
+import { fieldClass } from "@/components/ui/input";
 
 const { detail, roles } = t.people;
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
-const secondary =
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
-const ROLES: AppRole[] = ["member", "secretary", "admin"];
+const control = fieldClass;
+const ROLES: AppRole[] = ["member", "secretary", "director", "admin"];
 
 /**
- * Admin only: the person's Papel no app (Membro · Secretaria ·
- * Administrador, each with what it does) and Desativar (asked first) or
- * Reativar. The last active admin stays (the server says why).
+ * The person's Papel no app (technical admin only, each with what it does)
+ * and Desativar (asked first) or Reativar (the director too). The last active admin stays (the server says why).
  */
 export function PersonAdminPanel({
   personId,
   name,
   role,
   active,
+  canSetRole,
 }: {
   personId: string;
   name: string;
   role: AppRole;
   active: boolean;
+  /** Roles are given by the technical admin; the director only deactivates. */
+  canSetRole: boolean;
 }) {
   const id = useId();
   const [chosen, setChosen] = useState<AppRole>(role);
@@ -48,9 +48,9 @@ export function PersonAdminPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      {active && (
+      {active && canSetRole && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-role`} className="text-sm leading-5 font-medium">
+          <label htmlFor={`${id}-role`} className="font-bold">
             {detail.role}
           </label>
           <div className="flex gap-2">
@@ -76,17 +76,17 @@ export function PersonAdminPanel({
                 variant="outline"
                 disabled={pending}
                 onClick={() => run({ role: chosen, active }, () => setSaved(true))}
-                className={`${secondary} animate-fade-down`}
+                className="animate-fade-down"
               >
                 {detail.saveRole}
               </Button>
             )}
           </div>
-          <p id={`${id}-role-hint`} className="text-xs leading-4 text-stone">
+          <p id={`${id}-role-hint`} className="text-sm text-soft">
             {detail.roleHints[chosen]}
           </p>
           {saved && (
-            <p role="status" className="inline-flex items-center gap-1.5 text-sm text-olive">
+            <p role="status" className="inline-flex items-center gap-1.5 text-sm text-ok">
               <CircleCheck aria-hidden className="size-4 animate-pop" />
               {detail.saved}
             </p>
@@ -95,15 +95,15 @@ export function PersonAdminPanel({
       )}
 
       {asking ? (
-        <div className="flex animate-fade-down flex-col gap-2 rounded-[8px] bg-wine-tint px-3 py-3">
-          <p className="text-sm leading-5 font-semibold text-wine">{detail.deactivateTitle(name)}</p>
-          <p className="text-sm leading-5 text-ink">{detail.deactivateBody}</p>
+        <div className="flex animate-fade-down flex-col gap-2 rounded-md bg-danger-tint px-3 py-3">
+          <p className="text-sm font-semibold text-danger">{detail.deactivateTitle(name)}</p>
+          <p className="text-sm text-ink">{detail.deactivateBody}</p>
           <div className="flex gap-2">
             <Button
               type="button"
               disabled={pending}
               onClick={() => run({ role, active: false }, () => setAsking(false))}
-              className="h-11 bg-wine text-[15px] text-paper hover:bg-wine/90"
+              className="bg-danger text-surface hover:bg-danger/90"
             >
               {detail.deactivate}
             </Button>
@@ -111,7 +111,7 @@ export function PersonAdminPanel({
               type="button"
               variant="ghost"
               onClick={() => setAsking(false)}
-              className="h-11 text-[15px]"
+             
             >
               {detail.keep}
             </Button>
@@ -125,7 +125,7 @@ export function PersonAdminPanel({
             setError(null);
             setAsking(true);
           }}
-          className="h-11 self-start text-[15px] text-wine hover:bg-wine-tint hover:text-wine"
+          className="self-start text-danger hover:bg-danger-tint hover:text-danger"
         >
           <Ban aria-hidden />
           {detail.deactivate}
@@ -136,7 +136,7 @@ export function PersonAdminPanel({
           variant="outline"
           disabled={pending}
           onClick={() => run({ role, active: true })}
-          className={`${secondary} self-start`}
+          className="self-start"
         >
           <RotateCcw aria-hidden />
           {detail.reactivate}
@@ -144,7 +144,7 @@ export function PersonAdminPanel({
       )}
 
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm leading-5 text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>

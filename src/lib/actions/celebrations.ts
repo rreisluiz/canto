@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
@@ -12,6 +11,7 @@ import { findConflicts, toNewEventJson } from "@/lib/queries/event-writes";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 export type ExtraCelebrationInput = {
   title: string;
@@ -78,6 +78,6 @@ export async function createExtraCelebration(raw: ExtraCelebrationInput): Promis
     new_events: rows.map(toNewEventJson) as Json,
   });
   if (saveError || !data?.[0]) return error(t.eventForm.errors.generic);
-  refresh();
+  refreshWithAgenda();
   redirect(`/gestao/programacao/${data[0]}`);
 }

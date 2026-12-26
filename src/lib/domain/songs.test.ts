@@ -118,18 +118,18 @@ const now = new Date("2026-10-18T15:00:00-03:00");
 describe("songUsage", () => {
   it("says when it was last sung and how many times", () => {
     const lastSungAt = new Date("2026-09-12T10:09:00-03:00");
-    expect(songUsage({ lastSungAt, timesSung: 6 }, now)).toBe("última vez 12 set · 6×");
+    expect(songUsage({ lastSungAt, timesSung: 6 }, now)).toBe("última vez 12 set, 6×");
   });
 
   it("adds the year when it was last sung in another year", () => {
     const lastSungAt = new Date("2025-12-27T10:09:00-03:00");
-    expect(songUsage({ lastSungAt, timesSung: 1 }, now)).toBe("última vez 27 dez 2025 · 1×");
+    expect(songUsage({ lastSungAt, timesSung: 1 }, now)).toBe("última vez 27 dez 2025, 1×");
   });
 
   it("uses the São Paulo day: Saturday 21:30 is still Saturday", () => {
     // 21:30 in São Paulo is already Sunday 00:30 in UTC.
     const lastSungAt = new Date("2026-10-17T21:30:00-03:00");
-    expect(songUsage({ lastSungAt, timesSung: 2 }, now)).toBe("última vez 17 out · 2×");
+    expect(songUsage({ lastSungAt, timesSung: 2 }, now)).toBe("última vez 17 out, 2×");
   });
 
   it("says a song never sung is new", () => {
@@ -149,12 +149,12 @@ describe("songMeta", () => {
         },
         now,
       ),
-    ).toBe("Diante do Trono · Hinário nº 234 · última vez 12 set · 6×");
+    ).toBe("Diante do Trono, Hinário nº 234, última vez 12 set, 6×");
   });
 
   it("skips what is not set", () => {
     expect(songMeta({ artist: null, hymnalNumber: 234, lastSungAt: null, timesSung: 0 }, now)).toBe(
-      "Hinário nº 234 · nunca cantada",
+      "Hinário nº 234, nunca cantada",
     );
     expect(songMeta({ artist: null, hymnalNumber: null, lastSungAt: null, timesSung: 0 }, now)).toBe(
       "nunca cantada",

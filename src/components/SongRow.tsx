@@ -26,11 +26,11 @@ export function SongRow({
   songKey: string | null;
 }) {
   return (
-    <li className="flex items-start gap-3 border-t border-hairline px-4 py-3 break-inside-avoid first:border-t-0 print:py-1.5">
-      <span className="tabular w-5 shrink-0 text-sm leading-5 text-stone">{number}</span>
+    <li className="flex items-start gap-3 border-t border-line py-4 break-inside-avoid print:py-1.5">
+      <span className="tabular w-6 shrink-0 font-bold text-soft">{number}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="text-sm leading-5 font-medium">{title}</p>
-        {meta && <p className="text-[13px] leading-[18px] text-stone">{meta}</p>}
+        <p className="font-bold">{title}</p>
+        {meta && <p className="text-sm text-soft">{meta}</p>}
         <AttachmentChips items={files} className="mt-1.5" />
         <SongLinkChips links={links} className="mt-1.5" />
       </div>
@@ -42,7 +42,7 @@ export function SongRow({
 /** A song's key in a small bordered box ("Tom G" for screen readers). */
 export function SongKey({ songKey }: { songKey: string }) {
   return (
-    <span className="min-w-9 shrink-0 rounded-[6px] border border-hairline px-1.5 py-0.5 text-center text-[13px] leading-[18px] font-medium">
+    <span className="min-w-9 shrink-0 text-right text-section font-extrabold text-primary">
       <span className="sr-only">{t.songs.key} </span>
       {songKey}
     </span>

@@ -1,12 +1,12 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
+import { canConfigure } from "@/lib/domain/access";
 import { findSimilarNames } from "@/lib/domain/people";
-import { moveInOrder } from "@/lib/domain/program";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 /** The lists of Configurações (Step 7.6). */
 export type ListKind = "locais" | "categorias" | "tipos" | "modelos" | "grupos" | "formatos" | "lembretes";
@@ -59,10 +59,14 @@ function list(supabase: Supabase, kind: ListKind) {
   return supabase.from(TABLE[kind] as "locations");
 }
 
-/** The admin's client, or why not: these lists are the admin's (RLS too). */
-async function adminClient(): Promise<Supabase | null> {
+/** Which part of the settings each list belongs to (`can_configure`). */
+const partOf = (kind: ListKind) =>
+  kind === "lembretes" ? "reminders" : kind === "modelos" ? "templates" : "lists";
+
+/** A client for who may change this list, else null (RLS checks it too). */
+async function configClient(kind: ListKind): Promise<Supabase | null> {
   const access = await getAccess();
-  if (!access.isAdmin) return null;
+  if (!canConfigure(access, partOf(kind))) return null;
   return createClient();
 }
 
@@ -80,7 +84,7 @@ export async function saveListItem(kindRaw: ListKind, raw: ListItemInput): Promi
   const name = input.name.trim();
   if (name === "" || name.length > (kind.data === "lembretes" ? 120 : 80)) return errors.name;
 
-  const supabase = await adminClient();
+  const supabase = await configClient(kind.data);
   if (!supabase) return errors.notAllowed;
 
   // One of each name per list, ignoring accents and case ("Sala 2", "sala 2"),
@@ -119,19 +123,16 @@ export async function saveListItem(kindRaw: ListKind, raw: ListItemInput): Promi
     } as never);
     if (error) return error.code === "23505" ? errors.duplicate : errors.generic;
   }
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
-/** ↑ ↓ on a list: the item swaps places with its neighbour (`sort_order` 1…n). */
-export async function moveListItem(
-  kindRaw: ListKind,
-  id: string,
-  direction: "up" | "down",
-): Promise<string | null> {
+/** A list in its new order (dragged, or ↑ ↓): `sort_order` 1…n; the archived ones follow. */
+export async function orderList(kindRaw: ListKind, order: string[]): Promise<string | null> {
   const kind = kindInput.safeParse(kindRaw);
-  if (!kind.success || !z.uuid().safeParse(id).success) return errors.generic;
-  const supabase = await adminClient();
+  const ids = z.array(z.uuid()).max(200).safeParse(order);
+  if (!kind.success || !ids.success) return errors.generic;
+  const supabase = await configClient(kind.data);
   if (!supabase) return errors.notAllowed;
   const { data, error } = await list(supabase, kind.data)
     .select("*")
@@ -139,20 +140,16 @@ export async function moveListItem(
     .order("created_at");
   if (error) return errors.generic;
   const rows = data as unknown as { id: string; sort_order: number }[];
-  const order = moveInOrder(
-    rows.map((row) => row.id),
-    id,
-    direction,
-  );
-  if (!order) return null;
-  for (const [i, rowId] of order.entries()) {
+  const known = ids.data.filter((id) => rows.some((row) => row.id === id));
+  const rest = rows.map((row) => row.id).filter((id) => !known.includes(id));
+  for (const [i, rowId] of [...known, ...rest].entries()) {
     if (rows.find((row) => row.id === rowId)?.sort_order === i + 1) continue;
     const { error: moveError } = await list(supabase, kind.data)
       .update({ sort_order: i + 1 } as never)
       .eq("id", rowId);
     if (moveError) return errors.generic;
   }
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
@@ -167,7 +164,7 @@ export async function setListItemArchived(
 ): Promise<string | null> {
   const kind = kindInput.safeParse(kindRaw);
   if (!kind.success || !z.uuid().safeParse(id).success) return errors.generic;
-  const supabase = await adminClient();
+  const supabase = await configClient(kind.data);
   if (!supabase) return errors.notAllowed;
   // The celebrations' category and the fixed schedule's template stay: the
   // Saturdays are made from them.
@@ -187,6 +184,6 @@ export async function setListItemArchived(
     .eq("id", id)
     .select("id");
   if (error || data.length === 0) return errors.generic;
-  refresh();
+  refreshWithAgenda();
   return null;
 }

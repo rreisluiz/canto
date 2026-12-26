@@ -13,7 +13,7 @@ export function Loading({ blocks = 3, className }: { blocks?: number; className?
         <div
           key={i}
           aria-hidden
-          className="h-20 animate-pulse rounded-[12px] bg-paper-sunk"
+          className="h-20 animate-pulse rounded-lg bg-sunken"
           style={{ animationDelay: `${i * 150}ms` }}
         />
       ))}

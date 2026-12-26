@@ -4,7 +4,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { CircleAlert, Link2, Paperclip, X } from "lucide-react";
 import { AttachmentChips } from "@/components/AttachmentChips";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import {
   createFileAttachment,
   createLinkAttachment,
@@ -25,11 +25,10 @@ import { supabaseEnv } from "@/lib/supabase/env";
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.attachments;
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
+const control = fieldClass;
 const secondary =
-  "h-11 gap-1.5 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
-const labelText = "text-sm leading-5 font-medium";
+  "h-11 gap-1.5 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
+const labelText = "font-bold";
 
 /**
  * Sends a file straight from the browser to the private bucket, with the
@@ -162,7 +161,7 @@ export function AttachmentsPanel({
 
   return (
     <div className="flex flex-col gap-3">
-      {hint && <p className="text-sm leading-5 text-stone">{hint}</p>}
+      {hint && <p className="text-sm text-soft">{hint}</p>}
       {items.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {items.map((item) => (
@@ -170,7 +169,7 @@ export function AttachmentsPanel({
               <div className="flex items-center gap-1">
                 <AttachmentChips items={[item]} className="min-w-0" />
                 {item.sizeBytes !== null && (
-                  <span className="text-xs text-stone">{formatBytes(item.sizeBytes)}</span>
+                  <span className="text-xs text-soft">{formatBytes(item.sizeBytes)}</span>
                 )}
                 <Button
                   type="button"
@@ -178,15 +177,15 @@ export function AttachmentsPanel({
                   size="icon"
                   aria-label={copy.removeAttachment(item.label)}
                   onClick={() => setRemoving(item.id)}
-                  className="ml-auto size-11 shrink-0 text-stone hover:bg-paper-sunk hover:text-wine"
+                  className="ml-auto size-11 shrink-0 text-soft hover:bg-sunken hover:text-danger"
                 >
                   <X aria-hidden />
                 </Button>
               </div>
               {removing === item.id && (
-                <div className="flex animate-fade-down flex-col gap-2 rounded-[8px] bg-wine-tint px-3 py-3">
-                  <p className="text-sm leading-5 font-semibold text-wine">{copy.removeTitle(item.label)}</p>
-                  <p className="text-sm leading-5 text-ink">{copy.removeBody}</p>
+                <div className="flex animate-fade-down flex-col gap-2 rounded-md bg-danger-tint px-3 py-3">
+                  <p className="text-sm font-semibold text-danger">{copy.removeTitle(item.label)}</p>
+                  <p className="text-sm text-ink">{copy.removeBody}</p>
                   <div className="flex gap-2">
                     <Button
                       type="button"
@@ -194,11 +193,11 @@ export function AttachmentsPanel({
                       onClick={() =>
                         startTransition(async () => {
                           const answer = await removeAttachment({ id: item.id });
-                          if (answer.status === "error") setError(answer.message);
+                          if (answer.status ==="error") setError(answer.message);
                           setRemoving(null);
                         })
                       }
-                      className="h-11 bg-wine text-[15px] text-paper hover:bg-wine/90"
+                      className="bg-danger text-surface hover:bg-danger/90"
                     >
                       {copy.remove}
                     </Button>
@@ -206,7 +205,7 @@ export function AttachmentsPanel({
                       type="button"
                       variant="ghost"
                       onClick={() => setRemoving(null)}
-                      className="h-11 text-[15px]"
+                     
                     >
                       {copy.keep}
                     </Button>
@@ -217,7 +216,7 @@ export function AttachmentsPanel({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-stone">{copy.empty}</p>
+        <p className="text-sm text-soft">{copy.empty}</p>
       )}
 
       <input
@@ -269,11 +268,11 @@ export function AttachmentsPanel({
               submit();
             }
           }}
-          className="flex animate-fade-down flex-col gap-3 rounded-[8px] border border-hairline px-3 py-3"
+          className="flex animate-fade-down flex-col gap-3 rounded-md border border-line px-3 py-3"
         >
           {mode === "file" && file && (
-            <p className="text-sm leading-5 break-all text-stone">
-              {file.name} · {formatBytes(file.size)}
+            <p className="text-sm break-all text-soft">
+              {file.name}, {formatBytes(file.size)}
             </p>
           )}
           <div className="flex flex-col gap-1.5">
@@ -286,7 +285,7 @@ export function AttachmentsPanel({
               maxLength={120}
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              className="h-11 bg-paper text-[15px]"
+              className="h-11 bg-surface text-base"
             />
           </div>
           {mode === "link" && (
@@ -301,7 +300,7 @@ export function AttachmentsPanel({
                 placeholder={copy.urlPlaceholder}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                className="h-11 bg-paper text-[15px]"
+                className="h-11 bg-surface text-base"
               />
             </div>
           )}
@@ -325,7 +324,7 @@ export function AttachmentsPanel({
             </div>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" disabled={pending} onClick={submit} className="h-11 text-[15px]">
+            <Button type="button" disabled={pending} onClick={submit}>
               {progress !== null
                 ? copy.uploading(progress)
                 : mode === "file"
@@ -337,7 +336,7 @@ export function AttachmentsPanel({
               variant="ghost"
               disabled={pending}
               onClick={reset}
-              className="h-11 text-[15px]"
+             
             >
               {copy.cancel}
             </Button>
@@ -346,7 +345,7 @@ export function AttachmentsPanel({
       )}
 
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>

@@ -121,6 +121,7 @@ export async function loadAnnouncementForm(
     supabase
       .from("events")
       .select("id, title, starts_at, ends_at, assignments(person_id), guests:event_guests(person_id)")
+      .is("proposed_at", null)
       .gte("starts_at", from.toISOString())
       .lt("starts_at", to.toISOString())
       .order("starts_at"),

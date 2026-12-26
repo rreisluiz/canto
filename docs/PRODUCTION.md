@@ -116,6 +116,8 @@ values (`site_url = 127.0.0.1`, `enable_signup = true`) that would overwrite
 prod and reopen sign-ups. Templates are pasted by hand.
 
 ### 6. Auth → Sign In / Providers
+- **New version:** comments on Canto Diário need this turned on; when and why
+  it is safe: `docs/deploy/V2-DEPLOY.md`, Part 2, step 5.
 - [x] Turn off **Allow new users to sign up**. Only invited users can log in
       (`require_linked_person` already blocks strangers; closed is cleaner).
 
@@ -284,7 +286,7 @@ in, and the right email gets nothing (sign-ups are off).
    **Delete user**. The person in Pessoas stays, with their ministries,
    escalas and history; only the link to the login goes (`people.user_id`
    becomes empty, "Sem acesso").
-2. Pessoas → the person → fix the email → Salvar.
+2. Pessoas → the person → fix the email → Guardar.
 3. **Convidar para o app**. When they accept, the new login links to the
    same person (the trigger matches the email).
 

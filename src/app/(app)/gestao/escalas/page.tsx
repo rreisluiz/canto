@@ -1,230 +1,199 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Form from "next/form";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AskConfirmation } from "@/components/AskConfirmation";
 import { CopyWhatsAppButton } from "@/components/CopyWhatsAppButton";
+import { Empty, PageHead, textLink } from "@/components/kit";
 import { Loading } from "@/components/Loading";
-import { RestrictedNotice } from "@/components/RestrictedNotice";
-import { ScheduleGrid, type GridSection, type SummaryRow } from "@/components/ScheduleGrid";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ManageGate } from "@/components/ManageGate";
+import { ScheduleGrid, type GridSection } from "@/components/ScheduleGrid";
+import { TeamSelect } from "@/components/TeamSelect";
 import { getAccess } from "@/lib/auth";
 import { canEditMinistry } from "@/lib/domain/access";
 import { currentOrNextCelebration } from "@/lib/domain/calendar";
 import { ministryFullName } from "@/lib/domain/ministries";
+import { joinNames } from "@/lib/domain/people";
 import { buildMonthWhatsAppText, buildScheduleGrid } from "@/lib/domain/schedule";
 import { formatMonthYear, isMonth, localDayKey, shiftMonth } from "@/lib/domain/time";
+import { loadAskEvents } from "@/lib/queries/confirmation";
 import { loadSchedule, monthRange, type ScheduleMinistry } from "@/lib/queries/schedule";
 import { confirmUrl } from "@/lib/queries/share";
-import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 export const metadata: Metadata = { title: `${t.nav.schedules} · ${t.app.name}` };
 
-const { schedule, generalSchedules: copy } = t;
-const iconLink =
-  "inline-flex size-11 items-center justify-center rounded-[8px] border border-hairline bg-paper text-ink hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
-const secondary = cn(
-  buttonVariants({ variant: "outline" }),
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk",
-);
-const areaHref = { worship: "/gestao/louvor", media: "/gestao/midia" } as const;
+const { schedule } = t;
+const UPCOMING = 5;
+const DAY = 86_400_000;
 
-// Escalas gerais (Step 4.7, mockup "Gestão · Escalas gerais"): the general
-// ministries (no area) by month, with the same grid as Louvor. Each block
-// is editable by its leaders and admin, read-only with the lock for other
-// leaders. Louvor and Mídia are one read-only row each, linking to their
-// area. Filters: Ministérios (default: the ones I lead; all for the admin)
-// and "Incluir outros eventos" (events that need or use those ministries).
-export default function GeneralSchedulesPage({ searchParams }: PageProps<"/gestao/escalas">) {
+// Gestão · Escalas: every team on one screen (docs/PRODUCT.md, "whoever
+// plans sees the whole Saturday"). Without ?mes= it shows the coming
+// Saturdays; ‹ › walk by month. ?equipe= is "Minha equipe", first and open
+// for editing; ?outros=1 adds rehearsals and other events.
+export default function SchedulesPage({ searchParams }: PageProps<"/gestao/escalas">) {
   return (
-    <>
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.nav.schedules}</h1>
-      <Suspense fallback={<Loading />}>
-        <GeneralSchedules searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<Loading />}>
+      <ManageGate area="schedules">
+        <Schedules searchParams={searchParams} />
+      </ManageGate>
+    </Suspense>
   );
 }
 
-async function GeneralSchedules({
-  searchParams,
-}: Pick<PageProps<"/gestao/escalas">, "searchParams">) {
+async function Schedules({ searchParams }: Pick<PageProps<"/gestao/escalas">, "searchParams">) {
   const [access, params] = await Promise.all([getAccess(), searchParams]);
-  if (!access.canManage) return <RestrictedNotice title={t.gestao.restrictedLeaders} />;
-
   const now = new Date();
-  const today = localDayKey(now);
-  const month = isMonth(params.mes) ? params.mes : today.slice(0, 7);
+  const month = isMonth(params.mes) ? params.mes : null;
   const others = params.outros === "1";
-  const asked = ([] as string[]).concat(params.ministerio ?? []);
-
-  const { from, to } = monthRange(month);
-  // The general ministries shown: the ones asked for in the URL, else the
-  // ones I lead (all for the admin, or for a leader of no general one).
-  const chooseFrom = (ministries: readonly ScheduleMinistry[]) => {
-    const general = ministries.filter((m) => m.area === null);
-    const mine = general.filter((m) => canEditMinistry(access, m.id));
-    return general.filter((m) =>
-      asked.length > 0
-        ? asked.includes(m.id)
-        : access.isAdmin || mine.length === 0 || mine.includes(m),
-    );
-  };
-  // Columns: the celebrations, and with "outros" any event that needs or
-  // uses the chosen ministries.
-  const [result, url] = await Promise.all([
-    loadSchedule(from, to, (event, assignments, ministries) => {
-      if (event.isWorship) return true;
-      if (!others) return false;
-      const positions = new Set(chooseFrom(ministries).flatMap((m) => m.positions.map((p) => p.id)));
-      return (
-        event.items.some((i) => i.neededPositionId !== null && positions.has(i.neededPositionId)) ||
-        assignments.some((a) => positions.has(a.positionId))
-      );
+  const today = localDayKey(now);
+  const { from, to } = month
+    ? monthRange(month)
+    : { from: new Date(now.getTime() - DAY / 2), to: new Date(now.getTime() + 70 * DAY) };
+  let kept = 0;
+  const [data, url] = await Promise.all([
+    loadSchedule(from, to, (event) => {
+      if (!event.isWorship && !others) return false;
+      if (month) return true;
+      return event.endsAt > now && kept++ < UPCOMING;
     }),
     confirmUrl(),
   ]);
-  const general = result.ministries.filter((m) => m.area === null);
-  const chosen = chooseFrom(result.ministries);
 
-  const accentId =
-    currentOrNextCelebration(
-      result.events.filter((e) => e.status === "scheduled"),
-      now,
-    )?.id ?? null;
-  const gridOf = (ministry: ScheduleMinistry, warnings = true) =>
+  const editable = data.ministries.filter((m) => canEditMinistry(access, m.id));
+  // The team in the URL, else the first one I lead; the admin starts with all.
+  const team =
+    editable.find((m) => m.id === params.equipe) ??
+    (access.leads.length > 0
+      ? editable.find((m) => access.leads.includes(m.id))
+      : editable.length < data.ministries.length
+        ? editable[0]
+        : undefined) ??
+    null;
+  const isMain = (m: ScheduleMinistry) =>
+    m.area !== null || m.id === team?.id || m.positions.some((p) => data.sermonPositionIds.has(p.id));
+  const order = [
+    ...data.ministries.filter((m) => m.id === team?.id),
+    ...data.ministries.filter((m) => m.id !== team?.id && canEditMinistry(access, m.id) && !access.isAdmin),
+    ...data.ministries.filter(
+      (m) => m.id !== team?.id && (access.isAdmin || !canEditMinistry(access, m.id)),
+    ),
+  ];
+  const gridOf = (ministry: ScheduleMinistry, warnings: boolean) =>
     buildScheduleGrid(
-      result.events,
+      data.events,
       ministry.positions,
-      result.assignments,
-      warnings ? result.options.unavailability : [],
-      warnings ? result.options.busy : [],
+      data.assignments,
+      warnings ? data.options.unavailability : [],
+      warnings ? data.options.busy : [],
     );
-  const sections: GridSection[] = chosen.map((ministry) => ({
-    ministryId: ministry.id,
-    ministryName: ministry.name,
-    editable: canEditMinistry(access, ministry.id),
-    heading: true,
-    rows: gridOf(ministry).rows,
-  }));
-  const columns = buildScheduleGrid(result.events, [], [], [], []).columns;
-  const summaries: SummaryRow[] = result.ministries
-    .filter((m) => m.area !== null)
-    .map((ministry) => ({
-      label: ministry.name,
-      href: areaHref[ministry.area ?? "worship"],
-      cells: columns.map((event) => {
-        const serving = new Set(
-          result.assignments
-            .filter(
-              (a) =>
-                a.eventId === event.id && a.ministryId === ministry.id && a.status !== "declined",
-            )
-            .map((a) => a.personId),
-        );
-        return serving.size > 0 ? schedule.people(serving.size) : schedule.toDecide;
-      }),
-    }));
+  const sections: GridSection[] = order.map((ministry) => {
+    const mine = canEditMinistry(access, ministry.id);
+    return {
+      ministryId: ministry.id,
+      ministryName: ministry.name,
+      editable: mine,
+      folded: team !== null && !isMain(ministry) && !(mine && !access.isAdmin),
+      songs: ministry.area === "worship",
+      rows: gridOf(ministry, mine).rows,
+    };
+  });
 
-  const monthHref = (m: string) => {
-    const next = new URLSearchParams({ mes: m });
-    for (const id of asked) next.append("ministerio", id);
-    if (others) next.set("outros", "1");
-    return `/gestao/escalas?${next.toString()}`;
+  const href = (patch: { mes?: string | null; outros?: boolean }) => {
+    const next = new URLSearchParams();
+    const mes = patch.mes === undefined ? month : patch.mes;
+    if (mes) next.set("mes", mes);
+    if (team && params.equipe) next.set("equipe", team.id);
+    if (patch.outros ?? others) next.set("outros", "1");
+    return next.size > 0 ? `/gestao/escalas?${next}` : "/gestao/escalas";
   };
+  const shownMonth = month ?? today.slice(0, 7);
+  const shared = team ?? editable[0];
 
   return (
     <>
-      <p className="-mt-3 text-sm leading-5 text-stone">{copy.intro}</p>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Link href={monthHref(shiftMonth(month, -1))} aria-label={schedule.previousMonth} className={iconLink}>
-            <ChevronLeft aria-hidden className="size-5" />
-          </Link>
-          <h2 className="min-w-44 text-center font-display text-xl leading-7 font-medium first-letter:uppercase">
-            {formatMonthYear(month)}
-          </h2>
-          <Link href={monthHref(shiftMonth(month, 1))} aria-label={schedule.nextMonth} className={iconLink}>
-            <ChevronRight aria-hidden className="size-5" />
-          </Link>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {chosen
-            .filter((ministry) => canEditMinistry(access, ministry.id))
-            .map((ministry) => (
-              <CopyWhatsAppButton
-                key={ministry.id}
-                label={schedule.copyMinistryMonth(ministry.name)}
-                text={buildMonthWhatsAppText(
-                  schedule.whatsappTitle(ministryFullName(ministry), formatMonthYear(month)),
-                  gridOf(ministry, false),
-                  url,
-                )}
-              />
-            ))}
-        </div>
-      </div>
-
-      <Form
-        action="/gestao/escalas"
-        className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
-      >
-        <input type="hidden" name="mes" value={month} />
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm leading-5 font-medium">{copy.ministries}</legend>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            {general.map((ministry) => (
-              <label key={ministry.id} className="inline-flex min-h-11 items-center gap-2 text-[15px]">
-                <input
-                  type="checkbox"
-                  name="ministerio"
-                  value={ministry.id}
-                  defaultChecked={chosen.includes(ministry)}
-                  className="size-[18px] accent-[var(--ink)]"
-                />
-                {ministry.name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="inline-flex min-h-11 items-center gap-2 text-[15px]">
-            <input
-              type="checkbox"
-              name="outros"
-              value="1"
-              defaultChecked={others}
-              className="size-[18px] accent-[var(--ink)]"
-            />
-            {copy.includeOthers}
-          </label>
-          <Button type="submit" variant="outline" className={secondary}>
-            {t.people.filter}
-          </Button>
-        </div>
-      </Form>
-
-      {columns.length === 0 ? (
-        <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
-          {schedule.noEventsAll}
-        </p>
-      ) : (
-        <div className="flex flex-col gap-2">
-          <ScheduleGrid
-            columns={columns}
-            sections={sections}
-            summaries={summaries}
-            assignments={result.assignments}
-            accentId={accentId}
-            options={result.options}
-            canRegister={access.editsPeople}
-            meId={access.personId}
-            now={now}
-            eventHrefPrefix="/gestao/programacao/"
+      <PageHead title={schedule.title}>
+        {editable.length > 1 && (
+          <TeamSelect
+            value={team?.id ?? ""}
+            teams={editable.map((m) => ({ id: m.id, name: m.name }))}
+            allowAll={access.isAdmin && access.leads.length === 0}
           />
-          <p className="text-xs leading-4 text-stone">{schedule.legend}</p>
-        </div>
+        )}
+        {shared && data.events.length > 0 && (
+          <CopyWhatsAppButton
+            label={month ? schedule.copyMonth : schedule.copyUpcoming}
+            text={buildMonthWhatsAppText(
+              schedule.whatsappTitle(
+                ministryFullName(shared),
+                month ? formatMonthYear(month) : schedule.upcoming,
+              ),
+              gridOf(shared, false),
+              url,
+            )}
+          />
+        )}
+        {shared && (
+          <AskConfirmation
+            key={shared.id}
+            ministry={{ id: shared.id, name: shared.name }}
+            events={await loadAskEvents(data, shared.id, now)}
+          />
+        )}
+      </PageHead>
+      <p className="max-w-[62ch]">
+        {team
+          ? schedule.intro(joinNames(order.filter((m) => isMain(m) && m.id !== team.id).map((m) => m.name)))
+          : schedule.introAdmin}
+      </p>
+      <nav aria-label={schedule.month} className="mt-3 mb-6 flex flex-wrap items-center gap-x-6">
+        <span className="flex items-center gap-1">
+          <Link
+            href={href({ mes: shiftMonth(shownMonth, month ? -1 : 0) })}
+            aria-label={schedule.previousMonth}
+            className="grid size-12 place-items-center rounded-md text-primary hover:bg-sunken"
+          >
+            <ChevronLeft aria-hidden />
+          </Link>
+          <span className="min-w-44 text-center font-extrabold first-letter:uppercase">
+            {month ? formatMonthYear(month) : schedule.upcomingTitle}
+          </span>
+          <Link
+            href={href({ mes: shiftMonth(shownMonth, 1) })}
+            aria-label={schedule.nextMonth}
+            className="grid size-12 place-items-center rounded-md text-primary hover:bg-sunken"
+          >
+            <ChevronRight aria-hidden />
+          </Link>
+        </span>
+        {month && (
+          <Link href={href({ mes: null })} className={textLink}>
+            {schedule.backToUpcoming}
+          </Link>
+        )}
+        <Link href={href({ outros: !others })} className={textLink}>
+          {others ? schedule.onlyCelebrations : schedule.otherEvents}
+        </Link>
+      </nav>
+      {data.events.length === 0 ? (
+        <Empty>{schedule.noEvents}</Empty>
+      ) : (
+        <ScheduleGrid
+          key={`${shownMonth}|${others}`}
+          columns={data.events}
+          sections={sections}
+          assignments={data.assignments}
+          firstId={
+            currentOrNextCelebration(
+              data.events.filter((e) => e.status === "scheduled"),
+              now,
+            )?.id ?? null
+          }
+          options={data.options}
+          canRegister={access.editsPeople}
+          meId={access.personId}
+          eventHrefPrefix="/gestao/sabado/"
+        />
       )}
     </>
   );

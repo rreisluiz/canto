@@ -39,7 +39,7 @@ export function ThemeSync({ saved }: { saved: ThemePref }) {
   return null;
 }
 
-/** The header's button: Claro → Escuro → Sistema, its icon showing the current one. */
+/** The user card's button: Claro, Escuro, Sistema in turn, its icon showing the current one. */
 export function ThemeButton({ saved }: { saved: ThemePref }) {
   const [pref, change] = useThemeChange(saved);
   const Icon = icons[pref];
@@ -50,7 +50,7 @@ export function ThemeButton({ saved }: { saved: ThemePref }) {
       onClick={() => change(nextTheme(pref))}
       aria-label={label}
       title={label}
-      className="inline-flex size-11 items-center justify-center rounded-[8px] hover:bg-on-chrome/10 focus-visible:outline-2 focus-visible:outline-brass"
+      className="inline-flex size-11 items-center justify-center rounded-md hover:bg-on-night/10 focus-visible:outline-3 focus-visible:outline-gold"
     >
       <Icon aria-hidden className="size-5" />
     </button>
@@ -64,15 +64,17 @@ export function ThemeChoice({ saved }: { saved: ThemePref }) {
   return (
     <fieldset className="flex flex-col gap-2" aria-describedby={`${id}-hint`}>
       <legend className="sr-only">{t.theme.label}</legend>
-      <div className="grid grid-cols-3 gap-1 rounded-[8px] bg-paper-sunk p-1">
+      <div className="flex flex-wrap gap-2.5">
         {THEME_PREFS.map((option) => {
           const Icon = icons[option];
           return (
             <label
               key={option}
               className={cn(
-                "flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[6px] text-sm font-medium transition-colors has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-brass",
-                pref === option ? "bg-paper text-ink" : "text-stone hover:text-ink",
+                "flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md border-[1.5px] px-4 font-semibold transition-colors has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-gold",
+                pref === option
+                  ? "border-primary bg-primary text-on-primary"
+                  : "border-field-line hover:bg-sunken",
               )}
             >
               <input
@@ -89,7 +91,7 @@ export function ThemeChoice({ saved }: { saved: ThemePref }) {
           );
         })}
       </div>
-      <p id={`${id}-hint`} className="text-sm leading-5 text-stone">
+      <p id={`${id}-hint`} className="text-sm text-soft">
         {t.theme.hint}
       </p>
     </fieldset>

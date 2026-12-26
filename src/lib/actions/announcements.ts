@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAccess, requirePerson } from "@/lib/auth";
@@ -15,6 +14,7 @@ import { atLocalDateTime } from "@/lib/domain/time";
 import type { Audience } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
+import { refreshWithAgenda } from "@/lib/refresh";
 
 /**
  * Opening Avisos: everything published until now counts as seen, so the
@@ -29,7 +29,7 @@ export async function markAnnouncementsSeen(): Promise<void> {
     .update({ announcements_seen_at: new Date().toISOString() })
     .eq("id", person.id);
   if (error) return;
-  refresh();
+  refreshWithAgenda();
 }
 
 export type SaveAnnouncementInput = {
@@ -73,7 +73,7 @@ const saveInput = z.object({
 
 const { form } = t.avisosEditor;
 const fail = (message: string): SaveAnnouncementResult => ({ status: "error", message });
-const AVISOS = "/gestao/midia?aba=avisos";
+const AVISOS = "/gestao/comunicacao?ver=avisos";
 
 /**
  * "Publicar" / "Agendar" / "Salvar" (Mídia › Avisos): a manual aviso with
@@ -88,7 +88,7 @@ export async function saveAnnouncement(raw: SaveAnnouncementInput): Promise<Save
   const input = parsed.data;
 
   const access = await getAccess();
-  if (!access.editsMedia) return fail(form.errors.notAllowed);
+  if (!access.editsCommunication) return fail(form.errors.notAllowed);
   const supabase = await createClient();
 
   const [existing, event] = await Promise.all([
@@ -172,7 +172,7 @@ export async function saveAnnouncement(raw: SaveAnnouncementInput): Promise<Save
   // with the daily job.
   if (fields.send_email && publishAt <= now) await notifyAnnouncement(id);
 
-  refresh();
+  refreshWithAgenda();
   redirect(
     withStatus(
       AVISOS,
@@ -192,7 +192,7 @@ async function updateAnnouncement(
 ): ListAction {
   if (!idInput.safeParse(id).success) return t.avisosEditor.actionError;
   const access = await getAccess();
-  if (!access.editsMedia) return form.errors.notAllowed;
+  if (!access.editsCommunication) return form.errors.notAllowed;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("announcements")
@@ -200,7 +200,7 @@ async function updateAnnouncement(
     .eq("id", id)
     .select("id");
   if (error || data.length === 0) return t.avisosEditor.actionError;
-  refresh();
+  refreshWithAgenda();
   return null;
 }
 
@@ -218,7 +218,7 @@ export async function setAnnouncementPinned(id: string, pinned: boolean): ListAc
 export async function deleteAnnouncement(id: string): ListAction {
   if (!idInput.safeParse(id).success) return t.avisosEditor.actionError;
   const access = await getAccess();
-  if (!access.editsMedia) return form.errors.notAllowed;
+  if (!access.editsCommunication) return form.errors.notAllowed;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("announcements")
@@ -227,6 +227,6 @@ export async function deleteAnnouncement(id: string): ListAction {
     .eq("source", "manual")
     .select("id");
   if (error || data.length === 0) return t.avisosEditor.actionError;
-  refresh();
+  refreshWithAgenda();
   redirect(withStatus(AVISOS, "aviso_excluido"));
 }

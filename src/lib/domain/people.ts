@@ -156,6 +156,8 @@ export type ListedPerson = {
   access: PersonAccess;
   /** Ministries and groups they belong to (a membership or a position). */
   ministryIds: readonly string[];
+  /** Also found by these words: their ministries and positions. */
+  words?: readonly string[];
 };
 
 const inAccess = (person: ListedPerson, access: AccessFilter) =>
@@ -164,7 +166,8 @@ const inAccess = (person: ListedPerson, access: AccessFilter) =>
     : person.active && (access === "all" || person.access === access);
 
 /**
- * Pessoas' list: the people matching the search (`matchesSearch`), the
+ * Pessoas' list: the people whose name, ministry or position matches the
+ * search (`matchesSearch`), the
  * ministry or group (null = any) and the access filter, alphabetical.
  * "Todas" and the access states count active people only; deactivated
  * people show only under "Desativadas".
@@ -173,13 +176,13 @@ export function filterPeople<P extends ListedPerson>(
   people: readonly P[],
   filters: { query: string; ministryId: string | null; access: AccessFilter },
 ): P[] {
-  return searchPeople(
-    people.filter(
-      (p) =>
-        (filters.ministryId === null || p.ministryIds.includes(filters.ministryId)) &&
-        inAccess(p, filters.access),
-    ),
-    filters.query,
+  const listed = people.filter(
+    (p) =>
+      (filters.ministryId === null || p.ministryIds.includes(filters.ministryId)) &&
+      inAccess(p, filters.access),
+  );
+  return searchPeople(listed, "").filter((p) =>
+    [p.name, ...(p.words ?? [])].some((text) => matchesSearch(text, filters.query)),
   );
 }
 
