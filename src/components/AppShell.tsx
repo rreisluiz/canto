@@ -354,45 +354,62 @@ function PersonCard({
   );
 }
 
-/** Phones: the logo, the bell and my photo, on every page. */
+/**
+ * Phones: the logo, the bell and my photo, then the way into Gestão and back
+ * (without it a phone has no door to it). Dark in Gestão, like its menu on
+ * computers, so the color says which side I am on. The gold line below it
+ * answers the one of the bottom bar.
+ */
 function PhoneTop({ menus, person, unread, area, setArea }: FrameProps) {
+  const dark = area === "gestao";
   return (
-    <>
-    <header className="shell-chrome no-print flex items-center gap-1 border-b border-line bg-page px-4 py-2 lg:hidden">
-      <Link href="/" className="mr-auto rounded-md">
-        <Logo className="in-data-[theme=dark]:text-white" />
-      </Link>
-      <Link
-        href="/avisos"
-        aria-label={unread > 0 ? `${t.nav.announcements}, ${t.nav.unread(unread)}` : t.nav.announcements}
-        className="relative inline-grid size-12 place-items-center rounded-md"
-      >
-        <Bell aria-hidden className="size-6" />
-        {unread > 0 && (
-          <span
-            aria-hidden
-            className="absolute top-2 right-2 size-3 rounded-full bg-gold ring-2 ring-page"
-          />
-        )}
-      </Link>
-      {person && (
-        <Link href="/perfil" aria-label={t.profile.link} className="rounded-full">
-          <PersonAvatar
-            name={person.name}
-            photoPath={person.photoPath}
-            size="nav"
-            className="bg-primary text-on-primary"
-          />
-        </Link>
+    <div
+      className={cn(
+        "shell-chrome no-print border-b-[3px] border-gold-night px-4 py-2 transition-colors duration-300 lg:hidden dark:border-gold-text",
+        dark ? "bg-night text-on-night" : "bg-page",
       )}
-    </header>
-    {/* The way into Gestão and back. Without it a phone has no door to it. */}
-    {menus.management.length > 0 && (
-      <div className="shell-chrome no-print border-b border-line bg-page px-4 py-2 lg:hidden">
-        <AreaSwitch menus={menus} area={area} setArea={setArea} className="mx-auto max-w-[640px]" />
-      </div>
-    )}
-    </>
+    >
+      <header className="flex items-center gap-1">
+        <Link href="/" className="mr-auto rounded-md">
+          <Logo onDark={dark} className="in-data-[theme=dark]:text-white" />
+        </Link>
+        <Link
+          href="/avisos"
+          aria-label={unread > 0 ? `${t.nav.announcements}, ${t.nav.unread(unread)}` : t.nav.announcements}
+          className="relative inline-grid size-12 place-items-center rounded-md"
+        >
+          <Bell aria-hidden className="size-6" />
+          {unread > 0 && (
+            <span
+              aria-hidden
+              className={cn(
+                "absolute top-2 right-2 size-3 rounded-full ring-2",
+                dark ? "bg-gold-night ring-night" : "bg-gold ring-page",
+              )}
+            />
+          )}
+        </Link>
+        {person && (
+          <Link href="/perfil" aria-label={t.profile.link} className="rounded-full">
+            <PersonAvatar
+              name={person.name}
+              photoPath={person.photoPath}
+              size="nav"
+              className={dark ? "bg-gold-night text-[#12282A]" : "bg-primary text-on-primary"}
+            />
+          </Link>
+        )}
+      </header>
+      {menus.management.length > 0 && (
+        <AreaSwitch
+          menus={menus}
+          area={area}
+          setArea={setArea}
+          dark={dark}
+          className="mx-auto mt-2 max-w-[640px]"
+        />
+      )}
+    </div>
   );
 }
 
