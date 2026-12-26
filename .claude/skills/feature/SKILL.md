@@ -11,8 +11,8 @@ developer says so.
 
 ## 1. Understand (no code yet)
 - Read the step in the current slice's SPEC — the file named in `CLAUDE.md`
-  → "Current milestone" (e.g. `/feature 1.5.2` → Step 1.5.2 of
-  `docs/SPEC-1.5.md`; Slice 1 was `docs/SPEC.md`) — and the related parts of `CLAUDE.md`
+  → "Current milestone" (e.g. `/feature 8.2` → Step 8.2 of
+  `docs/SPEC-8.md`; Slices 1–7 are history, in `docs/v1/`) — and the related parts of `CLAUDE.md`
   (domain model, permissions, visibility, language rules). For screens, also
   read `docs/DESIGN.md` and the matching mockup name.
 - If something is ambiguous or contradicts `CLAUDE.md`, ask ONE short
@@ -29,7 +29,8 @@ Then STOP and wait for "ok". Explain the *why* of any non-obvious choice in
 simple English (the developer is learning English and wants the reasons).
 
 ## 3. Build in this order
-1. Migration (use the `migration` skill) → `npx supabase db push`.
+1. Migration (use the `migration` skill). Ask the developer before
+   `npx supabase db push` on dev; never on prod.
 2. Pure domain functions + Vitest tests (use the `domain-test` skill).
 3. Data access in Server Components / Server Actions with the server
    Supabase client. Re-check permission in every Server Action, even though
@@ -55,10 +56,11 @@ developer exactly what to open and click to check it.
   rule changed.
 - Does prod need anything for this step (a migration, an env var, a
   dashboard setting, an email template to paste)? Add it to
-  `docs/deploy/SPEC-N-DEPLOY.md` (create it from the previous slice's guide
-  if it doesn't exist yet). Prod is deployed only at the end of the slice.
+  `docs/deploy/SPEC-N-DEPLOY.md` (create it from the previous guide,
+  the older ones are in `docs/v1/deploy/`, if it doesn't exist yet). Prod is deployed only at the end of the slice.
 - Small Conventional Commits, e.g. `feat(celebracoes): program timeline with agora/a seguir`,
-  on the slice's branch `slice-N` (check with `git branch --show-current`;
-  never commit to `main`). **Never push** during a slice: a push to `main`
-  is a prod deploy, and the slice is merged by its deploy guide.
+  on the thread's branch (check with `git branch --show-current`; never
+  commit to `main`). Push it and open a pull request into the integration
+  branch named in `docs/STATUS.md`. **Never push or merge to `main`**: it is
+  a prod deploy, done by the developer with the slice's guide.
 - End with a 3–5 line summary: what was built, how to test, what's next.

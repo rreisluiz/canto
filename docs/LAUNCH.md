@@ -1,7 +1,10 @@
 # Launch — from an empty prod to the community using Canto
 
+> Written for version 1. Update its lists when the first slices of the new
+> direction are ready (`docs/STATUS.md`).
+
 This checklist is for the developer, after the last deploy guide
-(`docs/deploy/SPEC-7-DEPLOY.md`) ran on prod. Until now prod has had no real
+(`docs/v1/deploy/SPEC-7-DEPLOY.md`) ran on prod. Until now prod has had no real
 data (CLAUDE.md, "Dev for testing, prod once per slice"). Launch is the
 moment that rule ends: from step 2 on, everything you enter in prod is real.
 

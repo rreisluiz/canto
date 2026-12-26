@@ -5,13 +5,12 @@ the whole year as **proposals**, and publishes it. During the year everyone
 sees **when a space is in use**, leaders leave **notes** on the calendar, and
 each meeting keeps its **pauta, ata and decisões** where they can be found.
 
-First of the six stages of the features proposal the developer approved on
-2026-12-26 (`docs/DECISIONS.md`, same date).
+The first new feature of the approved direction (`PRODUCT.md`). It comes after
+Slice 8, so its screens are built once, in the new design. The drawings are in
+the page "Agenda da liderança" of the approved design (`DESIGN.md`).
 
-**Before Step 9.0:** this file was written from `main` (end of Slice 7),
-because `slice-8` was not on GitHub. Check it against `slice-8` first
-(ROADMAP routine, step 6): the slice's number, `CLAUDE.md`, and every table
-and function named below. Build with `/feature 9.N`, one step per thread.
+Written from `main` at the end of Slice 7. Check it against the code at the end
+of Slice 8 before Step 9.0. Build with `/feature 9.N`, one step per thread.
 
 ## What already exists
 
@@ -51,7 +50,7 @@ defaults that follow from them: change them here if you disagree.
 | A closed ata | Its text, participants and decisions can't change, not even by the admin. A correction is an **adendo** with name and date. An event with a closed ata is cancelled, never deleted. |
 | Decisions | Text, optional responsible, optional date. **No status, reminders or task list**: that would be another product. |
 | Participants | Only the ata's list of who was there. No attendance reports (out of scope in `CLAUDE.md`). |
-| Menu | "Calendário" is shown as **"Agenda"**; the route stays `/calendario`, because `/agenda` is the public page. The rest of the new menu comes with the next stage. |
+| Address | The menu says "Agenda" (Slice 8); the route stays `/calendario`, because `/agenda` is the public page. |
 
 ## Out of this slice
 
@@ -184,7 +183,7 @@ and nowhere for a member.
 - `/calendario/[id]/reuniao`: one page in three parts, **Pauta**, **Ata**,
   **Decisões**. "Adicionar pauta" on the event creates it.
 - Before: whoever reads the pauta adds topics; the organizer orders them
-  (↑ ↓; dragging comes with the new design).
+  (drag, or ↑ ↓).
 - During: participants (suggested from guests and assigned), notes, decisions
   one per line. Saves by itself and always shows "Salvo às 20:14" or the
   error. When someone else changed the text since it was opened, it says so
@@ -213,8 +212,7 @@ Every role over every changed page, 360 px, dark, print of the year. `lint`,
 
 ## To confirm with the developer before Step 9.0
 
-1. Is this Slice 9, or does it replace something planned in `slice-8`?
-2. Should the admin read every ata, including a small reserved meeting?
+1. Should the admin read every ata, including a small reserved meeting?
    Default: yes, as everywhere in Canto.
-3. Who gives a member the access to book spaces: only the admin (default), or
+2. Who gives a member the access to book spaces: only the admin (default), or
    any leader?

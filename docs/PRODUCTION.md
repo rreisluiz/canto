@@ -4,7 +4,7 @@ Production is the community's real app: `https://canto-epopeia.vercel.app`,
 the Supabase project `canto-prod`, and login emails from the community Gmail.
 Dev (`canto-dev`, `localhost:3000`) stays as it is.
 
-- **Part A** is done once (Step 1.5.4 of `docs/SPEC-1.5.md`), in this order.
+- **Part A** is done once (Step 1.5.4 of `docs/v1/SPEC-1.5.md`), in this order.
 - **Part B** applies to every change after that.
 - **Part C** is for when real people use the app (after `docs/LAUNCH.md`):
   backups, a login with the wrong email, the Gmail app password.
@@ -182,10 +182,9 @@ it in both projects too.
   happens in dev with the test users. The rows from Slice 1.5 (you and the
   leaders in `people.sql`) stay; add no new people, invites or events.
 - **`git push` to `main` is a production deploy.** Vercel builds every push.
-  Each slice is built on its own branch (`slice-N`); `main` changes only when
-  the deploy guide merges the finished slice. Run `lint`, `typecheck`, `test`
-  and `build` first. A pushed branch also gets a Vercel preview build, so
-  branches stay on your computer unless you decide otherwise.
+  Work goes into the integration branch (`docs/STATUS.md`); `main` changes only
+  when a deploy guide merges it. Run `lint`, `typecheck`, `test`
+  and `build` first. A pushed branch also gets a Vercel preview build.
 - **New migration:** dev first (`npx supabase db push`), check the app; it
   goes into the slice's deploy guide, which runs it on prod:
   ```powershell
