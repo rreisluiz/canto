@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Maximize, Minus, MonitorUp, Plus, WifiOff } from "lucide-react";
 import { goldButton } from "@/components/kit";
 import { Button } from "@/components/ui/button";
-import { countdown, type LiveState } from "@/lib/domain/live";
+import { countdown, stageState, type LiveState } from "@/lib/domain/live";
 import { passedPart } from "@/lib/domain/program";
 import { formatDateLong, formatTime } from "@/lib/domain/time";
 import type { LiveDay, LiveItem } from "@/lib/queries/live";
@@ -68,7 +68,8 @@ function subscribe(listener: () => void) {
  * so any program that projects works; nothing is recorded or sent anywhere.
  */
 export function StageScreen({ day, now: serverNow }: { day: LiveDay; now: Date }) {
-  const { now, state, offline } = useLive(day, serverNow);
+  const { now, state: live, offline } = useLive(day, serverNow);
+  const state = stageState(live, day.items, day.programStartsAt, now);
   const setup = useSyncExternalStore(subscribe, readSetup, () => DEFAULT);
   const { layout, size } = setup;
   const [stream, setStream] = useState<MediaStream | null>(null);

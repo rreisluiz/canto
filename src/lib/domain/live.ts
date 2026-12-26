@@ -171,6 +171,37 @@ export function liveState<T extends LiveItem>(
   return { phase: "over", ...nothing };
 }
 
+/**
+ * What the stage's TV shows: until the program begins, only how long is left,
+ * because who comes early sees that screen and the team's preparation isn't for
+ * them. A moment of the program started before its time shows, since it began.
+ */
+export function stageState<T extends LiveItem>(
+  state: LiveState<T>,
+  items: readonly T[],
+  programStartsAt: Date,
+  now: Date,
+): LiveState<T> {
+  const waiting =
+    now < programStartsAt &&
+    localDayKey(now) === localDayKey(programStartsAt) &&
+    (state.phase === "before" || state.phase === "on") &&
+    !(state.current && state.current.startsAt >= programStartsAt);
+  if (!waiting) return state;
+  const opening = [...items]
+    .sort((a, b) => a.position - b.position)
+    .find((item) => item.startsAt >= programStartsAt && state.times.has(item.id));
+  return {
+    ...state,
+    phase: "before",
+    current: null,
+    next: opening ?? null,
+    from: null,
+    to: programStartsAt,
+    nextAt: programStartsAt,
+  };
+}
+
 /** How near the end is: what the countdown's color says. */
 export type Urgency = "calm" | "ending" | "late";
 
