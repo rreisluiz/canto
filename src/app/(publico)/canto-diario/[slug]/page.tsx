@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: text.summary,
       siteName: t.app.name,
       locale: "pt_BR",
-      images: [text.image?.url ?? { url: "/compartilhar.png", width: 1200, height: 630 }],
+      images: [text.image?.url ?? { url: "/compartilhar-canto.png", width: 1200, height: 630 }],
     },
   };
 }

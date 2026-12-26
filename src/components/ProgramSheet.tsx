@@ -1,5 +1,5 @@
 import { preacherLine } from "@/components/EventRow";
-import { LogoSymbol } from "@/components/Logo";
+import { EpopeiaMark } from "@/components/Logo";
 import type { Day } from "@/components/saturday/loadDay";
 import { formatTime, formatTimeRange, toLocal } from "@/lib/domain/time";
 import { dayParts } from "@/components/kit";
@@ -58,7 +58,7 @@ export function ProgramSheet({
           </h2>
           {under.length > 0 && <p className="mt-2">{under.join(". ")}</p>}
         </div>
-        <LogoSymbol className="h-14 w-11 max-sm:hidden" dots="fill-current" />
+        <EpopeiaMark className="h-14 w-11 max-sm:hidden" dots="fill-current" />
       </header>
 
       <div className={forTeam ? "grid flex-1 gap-x-8 gap-y-6 pt-2 sm:grid-cols-[minmax(0,1fr)_170px] print:grid-cols-[minmax(0,1fr)_170px]" : "flex-1 pt-2"}>

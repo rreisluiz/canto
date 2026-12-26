@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { PageHead, SectionTitle } from "@/components/kit";
 import { Loading } from "@/components/Loading";
-import { LogoSymbol } from "@/components/Logo";
+import { EpopeiaMark } from "@/components/Logo";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
 import { getAccess } from "@/lib/auth";
 import { canConfigure, type ConfigPart } from "@/lib/domain/access";
@@ -102,7 +102,7 @@ async function Settings() {
                   {Icon ? (
                     <Icon aria-hidden className="size-6" />
                   ) : (
-                    <LogoSymbol className="h-6 w-6" />
+                    <EpopeiaMark className="h-6 w-6" />
                   )}
                 </span>
                 <span className="min-w-0 grow">

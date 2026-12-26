@@ -1,6 +1,6 @@
 # Database — tables, rules and functions
 
-Postgres on Supabase, 26 migrations in `supabase/migrations/`. The ones dated
+Postgres on Supabase, 27 migrations in `supabase/migrations/`. The ones dated
 `20261019` and before are version 1; `20261226…` are the new version. They only
 add or convert: no row of version 1 is lost.
 

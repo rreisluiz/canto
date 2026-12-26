@@ -86,10 +86,16 @@ then one number changes instead of every screen.
 
 ## Logo
 
-The symbol is the Λ with Epopeia's three dots below; the name is written CΛNTO.
-In the menu and at the top of a page the **symbol comes before the name**: dots
-inside the name become too small to see there. Files: project
-folder `canto-logo/` (light, dark, one color, small, icons). In the code: `components/Logo.tsx`.
+Canto's logo is **only its name, CΛNTO**. Beside it goes the **logo of the
+Epopeia community**, which says whose app this is. That one is theirs: its shape
+never changes, only its colors may be ours (letter in petróleo or white, dots in
+gold), and it is always shown whole.
+
+In `components/Logo.tsx`: `Logo` (Epopeia's symbol, then the name), `CantoName`,
+`EpopeiaMark` (the symbol alone, also the icon of Celebração) and `EpopeiaLogo`
+(with "Epopeia, Comunidade Adventista", for the public footer). The large Λ
+behind the bands is the letter of our name, without dots. The app icon is
+Epopeia's symbol. Drawings and their source: project folder `logo-exploracao/`.
 
 ## Navigation
 

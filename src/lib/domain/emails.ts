@@ -79,7 +79,7 @@ function layout(
     `<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(title)}</title></head>`,
     `<body style="margin:0;padding:0;background:${c.page}">`,
     `<div style="max-width:560px;margin:0 auto;padding:24px 16px;${font};font-size:18px;line-height:26px;color:${c.ink}">`,
-    `<div style="padding:20px 26px;border-radius:14px 14px 0 0;border-bottom:3px solid ${c.gold};background:${c.night};color:${c.onNight};${serif};font-size:24px;line-height:30px;letter-spacing:.06em"><span style="color:${c.gold}">&#923;</span>&nbsp; C&#923;NTO</div>`,
+    `<div style="padding:20px 26px;border-radius:14px 14px 0 0;border-bottom:3px solid ${c.gold};background:${c.night};color:${c.onNight};${serif};font-size:24px;line-height:30px;letter-spacing:.06em">C&#923;NTO</div>`,
     `<div style="padding:26px 24px;background:${c.surface};border:1px solid ${c.line};border-top:0;border-radius:0 0 14px 14px">`,
     `<h1 style="margin:0 0 12px;font-weight:700;font-size:27px;line-height:33px">${escapeHtml(title)}</h1>`,
     intro ? `<p style="margin:0 0 12px">${escapeHtml(intro)}</p>` : "",

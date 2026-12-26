@@ -5,6 +5,23 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — Canto's logo is its name; Epopeia's logo goes beside it (developer)
+- **What:** the symbol we had (the Λ of Marcellus over Epopeia's three dots) is
+  gone. Canto is written CΛNTO, and the community's own logo accompanies it.
+- **Why:** our symbol was their logo with another letter, so it looked like the
+  community's logo changed. A different symbol for Canto was drawn in ten ways
+  and set aside: the app belongs to the community, it doesn't need one.
+- Epopeia's logo was redrawn over the community's flyers, because nobody has the
+  original file. If it appears, replace the paths in `components/Logo.tsx`.
+- Icons and the share image have new file names, for the reason below.
+
+## 2026-12-26 — The community's day, address and Instagram on the public page (developer)
+- **What:** after the next Saturdays, and in the footer of every public page.
+  New keys `service_time` and `instagram` in `site_texts`; the address existed,
+  empty. Migration `20261226100900` fills the three from the flyers.
+- **Why texts and not code:** they change without a developer, like every other
+  text of that page. The migration only writes where nothing was written.
+
 ## 2026-12-26 — The phone's top bar is dark in Gestão, with a gold line (developer)
 - **What:** petróleo-noite in Gestão, light in Meu canto, a 3 px gold line under
   both.

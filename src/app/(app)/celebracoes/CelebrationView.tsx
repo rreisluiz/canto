@@ -13,7 +13,7 @@ import {
   Notice,
   SectionTitle,
 } from "@/components/kit";
-import { LogoSymbol } from "@/components/Logo";
+import { EpopeiaMark } from "@/components/Logo";
 import { MinistryGuidelines } from "@/components/MinistryGuidelines";
 import { ProgramTimeline } from "@/components/ProgramTimeline";
 import { SongRow } from "@/components/SongRow";
@@ -198,7 +198,7 @@ export function CelebrationView({
                 {/* The template usually ends with its own "Fim da celebração" item. */}
                 {items.every((item) => item.startsAt < event.endsAt) && (
                 <p className="mt-3 flex items-center gap-5 pl-1">
-                  <LogoSymbol className="h-[40px] w-[32px] text-primary" dots="fill-gold" />
+                  <EpopeiaMark className="h-[40px] w-[32px] text-primary" dots="fill-gold" />
                   <span>
                     <b className="tabular mr-3">{formatTime(event.endsAt)}</b>
                     {t.program.end}

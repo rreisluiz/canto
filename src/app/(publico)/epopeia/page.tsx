@@ -6,6 +6,7 @@ import { ListOrdered, MapPin } from "lucide-react";
 import { atTime, dayParts, goldButton, LinkButton, RowDay, SectionTitle } from "@/components/kit";
 import { Loading } from "@/components/Loading";
 import { BigLambda } from "@/components/Logo";
+import { CommunityFacts } from "@/components/public/CommunityFacts";
 import { PublicProgram } from "@/components/public/PublicProgram";
 import { ShareButton } from "@/components/public/ShareButton";
 import { TextCard } from "@/components/public/TextCard";
@@ -27,13 +28,16 @@ export const metadata: Metadata = {
 };
 
 // The community's page: the next celebration first, then the Saturdays to
-// come, the newest texts of the Canto Diário, and what a celebration is like.
+// come, when and where, the newest texts of the Canto Diário, and what a celebration is like.
 export default function CommunityPage() {
   return (
     <>
       <h1 className="sr-only">{copy.homeTitle}</h1>
       <Suspense fallback={<div className="min-h-[520px] bg-band" />}>
         <Celebrations />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Community />
       </Suspense>
       <Suspense fallback={<Loading />}>
         <Diary />
@@ -185,6 +189,16 @@ function Hero({
         </div>
       </div>
     </section>
+  );
+}
+
+/** When, where and the Instagram, before the visitor has to look for them. */
+async function Community() {
+  const texts = await loadSiteTexts();
+  return (
+    <div className={wrap}>
+      <CommunityFacts texts={texts} className="border-t border-line py-10 text-lg" />
+    </div>
   );
 }
 
