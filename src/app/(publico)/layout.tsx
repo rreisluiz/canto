@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     siteName: "Canto",
     locale: "pt_BR",
-    images: [{ url: "/compartilhar.png", width: 1200, height: 630 }],
+    images: [{ url: "/compartilhar-canto.png", width: 1200, height: 630 }],
   },
 };
 

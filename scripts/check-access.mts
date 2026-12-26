@@ -156,6 +156,69 @@ try {
   await check("members don't", "no", () =>
     victor.db.from("calendar_notes").select("id").like("body", `${MARK}%`));
 
+  console.log("\nThe live program");
+  const { data: liveEvent, error: liveError } = await juliana.db
+    .from("events")
+    .insert({ ...proposal, title: `${MARK} ao vivo`, proposed_at: null, organizer_id: juliana.id, created_by: juliana.id })
+    .select("id")
+    .single();
+  if (liveError) throw new Error(`Setup: ${liveError.message}`);
+  const { data: liveItem, error: itemError } = await juliana.db
+    .from("program_items")
+    .insert({ event_id: liveEvent.id, position: 1, title: "Abertura", starts_at: proposal.starts_at })
+    .select("id")
+    .single();
+  if (itemError) throw new Error(`Setup: ${itemError.message}`);
+  const start = (who: Who) => async () => {
+    const answer = await who.db.rpc("start_program_item", { item: liveItem.id });
+    return { error: answer.error, data: "started" };
+  };
+  const undo = (who: Who) => async () => {
+    const answer = await who.db.rpc("undo_program_start", { e: liveEvent.id });
+    return { error: answer.error, data: "undone" };
+  };
+  const readStarts = (who: Who) => () =>
+    who.db.from("program_item_starts").select("program_item_id").eq("program_item_id", liveItem.id);
+  const adjust = (who: Who, minutes?: number) => async () => {
+    const answer = await who.db.rpc("adjust_program_item", {
+      item: liveItem.id,
+      skip: false,
+      new_minutes: minutes,
+    });
+    return { error: answer.error, data: "adjusted" };
+  };
+  const readAdjustments = (who: Who) => () =>
+    who.db.from("program_item_adjustments").select("minutes").eq("program_item_id", liveItem.id);
+  await check("a member doesn't adjust a length", "no", adjust(victor, 4));
+  await check("who organizes the event does", "yes", adjust(juliana, 4));
+  await check("leaders see it", "yes", readAdjustments(debora));
+  await check("a member who doesn't serve that day doesn't", "no", readAdjustments(victor));
+  await check("nobody writes an adjustment by hand", "no", () =>
+    juliana.db.from("program_item_adjustments").delete().eq("program_item_id", liveItem.id).select("minutes"));
+  await check("a leader of Mídia goes back to the plan", "yes", adjust(debora));
+  await check("and the adjustment is gone", "no", readAdjustments(debora));
+  await check("a member doesn't run the program", "no", start(victor));
+  await check("who organizes the event does", "yes", start(juliana));
+  await check("leaders follow it", "yes", readStarts(debora));
+  await check("a member who doesn't serve that day doesn't", "no", readStarts(victor));
+  await check("nobody writes a start by hand", "no", () =>
+    juliana.db.from("program_item_starts").delete().eq("program_item_id", liveItem.id).select("program_item_id"));
+  await check("a leader of Mídia goes back", "yes", undo(debora));
+  await check("and the start is gone", "no", readStarts(debora));
+  const { data: mediaPosition } = await admin.db
+    .from("positions")
+    .select("id, ministry:ministries!inner(area)")
+    .eq("ministry.area", "media")
+    .limit(1)
+    .single();
+  if (!mediaPosition) throw new Error("Setup: Mídia has no position");
+  const { error: dutyError } = await admin.db
+    .from("assignments")
+    .insert({ event_id: liveEvent.id, person_id: victor.id, position_id: mediaPosition.id });
+  if (dutyError) throw new Error(`Setup: ${dutyError.message}`);
+  await check("who serves in Mídia that day runs it", "yes", start(victor));
+  await check("and follows it", "yes", readStarts(victor));
+
   console.log("\nCanto Diário");
   const { data: text, error: textError } = await debora.db
     .from("texts")
@@ -183,7 +246,8 @@ try {
     victor.db.from("reader_messages").select("id").like("body", `${MARK}%`));
 
   console.log("\nA visitor");
-  for (const table of ["people", "unavailability", "assignments", "answer_links", "access_grants", "program_item_notes", "team_messages", "meeting_records", "readers"] as const) {
+  for (const table of ["people", "unavailability", "assignments", "answer_links", "access_grants", "program_item_notes", "program_item_starts",
+    "program_item_adjustments", "team_messages", "meeting_records", "readers"] as const) {
     await check(`reads nothing of ${table}`, "no", () => visitor.from(table).select("*").limit(1));
   }
   await check("reads a public event, but not the leadership's observations", "no", () =>

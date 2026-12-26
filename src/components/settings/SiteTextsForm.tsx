@@ -83,8 +83,11 @@ export function SiteTextsForm({ texts }: { texts: SiteTexts }) {
         </div>
       </section>
       <section className="border-t border-line pt-7">
-        <SectionTitle className="mb-3">{copy.place}</SectionTitle>
+        <SectionTitle className="mb-1">{copy.place}</SectionTitle>
+        <p className="mb-4 text-soft">{copy.placeHint}</p>
         <div className="grid gap-5 md:grid-cols-2">
+          {line("service_time", copy.serviceTime, copy.serviceTimeHint)}
+          {line("instagram", copy.instagram, copy.instagramHint)}
           {line("address", copy.address, copy.addressHint)}
           {line("map_url", copy.mapUrl, copy.mapHint)}
         </div>

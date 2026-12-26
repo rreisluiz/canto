@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { LinkButton, SectionTitle } from "@/components/kit";
 import { Loading } from "@/components/Loading";
-import { LogoSymbol } from "@/components/Logo";
+import { EpopeiaMark } from "@/components/Logo";
 import { GiveAccess } from "@/components/people/GiveAccess";
 import { PeopleHead } from "@/components/people/PeopleHead";
 import { grantText } from "@/components/people/PersonPanel";
@@ -130,7 +130,7 @@ async function AccessList({ searchParams }: Pick<Props, "searchParams">) {
                 {Icon ? (
                   <Icon aria-hidden className="mt-1 size-6 shrink-0 text-primary" />
                 ) : (
-                  <LogoSymbol className="mt-1 h-6 w-6 shrink-0" />
+                  <EpopeiaMark className="mt-1 h-6 w-6 shrink-0" />
                 )}
                 {copy.areas[area]}
               </h2>

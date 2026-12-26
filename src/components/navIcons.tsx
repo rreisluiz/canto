@@ -10,13 +10,13 @@ import {
   Table2,
   Users,
 } from "lucide-react";
-import { LogoSymbol } from "@/components/Logo";
+import { EpopeiaMark } from "@/components/Logo";
 
 type NavIcon = React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
 /** Celebração wears the app's own symbol, in one color. */
 const CelebrationIcon: NavIcon = ({ className }) => (
-  <LogoSymbol className={className} dots="fill-current" />
+  <EpopeiaMark className={className} dots="fill-current" />
 );
 
 /**
