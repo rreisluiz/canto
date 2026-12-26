@@ -163,7 +163,6 @@ npx supabase db push                      # migrations on dev (ask first)
 npx supabase start                        # a local database (Docker)
 node --env-file=.env.local scripts/check-rls.mts      # who can do what, part 1
 node --env-file=.env.local scripts/check-access.mts   # part 2
-node scripts/make-icons.mjs               # app icons
 ```
 Test logins: `.claude/test-users.local.md` (never committed). Never
 `--include-seed` or `config push` on production.

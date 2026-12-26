@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { brandColors } from "@/lib/brand-colors";
 import { t } from "@/i18n/pt-BR";
 
-// Icons are static files made by scripts/make-icons.mjs.
+// The approved logo files. Chrome only updates the icon of an installed app when
+// its address changes, so a new drawing always needs a new file name.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
@@ -16,10 +17,10 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: brandColors.page,
     theme_color: brandColors.night,
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/canto-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/canto-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       {
-        src: "/icons/icon-maskable-512.png",
+        src: "/icons/canto-maskable-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

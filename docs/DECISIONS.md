@@ -5,6 +5,14 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — A new drawing of the app icon gets a new file name
+- **What:** `public/icons/canto-*.png` replaces `icon-*.png`. The drawings are
+  the same approved ones, already in production.
+- **Why:** the new logo had been saved over the old file names. Since Chrome 144
+  an installed app only looks for a new icon when the manifest or the icon's
+  address changes, so phones that had Canto installed could keep the old logo.
+  Source: developer.chrome.com, "A better way to update your web apps".
+
 ## 2026-12-26 — First corrections after the developer used the live app
 - **"Meu canto | Gestão" on phones.** The switch was only in the computer's side
   menu, so on a phone nobody could reach Gestão. The approved drawings show
