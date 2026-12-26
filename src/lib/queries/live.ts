@@ -27,6 +27,8 @@ export type LiveDay = {
   id: string;
   title: string;
   startsAt: Date;
+  /** When the program begins for everybody; before it the team is arriving. */
+  programStartsAt: Date;
   items: LiveItem[];
   taps: LiveTaps;
   /** I may tap "Começar o próximo" and adjust the times. */
@@ -87,6 +89,7 @@ export async function loadLiveDay(id: string): Promise<LiveDay | null> {
     id,
     title: lines.theme ?? event.title,
     startsAt: event.startsAt,
+    programStartsAt: event.programStartsAt,
     items: items.map((item) => ({
       id: item.id,
       position: item.position,
