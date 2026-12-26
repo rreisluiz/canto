@@ -3,9 +3,10 @@
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { CircleCheck, Star, TriangleAlert, X } from "lucide-react";
-import { ErrorText, Field, LinkButton, Mark, textLink } from "@/components/kit";
+import { ErrorText, Field, LinkButton, textLink } from "@/components/kit";
+import { StateBar } from "@/components/StateBar";
 import { TextBody } from "@/components/TextBody";
-import { DeleteText, TextNoteCard } from "@/components/TextEditor";
+import { DeleteText, TextNoteCard, textStateLine } from "@/components/TextEditor";
 import { ActionButton, useAction } from "@/components/useAction";
 import { Button } from "@/components/ui/button";
 import { fieldClass, Input } from "@/components/ui/input";
@@ -66,6 +67,12 @@ export function TextReview({
 
   return (
     <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <StateBar
+        className="lg:col-span-2"
+        state={text.state}
+        detail={textStateLine(text)}
+        mode={t.state.modes.reviewing}
+      />
       <article>
         <p className="text-sm font-bold text-gold-text">
           {[copy.kinds[text.kind], text.author && copy.by(text.author)].filter(Boolean).join(", ")}
@@ -74,7 +81,6 @@ export function TextReview({
           {text.title || copy.noTitle}
         </h2>
         <div className="mt-3 mb-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Mark tone={text.state === "published" ? "ok" : "warn"}>{copy.states[text.state]}</Mark>
           <Link href={`/gestao/comunicacao/textos/${text.id}?editar=1`} className={textLink}>
             {copy.edit}
           </Link>

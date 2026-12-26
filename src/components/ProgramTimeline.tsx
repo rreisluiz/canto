@@ -1,11 +1,12 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment } from "react";
 import { AttachmentChips } from "@/components/AttachmentChips";
+import { flowOf, Rail, useClock } from "@/components/LiveProgram";
 import { PeopleNames } from "@/components/PersonName";
 import type { AttachmentView } from "@/lib/domain/attachments";
 import { VisibilityTag } from "@/components/VisibilityTag";
-import { programMoments } from "@/lib/domain/program";
+import { minutesUntil } from "@/lib/domain/program";
 import { formatTime } from "@/lib/domain/time";
 import type { TimedProgramItem, VisibilityLevel } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
@@ -48,35 +49,10 @@ function DetailLine({ item, meId }: { item: TimelineItem; meId: string }) {
   );
 }
 
-const REFRESH_MS = 30_000;
-
-/**
- * The time to mark "Agora" with. It starts at the server's time, so the first
- * render in the browser matches the server's HTML; when `live`, it then
- * follows the device clock every 30 s and when the screen wakes up.
- */
-export function useClock(serverNow: Date, live: boolean): Date {
-  const [now, setNow] = useState(serverNow);
-  useEffect(() => {
-    if (!live) return;
-    const tick = () => setNow(new Date());
-    const timer = setInterval(tick, REFRESH_MS);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") tick();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [live]);
-  return now;
-}
-
 /**
  * The program minute by minute. With `highlight`, on the event's day the
  * running item is "Agora" (brass), the next is "A seguir" and ended items are
- * stone. `live: false` freezes the clock at `now` (dev `?agora=HH:MM`).
+ * stone; the line between them fills as time passes. `live: false` freezes the clock at `now` (dev `?agora=HH:MM`).
  */
 export function ProgramTimeline({
   items,
@@ -96,8 +72,8 @@ export function ProgramTimeline({
 }) {
   const now = useClock(serverNow, live && highlight);
   const rows = highlight
-    ? programMoments(items, now, eventStartsAt)
-    : items.map((item) => ({ ...item, moment: null }));
+    ? flowOf(items, now, eventStartsAt)
+    : items.map((item) => ({ ...item, moment: null, passed: 0 }));
 
   return (
     <ol className="relative">
@@ -109,7 +85,7 @@ export function ProgramTimeline({
             key={item.id}
             aria-current={current ? "time" : undefined}
             className={cn(
-              "relative grid grid-cols-[62px_18px_minmax(0,1fr)] gap-x-4 rounded-lg px-1 py-3 break-inside-avoid print:py-1",
+              "relative grid grid-cols-[62px_18px_minmax(0,1fr)] gap-x-4 rounded-lg px-1 py-3 transition-[background-color,color,margin,padding] duration-500 ease-soft break-inside-avoid print:py-1",
               current && "-mx-3 bg-papyrus px-4 print:mx-0 print:bg-transparent print:px-1",
               past && "text-soft print:text-ink",
             )}
@@ -117,25 +93,17 @@ export function ProgramTimeline({
             <span className={cn("tabular font-bold", past && "font-medium print:font-bold")}>
               {formatTime(item.startsAt)}
             </span>
-            {/* The rail: one dot per item, gold and bigger on "Agora". */}
-            <span aria-hidden className="relative flex justify-center">
-              {i < rows.length - 1 && (
-                <span className="absolute top-4 -bottom-7 w-0.5 bg-line print:hidden" />
-              )}
-              <span
-                className={cn(
-                  "relative mt-[9px] size-3 rounded-full bg-primary",
-                  past && "bg-line",
-                  current && "mt-[6px] size-[18px] bg-gold",
-                )}
-              />
-            </span>
+            <Rail moment={item.moment} passed={item.passed} last={i === rows.length - 1} />
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-x-3">
                 <span className={cn(current ? "font-extrabold" : "font-bold", past && "font-medium print:font-bold")}>
                   {item.title}
                 </span>
-                {current && <span className="sr-only">({t.program.now})</span>}
+                {current && (
+                  <span className="inline-flex animate-pop items-center gap-2 rounded-full bg-gold-tint px-3 py-0.5 text-xs font-bold text-gold-text print:hidden">
+                    {t.program.now}, {t.program.left(minutesUntil(item.effectiveEndsAt, now))}
+                  </span>
+                )}
                 {item.visibility !== "public" && <VisibilityTag level={item.visibility} />}
               </p>
               <DetailLine item={item} meId={meId} />

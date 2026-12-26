@@ -103,7 +103,7 @@ async function Diary({ searchParams }: Pick<Props, "searchParams">) {
                 {list.slice(0, shown).map((text) => (
                   <li
                     key={text.id}
-                    className="border-b border-line py-7 first:pt-0"
+                    className="reveal border-b border-line py-7 first:pt-0"
                   >
                     <TextCard text={text} />
                   </li>
@@ -166,7 +166,7 @@ function Featured({ text }: { text: PublicText }) {
   return (
     <article className="relative mt-8 overflow-hidden rounded-xl bg-band px-6 py-9 text-on-band lg:px-14 lg:py-14">
       <BigLambda className="-top-[14%] -left-16 h-[130%]" />
-      <div className="relative">
+      <div className="hero-in relative">
         <p className="font-bold text-band-label">{copy.featured}</p>
         <h2 className="nm mt-3" style={{ "--s": 48, "--S": 72 } as React.CSSProperties}>
           <Link href={`/canto-diario/${text.slug}`} className="after:absolute after:-inset-14">

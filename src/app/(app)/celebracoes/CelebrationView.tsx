@@ -84,6 +84,7 @@ export function CelebrationView({
         key={pretendNow?.toISOString() ?? "live"}
         items={items}
         startsAt={event.startsAt}
+        endsAt={event.endsAt}
         now={now}
         live={!pretendNow}
         active={!cancelled && programVisible}

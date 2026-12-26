@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { CircleAlert, Eye, EyeOff, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
+import { CircleAlert, Eye, EyeOff, Pin, PinOff, Trash2 } from "lucide-react";
+import { RowMenu } from "@/components/RowMenu";
 import { Button } from "@/components/ui/button";
 import {
   deleteAnnouncement,
@@ -12,10 +13,10 @@ import {
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.avisosEditor;
-const ghost = "h-11 gap-1.5 px-3 text-sm text-primary hover:bg-sunken";
 
 /**
- * An aviso's actions in the editor's list: Editar (manual avisos), Ocultar
+ * An aviso's actions in the editor's list: Editar (manual avisos), and in
+ * "⋯" Ocultar
  * / Mostrar de novo, Fixar / Desafixar, and Excluir (manual only, with a
  * question first). Each saves at once and the list refreshes.
  */
@@ -42,50 +43,41 @@ export function AnnouncementRowActions({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-1">
+      <div className="flex items-center justify-end gap-1">
         {manual && (
-          <Button asChild variant="ghost" className={ghost}>
+          <Button asChild variant="outline">
             <Link href={`/gestao/comunicacao/avisos/${id}`} aria-label={copy.editAviso(title)}>
-              <Pencil aria-hidden className="size-4" />
               {copy.edit}
             </Link>
           </Button>
         )}
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={pending}
-          onClick={() => run(() => setAnnouncementHidden(id, !hidden))}
-          className={ghost}
-        >
-          {hidden ? <Eye aria-hidden className="size-4" /> : <EyeOff aria-hidden className="size-4" />}
-          {hidden ? copy.show : copy.hide}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={pending}
-          onClick={() => run(() => setAnnouncementPinned(id, !pinned))}
-          className={ghost}
-        >
-          {pinned ? <PinOff aria-hidden className="size-4" /> : <Pin aria-hidden className="size-4" />}
-          {pinned ? copy.unpin : copy.pin}
-        </Button>
-        {manual && (
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={pending}
-            onClick={() => {
-              setError(null);
-              setConfirming(true);
-            }}
-            className={`${ghost} hover:text-danger`}
-          >
-            <Trash2 aria-hidden className="size-4" />
-            {copy.delete}
-          </Button>
-        )}
+        <RowMenu
+          of={title}
+          actions={[
+            {
+              label: hidden ? copy.show : copy.hide,
+              icon: hidden ? Eye : EyeOff,
+              disabled: pending,
+              onSelect: () => run(() => setAnnouncementHidden(id, !hidden)),
+            },
+            {
+              label: pinned ? copy.unpin : copy.pin,
+              icon: pinned ? PinOff : Pin,
+              disabled: pending,
+              onSelect: () => run(() => setAnnouncementPinned(id, !pinned)),
+            },
+            manual && {
+              label: copy.delete,
+              icon: Trash2,
+              danger: true,
+              disabled: pending,
+              onSelect: () => {
+                setError(null);
+                setConfirming(true);
+              },
+            },
+          ]}
+        />
       </div>
       {confirming && (
         <div className="flex max-w-md animate-fade-down flex-col gap-2 rounded-md bg-danger-tint px-3 py-3">

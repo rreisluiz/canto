@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { CircleCheck, ExternalLink } from "lucide-react";
 import { ErrorText, Field, LinkButton, Mark, SectionTitle } from "@/components/kit";
+import { StateBar } from "@/components/StateBar";
 import { useAction } from "@/components/useAction";
 import { Button } from "@/components/ui/button";
 import { fieldClass, Input } from "@/components/ui/input";
@@ -16,11 +17,13 @@ const copy = t.siteTexts;
 export function SiteTextsForm({ texts }: { texts: SiteTexts }) {
   const id = useId();
   const [values, setValues] = useState(texts);
+  const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
   const { pending, error, run } = useAction();
   const set = (key: SiteTextKey, value: string) => {
     setValues((now) => ({ ...now, [key]: value }));
     setSaved(false);
+    setDirty(true);
   };
   const line = (key: SiteTextKey, label: string, hint?: string) => (
     <Field label={label} htmlFor={`${id}-${key}`} hint={hint}>
@@ -50,9 +53,19 @@ export function SiteTextsForm({ texts }: { texts: SiteTexts }) {
       className="flex max-w-4xl flex-col gap-10"
       onSubmit={(event) => {
         event.preventDefault();
-        run(() => saveSiteTexts(values), () => setSaved(true));
+        run(() => saveSiteTexts(values), () => {
+          setSaved(true);
+          setDirty(false);
+        });
       }}
     >
+      <StateBar
+        state="published"
+        title={t.state.site.published}
+        detail={t.state.site.hint}
+        mode={t.state.modes.editing}
+        save={pending ? "saving" : error ? "failed" : dirty ? "dirty" : "saved"}
+      />
       <section>
         <SectionTitle className="mb-3">{copy.about}</SectionTitle>
         <div className="grid gap-5 md:grid-cols-2">

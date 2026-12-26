@@ -5,6 +5,24 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — First corrections after the developer used the live app
+- **"Meu canto | Gestão" on phones.** The switch was only in the computer's side
+  menu, so on a phone nobody could reach Gestão. The approved drawings show
+  Gestão on phones but not the way in, and nobody noticed: the pages had been
+  checked by opening their addresses, not by walking to them.
+- **Computer layout from 960 px.** Why: "site para computador" on a phone is 980
+  px wide and got the phone's layout.
+- **Bottom bar: full block, thick top border** (developer), instead of the
+  papyrus pill.
+- **More motion on public pages, brief in Gestão** (developer): public pages
+  should be pleasant; Gestão is work, and motion there only confirms.
+- **One element for the state of an item** (developer), `StateBar` and
+  `StateTag`: to be sure something was published or is being edited.
+- **The celebration moves while it happens** (developer): the sense that time
+  passes. It follows the clock; there is no realtime connection.
+- **Avisos in Gestão show "Editar" and "⋯"**: four buttons in each row broke the
+  layout on phones and were not in the drawings.
+
 ## 2026-12-26 — Straight to production, without trying it on dev first (developer)
 - **What:** the nine migrations and the code go to production following Part 2
   of `deploy/V2-DEPLOY.md`; the developer was away from the

@@ -103,7 +103,7 @@ function Day({ day }: { day: PublicDay<PublicEvent> }) {
   const last = atLocalDateTime(day.last, "12:00") ?? first;
   const several = day.first !== day.last;
   return (
-    <li className="grid gap-x-8 gap-y-3 border-t border-line py-5 sm:grid-cols-[150px_minmax(0,1fr)]">
+    <li className="reveal grid gap-x-8 gap-y-3 border-t border-line py-5 sm:grid-cols-[150px_minmax(0,1fr)]">
       <p className="text-primary max-sm:flex max-sm:items-end max-sm:gap-3">
         <span className="dz block" style={{ "--s": 48, "--S": 53 } as React.CSSProperties}>
           {several
@@ -155,7 +155,7 @@ function Event({ event, several }: { event: PublicEvent; several: boolean }) {
     <li
       className={cn(
         space,
-        cancelled ? "border-danger bg-danger-tint" : "border-space-line bg-space hover:brightness-[.98]",
+        cancelled ? "border-danger bg-danger-tint" : "border-space-line bg-space transition-[translate,filter] duration-200 ease-soft hover:translate-x-1 hover:brightness-[.98]",
       )}
     >
       <time className="tabular font-extrabold">{several ? "" : formatTime(event.startsAt)}</time>

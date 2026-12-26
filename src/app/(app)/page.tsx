@@ -181,13 +181,14 @@ function NextCelebration({ event, mine, now }: { event: EventCardData; mine: str
         : undefined;
   const theme = themeOf(event);
   return (
-    <article className="relative flex flex-wrap items-start gap-x-10 gap-y-5 rounded-xl bg-papyrus px-6 py-8 sm:px-9">
+    <article className="relative flex flex-wrap items-start gap-x-10 gap-y-4 rounded-xl bg-papyrus px-6 py-7 sm:px-9">
       <BigDay
         date={event.startsAt}
         s={78}
         S={95}
         caption={caption}
-        captionClassName="text-ink"
+        className="max-sm:flex max-sm:items-end max-sm:gap-3"
+        captionClassName="text-ink max-sm:mb-2"
       />
       <div className="min-w-0 flex-1 basis-52">
         <h3 className="nm" style={{ "--s": 36, "--S": 46 } as React.CSSProperties}>

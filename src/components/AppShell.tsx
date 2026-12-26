@@ -95,11 +95,15 @@ function Frame(props: FrameProps) {
   return (
     <>
       <SideMenu {...props} />
-      <PhoneTop person={person} unread={unread} />
+      <PhoneTop {...props} person={person} unread={unread} />
       {gestao && person ? (
         <ManagementBars {...props} person={person} openMenu={() => setMenuOpen(true)} />
       ) : (
-        <PhoneBar label={t.nav.label}>
+        <PhoneBar
+          label={t.nav.label}
+          count={memberItems.length}
+          active={memberItems.findIndex((item) => isCurrent(item, pathname))}
+        >
           {memberItems.map((item) => (
             <BarItem key={item.key} item={item} current={isCurrent(item, pathname)} />
           ))}
@@ -160,25 +164,6 @@ function MenuBody({
 }: FrameProps & { onToggle?: () => void; inSheet?: boolean }) {
   const dark = area === "gestao";
   const items = dark ? menus.management : menus.member;
-  const switchItem = (side: NavArea, href: string, label: string) => (
-    <Link
-      href={href}
-      onClick={() => setArea(side)}
-      aria-current={area === side ? "true" : undefined}
-      className={cn(
-        "grid min-h-11 place-items-center rounded-sm text-sm font-bold whitespace-nowrap",
-        area === side
-          ? dark
-            ? "bg-white text-[#12282A]"
-            : "bg-primary text-on-primary"
-          : dark
-            ? "hover:bg-white/10"
-            : "hover:bg-line/50",
-      )}
-    >
-      {label}
-    </Link>
-  );
   return (
     <div
       className={cn(
@@ -194,17 +179,7 @@ function MenuBody({
         </Link>
       </div>
       {menus.management.length > 0 && !collapsed && (
-        <div
-          role="group"
-          aria-label={t.nav.area}
-          className={cn(
-            "mb-4 grid grid-cols-2 rounded-md border p-[3px]",
-            dark ? "border-white/30" : "border-line",
-          )}
-        >
-          {switchItem("canto", "/", t.nav.myCanto)}
-          {switchItem("gestao", menus.management[0].href, t.nav.groups.management)}
-        </div>
+        <AreaSwitch menus={menus} area={area} setArea={setArea} dark={dark} className="mb-4" />
       )}
       <nav aria-label={dark ? t.nav.groups.management : t.nav.label}>
         <ul className="flex flex-col gap-0.5">
@@ -266,6 +241,52 @@ function MenuBody({
         )}
         {person && <PersonCard person={person} dark={dark} collapsed={collapsed} />}
       </div>
+    </div>
+  );
+}
+
+/** "Meu canto | Gestão": the two sides of the app, for who manages something. */
+function AreaSwitch({
+  menus,
+  area,
+  setArea,
+  dark = false,
+  className,
+}: Pick<FrameProps, "menus" | "area" | "setArea"> & { dark?: boolean; className?: string }) {
+  const sides = [
+    { side: "canto", href: "/", label: t.nav.myCanto },
+    { side: "gestao", href: menus.management[0].href, label: t.nav.groups.management },
+  ] as const;
+  return (
+    <div
+      role="group"
+      aria-label={t.nav.area}
+      className={cn(
+        "grid grid-cols-2 rounded-md border p-[3px]",
+        dark ? "border-white/30" : "border-line",
+        className,
+      )}
+    >
+      {sides.map(({ side, href, label }) => (
+        <Link
+          key={side}
+          href={href}
+          onClick={() => setArea(side)}
+          aria-current={area === side ? "true" : undefined}
+          className={cn(
+            "grid min-h-11 place-items-center rounded-sm text-sm font-bold whitespace-nowrap transition-colors duration-200",
+            area === side
+              ? dark
+                ? "bg-white text-[#12282A]"
+                : "bg-primary text-on-primary"
+              : dark
+                ? "hover:bg-white/10"
+                : "hover:bg-line/50",
+          )}
+        >
+          {label}
+        </Link>
+      ))}
     </div>
   );
 }
@@ -334,8 +355,9 @@ function PersonCard({
 }
 
 /** Phones: the logo, the bell and my photo, on every page. */
-function PhoneTop({ person, unread }: { person: ShellPerson | null; unread: number }) {
+function PhoneTop({ menus, person, unread, area, setArea }: FrameProps) {
   return (
+    <>
     <header className="shell-chrome no-print flex items-center gap-1 border-b border-line bg-page px-4 py-2 lg:hidden">
       <Link href="/" className="mr-auto rounded-md">
         <Logo className="in-data-[theme=dark]:text-white" />
@@ -364,19 +386,52 @@ function PhoneTop({ person, unread }: { person: ShellPerson | null; unread: numb
         </Link>
       )}
     </header>
+    {/* The way into Gestão and back. Without it a phone has no door to it. */}
+    {menus.management.length > 0 && (
+      <div className="shell-chrome no-print border-b border-line bg-page px-4 py-2 lg:hidden">
+        <AreaSwitch menus={menus} area={area} setArea={setArea} className="mx-auto max-w-[640px]" />
+      </div>
+    )}
+    </>
   );
 }
 
 const barItem =
-  "grid min-h-14 w-full place-content-center justify-items-center gap-0.5 rounded-md text-xs font-semibold";
+  "grid min-h-16 w-full place-content-center justify-items-center gap-0.5 pt-1 pb-[env(safe-area-inset-bottom)] text-xs font-semibold -outline-offset-4";
+const barItemOn = "font-bold text-on-primary";
 
-function PhoneBar({ label, children }: { label: string; children: React.ReactNode }) {
+/**
+ * Where I am fills its whole part of the bar, edge to edge, under a thick
+ * gold line. One block slides from item to item, so a tap is seen to land.
+ */
+function PhoneBar({
+  label,
+  count,
+  active,
+  children,
+}: {
+  label: string;
+  count: number;
+  /** The item I am on; -1 when the page isn't in the bar. */
+  active: number;
+  children: React.ReactNode;
+}) {
   return (
     <nav
       aria-label={label}
-      className="shell-chrome no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-page px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
+      className="shell-chrome no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-page lg:hidden"
     >
-      <ul className="mx-auto grid max-w-[640px] auto-cols-fr grid-flow-col">{children}</ul>
+      <div className="relative mx-auto max-w-[640px]">
+        <span
+          aria-hidden
+          className={cn(
+            "absolute -top-px bottom-0 left-0 border-t-[5px] border-gold-night bg-primary transition-[translate,opacity] duration-300 ease-soft dark:border-gold-text",
+            active < 0 && "opacity-0",
+          )}
+          style={{ width: `${100 / count}%`, translate: `${Math.max(active, 0) * 100}% 0` }}
+        />
+        <ul className="relative grid auto-cols-fr grid-flow-col">{children}</ul>
+      </div>
     </nav>
   );
 }
@@ -388,7 +443,7 @@ function BarItem({ item, current }: { item: NavItem; current: boolean }) {
       <Link
         href={item.href}
         aria-current={current ? "page" : undefined}
-        className={cn(barItem, current && "bg-gold-tint font-bold text-primary")}
+        className={cn(barItem, current && barItemOn)}
       >
         <Icon aria-hidden className="size-6" />
         {item.key === "mySchedules" ? t.nav.mySchedulesShort : item.label}
@@ -411,6 +466,8 @@ function ManagementBars({
   const [aside, setAside] = useState<string | null>(null);
   const [asking, setAsking] = useState<Tab | null>(null);
   const here = pathname ?? "/gestao";
+  // The phone bar: what is open over the page, else Sábado when I am there.
+  const bar = aside !== null ? 3 : listOpen ? 2 : here === "/gestao" ? 1 : -1;
 
   // The page I am on becomes a tab, with its own title once it is known
   // (titles can stream in after the page).
@@ -511,7 +568,7 @@ function ManagementBars({
         </button>
       </div>
 
-      <PhoneBar label={t.nav.groups.management}>
+      <PhoneBar label={t.nav.groups.management} count={4} active={bar}>
         <li>
           <button type="button" onClick={openMenu} className={barItem}>
             <List aria-hidden className="size-6" />
@@ -522,14 +579,14 @@ function ManagementBars({
           <Link
             href="/gestao"
             aria-current={here === "/gestao" ? "page" : undefined}
-            className={cn(barItem, here === "/gestao" && "bg-gold-tint font-bold text-primary")}
+            className={cn(barItem, bar === 1 && barItemOn)}
           >
             <LogoSymbol className="size-6" dots="fill-current" />
             {t.nav.saturday}
           </Link>
         </li>
         <li>
-          <button type="button" onClick={() => setListOpen(true)} className={barItem}>
+          <button type="button" onClick={() => setListOpen(true)} className={cn(barItem, bar === 2 && barItemOn)}>
             <Copy aria-hidden className="size-6" />
             {t.tabs.openCount(tabs.length)}
           </button>
@@ -538,7 +595,7 @@ function ManagementBars({
           <button
             type="button"
             onClick={() => setAside(aside ?? "/gestao")}
-            className={barItem}
+            className={cn(barItem, bar === 3 && barItemOn)}
           >
             <Eye aria-hidden className="size-6" />
             {t.tabs.asideShort}

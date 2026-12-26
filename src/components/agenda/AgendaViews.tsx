@@ -30,7 +30,7 @@ const copy = t.agendaApp;
 
 /** Ground and edge of each kind. */
 const ground: Record<AgendaKind, string> = {
-  event: "border-l-4 border-primary bg-saturday",
+  event: "border-l-4 border-primary bg-event",
   proposal: "border-2 border-dashed border-gold bg-surface",
   reserved: "border-l-4 border-soft bg-reserved",
   use: "border-l-4 border-space-line bg-space",

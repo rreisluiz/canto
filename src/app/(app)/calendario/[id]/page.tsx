@@ -7,11 +7,12 @@ import { z } from "zod";
 import { AnswerButtons } from "@/components/AnswerButtons";
 import { AttachmentChips } from "@/components/AttachmentChips";
 import { CommentsSection } from "@/components/CommentsSection";
-import { Empty, LinkButton, Mark, MyPart, Notice, PageHead, SectionTitle } from "@/components/kit";
+import { Empty, LinkButton, Mark, MyPart, PageHead, SectionTitle } from "@/components/kit";
 import { Loading } from "@/components/Loading";
 import { MeetingBoard } from "@/components/meeting/MeetingBoard";
 import { PersonAvatar } from "@/components/PersonName";
 import { ProgramTimeline } from "@/components/ProgramTimeline";
+import { StateBar } from "@/components/StateBar";
 import { StatusMessage } from "@/components/StatusMessage";
 import { TeamList } from "@/components/TeamList";
 import { ActionButton } from "@/components/useAction";
@@ -121,23 +122,23 @@ async function EventDetail({ params, searchParams }: PageProps<"/calendario/[id]
       />
 
       <div className="mb-8 flex flex-col gap-4 empty:hidden">
-        {cancelled && (
-          <Notice tone="danger" icon={Ban}>
-            <strong className="font-bold">{t.event.cancelled}</strong>
-            {event.cancelReason && `: ${event.cancelReason}`}
-          </Notice>
-        )}
-        {meta.proposed && (
-          <Notice
-            tone="papyrus"
+        {cancelled ? (
+          <StateBar state="cancelled" detail={event.cancelReason} sticky={false} />
+        ) : meta.proposed ? (
+          <StateBar
+            state="proposal"
+            detail={copy.proposedHint}
+            sticky={false}
             action={
               access.editsAgenda && (
                 <ActionButton action={publishProposals.bind(null, [id])}>{copy.publishOne}</ActionButton>
               )
             }
-          >
-            <strong className="font-bold">{copy.kinds.proposal}.</strong> {copy.proposedHint}
-          </Notice>
+          />
+        ) : (
+          canEdit && (
+            <StateBar state="published" title={t.state.event.onAgenda} detail={meta.privacy} sticky={false} />
+          )
         )}
         {(meta.organizer || meta.privacy) && (
           <p className="text-soft">

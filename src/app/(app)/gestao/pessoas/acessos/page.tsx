@@ -135,12 +135,12 @@ async function AccessList({ searchParams }: Pick<Props, "searchParams">) {
                 {copy.areas[area]}
               </h2>
               <div>
-                <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+                <dl className="grid gap-x-6 gap-y-1.5 sm:grid-cols-3">
                   {(["view", "edit", "publish"] as const).map((level) => {
                     const DoesIcon = DOES[level];
                     return (
                       rule[level] && (
-                        <div key={level}>
+                        <div key={level} className="max-sm:grid max-sm:grid-cols-[7rem_minmax(0,1fr)] max-sm:items-baseline">
                           <dt className="flex items-center gap-2 text-sm text-soft">
                             <DoesIcon aria-hidden className="size-4" />
                             {copy.does[level]}

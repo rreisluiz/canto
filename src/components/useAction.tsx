@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import type { ComponentProps, ReactNode } from "react";
+import { LoaderCircle } from "lucide-react";
 import { ErrorText } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 
@@ -35,7 +36,8 @@ export function ActionButton({
   const { pending, error, run } = useAction();
   return (
     <span className="inline-flex max-w-full flex-col items-start gap-2">
-      <Button type="button" disabled={pending} onClick={() => run(action, done)} {...props}>
+      <Button type="button" disabled={pending} aria-busy={pending} onClick={() => run(action, done)} {...props}>
+        {pending && <LoaderCircle aria-hidden className="animate-spin" />}
         {children}
       </Button>
       {error && <ErrorText>{error}</ErrorText>}

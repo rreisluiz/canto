@@ -8,7 +8,7 @@
 | Built | Slices 8 to 14 of `ROADMAP.md`: `FEATURES.md` lists every page |
 | Production database | Has the nine `20261226…` migrations |
 | Dev database | **Paused, and without the nine migrations**: restore it in the Supabase dashboard, then `npx supabase db push` |
-| Next | The developer tries the signed-in pages; the "Open points" below |
+| Next | Publish the first corrections (`DECISIONS.md`, 2026-12-26), then the "Open points" below |
 
 ## Checked
 - Domain tests, `lint`, `typecheck` and `build`.

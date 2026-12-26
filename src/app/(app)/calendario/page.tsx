@@ -149,7 +149,7 @@ async function Agenda({ searchParams }: Props) {
           <Link href={nav.before} aria-label={copy.before} className={`${arrow} no-print`}>
             <ChevronLeft aria-hidden className="size-6" />
           </Link>
-          <h1 className="text-[28px] leading-tight font-extrabold tracking-tight lg:text-title">
+          <h1 className="text-[25px] leading-tight whitespace-nowrap sm:text-[28px] font-extrabold tracking-tight lg:text-title">
             <span className="sr-only">{t.nav.calendar}: </span>
             {nav.title}
           </h1>
