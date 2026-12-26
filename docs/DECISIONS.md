@@ -5,6 +5,16 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — The design is merged with the December one (developer)
+- **What:** same colors, same two typefaces. Marcellus gives names; Ysabeau
+  Office 800 guides (days, hours, page titles, people, buttons), in big sizes.
+  The symbol goes before the written name.
+- **Why:** the December design was easier to read at a glance, the current one
+  has the identity. Marcellus has a single weight and a forced bold deforms
+  it, so the emphasis comes from the other typeface.
+- Changes "symbol and name never side by side" of the design approved earlier
+  the same day.
+
 ## 2026-12-26 — The agenda has four views (developer)
 - **What:** Lista, Semana, Mês and Ano, above all for management. Built in
   Step 9.3; today there is no month.

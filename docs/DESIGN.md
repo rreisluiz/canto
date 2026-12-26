@@ -1,9 +1,15 @@
 # DESIGN — the approved look
 
-**Source of truth:** "Canto — nova identidade e navegação",
-https://claude.ai/artifact/G9VtFBJFiCK83BXvBtHgdP (approved 2026-12-26, every
-page, desktop and phone). A drawing shows layout, content and states; it is not
-code to copy. If this file and the drawing disagree, the drawing wins.
+**Source of truth:** the approved design merged with the best of the December
+one (bigger, bolder letters), chosen by the developer on 2026-12-26.
+
+- **The merge**, compared page by page, ten screens and the month view:
+  https://claude.ai/artifact/B7fPEGniVpLGRkG8SWb6cp
+- **Every other screen**, until it is redrawn with the merge:
+  https://claude.ai/artifact/G9VtFBJFiCK83BXvBtHgdP. Its colors, content,
+  layout and states hold; its letters and logo follow the rules below.
+
+A drawing shows layout, content and states; it is not code to copy.
 
 **The code still has the v1 look** (`docs/v1/DESIGN.md`, `design/tokens.css`)
 until Slice 8 replaces it.
@@ -29,17 +35,26 @@ No navy, lilac or purple. Components use tokens, never a hex value.
 
 ## Letters
 
-- **Marcellus** for titles, names and big numbers. One weight.
-- **Ysabeau Office** for everything else, 20 px for the main text, with tabular
-  numbers for times.
+**Marcellus gives names, Ysabeau Office guides.**
+
+- **Marcellus** (one weight, never a fake bold) for what has a name: a theme, a
+  sermon, the brand.
+- **Ysabeau Office 800** for what people look for: days, hours, page titles,
+  people's names, buttons. Big, because whoever is serving reads it standing,
+  in a second.
+- **Ysabeau Office** in normal weights for running text, 20 px for the main
+  text, with tabular numbers for times.
+- Only **one element per page** gets the biggest size: bigger letters mean
+  less fits on the screen.
 - Emails use Georgia and Arial: mail apps don't load our fonts.
 - Roman numerals ("Canto XLIII") only as a small detail after the date and
   theme, never as the way to identify a Saturday.
 
 ## Logo
 
-The Λ with Epopeia's three dots below, and the name written CΛNTO. Symbol and
-name never sit side by side, because the Λ would appear twice. Files: project
+The symbol is the Λ with Epopeia's three dots below; the name is written CΛNTO.
+In the menu and at the top of a page the **symbol comes before the name**: dots
+inside the name become too small to see there. Files: project
 folder `canto-logo/` (light, dark, one color, small, icons); Slice 8 brings
 them into the repo.
 
