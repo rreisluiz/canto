@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Check, CircleAlert, Music, PenLine, Plus, TriangleAlert, X } from "lucide-react";
 import { AttachmentChips } from "@/components/AttachmentChips";
 import { AttachmentsPanel } from "@/components/AttachmentsPanel";
-import { sheetContent } from "@/components/sheet";
+import { sheetContent } from "@/components/dialog-panel";
 import { SongLinkChips } from "@/components/SongLinkChips";
 import { SongKey } from "@/components/SongRow";
 import { Button } from "@/components/ui/button";

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CircleAlert, TriangleAlert, X } from "lucide-react";
 import { PersonAvatar, PersonChip, PersonName } from "@/components/PersonName";
 import { Facts, Mark } from "@/components/kit";
-import { sheetContent } from "@/components/sheet";
+import { sheetContent } from "@/components/dialog-panel";
 import { AssignmentStatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";

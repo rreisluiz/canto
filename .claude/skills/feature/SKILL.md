@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Build one step of the current slice's SPEC (docs/SPEC-<slice>.md, named in CLAUDE.md → Current milestone) or one feature end to end in this repo — plan, migration, domain functions with tests, UI, checks, commit. Use whenever the developer asks to build, implement or continue a SPEC step or a new feature.
+description: Build one step of the current slice's SPEC (docs/SPEC-<slice>.md, named in docs/STATUS.md) or one feature end to end in this repo — plan, migration, domain functions with tests, UI, checks, commit. Use whenever the developer asks to build, implement or continue a SPEC step or a new feature.
 argument-hint: "[SPEC step number or feature name]"
 ---
 
@@ -10,8 +10,8 @@ Work on exactly ONE step or feature. Do not start the next one until the
 developer says so.
 
 ## 1. Understand (no code yet)
-- Read the step in the current slice's SPEC — the file named in `CLAUDE.md`
-  → "Current milestone" (e.g. `/feature 8.2` → Step 8.2 of
+- Read the step in the current slice's SPEC — the file named in
+  `docs/STATUS.md` (e.g. `/feature 8.2` → Step 8.2 of
   `docs/SPEC-8.md`; Slices 1–7 are history, in `docs/v1/`) — and the related parts of `CLAUDE.md`
   (domain model, permissions, visibility, language rules). For screens, also
   read `docs/DESIGN.md` and the matching mockup name.

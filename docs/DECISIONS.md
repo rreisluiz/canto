@@ -5,6 +5,80 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — The whole direction is built at once (developer)
+- **What:** Slices 8 to 14 were built in one thread and enter `v2` in one pull
+  request, instead of one step per thread.
+- **Why:** the developer asked for a working version with everything drawn.
+  From here on the normal rule returns: one step per thread.
+
+## 2026-12-26 — Two levels of administration (developer; the split is ours)
+- **What:** `admin` is the technical administration (Luiz); the new role
+  `director` is the Direção (Alexandre Nascimento). The director sees and runs
+  the whole community side. Roles, "Quem pode o quê", ministries' structure,
+  lists and system pages stay with the technical one.
+- **Why:** the developer asked for two levels without listing the limits. The
+  line we drew: what can hurt people's access or break the app is technical;
+  what happens in the community is the director's.
+- **Easy to change:** `can_configure` in SQL and `DIRECTOR_CONFIGURES` in
+  `domain/access.ts`.
+- `is_admin()` now means either of them, so no rule of version 1 had to be
+  written again; the few technical ones ask `can_configure`.
+
+## 2026-12-26 — Points and warnings, never blocks
+- **What:** missing people, songs or theme, clashes of space and of time are
+  shown, and publishing or escalar stays possible.
+- **Why:** the developer's principle: Canto serves the unity of the community,
+  it doesn't control it. A tool that refuses creates arguments; one that shows
+  lets people talk.
+
+## 2026-12-26 — A new time is proposed, not applied
+- **What:** when an item moves or gets longer, the app works out the other
+  times and asks. "Hora fixa" items never move.
+- **Why:** moving the sermon because the offertory grew is a decision for a
+  person.
+
+## 2026-12-26 — The personal link answers for one escala only
+- **What:** a random token for one person, event and ministry. It shows the
+  first name and that day, accepts an answer and a recado, and closes after
+  the event. The table that holds the tokens can't be read, not even by
+  leaders, who only get the link they send.
+- **Why:** most people live in WhatsApp and won't sign in to say yes. Whoever
+  gets a forwarded link can at most answer for that day, and the person can
+  change it.
+
+## 2026-12-26 — Names in public only with consent
+- **What:** a text is signed with name and photo only if the person turned it
+  on in Meu perfil; without it the text goes out unsigned. Readers
+  agree before commenting, and comments wait for approval.
+- **Why:** LGPD treats religious conviction as sensitive data (art. 5, II and
+  11). It can be turned off any time.
+
+## 2026-12-26 — Comments with an email code, no Google login yet
+- **Why:** Google login needs a Google Cloud project and its credentials, which
+  only the developer can create. The email code does the same job, and
+  comments start closed anyway.
+
+## 2026-12-26 — Visitors read chosen columns
+- **What:** `anon` lost the full SELECT on `events` and `program_item_songs`.
+- **Why:** found while testing: the rule let a visitor read the row of a public
+  event straight from the API, with the leadership's observations in it. RLS
+  filters rows, not columns. The pages never used it; they use functions.
+
+## 2026-12-26 — "Folha" instead of printing the page
+- **What:** `/celebracoes/[id]/folha` is an A4 page, in two versions.
+- **Why:** the printed page of the app carried what the team must not hand
+  out. Two sheets make the choice visible before printing.
+
+## 2026-12-26 — "Guardar", and no middle dots
+- **What:** the button is "Guardar" everywhere; lists of facts use commas and
+  sentences instead of " · ".
+- **Why:** plain words read better aloud and for whoever isn't used to apps.
+
+## 2026-12-26 — SPEC-9's two open questions, with our defaults
+- Both administrations read every ata, and the page says so.
+- Any leader publishes the agenda. A member books spaces only when given the
+  area Agenda. The rule is one function, `can_book_spaces()`.
+
 ## 2026-12-26 — The design is merged with the December one (developer)
 - **What:** same colors, same two typefaces. Marcellus gives names; Ysabeau
   Office 800 guides (days, hours, page titles, people, buttons), in big sizes.

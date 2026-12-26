@@ -1,3 +1,4 @@
+
 /* Canto design tokens. This block is the same as design/tokens.css: change
    that file first, then copy it here. What each token is for: docs/DESIGN.md.
    Names say the ROLE of a color, not the color, so the palette can change
@@ -119,6 +120,7 @@
   --text-xs: 1rem;        --text-xs--line-height: 1.35;
   --text-sm: 1.125rem;    --text-sm--line-height: 1.4;
   --text-base: 1.25rem;   --text-base--line-height: 1.45;
+  --text-lg: 1.375rem;    --text-lg--line-height: 1.5;
   --text-section: 1.625rem;  --text-section--line-height: 1.15;
   --text-title: clamp(2.375rem, 1.9rem + 1.6vw, 2.75rem);  --text-title--line-height: 1.02;
   --radius-sm: 8px;
@@ -144,7 +146,7 @@
   --accent-foreground: var(--ink);
   --destructive: var(--danger);
   --border: var(--line);
-  --input: var(--line);
+  --input: var(--field-line);
   --ring: var(--gold);
   --radius: 0.875rem;
 }

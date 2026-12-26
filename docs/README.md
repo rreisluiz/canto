@@ -8,6 +8,10 @@ folder; how we got here is in `v1/`.**
 | Where are we, and what is next? | `STATUS.md` |
 | What will Canto be, and why? | `PRODUCT.md` |
 | In what order do we build it, and how do we work? | `ROADMAP.md` |
+| How is the code organized? | `ARCHITECTURE.md` |
+| What is in the database, and who may read it? | `DATABASE.md` |
+| Which files make each page? | `FEATURES.md` |
+| How does the new version get online? | `deploy/V2-DEPLOY.md` |
 | What do I build now? | `SPEC-N.md`, the current slice named in `STATUS.md` |
 | What must a screen look like? | `DESIGN.md` |
 | Why is it like this? | `DECISIONS.md`, then `v1/DECISIONS.md` |

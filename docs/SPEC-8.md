@@ -1,5 +1,8 @@
 # SPEC — Slice 8: "New base"
 
+> Built on 2026-12-26. Kept as the reason behind the choices; what exists is in
+> `FEATURES.md`.
+
 Goal: the app that exists today, with the approved design and the menu by
 function, so every later slice is built once, in its final look. **No feature
 changes and no change of permissions.**

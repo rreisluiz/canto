@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Bold, ImagePlus, Italic, Quote, Trash2 } from "lucide-react";
 import { ErrorText, Field, Mark, Notice } from "@/components/kit";
 import { TextBody } from "@/components/TextBody";
@@ -59,6 +60,7 @@ export function TextEditor({
   imageUrl: string | null;
   canPublish: boolean;
 }) {
+  const router = useRouter();
   const id = useId();
   const area = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -160,7 +162,7 @@ export function TextEditor({
             onClick={() =>
               move.run(
                 () => saveText(draft),
-                () => location.assign(`/gestao/comunicacao/textos/${text.id}?rever=1`),
+                () => router.push(`/gestao/comunicacao/textos/${text.id}?rever=1`),
               )
             }
           >

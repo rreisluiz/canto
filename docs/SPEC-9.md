@@ -1,5 +1,8 @@
 # SPEC — Slice 9: "The year's agenda"
 
+> Built on 2026-12-26. Kept as the reason behind the choices; what exists is in
+> `FEATURES.md`.
+
 Goal: at the start of the year the leadership opens Canto in a meeting, plans
 the whole year as **proposals**, and publishes it. During the year everyone
 sees **when a space is in use**, leaders leave **notes** on the calendar, and

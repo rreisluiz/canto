@@ -189,7 +189,7 @@ describe("assignmentWarnings and warningText", () => {
       { kind: "same_day", labels: ["Louvor, Vocal"] },
     ]);
     expect(warnings.map(warningText)).toEqual([
-      "Mesma hora: Mídia, Filmagem",
+      "Já serve neste dia: Mídia, Filmagem. Os horários coincidem",
       "Já serve neste dia: Louvor, Vocal",
     ]);
   });

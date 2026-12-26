@@ -10,8 +10,8 @@ https://claude.ai/artifact/B7fPEGniVpLGRkG8SWb6cp.
 A drawing shows layout, content and states; it is not code to copy. If this
 file and the drawing disagree, the drawing wins.
 
-**The code still has the v1 look** (`docs/v1/DESIGN.md`, `design/tokens.css`)
-until Slice 8 replaces it.
+The code follows it since 2026-12-26: colors and sizes in `design/tokens.css`
+(copied into `src/app/globals.css`), shared pieces in `src/components/kit.tsx`.
 
 Light but solemn, modern, never gloomy. Letters that recall Greek and Roman
 inscriptions; papyrus as a flat color, never as a texture.
@@ -89,8 +89,7 @@ then one number changes instead of every screen.
 The symbol is the Λ with Epopeia's three dots below; the name is written CΛNTO.
 In the menu and at the top of a page the **symbol comes before the name**: dots
 inside the name become too small to see there. Files: project
-folder `canto-logo/` (light, dark, one color, small, icons); Slice 8 brings
-them into the repo.
+folder `canto-logo/` (light, dark, one color, small, icons). In the code: `components/Logo.tsx`.
 
 ## Navigation
 
