@@ -16,17 +16,17 @@ export function ReservedCard({
   locationName: string | null;
 }) {
   return (
-    <article className="flex flex-col gap-1 rounded-[12px] border border-hairline bg-paper-sunk p-4">
-      <p className="tabular text-[13px] leading-[18px] text-stone">
+    <article className="flex flex-col gap-1 rounded-lg border border-line bg-sunken p-4">
+      <p className="tabular text-sm text-soft">
         {formatTimeRange(startsAt, endsAt)}
       </p>
-      <h3 className="flex items-center gap-2 font-display text-lg leading-6 font-medium">
-        <Lock aria-hidden className="size-4 shrink-0 text-stone" />
+      <h3 className="flex items-center gap-2 font-extrabold text-lg ">
+        <Lock aria-hidden className="size-4 shrink-0 text-soft" />
         {t.calendar.reserved}
         <span className="sr-only">. {t.calendar.reservedHint}</span>
       </h3>
       {locationName && (
-        <p className="flex items-center gap-1 text-sm text-stone">
+        <p className="flex items-center gap-1 text-sm text-soft">
           <MapPin aria-hidden className="size-4 shrink-0" />
           {locationName}
         </p>

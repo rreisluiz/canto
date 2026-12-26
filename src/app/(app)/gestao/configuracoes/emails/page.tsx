@@ -9,6 +9,7 @@ import { Loading } from "@/components/Loading";
 import { RestrictedNotice } from "@/components/RestrictedNotice";
 import { SegmentedLinks } from "@/components/SegmentedLinks";
 import { getAccess } from "@/lib/auth";
+import { canConfigure } from "@/lib/domain/access";
 import { DAILY_EMAIL_CAP } from "@/lib/domain/notifications";
 import { formatShortDate, formatTime, startOfLocalDay } from "@/lib/domain/time";
 import { outboxReady } from "@/lib/email/outbox";
@@ -24,10 +25,10 @@ const copy = t.emailsPage;
 type Status = Database["public"]["Enums"]["email_status"];
 const STATUSES: Status[] = ["pending", "sent", "failed"];
 const statusLook: Record<Status, { icon: LucideIcon; className: string }> = {
-  pending: { icon: Clock, className: "bg-amber-tint text-amber" },
-  sent: { icon: CircleCheck, className: "bg-olive-tint text-olive" },
-  failed: { icon: CircleX, className: "bg-wine-tint text-wine" },
-  skipped: { icon: Minus, className: "bg-paper-sunk text-stone" },
+  pending: { icon: Clock, className: "bg-warn-tint text-warn" },
+  sent: { icon: CircleCheck, className: "bg-ok-tint text-ok" },
+  failed: { icon: CircleX, className: "bg-danger-tint text-danger" },
+  skipped: { icon: Minus, className: "bg-sunken text-soft" },
 };
 
 function StatusChip({ status }: { status: Status }) {
@@ -35,7 +36,7 @@ function StatusChip({ status }: { status: Status }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-[6px] px-2 py-0.5 text-xs leading-4 font-medium",
+        "inline-flex shrink-0 items-center gap-1 rounded-sm px-2 py-0.5 text-xs  font-medium",
         className,
       )}
     >
@@ -53,7 +54,7 @@ export default function EmailsPage({ searchParams }: PageProps<"/gestao/configur
   return (
     <>
       <BackLink fallbackHref="/gestao/configuracoes" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{copy.title}</h1>
+      <h1 className="font-extrabold text-title ">{copy.title}</h1>
       <Suspense fallback={<Loading />}>
         <Emails searchParams={searchParams} />
       </Suspense>
@@ -66,7 +67,7 @@ async function Emails({
 }: Pick<PageProps<"/gestao/configuracoes/emails">, "searchParams">) {
   const [access, params] = await Promise.all([getAccess(), searchParams]);
   if (!access.canManage) return <RestrictedNotice title={t.gestao.restrictedLeaders} />;
-  if (!access.isAdmin) return <RestrictedNotice title={t.gestao.restrictedAdmin} />;
+  if (!canConfigure(access, "system")) return <RestrictedNotice title={t.gestao.restrictedSystem} />;
 
   const status = STATUSES.find((s) => s === params.status) ?? null;
   const openId =
@@ -111,15 +112,15 @@ async function Emails({
 
   return (
     <>
-      <p className="-mt-2 max-w-2xl text-[15px] leading-[22px] text-stone">{copy.intro}</p>
-      <div className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4 lg:flex-row lg:items-center lg:justify-between">
+      <p className="-mt-2 max-w-2xl text-base text-soft">{copy.intro}</p>
+      <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-1">
-          <p className="tabular text-[15px] leading-[22px] font-medium">
+          <p className="tabular text-base font-medium">
             {copy.today(today.count ?? 0, DAILY_EMAIL_CAP)}
           </p>
-          <p className="text-sm leading-5 text-stone">{copy.mode[emailMode()]}</p>
+          <p className="text-sm text-soft">{copy.mode[emailMode()]}</p>
           {!outboxReady() && (
-            <p className="flex items-start gap-1.5 text-sm leading-5 text-amber">
+            <p className="flex items-start gap-1.5 text-sm text-warn">
               <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
               {copy.noKey}
             </p>
@@ -140,23 +141,23 @@ async function Emails({
 
       <div className="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start">
         {emailsList.length === 0 ? (
-          <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] text-stone">
+          <p className="rounded-lg border border-line bg-surface p-4 text-base text-soft">
             {copy.empty}
           </p>
         ) : (
-          <ul className="stagger overflow-hidden rounded-[12px] border border-hairline bg-paper">
+          <ul className="stagger overflow-hidden rounded-lg border border-line bg-surface">
             {emailsList.map((row) => (
-              <li key={row.id} className="border-hairline not-first:border-t">
+              <li key={row.id} className="border-line not-first:border-t">
                 <Link
                   href={href({ email: row.id })}
                   aria-label={copy.open(row.subject)}
                   aria-current={row.id === openId ? "true" : undefined}
                   className={cn(
-                    "flex flex-col gap-1 px-4 py-3 hover:bg-paper-sunk focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brass",
-                    row.id === openId && "bg-paper-sunk",
+                    "flex flex-col gap-1 px-4 py-3 hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold",
+                    row.id === openId && "bg-sunken",
                   )}
                 >
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-4 text-stone">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-soft">
                     <span className="tabular">
                       {formatShortDate(new Date(row.created_at), now)}, {formatTime(new Date(row.created_at))}
                     </span>
@@ -164,11 +165,11 @@ async function Emails({
                     <span className="min-w-0 truncate">· {row.person?.name ?? row.to_email}</span>
                   </span>
                   <span className="flex items-start justify-between gap-3">
-                    <span className="min-w-0 text-[15px] leading-[22px] font-medium">{row.subject}</span>
+                    <span className="min-w-0 text-base font-medium">{row.subject}</span>
                     <StatusChip status={row.status} />
                   </span>
                   {row.last_error && (
-                    <span className="text-xs leading-4 text-wine">
+                    <span className="text-xs text-danger">
                       {copy.attempts(row.attempts)} · {row.last_error}
                     </span>
                   )}
@@ -181,40 +182,40 @@ async function Emails({
         {email && (
           <section
             aria-labelledby="email-aberto"
-            className="flex animate-fade-down flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4 xl:sticky xl:top-20"
+            className="flex animate-fade-down flex-col gap-3 rounded-lg border border-line bg-surface p-4 xl:sticky xl:top-20"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 flex-col gap-1">
-                <p className="text-xs leading-4 font-medium text-stone">{copy.detail}</p>
-                <h2 id="email-aberto" className="font-display text-lg leading-6 font-medium">
+                <p className="text-xs font-medium text-soft">{copy.detail}</p>
+                <h2 id="email-aberto" className="font-extrabold text-lg ">
                   {email.subject}
                 </h2>
-                <p className="text-sm leading-5 break-all text-stone">{email.to_email}</p>
+                <p className="text-sm break-all text-soft">{email.to_email}</p>
               </div>
               <Link
                 href={href({ email: null })}
                 aria-label={copy.close}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-[8px] text-stone hover:bg-paper-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-brass"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-soft hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
               >
                 <X aria-hidden className="size-5" />
               </Link>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <StatusChip status={email.status} />
-              <span className="text-xs text-stone">{copy.attempts(email.attempts)}</span>
+              <span className="text-xs text-soft">{copy.attempts(email.attempts)}</span>
             </div>
-            {email.last_error && <p className="text-sm leading-5 text-wine">{email.last_error}</p>}
+            {email.last_error && <p className="text-sm text-danger">{email.last_error}</p>}
             {email.status === "failed" && <ResendEmailButton id={email.id} />}
-            <h3 className="text-sm leading-5 font-medium">{copy.html}</h3>
+            <h3 className="text-sm font-medium">{copy.html}</h3>
             {/* The email as it arrives; sandboxed: no script, no form, no link opens here. */}
             <iframe
               title={copy.html}
               sandbox=""
               srcDoc={email.html}
-              className="h-[480px] w-full rounded-[8px] border border-hairline bg-paper"
+              className="h-[480px] w-full rounded-md border border-line bg-surface"
             />
-            <h3 className="text-sm leading-5 font-medium">{copy.text}</h3>
-            <pre className="max-h-72 overflow-auto rounded-[8px] bg-paper-sunk p-3 text-xs leading-5 whitespace-pre-wrap">
+            <h3 className="text-sm font-medium">{copy.text}</h3>
+            <pre className="max-h-72 overflow-auto rounded-md bg-sunken p-3 text-xs whitespace-pre-wrap">
               {email.text}
             </pre>
           </section>

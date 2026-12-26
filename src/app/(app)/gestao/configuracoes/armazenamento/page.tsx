@@ -11,14 +11,14 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.storagePage;
-const sectionTitle = "font-display text-lg leading-6 font-medium";
+const sectionTitle = "font-extrabold text-lg ";
 
 export const metadata: Metadata = { title: `${copy.title} · ${t.app.name}` };
 
 const levelLook = {
-  ok: { icon: CircleCheck, text: "text-olive", bar: "bg-olive" },
-  warn: { icon: TriangleAlert, text: "text-amber", bar: "bg-amber" },
-  full: { icon: CircleAlert, text: "text-wine", bar: "bg-wine" },
+  ok: { icon: CircleCheck, text: "text-ok", bar: "bg-ok" },
+  warn: { icon: TriangleAlert, text: "text-warn", bar: "bg-warn" },
+  full: { icon: CircleAlert, text: "text-danger", bar: "bg-danger" },
 } as const;
 
 // Configurações · Armazenamento (Step 7.6, admin): how much of Supabase
@@ -29,9 +29,9 @@ export default function StoragePage() {
   return (
     <>
       <BackLink fallbackHref="/gestao/configuracoes" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{copy.title}</h1>
+      <h1 className="font-extrabold text-title ">{copy.title}</h1>
       <Suspense fallback={<Loading />}>
-        <AdminGate>
+        <AdminGate part="system">
           <Storage />
         </AdminGate>
       </Suspense>
@@ -51,11 +51,11 @@ async function Storage() {
 
   return (
     <>
-      <p className="-mt-2 max-w-2xl text-[15px] leading-[22px] text-stone">{copy.intro}</p>
+      <p className="-mt-2 max-w-2xl text-base text-soft">{copy.intro}</p>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <section
           aria-labelledby="uso"
-          className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
+          className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
         >
           <h2 id="uso" className={sectionTitle}>
             {copy.used(formatBytes(used), formatBytes(STORAGE_LIMIT_BYTES))}
@@ -66,27 +66,27 @@ async function Storage() {
             aria-valuemax={100}
             aria-valuenow={percent}
             aria-label={copy.title}
-            className="h-3 overflow-hidden rounded-full bg-paper-sunk"
+            className="h-3 overflow-hidden rounded-full bg-sunken"
           >
             <div
               className={cn("h-full rounded-full transition-[width] duration-500 ease-soft", look.bar)}
               style={{ width: `${Math.max(percent, used > 0 ? 1 : 0)}%` }}
             />
           </div>
-          <p className={cn("flex items-start gap-1.5 text-sm leading-5", look.text)}>
+          <p className={cn("flex items-start gap-1.5 text-sm ", look.text)}>
             <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>
               <span className="tabular font-semibold">{copy.percent(percent)}</span> · {copy.levels[level]}
             </span>
           </p>
-          <ul className="flex flex-col border-t border-hairline pt-2">
+          <ul className="flex flex-col border-t border-line pt-2">
             {buckets.map((bucket) => (
-              <li key={bucket.bucket} className="flex min-h-11 items-center justify-between gap-3 text-[15px]">
+              <li key={bucket.bucket} className="flex min-h-11 items-center justify-between gap-3 text-base">
                 <span className="flex flex-col">
                   <span className="font-medium">{named(bucket.bucket)}</span>
-                  <span className="text-[13px] leading-[18px] text-stone">{copy.files(bucket.files)}</span>
+                  <span className="text-sm text-soft">{copy.files(bucket.files)}</span>
                 </span>
-                <span className="tabular text-stone">{formatBytes(bucket.bytes)}</span>
+                <span className="tabular text-soft">{formatBytes(bucket.bytes)}</span>
               </li>
             ))}
           </ul>
@@ -97,25 +97,25 @@ async function Storage() {
             {copy.biggest}
           </h2>
           {biggest.length === 0 ? (
-            <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] text-stone">{copy.none}</p>
+            <p className="rounded-lg border border-line bg-surface p-4 text-base text-soft">{copy.none}</p>
           ) : (
-            <ol className="stagger overflow-hidden rounded-[12px] border border-hairline bg-paper">
+            <ol className="stagger overflow-hidden rounded-lg border border-line bg-surface">
               {biggest.map((file) => (
                 <li
                   key={file.id}
-                  className="flex items-center gap-3 border-t border-hairline px-4 py-2 first:border-t-0"
+                  className="flex items-center gap-3 border-t border-line px-4 py-2 first:border-t-0"
                 >
-                  <FileText aria-hidden className="size-4 shrink-0 text-stone" />
+                  <FileText aria-hidden className="size-4 shrink-0 text-soft" />
                   <span className="flex min-w-0 grow flex-col">
-                    <span className="truncate text-[15px] leading-[22px] font-medium">{file.label}</span>
-                    <span className="text-[13px] leading-[18px] text-stone">
+                    <span className="truncate text-base font-medium">{file.label}</span>
+                    <span className="text-sm text-soft">
                       {copy.parents[file.parent]}
                       {file.parentTitle && " · "}
                       {file.href ? (
                         <Link
                           href={file.href}
                           aria-label={copy.openParent(file.parentTitle)}
-                          className="font-medium text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brass"
+                          className="font-medium text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold"
                         >
                           {file.parentTitle}
                         </Link>
@@ -124,7 +124,7 @@ async function Storage() {
                       )}
                     </span>
                   </span>
-                  <span className="tabular shrink-0 text-sm text-stone">{formatBytes(file.sizeBytes)}</span>
+                  <span className="tabular shrink-0 text-sm text-soft">{formatBytes(file.sizeBytes)}</span>
                 </li>
               ))}
             </ol>

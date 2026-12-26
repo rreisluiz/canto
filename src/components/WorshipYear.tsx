@@ -14,12 +14,12 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 const marks: Record<WorshipMark, { icon: LucideIcon; className: string }> = {
-  complete: { icon: CircleCheck, className: "bg-olive-tint text-olive" },
-  missing_people: { icon: UserRoundX, className: "bg-amber-tint text-amber" },
-  missing_songs: { icon: Music, className: "bg-amber-tint text-amber" },
-  draft: { icon: FilePen, className: "bg-paper-sunk text-ink" },
-  cancelled: { icon: CircleX, className: "bg-wine-tint text-wine" },
-  none: { icon: Minus, className: "border border-dashed border-hairline text-stone" },
+  complete: { icon: CircleCheck, className: "bg-ok-tint text-ok" },
+  missing_people: { icon: UserRoundX, className: "bg-warn-tint text-warn" },
+  missing_songs: { icon: Music, className: "bg-warn-tint text-warn" },
+  draft: { icon: FilePen, className: "bg-sunken text-ink" },
+  cancelled: { icon: CircleX, className: "bg-danger-tint text-danger" },
+  none: { icon: Minus, className: "border border-dashed border-line text-soft" },
 };
 
 const ALL_MARKS = Object.keys(marks) as WorshipMark[];
@@ -46,7 +46,7 @@ export function WorshipYear<E>({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <ul aria-hidden className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-4 font-medium text-stone">
+      <ul aria-hidden className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-soft">
         {legend.map((mark) => {
           const { icon: Icon } = marks[mark];
           return (
@@ -64,14 +64,14 @@ export function WorshipYear<E>({
             <li key={month.month}>
               <article
                 className={cn(
-                  "flex h-full flex-col gap-3 rounded-[12px] border bg-paper p-4",
-                  current ? "border-ink" : "border-hairline",
+                  "flex h-full flex-col gap-3 rounded-lg border bg-surface p-4",
+                  current ? "border-ink" : "border-line",
                 )}
               >
-                <h3 className="font-display text-lg leading-6 font-medium first-letter:uppercase">
+                <h3 className="font-extrabold text-lg first-letter:uppercase">
                   <Link
                     href={monthHref(month.month)}
-                    className="inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brass"
+                    className="inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold"
                   >
                     {formatMonthName(month.month)}
                   </Link>
@@ -87,7 +87,7 @@ export function WorshipYear<E>({
                           aria-label={label}
                           title={label}
                           className={cn(
-                            "inline-flex size-11 flex-col items-center justify-center gap-0.5 rounded-[8px] text-xs leading-none font-semibold tabular focus-visible:outline-2 focus-visible:outline-brass",
+                            "inline-flex size-11 flex-col items-center justify-center gap-0.5 rounded-md text-xs leading-none font-semibold tabular focus-visible:outline-2 focus-visible:outline-gold",
                             className,
                             day === today && "ring-2 ring-ink",
                           )}

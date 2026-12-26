@@ -27,7 +27,7 @@ export default function ReactivateEventPage({
   return (
     <div className="flex flex-col gap-4">
       <BackLink fallbackHref="/calendario" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">
+      <h1 className="font-extrabold text-title ">
         {t.reactivateEvent.title}
       </h1>
       <Suspense fallback={<Loading />}>
@@ -55,20 +55,20 @@ async function ReactivateEvent({ params, searchParams }: PageProps<"/calendario/
   const backHref = internalPath(query.voltar) ?? "/calendario";
   return (
     <>
-      <p className="-mt-2 text-[15px] leading-[22px] text-stone first-letter:uppercase">
+      <p className="-mt-2 text-base text-soft first-letter:uppercase">
         {row.title} · {formatDateLong(row.startsAt)} ·{" "}
         <span className="tabular">{formatTimeRange(row.startsAt, row.endsAt)}</span>
       </p>
       {row.status === "cancelled" ? (
         <>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-soft">
             <StatusBadge variant="no">{t.event.cancelled}</StatusBadge>
             {row.cancelReason}
           </p>
           <ReactivateEventForm eventId={id} backHref={backHref} />
         </>
       ) : (
-        <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+        <p className="rounded-lg border border-line bg-surface p-4 text-base text-soft">
           {t.reactivateEvent.notCancelled}
         </p>
       )}

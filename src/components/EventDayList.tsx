@@ -88,7 +88,7 @@ export function DaySection({
     >
       <h2
         id={`dia-${day.day}`}
-        className="text-sm font-medium text-stone first-letter:uppercase lg:sticky lg:top-20 lg:self-start lg:pt-4 lg:text-[15px] lg:leading-[22px]"
+        className="text-sm font-medium text-soft first-letter:uppercase lg:sticky lg:top-20 lg:self-start lg:pt-4 lg:text-base lg:leading-[22px]"
       >
         {formatDateLong(day.date)}
       </h2>

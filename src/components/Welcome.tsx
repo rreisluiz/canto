@@ -10,7 +10,7 @@ import { t } from "@/i18n/pt-BR";
 /** A role as a neutral chip ("Administrador", "Líder"): never brass (DESIGN rule 2). */
 function RoleTag({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex shrink-0 items-center rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium text-ink">
+    <span className="inline-flex shrink-0 items-center rounded-sm bg-sunken px-2 py-0.5 text-xs font-medium text-ink">
       {children}
     </span>
   );
@@ -23,12 +23,12 @@ export function Greeting({ person }: { person: Person }) {
       <Link
         href="/perfil"
         aria-label={t.profile.link}
-        className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-brass"
+        className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-gold"
       >
         <PersonAvatar name={person.name} photoPath={person.photoPath} size="lg" />
       </Link>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="font-display text-[32px] leading-[38px] font-medium">
+        <h1 className="font-extrabold text-title ">
           {t.home.greeting(firstName(person.name))}
         </h1>
         {person.role !== "member" && <RoleTag>{t.people.roles[person.role]}</RoleTag>}
@@ -58,7 +58,7 @@ export function MyMinistries({
         <section
           aria-label={t.home.myMinistries}
           className={cn(
-            "flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4",
+            "flex flex-col gap-3 rounded-lg border border-line bg-surface p-4",
             className,
           )}
         >
@@ -67,12 +67,12 @@ export function MyMinistries({
               {ministries.map(({ ministry, isLeader, positions }) => (
                 <li
                   key={ministry.id}
-                  className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] leading-[22px]"
+                  className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base "
                 >
                   <span>
                     <span className="font-medium">{ministry.name}</span>
                     {positions.length > 0 && (
-                      <span className="text-stone"> · {positions.join(", ")}</span>
+                      <span className="text-soft"> · {positions.join(", ")}</span>
                     )}
                   </span>
                   {isLeader && <RoleTag>{t.home.leader}</RoleTag>}
@@ -84,11 +84,11 @@ export function MyMinistries({
           {awaiting > 0 && (
             <Link
               href="/minhas-escalas"
-              className="-mb-2 flex min-h-11 items-center gap-2 text-sm font-medium text-ink not-first:border-t not-first:border-hairline hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+              className="-mb-2 flex min-h-11 items-center gap-2 text-sm font-medium text-ink not-first:border-t not-first:border-line hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
             >
-              <Clock aria-hidden className="size-4 shrink-0 text-amber" />
+              <Clock aria-hidden className="size-4 shrink-0 text-warn" />
               {t.home.awaitingAnswer(awaiting)}
-              <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-stone" />
+              <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-soft" />
             </Link>
           )}
         </section>

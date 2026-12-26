@@ -11,7 +11,7 @@ import { t } from "@/i18n/pt-BR";
 const { songPicker } = t;
 
 const iconButton =
-  "size-11 text-ink hover:bg-paper focus-visible:outline-2 focus-visible:outline-brass";
+  "size-11 text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-gold";
 
 /**
  * One program item's songs, under its row in the editor (Louvor leaders and
@@ -47,32 +47,32 @@ export function ItemSongs({
   return (
     <section
       aria-label={songPicker.panelTitle(itemTitle)}
-      className="flex animate-fade-down flex-col gap-2 border-t border-dashed border-hairline bg-paper-sunk px-4 py-3"
+      className="flex animate-fade-down flex-col gap-2 border-t border-dashed border-line bg-sunken px-4 py-3"
     >
-      <h3 className="text-sm leading-5 font-semibold">{songPicker.panelTitle(itemTitle)}</h3>
+      <h3 className="text-sm font-semibold">{songPicker.panelTitle(itemTitle)}</h3>
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>
       )}
       {songs.length === 0 ? (
-        <p className="text-sm leading-5 text-stone">{songPicker.panelEmpty}</p>
+        <p className="text-sm text-soft">{songPicker.panelEmpty}</p>
       ) : (
         <ol className="stagger flex flex-col">
           {songs.map((song, i) => (
             <li
               key={song.id}
-              className="flex items-center gap-2 border-t border-hairline py-1 first:border-t-0"
+              className="flex items-center gap-2 border-t border-line py-1 first:border-t-0"
             >
-              <span className="tabular w-5 shrink-0 text-sm leading-5 text-stone">{i + 1}</span>
+              <span className="tabular w-5 shrink-0 text-sm text-soft">{i + 1}</span>
               <span className="flex min-w-0 grow flex-col">
-                <span className="text-sm leading-5 font-medium">
+                <span className="text-sm font-medium">
                   {song.title}
-                  {song.key && <span className="font-normal text-stone"> · {song.key}</span>}
+                  {song.key && <span className="font-normal text-soft"> · {song.key}</span>}
                 </span>
                 {(song.song === null || song.notes) && (
-                  <span className="text-[13px] leading-[18px] text-stone">
+                  <span className="text-sm text-soft">
                     {[song.song === null && songPicker.free, song.notes]
                       .filter(Boolean)
                       .join(" · ")}
@@ -106,7 +106,7 @@ export function ItemSongs({
                 variant="ghost"
                 onClick={() => onEdit(song)}
                 aria-label={songPicker.editSong(song.title)}
-                className="h-11 px-2 text-sm font-medium text-ink underline underline-offset-4 hover:bg-paper"
+                className="px-2 text-ink underline underline-offset-4 hover:"
               >
                 <Pencil aria-hidden />
                 <span className="max-sm:sr-only">{songPicker.edit}</span>
@@ -120,7 +120,7 @@ export function ItemSongs({
           type="button"
           variant="outline"
           onClick={onAdd}
-          className="h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
+          className="border-line text-ink hover:bg-sunken"
         >
           <Plus aria-hidden />
           {songPicker.add}
@@ -129,7 +129,7 @@ export function ItemSongs({
           type="button"
           variant="ghost"
           onClick={onClose}
-          className="h-11 text-[15px] hover:bg-paper"
+          className="hover:"
         >
           {songPicker.close}
         </Button>

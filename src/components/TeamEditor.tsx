@@ -7,7 +7,7 @@ import { Disclosure } from "@/components/Disclosure";
 import { PersonChip } from "@/components/PersonName";
 import { Button } from "@/components/ui/button";
 import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import {
   addPosition,
   addToTeam,
@@ -24,9 +24,8 @@ import { t } from "@/i18n/pt-BR";
 
 const { teams: copy } = t;
 const secondary =
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
+  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
+const control = fieldClass;
 /** How many matches the add picker shows while typing. */
 const MAX_MATCHES = 8;
 
@@ -43,7 +42,7 @@ function Check({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[8px] hover:bg-paper-sunk has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-brass">
+    <label className="inline-flex size-11 cursor-pointer items-center justify-center rounded-md hover:bg-sunken has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-gold">
       <input
         type="checkbox"
         checked={checked}
@@ -60,7 +59,7 @@ function Mark({ label, on }: { label: string; on: boolean }) {
   if (!on) return <span className="sr-only">{`${label}: —`}</span>;
   return (
     <>
-      <CircleCheck aria-hidden className="mx-auto size-4 text-olive" />
+      <CircleCheck aria-hidden className="mx-auto size-4 text-ok" />
       <span className="sr-only">{label}</span>
     </>
   );
@@ -82,6 +81,7 @@ export function TeamEditor({
   candidates,
   editable,
   isAdmin,
+  configures,
   canRegister,
   meId,
 }: {
@@ -91,6 +91,8 @@ export function TeamEditor({
   candidates: Candidate[];
   editable: boolean;
   isAdmin: boolean;
+  /** Changes the positions themselves: the technical admin. */
+  configures: boolean;
   /** Secretaria or admin: "Cadastrar em Pessoas" when the search finds nobody. */
   canRegister: boolean;
   meId: string;
@@ -123,15 +125,15 @@ export function TeamEditor({
   return (
     <div className="flex flex-col gap-4">
       {rows.length === 0 ? (
-        <p className="px-4 text-[15px] leading-[22px] text-stone">
+        <p className="px-4 text-base text-soft">
           {team.isGroup ? copy.emptyGroup : copy.empty}
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-max border-collapse text-sm leading-5">
+          <table className="w-full min-w-max border-collapse text-sm ">
             <thead>
-              <tr className="border-b border-hairline text-xs leading-4 font-semibold text-stone">
-                <th scope="col" className="sticky left-0 z-[1] bg-paper px-4 py-2 text-left">
+              <tr className="border-b border-line text-xs font-semibold text-soft">
+                <th scope="col" className="sticky left-0 z-[1] bg-surface px-4 py-2 text-left">
                   {copy.person}
                 </th>
                 <th scope="col" className="px-1 py-2 text-center">
@@ -154,10 +156,10 @@ export function TeamEditor({
                 const leaderKey = `leader:${row.personId}`;
                 const lastLeader = row.isLeader && leaderIds.length === 1 && !isAdmin;
                 return [
-                  <tr key={row.personId} className="border-t border-hairline first:border-t-0">
+                  <tr key={row.personId} className="border-t border-line first:border-t-0">
                     <th
                       scope="row"
-                      className="sticky left-0 z-[1] bg-paper px-4 py-1.5 text-left font-normal"
+                      className="sticky left-0 z-[1] bg-surface px-4 py-1.5 text-left font-normal"
                     >
                       <span className="flex items-center gap-2">
                         <PersonChip
@@ -166,7 +168,7 @@ export function TeamEditor({
                           isMe={row.personId === meId}
                         />
                         {!row.active && (
-                          <span className="text-xs text-stone">· {copy.inactive}</span>
+                          <span className="text-xs text-soft">· {copy.inactive}</span>
                         )}
                       </span>
                     </th>
@@ -190,7 +192,7 @@ export function TeamEditor({
                       ) : editable && lastLeader ? (
                         <span
                           title={copy.lastLeader}
-                          className="inline-flex size-11 items-center justify-center text-stone"
+                          className="inline-flex size-11 items-center justify-center text-soft"
                         >
                           <Lock aria-hidden className="size-4" />
                           <span className="sr-only">{`${row.name}: ${copy.leader}. ${copy.lastLeader}`}</span>
@@ -238,7 +240,7 @@ export function TeamEditor({
                               setError(null);
                               setRemoving(row.personId);
                             }}
-                            className="size-11 text-stone hover:bg-paper-sunk hover:text-wine"
+                            className="size-11 text-soft hover:bg-sunken hover:text-danger"
                           >
                             <X aria-hidden />
                           </Button>
@@ -249,11 +251,11 @@ export function TeamEditor({
                   removing === row.personId && (
                     <tr key={`${row.personId}-remove`}>
                       <td colSpan={columns.length + 3} className="px-4 pb-3">
-                        <div className="sticky left-4 flex max-w-md animate-fade-down flex-col gap-2 rounded-[8px] bg-wine-tint px-3 py-3">
-                          <p className="text-sm leading-5 font-semibold text-wine">
+                        <div className="sticky left-4 flex max-w-md animate-fade-down flex-col gap-2 rounded-md bg-danger-tint px-3 py-3">
+                          <p className="text-sm font-semibold text-danger">
                             {copy.removeTitle(row.name, team.name)}
                           </p>
-                          <p className="text-sm leading-5 text-ink">{copy.removeBody}</p>
+                          <p className="text-sm text-ink">{copy.removeBody}</p>
                           <div className="flex gap-2">
                             <Button
                               type="button"
@@ -263,7 +265,7 @@ export function TeamEditor({
                                   removeFromTeam({ ministryId: team.id, personId: row.personId }),
                                 )
                               }
-                              className="h-11 bg-wine text-[15px] text-paper hover:bg-wine/90"
+                              className="bg-danger text-surface hover:bg-danger/90"
                             >
                               {copy.removeConfirm}
                             </Button>
@@ -271,7 +273,7 @@ export function TeamEditor({
                               type="button"
                               variant="ghost"
                               onClick={() => setRemoving(null)}
-                              className="h-11 text-[15px]"
+                             
                             >
                               {copy.keep}
                             </Button>
@@ -289,44 +291,44 @@ export function TeamEditor({
 
       <div className="flex min-h-5 flex-col gap-1 px-4" aria-live="polite">
         {error ? (
-          <p role="alert" className="flex items-start gap-1.5 text-sm leading-5 text-wine">
+          <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             {error}
           </p>
         ) : (
           saved > 0 && (
-            <p key={saved} role="status" className="inline-flex items-center gap-1.5 text-sm text-olive">
+            <p key={saved} role="status" className="inline-flex items-center gap-1.5 text-sm text-ok">
               <CircleCheck aria-hidden className="size-4 animate-pop" />
               {copy.saved}
             </p>
           )
         )}
-        {!team.isGroup && <p className="text-xs leading-4 text-stone">{copy.positionsHint}</p>}
+        {!team.isGroup && <p className="text-xs text-soft">{copy.positionsHint}</p>}
       </div>
 
       {editable && (
         <div className="flex flex-col gap-2 px-4">
-          <p className="text-sm leading-5 font-medium">{copy.addPerson(team.name)}</p>
+          <p className="text-sm font-medium">{copy.addPerson(team.name)}</p>
           <Command
             label={copy.addPerson(team.name)}
             shouldFilter={false}
-            className="h-auto max-w-md rounded-[8px] border border-hairline bg-paper has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-brass"
+            className="h-auto max-w-md rounded-md border border-line bg-surface has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-gold"
           >
             <CommandInput
               value={query}
               onValueChange={setQuery}
               placeholder={copy.addPlaceholder}
-              className="h-11 text-[15px]"
+              className="h-11 text-base"
             />
             {query.trim() !== "" && (
               <CommandList>
                 {matches.length === 0 && (
-                  <div className="flex flex-col gap-1 px-3 py-3 text-sm leading-5 text-stone">
+                  <div className="flex flex-col gap-1 px-3 py-3 text-sm text-soft">
                     <p>{copy.notFound}</p>
                     {canRegister ? (
                       <Link
                         href={`/gestao/pessoas?novo=1&nome=${encodeURIComponent(query.trim())}`}
-                        className="self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+                        className="self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
                       >
                         {copy.registerLink}
                       </Link>
@@ -347,9 +349,9 @@ export function TeamEditor({
                         return answer;
                       })
                     }
-                    className="flex min-h-11 items-center gap-2 px-3 text-[15px]"
+                    className="flex min-h-11 items-center gap-2 px-3 text-base"
                   >
-                    <UserRoundPlus aria-hidden className="size-4 text-stone" />
+                    <UserRoundPlus aria-hidden className="size-4 text-soft" />
                     <PersonChip
                       name={person.name}
                       photoPath={person.photoPath}
@@ -363,7 +365,7 @@ export function TeamEditor({
         </div>
       )}
 
-      {isAdmin && !team.isGroup && <PositionsAdmin team={team} />}
+      {configures && !team.isGroup && <PositionsAdmin team={team} />}
     </div>
   );
 }
@@ -391,7 +393,7 @@ function PositionsAdmin({
   return (
     <Disclosure
       summary={<span className="text-sm">{t.teams.positionsTitle}</span>}
-      className="border-t border-hairline px-4 pt-2"
+      className="border-t border-line px-4 pt-2"
       contentClassName="flex flex-col gap-3 pb-2"
     >
       <ul className="flex flex-col gap-2">
@@ -423,7 +425,7 @@ function PositionsAdmin({
         })}
       </ul>
       <div className="flex max-w-md flex-col gap-1.5">
-        <label htmlFor={`${id}-new`} className="text-sm leading-5 font-medium">
+        <label htmlFor={`${id}-new`} className="text-sm font-medium">
           {t.teams.newPositionName}
         </label>
         <div className="flex gap-2">
@@ -449,7 +451,7 @@ function PositionsAdmin({
         </div>
       </div>
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm leading-5 text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>

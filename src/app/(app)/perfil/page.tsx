@@ -1,12 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Lock, LogOut } from "lucide-react";
 import { EmailPrefsForm } from "@/components/EmailPrefsForm";
+import { PageHead, SectionTitle } from "@/components/kit";
 import { Loading } from "@/components/Loading";
 import { MyPhoneForm } from "@/components/MyPhoneForm";
 import { PhotoInput } from "@/components/PhotoInput";
 import { ThemeChoice } from "@/components/ThemeControls";
-import { MyMinistries } from "@/components/Welcome";
 import { Button } from "@/components/ui/button";
 import { getAccess, requirePerson } from "@/lib/auth";
 import { parseEmailPrefs } from "@/lib/domain/notifications";
@@ -18,16 +17,20 @@ import { t } from "@/i18n/pt-BR";
 export const metadata: Metadata = { title: `${t.profile.title} · ${t.app.name}` };
 
 const { profile } = t;
-const sectionTitle = "font-display text-lg leading-6 font-medium";
 
-// Meu perfil (developer, 2026-10-19): my photo and phone, the only things a
-// person changes about themself; the email is the login (the secretary
-// changes it); Notificações (Slice 6: which emails I get); my ministries;
-// Sair. Opened from my name in the header; emails link to #notificacoes.
+// Meu perfil: my photo and phone, the only things a person changes about
+// themself; the email is the login (the secretary changes it); where I
+// serve; the theme; which emails I get. Emails link to #notificacoes.
 export default function ProfilePage() {
   return (
     <>
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{profile.title}</h1>
+      <PageHead title={profile.title}>
+        <form action={signOut}>
+          <Button type="submit" variant="outline">
+            {t.auth.signOut}
+          </Button>
+        </form>
+      </PageHead>
       <Suspense fallback={<Loading />}>
         <Profile />
       </Suspense>
@@ -47,73 +50,56 @@ async function Profile() {
   if (error) throw new Error(`Profile: ${error.message}`);
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[7fr_5fr]">
-      <section className="flex flex-col gap-5 rounded-[12px] border border-hairline bg-paper p-4">
+    <div className="grid items-start gap-x-20 gap-y-12 lg:grid-cols-2">
+      <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-[22px] leading-7 font-medium">{person.name}</h2>
-            {person.role !== "member" && (
-              <span className="inline-flex items-center rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium text-ink">
-                {t.people.roles[person.role]}
-              </span>
-            )}
-          </div>
-          <PhotoInput personId={person.id} name={person.name} photoPath={person.photoPath} />
-        </div>
-
-        <div className="flex flex-col gap-4 border-t border-hairline pt-4">
-          <h2 className={sectionTitle}>{profile.contacts}</h2>
-          <MyPhoneForm phone={me.phone} />
-          <div className="flex flex-col gap-1">
-            <p className="text-sm leading-5 font-medium">{profile.email}</p>
-            <p className="text-[15px] leading-[22px] break-all">{me.email}</p>
-            <p className="flex items-center gap-1.5 text-xs leading-4 text-stone">
-              <Lock aria-hidden className="size-3.5 shrink-0" />
-              {profile.emailHint}
-            </p>
-          </div>
-        </div>
-
-        <div
-          id="notificacoes"
-          className="flex scroll-mt-20 flex-col gap-2 border-t border-hairline pt-4"
-        >
-          <h2 className={sectionTitle}>{profile.notifications.title}</h2>
-          <p className="text-sm leading-5 text-stone">
-            {me.email ? profile.notifications.intro(me.email) : profile.notifications.noEmail}
-          </p>
-          {me.email && (
-            <EmailPrefsForm
-              prefs={parseEmailPrefs(me.email_prefs)}
-              leader={access.leads.length > 0}
-            />
+          <PhotoInput personId={person.id} name={person.name} photoPath={person.photoPath} heading />
+          {person.role !== "member" && (
+            <p className="font-semibold text-soft">{t.people.roles[person.role]}</p>
           )}
         </div>
-      </section>
+        <MyPhoneForm phone={me.phone} />
+        <div>
+          <p className="font-bold">{profile.email}</p>
+          <p className="break-all">{me.email}</p>
+          <p className="text-xs text-soft">{profile.emailHint}</p>
+        </div>
+        <section aria-labelledby="onde-sirvo">
+          <SectionTitle id="onde-sirvo" className="pb-3">
+            {profile.ministries}
+          </SectionTitle>
+          {ministries.length > 0 ? (
+            <dl className="grid grid-cols-[minmax(110px,auto)_1fr] gap-x-6 gap-y-2.5">
+              {ministries.map(({ ministry, isLeader, positions }) => (
+                <div key={ministry.id} className="contents">
+                  <dt className="text-soft">{ministry.name}</dt>
+                  <dd className="font-bold">
+                    {[isLeader ? t.home.leader : null, ...positions].filter(Boolean).join(", ") || "—"}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="text-soft">{profile.noMinistries}</p>
+          )}
+        </section>
+      </div>
 
-      <div className="flex flex-col gap-5">
-        <section className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4">
-          <h2 className={sectionTitle}>{t.theme.label}</h2>
+      <div className="flex flex-col gap-10">
+        <section aria-labelledby="aparencia">
+          <SectionTitle id="aparencia" className="pb-3">
+            {t.theme.label}
+          </SectionTitle>
           <ThemeChoice saved={person.theme} />
         </section>
-        <section className="flex flex-col gap-3">
-          <h2 className={sectionTitle}>{profile.ministries}</h2>
-          {ministries.length > 0 ? (
-            <MyMinistries ministries={ministries} awaiting={0} />
+        <section id="notificacoes" className="scroll-mt-20">
+          <SectionTitle className="pb-3">{profile.notifications.title}</SectionTitle>
+          {me.email ? (
+            <EmailPrefsForm prefs={parseEmailPrefs(me.email_prefs)} leader={access.leads.length > 0} />
           ) : (
-            <p className="text-[15px] leading-[22px] text-stone">{profile.noMinistries}</p>
+            <p className="text-soft">{profile.notifications.noEmail}</p>
           )}
         </section>
-        <form action={signOut}>
-          <Button
-            type="submit"
-            variant="outline"
-            className="h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
-          >
-            <LogOut aria-hidden />
-            {t.auth.signOut}
-          </Button>
-        </form>
       </div>
     </div>
   );

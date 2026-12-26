@@ -5,14 +5,14 @@ import { t } from "@/i18n/pt-BR";
 // page never tells that a private event exists.
 export default function CelebrationNotFound() {
   return (
-    <section className="flex flex-col gap-2 rounded-[12px] border border-hairline bg-paper p-4">
-      <h1 className="font-display text-[22px] leading-7 font-medium">
+    <section className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
+      <h1 className="font-extrabold text-section ">
         {t.celebrations.notFoundTitle}
       </h1>
-      <p className="text-[15px] leading-[22px] text-stone">{t.celebrations.notFound}</p>
+      <p className="text-base text-soft">{t.celebrations.notFound}</p>
       <Link
         href="/calendario"
-        className="inline-flex min-h-11 items-center self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+        className="inline-flex min-h-11 items-center self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
       >
         {t.celebrations.seeCalendar}
       </Link>

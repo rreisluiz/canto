@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AnnouncementFeed } from "@/components/AnnouncementFeed";
+import { PageHead } from "@/components/kit";
 import { Loading } from "@/components/Loading";
 import { requirePerson } from "@/lib/auth";
 import { loadAnnouncementFeed } from "@/lib/queries/announcements";
@@ -13,17 +14,12 @@ export const metadata: Metadata = { title: `${t.announcements.title} · ${t.app.
 // page's own Suspense. Opening it marks them as seen.
 export default function AnnouncementsPage() {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[32px] leading-[38px] font-medium">
-          {t.announcements.title}
-        </h1>
-        <p className="text-sm leading-5 text-stone">{t.announcements.intro}</p>
-      </div>
+    <>
+      <PageHead title={t.announcements.title} />
       <Suspense fallback={<Loading />}>
         <Feed />
       </Suspense>
-    </div>
+    </>
   );
 }
 

@@ -41,9 +41,9 @@ export const metadata: Metadata = { title: `${t.nav.program} · ${t.app.name}` }
 
 const secondaryLink = cn(
   buttonVariants({ variant: "outline" }),
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk",
+  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken",
 );
-const sectionTitle = "font-display text-lg leading-6 font-medium";
+const sectionTitle = "font-extrabold text-lg ";
 
 // One event's program in detail (mockup "Gestão · Programação do evento").
 // The back link shows at once; the session, the URL and the queries stream
@@ -159,7 +159,7 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
       <header className="flex flex-col gap-1.5">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {event.isWorship && <CelebrationBadge startsAt={event.startsAt} />}
-          <span className="text-[13px] leading-[18px] text-stone first-letter:uppercase">
+          <span className="text-sm text-soft first-letter:uppercase">
             {formatDateLong(event.startsAt)} ·{" "}
             <span className="tabular">{formatTimeRange(event.startsAt, event.endsAt)}</span>
             {event.seriesId && ` · ${t.programEditor.series}`}
@@ -168,8 +168,8 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1
             className={cn(
-              "font-display text-[32px] leading-[38px] font-medium",
-              cancelled && "text-stone line-through",
+              "font-extrabold text-title ",
+              cancelled && "text-soft line-through",
             )}
           >
             {event.title}
@@ -177,13 +177,13 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
           <VisibilityTag level={event.visibility} on="event" ministryName={event.ministryName} />
         </div>
         {event.locationName && (
-          <p className="flex items-center gap-1 text-sm text-stone">
+          <p className="flex items-center gap-1 text-sm text-soft">
             <MapPin aria-hidden className="size-4 shrink-0" />
             {event.locationName}
           </p>
         )}
         {cancelled && (
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-soft">
             <StatusBadge variant="no">{t.event.cancelled}</StatusBadge>
             {event.cancelReason}
           </p>
@@ -217,7 +217,7 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
           {canDelete && (
             <Link
               href={`/calendario/${event.id}/excluir?voltar=${encodeURIComponent("/gestao/programacao")}`}
-              className={cn(secondaryLink, "text-wine hover:text-wine")}
+              className={cn(secondaryLink, "text-danger hover:text-danger")}
             >
               <Trash2 aria-hidden />
               {t.calendar.delete}
@@ -227,7 +227,7 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
       </header>
 
       {event.fixed && (
-        <p className="flex items-start gap-2 text-sm leading-5 text-stone">
+        <p className="flex items-start gap-2 text-sm text-soft">
           <Repeat aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>
             <strong className="font-semibold text-ink">{t.programEditor.fixed}</strong> ·{" "}
@@ -236,7 +236,7 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
         </p>
       )}
       {!canEdit && (
-        <div className="flex flex-col gap-1 text-sm leading-5 text-stone">
+        <div className="flex flex-col gap-1 text-sm text-soft">
           <p className="flex items-center gap-2">
             <Lock aria-hidden className="size-4 shrink-0" />
             {t.programEditor.readOnly} ·{" "}
@@ -248,22 +248,22 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
         </div>
       )}
       {canEdit && cancelled && (
-        <p className="text-sm leading-5 text-stone">{t.programEditor.cancelled}</p>
+        <p className="text-sm text-soft">{t.programEditor.cancelled}</p>
       )}
 
       {event.publishedAt === null ? (
-        <section className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4 sm:flex-row sm:items-center">
+        <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-center">
           <div className="flex grow flex-col gap-0.5">
-            <p className="flex items-center gap-2 text-[15px] leading-[22px] font-semibold">
+            <p className="flex items-center gap-2 text-base font-semibold">
               <FilePen aria-hidden className="size-4 shrink-0" />
               {t.programEditor.draft}
             </p>
-            <p className="text-sm leading-5 text-stone">{t.programEditor.draftHint}</p>
+            <p className="text-sm text-soft">{t.programEditor.draftHint}</p>
           </div>
           {editable && <PublishProgramButton eventId={event.id} />}
         </section>
       ) : (
-        <p className="flex items-center gap-2 text-sm leading-5 text-olive">
+        <p className="flex items-center gap-2 text-sm text-ok">
           <CircleCheck aria-hidden className="size-4 shrink-0" />
           {t.programEditor.publishedAt(
             formatDateLong(event.publishedAt),
@@ -322,9 +322,9 @@ async function Editor({ params, searchParams }: PageProps<"/gestao/programacao/[
           {(canEdit || data.files.length > 0) && (
             <section
               aria-labelledby="anexos-evento"
-              className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
+              className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
             >
-              <h2 id="anexos-evento" className="font-display text-lg leading-6 font-medium">
+              <h2 id="anexos-evento" className="font-extrabold text-lg ">
                 {t.attachments.title}
               </h2>
               <AttachmentsPanel

@@ -20,7 +20,7 @@ export function AudienceTag({
   const Icon = icons[audience];
   const named = audience === "targeted" && targets.length > 0;
   return (
-    <span className="inline-flex max-w-full items-center gap-1 rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium text-stone">
+    <span className="inline-flex max-w-full items-center gap-1 rounded-sm bg-sunken px-2 py-0.5 text-xs font-medium text-soft">
       <Icon aria-hidden className="size-3.5 shrink-0" />
       {named && <span className="sr-only">{t.announcements.audiences.targeted}: </span>}
       <span className="truncate">{named ? targets.join(", ") : t.announcements.audiences[audience]}</span>

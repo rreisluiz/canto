@@ -30,7 +30,7 @@ export type CalendarLine =
 // !inner changes nothing for the full list (every event has a category);
 // it lets the worship filter on the category drop the other events.
 const EVENT_COLUMNS =
-  `id, title, starts_at, ends_at, status, cancel_reason, visibility, visibility_ministry_id, organizer_id, fixed_schedule_id, category_id, category:event_categories!inner(is_worship), location:locations(name), ministry:ministries(name), answers:assignments(status), ${HIGHLIGHT_COLUMNS}` as const;
+  `id, title, starts_at, ends_at, status, cancel_reason, visibility, visibility_ministry_id, organizer_id, fixed_schedule_id, category_id, category:event_categories!inner(is_worship), location:locations(name), ministry:ministries!visibility_ministry_id(name), answers:assignments(status), ${HIGHLIGHT_COLUMNS}` as const;
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 

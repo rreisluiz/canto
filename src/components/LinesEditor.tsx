@@ -8,7 +8,7 @@ import { HighlightLines } from "@/components/HighlightLines";
 import { PeopleNames } from "@/components/PersonName";
 import type { AssignContext } from "@/components/ProgramEditor";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import { addWorshipGroup, saveEventLines, type LinesResult } from "@/lib/actions/highlights";
 import { highlightLines } from "@/lib/domain/highlights";
 import type { EditorLines } from "@/lib/queries/programacao";
@@ -17,12 +17,11 @@ import { t } from "@/i18n/pt-BR";
 const copy = t.highlightsForm;
 const NEW_GROUP = "__new";
 
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
-const labelText = "text-sm leading-5 font-medium";
-const hint = "text-sm leading-5 text-stone";
+const control = fieldClass;
+const labelText = "text-sm  font-medium";
+const hint = "text-sm  text-soft";
 const secondary =
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
+  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 
 /**
  * "Mensagem e louvor" in the program editor: who brings the message (read
@@ -101,19 +100,19 @@ export function LinesEditor({
     return (
       <section
         aria-labelledby={`${id}-title`}
-        className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
+        className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
       >
-        <h2 id={`${id}-title`} className="font-display text-lg leading-6 font-medium">
+        <h2 id={`${id}-title`} className="font-extrabold text-lg ">
           {copy.title}
         </h2>
         {preview ? (
           <HighlightLines
             highlights={lines.highlights}
             meId={meId}
-            className="text-[15px] leading-[22px]"
+            className="text-base "
           />
         ) : (
-          <p className="text-[15px] leading-[22px] text-stone">{copy.readOnlyEmpty}</p>
+          <p className="text-base text-soft">{copy.readOnlyEmpty}</p>
         )}
       </section>
     );
@@ -122,14 +121,14 @@ export function LinesEditor({
   // An accordion: open while nothing is set, so the leader sees what to
   // fill; once set, closed, with the lines as its summary.
   return (
-    <section aria-label={copy.title} className="rounded-[12px] border border-hairline bg-paper">
+    <section aria-label={copy.title} className="rounded-lg border border-line bg-surface">
       <Disclosure
         defaultOpen={!preview}
         triggerClassName="px-4 py-2.5"
         summary={
           <span className="flex min-w-0 flex-col">
-            <span className="font-display text-lg leading-6 font-medium">{copy.title}</span>
-            <span className="truncate text-sm leading-5 font-normal text-stone">
+            <span className="font-extrabold text-lg ">{copy.title}</span>
+            <span className="truncate text-sm font-normal text-soft">
               {preview || copy.intro}
             </span>
           </span>
@@ -139,18 +138,18 @@ export function LinesEditor({
           <div className="flex flex-col gap-1">
             <span className={labelText}>{copy.preacher}</span>
             {preachers.length > 0 ? (
-              <p className="text-[15px] leading-[22px]">
+              <p className="text-base ">
                 <PeopleNames people={preachers} meId={meId} />
               </p>
             ) : (
-              <p className="flex flex-wrap items-center gap-x-3 text-[15px] leading-[22px] text-stone">
+              <p className="flex flex-wrap items-center gap-x-3 text-base text-soft">
                 {copy.noPreacher}
                 {sermonTarget && assign && (
                   <Button
                     type="button"
                     variant="ghost"
                     onClick={() => setAssigning(true)}
-                    className="h-11 px-2 text-[15px] font-medium text-ink underline underline-offset-4 hover:bg-paper-sunk"
+                    className="px-2 text-ink underline underline-offset-4 hover:bg-sunken"
                   >
                     <UserRoundPlus aria-hidden />
                     {copy.assignPreacher}
@@ -178,7 +177,7 @@ export function LinesEditor({
                 className={control}
               />
             ) : (
-              <p id={`${id}-theme`} className="text-[15px] leading-[22px]">
+              <p id={`${id}-theme`} className="text-base ">
                 {lines.theme ?? "—"}
               </p>
             )}
@@ -208,7 +207,7 @@ export function LinesEditor({
                   {canAddGroup && <option value={NEW_GROUP}>{copy.otherGroup}</option>}
                 </select>
               ) : (
-                <p id={`${id}-group`} className="text-[15px] leading-[22px]">
+                <p id={`${id}-group`} className="text-base ">
                   {lines.groups.find((g) => g.id === lines.groupId)?.name ?? "—"}
                 </p>
               )}
@@ -235,7 +234,7 @@ export function LinesEditor({
                   ))}
                 </select>
               ) : (
-                <p id={`${id}-format`} className="text-[15px] leading-[22px]">
+                <p id={`${id}-format`} className="text-base ">
                   {lines.formats.find((f) => f.id === lines.formatId)?.name ?? "—"}
                 </p>
               )}
@@ -243,7 +242,7 @@ export function LinesEditor({
           </div>
 
           {groupId === NEW_GROUP && (
-            <div className="flex flex-col gap-1.5 rounded-[8px] bg-paper-sunk p-3">
+            <div className="flex flex-col gap-1.5 rounded-md bg-sunken p-3">
               <label htmlFor={`${id}-new-group`} className={labelText}>
                 {copy.newGroup}
               </label>
@@ -279,7 +278,7 @@ export function LinesEditor({
           )}
 
           {result?.status === "error" && (
-            <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+            <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
               <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
               {result.message}
             </p>
@@ -295,7 +294,7 @@ export function LinesEditor({
               {pending ? copy.saving : copy.save}
             </Button>
             {saved && (
-              <span role="status" className="flex items-center gap-1.5 text-sm text-olive">
+              <span role="status" className="flex items-center gap-1.5 text-sm text-ok">
                 <CircleCheck aria-hidden className="size-4 animate-pop" />
                 {copy.saved}
               </span>

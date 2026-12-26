@@ -10,7 +10,7 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import { removeProgramItem, saveProgramItem, type ProgramItemInput } from "@/lib/actions/program";
 import { removeTemplateItem, saveTemplateItem } from "@/lib/actions/template";
 import type { PositionGroup } from "@/lib/queries/programacao";
@@ -28,13 +28,12 @@ type Answer = { status: string; message?: string };
 
 const levels = ["public", "members", "team"] as const;
 
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
+const control = fieldClass;
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm leading-5 font-medium";
-const hint = "text-sm leading-5 text-stone";
+const labelText = "text-sm  font-medium";
+const hint = "text-sm  text-soft";
 const secondary =
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
+  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 
 /**
  * One program item's form, inside the editor: "Adicionar item" (no
@@ -98,7 +97,7 @@ export function ProgramItemForm({
     <form
       onSubmit={submit}
       aria-label={itemId ? t.programEditor.editItem(itemTitle ?? "") : t.programEditor.newItem}
-      className="flex animate-fade-down flex-col gap-4 bg-paper-sunk px-4 py-4"
+      className="flex animate-fade-down flex-col gap-4 bg-sunken px-4 py-4"
     >
       <div className="grid grid-cols-2 gap-3 sm:max-w-xs">
         <div className={field}>
@@ -232,7 +231,7 @@ export function ProgramItemForm({
         </div>
 
         <div className={field}>
-          <label className="flex min-h-11 items-center gap-3 text-[15px] sm:mt-6">
+          <label className="flex min-h-11 items-center gap-3 text-base sm:mt-6">
             <input
               type="checkbox"
               checked={values.needsSong}
@@ -251,7 +250,7 @@ export function ProgramItemForm({
       {!itemId && <p className={hint}>{t.programEditor.form.placedByTime}</p>}
 
       {result?.status === "error" && !confirmRemove && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {result.message}
         </p>
@@ -270,7 +269,7 @@ export function ProgramItemForm({
               ? t.programEditor.form.save
               : t.programEditor.form.add}
         </Button>
-        <Button type="button" variant="ghost" onClick={onDone} className="h-11 text-[15px]">
+        <Button type="button" variant="ghost" onClick={onDone}>
           {t.programEditor.form.cancel}
         </Button>
         {itemId && (
@@ -281,7 +280,7 @@ export function ProgramItemForm({
               setResult(null);
               setConfirmRemove(true);
             }}
-            className="h-11 text-[15px] text-wine hover:bg-wine-tint hover:text-wine sm:ml-auto"
+            className="text-danger hover:bg-danger-tint hover:text-danger sm:ml-auto"
           >
             <Trash2 aria-hidden />
             {t.programEditor.remove}
@@ -293,16 +292,16 @@ export function ProgramItemForm({
         <Dialog open={confirmRemove} onOpenChange={setConfirmRemove}>
           <DialogContent
             showCloseButton={false}
-            className="rounded-[12px] border-hairline bg-paper text-ink shadow-none"
+            className="rounded-lg border-line bg-surface text-ink shadow-none"
           >
-            <DialogTitle className="font-display text-lg leading-6 font-medium">
+            <DialogTitle className="font-extrabold text-lg ">
               {t.programEditor.removeTitle(itemTitle ?? values.title)}
             </DialogTitle>
-            <DialogDescription className="text-[15px] leading-[22px] text-stone">
+            <DialogDescription className="text-base text-soft">
               {target.kind === "event" ? t.programEditor.removeBody : t.template.removeBody}
             </DialogDescription>
             {result?.status === "error" && (
-              <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+              <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
                 <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                 {result.message}
               </p>
@@ -320,7 +319,7 @@ export function ProgramItemForm({
                 type="button"
                 disabled={pending}
                 onClick={() => remove(itemId)}
-                className="h-11 bg-wine text-[15px] text-paper hover:bg-wine/90"
+                className="bg-danger text-surface hover:bg-danger/90"
               >
                 {pending ? t.programEditor.removing : t.programEditor.removeConfirm}
               </Button>

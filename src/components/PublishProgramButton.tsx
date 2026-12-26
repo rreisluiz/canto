@@ -20,15 +20,15 @@ export function PublishProgramButton({ eventId }: { eventId: string }) {
           startTransition(async () => {
             setError(null);
             const answer = await publishProgram({ eventId });
-            if (answer.status === "error") setError(answer.message);
+            if (answer.status ==="error") setError(answer.message);
           })
         }
-        className="h-11 w-full text-[15px] sm:w-auto"
+        className="w-full sm:w-auto"
       >
         {pending ? t.programEditor.publishing : t.programEditor.publish}
       </Button>
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>

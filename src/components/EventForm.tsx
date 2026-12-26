@@ -37,10 +37,10 @@ const levels: { value: VisibilityLevel; icon: LucideIcon }[] = [
 const rules: RecurrenceRule[] = ["none", "weekly", "biweekly", "monthly_nth_weekday"];
 
 const select =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass disabled:text-stone";
+  "min-h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-gold disabled:text-soft";
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm leading-5 font-medium";
-const hint = "text-sm leading-5 text-stone";
+const labelText = "text-sm  font-medium";
+const hint = "text-sm  text-soft";
 
 /**
  * "Novo evento" and "Editar evento". Category fills the title (while it is
@@ -149,7 +149,7 @@ export function EventForm({
   return (
     <form
       onSubmit={submit}
-      className="flex max-w-5xl flex-col gap-5 rounded-[12px] border border-hairline bg-paper p-4 lg:p-6"
+      className="flex max-w-5xl flex-col gap-5 rounded-lg border border-line bg-surface p-4 lg:p-6"
     >
       {/* Desktop: two columns, what and when on the left, who sees it on the right. */}
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
@@ -193,7 +193,7 @@ export function EventForm({
               maxLength={120}
               value={values.title}
               onChange={(e) => change({ title: e.target.value })}
-              className="h-11 bg-paper text-[15px]"
+              className="h-11 bg-surface text-base"
             />
           </div>
 
@@ -220,7 +220,7 @@ export function EventForm({
             <fieldset className="flex flex-col gap-1.5">
               <legend className={cn(labelText, "mb-1.5")}>{t.eventForm.scope}</legend>
               {(["this", "following"] as const).map((value) => (
-                <label key={value} className="flex min-h-11 items-center gap-3 text-[15px]">
+                <label key={value} className="flex min-h-11 items-center gap-3 text-base">
                   <input
                     type="radio"
                     name={`${id}-scope`}
@@ -255,7 +255,7 @@ export function EventForm({
                 value={values.date}
                 onChange={(e) => change({ date: e.target.value })}
                 aria-describedby={dateLocked ? `${id}-date-locked` : undefined}
-                className="tabular h-11 bg-paper text-[15px]"
+                className="tabular h-11 bg-surface text-base"
               />
             </div>
             <div className={field}>
@@ -268,7 +268,7 @@ export function EventForm({
                 required
                 value={values.startTime}
                 onChange={(e) => change({ startTime: e.target.value })}
-                className="tabular h-11 bg-paper text-[15px]"
+                className="tabular h-11 bg-surface text-base"
               />
             </div>
             <div className={field}>
@@ -281,7 +281,7 @@ export function EventForm({
                 required
                 value={values.endTime}
                 onChange={(e) => change({ endTime: e.target.value })}
-                className="tabular h-11 bg-paper text-[15px]"
+                className="tabular h-11 bg-surface text-base"
               />
             </div>
             {dateLocked && (
@@ -294,13 +294,13 @@ export function EventForm({
           {!edit && (
             <Disclosure
               defaultOpen={rule !== "none"}
-              className="rounded-[8px] border border-hairline"
+              className="rounded-md border border-line"
               triggerClassName="px-3 py-2"
               summary={
                 <>
-                  <Repeat aria-hidden className="size-4 shrink-0 text-stone" />
+                  <Repeat aria-hidden className="size-4 shrink-0 text-soft" />
                   <span className={labelText}>{t.eventForm.recurrence}</span>
-                  <span className="text-sm leading-5 font-normal text-stone">
+                  <span className="text-sm font-normal text-soft">
                     {ruleLabel(rule)}
                   </span>
                 </>
@@ -344,7 +344,7 @@ export function EventForm({
                         setResult(null);
                       }}
                       aria-describedby={`${id}-until-hint`}
-                      className="tabular h-11 bg-paper text-[15px]"
+                      className="tabular h-11 bg-surface text-base"
                     />
                     <p id={`${id}-until-hint`} className={hint} aria-live="polite">
                       {limit && t.eventForm.untilHint(formatLocalDate(limit))}{" "}
@@ -368,9 +368,9 @@ export function EventForm({
                 <label
                   key={value}
                   className={cn(
-                    "flex min-h-11 cursor-pointer items-start gap-3 rounded-[8px] border px-3 py-2.5",
-                    values.visibility === value ? "border-ink bg-paper-sunk" : "border-hairline",
-                    "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-brass",
+                    "flex min-h-11 cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5",
+                    values.visibility === value ? "border-ink bg-sunken" : "border-line",
+                    "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-gold",
                   )}
                 >
                   <input
@@ -387,11 +387,11 @@ export function EventForm({
                     className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
                   />
                   <span className="flex flex-col">
-                    <span className="flex items-center gap-1.5 text-[15px] font-medium">
-                      <Icon aria-hidden className="size-4 text-stone" />
+                    <span className="flex items-center gap-1.5 text-base font-medium">
+                      <Icon aria-hidden className="size-4 text-soft" />
                       {t.eventVisibility[value]}
                     </span>
-                    <span className="text-sm leading-5 text-stone">
+                    <span className="text-sm text-soft">
                       {t.eventForm.visibilityHints[value]}
                     </span>
                   </span>
@@ -455,7 +455,7 @@ export function EventForm({
       {conflicts && <ConflictWarning days={conflicts} />}
 
       {result?.status === "error" && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {result.message}
         </p>
@@ -464,16 +464,16 @@ export function EventForm({
       <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
         <Button
           type="submit"
-          value={conflicts ? "confirm" : "save"}
+          value={conflicts ?"confirm" :"save"}
           disabled={pending}
-          className="h-11 text-[15px] sm:min-w-40"
+          className="sm:min-w-40"
         >
           {pending ? t.eventForm.saving : conflicts ? t.eventForm.saveAnyway : saveLabel}
         </Button>
         <Button
           asChild
           variant="outline"
-          className="h-11 border-hairline bg-paper text-[15px] shadow-none"
+          className="border-line"
         >
           <Link href={backHref}>{t.eventForm.back}</Link>
         </Button>

@@ -41,7 +41,7 @@ export function EventTeam({
   return (
     <section aria-labelledby="equipe" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="equipe" className="font-display text-lg leading-6 font-medium">
+        <h2 id="equipe" className="font-extrabold text-lg ">
           {t.programEditor.teamTitle}
         </h2>
         {assign && (
@@ -50,7 +50,7 @@ export function EventTeam({
             variant="outline"
             onClick={() => setOpen(true)}
             aria-label={t.assign.addPersonTo(t.assign.eventWide)}
-            className="h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
+            className="border-line text-ink hover:bg-sunken"
           >
             <UserRoundPlus aria-hidden />
             {t.assign.addPerson}
@@ -60,7 +60,7 @@ export function EventTeam({
       {team.length > 0 ? (
         <TeamList groups={team} meId={meId} waLinks={waLinks} />
       ) : (
-        <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+        <p className="rounded-lg border border-line bg-surface p-4 text-base text-soft">
           {t.programEditor.teamEmpty}
         </p>
       )}

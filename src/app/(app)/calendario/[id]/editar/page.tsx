@@ -24,7 +24,7 @@ export default function EditEventPage({ params, searchParams }: PageProps<"/cale
   return (
     <div className="flex flex-col gap-4">
       <BackLink fallbackHref="/calendario" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">
+      <h1 className="font-extrabold text-title ">
         {t.eventForm.editTitle}
       </h1>
       <Suspense fallback={<Loading />}>
@@ -58,7 +58,7 @@ async function EditEvent({ params, searchParams }: PageProps<"/calendario/[id]/e
   return (
     <>
       <StatusMessage params={query} />
-      <p className="-mt-2 text-[15px] leading-[22px] text-stone first-letter:uppercase">
+      <p className="-mt-2 text-base text-soft first-letter:uppercase">
         {row.title} · {formatDateLong(row.startsAt)}
       </p>
       <EventForm
@@ -86,14 +86,14 @@ async function EditEvent({ params, searchParams }: PageProps<"/calendario/[id]/e
       {row.status === "scheduled" ? (
         <Link
           href={`/calendario/${id}/cancelar`}
-          className="inline-flex min-h-11 items-center self-start text-[15px] font-medium text-wine underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+          className="inline-flex min-h-11 items-center self-start text-base font-medium text-danger underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
         >
           {event.fixed ? t.cancelEvent.noCelebration : t.cancelEvent.title}
         </Link>
       ) : (
         <Link
           href={`/calendario/${id}/reativar?voltar=${encodeURIComponent(`/calendario/${id}/editar`)}`}
-          className="inline-flex min-h-11 items-center self-start text-[15px] font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+          className="inline-flex min-h-11 items-center self-start text-base font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
         >
           {t.reactivateEvent.title}
         </Link>

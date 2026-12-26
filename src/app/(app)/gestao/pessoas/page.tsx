@@ -31,10 +31,10 @@ export const metadata: Metadata = { title: `${t.people.title} · ${t.app.name}` 
 
 const { people: copy } = t;
 const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
+  "min-h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-gold";
 const secondary = cn(
   buttonVariants({ variant: "outline" }),
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk",
+  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken",
 );
 
 type Params = Record<string, string | string[] | undefined>;
@@ -60,7 +60,7 @@ const uuid = (value: string | string[] | undefined) =>
 export default function PeoplePage({ searchParams }: PageProps<"/gestao/pessoas">) {
   return (
     <>
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{copy.title}</h1>
+      <h1 className="font-extrabold text-title ">{copy.title}</h1>
       <Suspense fallback={<Loading />}>
         <People searchParams={searchParams} />
       </Suspense>
@@ -79,12 +79,12 @@ async function People({ searchParams }: Pick<PageProps<"/gestao/pessoas">, "sear
   return (
     <>
       <div className="-mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm leading-5 text-stone">
+        <p className="text-sm text-soft">
           {copy.summary(active.length, active.filter((p) => p.access === "active").length)} ·{" "}
           {copy.contactsNote}
         </p>
         {access.editsPeople && !teamsTab && (
-          <Link href="/gestao/pessoas?novo=1" className={cn(buttonVariants(), "h-11 text-[15px]")}>
+          <Link href="/gestao/pessoas?novo=1" className={cn(buttonVariants(), "h-11 text-base")}>
             <Plus aria-hidden />
             {copy.add}
           </Link>
@@ -156,13 +156,13 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
       >
         <Form action="/gestao/pessoas" className="flex flex-wrap items-end gap-2">
           <div className="flex min-w-48 grow flex-col gap-1.5">
-            <label htmlFor="pessoas-busca" className="text-sm leading-5 font-medium">
+            <label htmlFor="pessoas-busca" className="text-sm font-medium">
               {copy.searchLabel}
             </label>
             <div className="relative">
               <Search
                 aria-hidden
-                className="pointer-events-none absolute top-3.5 left-3 size-4 text-stone"
+                className="pointer-events-none absolute top-3.5 left-3 size-4 text-soft"
               />
               <input
                 id="pessoas-busca"
@@ -175,7 +175,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
             </div>
           </div>
           <div className="flex min-w-48 grow flex-col gap-1.5">
-            <label htmlFor="pessoas-ministerio" className="text-sm leading-5 font-medium">
+            <label htmlFor="pessoas-ministerio" className="text-sm font-medium">
               {copy.ministryFilter}
             </label>
             <select
@@ -207,10 +207,10 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
               href={href({ acesso: filter === "all" ? null : ACCESS_SLUGS[filter], pessoa: null })}
               aria-current={filter === accessFilter ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-brass",
+                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-gold",
                 filter === accessFilter
-                  ? "border-ink bg-paper-sunk text-ink"
-                  : "border-hairline bg-paper text-stone hover:text-ink",
+                  ? "border-ink bg-sunken text-ink"
+                  : "border-line bg-surface text-soft hover:text-ink",
               )}
             >
               {copy.accessFilters[filter]}
@@ -220,24 +220,24 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
         </nav>
 
         {list.length === 0 ? (
-          <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+          <p className="rounded-lg border border-line bg-surface p-4 text-base text-soft">
             {data.people.length === 0 ? copy.emptyAll : copy.empty}
           </p>
         ) : (
-          <ul className="stagger overflow-hidden rounded-[12px] border border-hairline bg-paper">
+          <ul className="stagger overflow-hidden rounded-lg border border-line bg-surface">
             {list.map((person) => {
               const contact = [person.phone && maskPhone(person.phone), person.email && copy.emailShort]
                 .filter(Boolean)
                 .join(" · ");
               const current = person.id === selected?.id;
               return (
-                <li key={person.id} className="border-t border-hairline first:border-t-0">
+                <li key={person.id} className="border-t border-line first:border-t-0">
                   <Link
                     href={href({ pessoa: person.id })}
                     aria-current={current ? "true" : undefined}
                     className={cn(
-                      "grid gap-x-3 gap-y-1 px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brass md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] md:items-center",
-                      current ? "bg-paper-sunk" : "hover:bg-paper-sunk",
+                      "grid gap-x-3 gap-y-1 px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] md:items-center",
+                      current ? "bg-sunken" : "hover:bg-sunken",
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
@@ -245,7 +245,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
                       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span
                           className={cn(
-                            "text-[15px] leading-[22px] font-medium",
+                            "text-base  font-medium",
                             person.id === access.personId && "font-semibold",
                           )}
                         >
@@ -258,7 +258,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
                       </span>
                     </span>
                     <span
-                      className={cn("pl-[42px] text-sm leading-5 text-stone md:pl-0", !contact && "italic")}
+                      className={cn("pl-[42px] text-sm text-soft md:pl-0", !contact && "italic")}
                     >
                       {contact || copy.noContact}
                     </span>
@@ -266,7 +266,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
                       <PersonAccessChip access={person.access} active={person.active} />
                     </span>
                     {person.teams.length > 0 && (
-                      <span className="pl-[42px] text-[13px] leading-[18px] text-stone md:col-span-3">
+                      <span className="pl-[42px] text-sm text-soft md:col-span-3">
                         {teamsLine(person.teams)}
                       </span>
                     )}
@@ -288,15 +288,15 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
         {panelOpen && (
           <Link
             href={href({ pessoa: null })}
-            className="inline-flex min-h-11 items-center gap-1 self-start text-[15px] font-medium text-ink focus-visible:outline-2 focus-visible:outline-brass lg:hidden"
+            className="inline-flex min-h-11 items-center gap-1 self-start text-base font-medium text-ink focus-visible:outline-2 focus-visible:outline-gold lg:hidden"
           >
             <ChevronLeft aria-hidden className="size-4" />
             {copy.backToList}
           </Link>
         )}
         {adding ? (
-          <section className="flex animate-fade-down flex-col gap-4 rounded-[12px] border border-hairline bg-paper p-4">
-            <h2 className="font-display text-[22px] leading-7 font-medium">{copy.form.title}</h2>
+          <section className="flex animate-fade-down flex-col gap-4 rounded-lg border border-line bg-surface p-4">
+            <h2 className="font-extrabold text-section ">{copy.form.title}</h2>
             <PersonForm
               personId={null}
               initial={{ name: text(params.nome).slice(0, 120), phone: "", email: "", notes: "" }}
@@ -314,7 +314,7 @@ function PeopleTab({ data, access, params }: { data: PeopleData; access: Access;
             teamHref={(id) => `/gestao/pessoas?aba=ministerios&ministerio=${id}`}
           />
         ) : (
-          <p className="rounded-[12px] border border-dashed border-hairline p-4 text-[15px] leading-[22px] text-stone">
+          <p className="rounded-lg border border-dashed border-line p-4 text-base text-soft">
             {copy.pickOne}
           </p>
         )}

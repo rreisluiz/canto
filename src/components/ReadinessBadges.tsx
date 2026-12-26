@@ -5,9 +5,9 @@ import { t } from "@/i18n/pt-BR";
 
 const badges: Record<ReadinessBadge, { icon: LucideIcon; className: string }> = {
   // A draft is a state, not a problem: neutral.
-  draft: { icon: FilePen, className: "bg-paper-sunk text-ink" },
-  missing_song: { icon: Music, className: "bg-amber-tint text-amber" },
-  open_position: { icon: UserRoundX, className: "bg-amber-tint text-amber" },
+  draft: { icon: FilePen, className: "bg-sunken text-ink" },
+  missing_song: { icon: Music, className: "bg-warn-tint text-warn" },
+  open_position: { icon: UserRoundX, className: "bg-warn-tint text-warn" },
 };
 
 /** One badge of the Programação list: Rascunho, Falta música or Vaga aberta (icon + word). */
@@ -16,7 +16,7 @@ export function ReadinessBadgeChip({ badge }: { badge: ReadinessBadge }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-[6px] px-2 py-0.5 text-xs leading-4 font-medium",
+        "inline-flex shrink-0 items-center gap-1 rounded-sm px-2 py-0.5 text-xs  font-medium",
         className,
       )}
     >

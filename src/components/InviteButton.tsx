@@ -8,7 +8,7 @@ import { t } from "@/i18n/pt-BR";
 
 const { invite } = t.people;
 const secondary =
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
+  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 
 /**
  * "Convidar para o app" (no login yet) or "Reenviar convite" (invited,
@@ -37,13 +37,13 @@ export function InviteButton({ personId, resend }: { personId: string; resend: b
         {pending ? invite.sending : resend ? invite.resend : invite.send}
       </Button>
       {result?.status === "sent" && (
-        <p role="status" className="flex items-start gap-1.5 text-sm leading-5 text-olive">
+        <p role="status" className="flex items-start gap-1.5 text-sm text-ok">
           <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 animate-pop" />
           {invite.sent(result.email)}
         </p>
       )}
       {result?.status === "error" && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm leading-5 text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {result.message}
         </p>

@@ -396,6 +396,7 @@ export async function loadUrgentChanges(
           oldEndsAt: c.before?.endsAt ?? endsAt,
           oldLocation: c.before ? place(c.before.locationId) : place(event.location_id),
           reason: event.cancel_reason,
+          by: null,
         },
         team: event.assignments.map((a) => ({ personId: a.person_id, status: a.status })),
       },

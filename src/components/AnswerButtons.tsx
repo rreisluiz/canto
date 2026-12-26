@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { CircleAlert } from "lucide-react";
+import { Check, CircleAlert } from "lucide-react";
+import { goldButton, onBandButton } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 import { answerMyAssignments, type AnswerState } from "@/lib/actions/assignments";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export function AnswerButtons({
   confirm,
   decline,
   quiet = false,
+  onBand = false,
   describedBy,
 }: {
   eventId: string;
@@ -36,6 +38,8 @@ export function AnswerButtons({
   confirm: boolean;
   decline: boolean;
   quiet?: boolean;
+  /** Over the petróleo band: the gold button and a white outline. */
+  onBand?: boolean;
   describedBy?: string;
 }) {
   const [state, action] = useActionState(answerMyAssignments, idle);
@@ -44,12 +48,12 @@ export function AnswerButtons({
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="eventId" value={eventId} />
       {assignmentId && <input type="hidden" name="assignmentId" value={assignmentId} />}
-      <div className="flex gap-2">
-        {confirm && <AnswerButton answer="confirmed" primary={!quiet} describedBy={describedBy} />}
-        {decline && <AnswerButton answer="declined" primary={false} describedBy={describedBy} />}
+      <div className="flex flex-wrap gap-3">
+        {confirm && <AnswerButton answer="confirmed" primary={!quiet} onBand={onBand} describedBy={describedBy} />}
+        {decline && <AnswerButton answer="declined" primary={false} onBand={onBand} describedBy={describedBy} />}
       </div>
       {state.status === "error" && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm font-semibold">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {state.message}
         </p>
@@ -61,10 +65,12 @@ export function AnswerButtons({
 function AnswerButton({
   answer,
   primary,
+  onBand,
   describedBy,
 }: {
   answer: "confirmed" | "declined";
   primary: boolean;
+  onBand: boolean;
   describedBy?: string;
 }) {
   // `data` is the submitted form, so only the pressed button says "…ando".
@@ -79,8 +85,9 @@ function AnswerButton({
       disabled={pending}
       aria-describedby={describedBy}
       variant={primary ? "default" : "outline"}
-      className={cn("h-11 flex-1 text-[15px]", !primary && "bg-paper shadow-none")}
+      className={cn(onBand && (primary ? goldButton : onBandButton))}
     >
+      {primary && <Check aria-hidden />}
       {sending ? labels[answer].pending : labels[answer].idle}
     </Button>
   );

@@ -87,7 +87,7 @@ export async function loadEventFormOptions(keep: readonly (string | null)[] = []
         photoPath: p.photo_path,
         viewer: {
           personId: p.id,
-          isAdmin: p.role === "admin",
+          isAdmin: p.role === "admin" || p.role === "director",
           isLeader: own.some((m) => m.is_leader),
           memberOf: own.map((m) => m.ministry_id),
           servesIn: (positionsOf.get(p.id) ?? []).map((pp) => pp.position.ministry_id),

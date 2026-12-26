@@ -10,7 +10,7 @@ import { loadOtherTemplate } from "@/lib/queries/template";
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.settingsLists.pages.modelos;
-const notice = "rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone";
+const notice = "rounded-lg border border-line bg-surface p-4 text-base  text-soft";
 
 export const metadata: Metadata = { title: `${copy.title} · ${t.app.name}` };
 
@@ -23,7 +23,7 @@ export default function OtherTemplatePage({ params }: PageProps<"/gestao/configu
     <>
       <BackLink fallbackHref="/gestao/configuracoes/modelos" />
       <Suspense fallback={<Loading />}>
-        <AdminGate>
+        <AdminGate part="templates">
           <OtherTemplate params={params} />
         </AdminGate>
       </Suspense>
@@ -40,7 +40,7 @@ async function OtherTemplate({ params }: Pick<PageProps<"/gestao/configuracoes/m
       <p className={notice}>
         <Link
           href="/gestao/configuracoes/celebracao"
-          className="font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+          className="font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
         >
           {copy.saturday}
         </Link>
@@ -49,8 +49,8 @@ async function OtherTemplate({ params }: Pick<PageProps<"/gestao/configuracoes/m
   }
   return (
     <>
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{copy.editorTitle(data.name)}</h1>
-      <p className="-mt-2 max-w-2xl text-[15px] leading-[22px] text-stone">
+      <h1 className="font-extrabold text-title ">{copy.editorTitle(data.name)}</h1>
+      <p className="-mt-2 max-w-2xl text-base text-soft">
         {copy.editorIntro(data.startTime)}
       </p>
       <TemplateEditor

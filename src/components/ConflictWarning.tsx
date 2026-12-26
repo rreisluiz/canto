@@ -9,8 +9,8 @@ import { t } from "@/i18n/pt-BR";
  */
 export function ConflictWarning({ days }: { days: ConflictDay[] }) {
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-[8px] bg-amber-tint px-3 py-2.5">
-      <p className="flex items-center gap-2 text-sm font-semibold text-amber">
+    <div role="alert" className="flex flex-col gap-2 rounded-md bg-warn-tint px-3 py-2.5">
+      <p className="flex items-center gap-2 text-sm font-semibold text-warn">
         <TriangleAlert aria-hidden className="size-4 shrink-0" />
         {t.eventForm.conflictTitle}
       </p>

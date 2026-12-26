@@ -152,6 +152,7 @@ const rehearsal: SystemChange = {
   oldEndsAt: at("2026-10-31T16:00:00"),
   oldLocation: "Salão principal",
   reason: "chuva forte",
+  by: null,
 };
 
 describe("systemAnnouncementText", () => {

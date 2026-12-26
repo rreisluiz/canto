@@ -41,7 +41,7 @@ export function Disclosure({
     >
       <Collapsible.Trigger
         className={cn(
-          "flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-[8px] text-left font-medium focus-visible:outline-2 focus-visible:outline-brass",
+          "flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md text-left font-medium focus-visible:outline-2 focus-visible:outline-gold",
           triggerClassName,
         )}
       >
@@ -49,7 +49,7 @@ export function Disclosure({
         {/* Turns with this trigger's own state (nested accordions don't mix). */}
         <ChevronDown
           aria-hidden
-          className="size-4 shrink-0 text-stone [[data-state=open]>&]:rotate-180"
+          className="size-4 shrink-0 text-soft [[data-state=open]>&]:rotate-180"
         />
       </Collapsible.Trigger>
       <Collapsible.Content

@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 const states: Record<AnnouncementState, { icon: LucideIcon; className: string }> = {
-  published: { icon: CircleCheck, className: "bg-olive-tint text-olive" },
-  scheduled: { icon: Clock, className: "bg-amber-tint text-amber" },
-  expired: { icon: Minus, className: "bg-paper-sunk text-stone" },
-  hidden: { icon: EyeOff, className: "bg-paper-sunk text-stone" },
+  published: { icon: CircleCheck, className: "bg-ok-tint text-ok" },
+  scheduled: { icon: Clock, className: "bg-warn-tint text-warn" },
+  expired: { icon: Minus, className: "bg-sunken text-soft" },
+  hidden: { icon: EyeOff, className: "bg-sunken text-soft" },
 };
 
 function StateChip({ item, now }: { item: EditorAnnouncement; now: Date }) {
@@ -24,7 +24,7 @@ function StateChip({ item, now }: { item: EditorAnnouncement; now: Date }) {
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-xs leading-4 font-medium",
+          "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs  font-medium",
           className,
         )}
       >
@@ -32,7 +32,7 @@ function StateChip({ item, now }: { item: EditorAnnouncement; now: Date }) {
         {label}
       </span>
       {item.expiresAt && item.state === "published" && (
-        <span className="text-xs leading-4 text-stone">
+        <span className="text-xs text-soft">
           {t.avisosEditor.expires(formatShortDate(item.expiresAt, now))}
         </span>
       )}
@@ -57,7 +57,7 @@ export function AnnouncementAdminList({
 }) {
   if (items.length === 0) {
     return (
-      <p className="max-w-2xl rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+      <p className="max-w-2xl rounded-lg border border-line bg-surface p-4 text-base text-soft">
         {t.avisosEditor.empty}
       </p>
     );
@@ -70,9 +70,7 @@ export function AnnouncementAdminList({
           <AnnouncementCard
             item={item}
             unread={false}
-            meId={meId}
             now={now}
-            className={cn(item.state !== "published" && "bg-paper-sunk/40")}
           />
           <AnnouncementRowActions
             id={item.id}

@@ -16,7 +16,7 @@ import type { PersonRecord, TeamOption } from "@/lib/queries/people";
 import { t } from "@/i18n/pt-BR";
 
 const { detail, accessHint } = t.people;
-const sectionTitle = "text-xs leading-4 font-semibold tracking-wide text-stone uppercase";
+const sectionTitle = "text-xs  font-semibold tracking-wide text-soft uppercase";
 
 function hintFor(person: PersonRecord): string {
   if (!person.active) return accessHint.inactive;
@@ -60,11 +60,11 @@ export function PersonDetail({
   return (
     <article
       aria-label={person.name}
-      className="flex animate-fade-down flex-col gap-5 rounded-[12px] border border-hairline bg-paper p-4"
+      className="flex animate-fade-down flex-col gap-5 rounded-lg border border-line bg-surface p-4"
     >
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-display text-[22px] leading-7 font-medium">{person.name}</h2>
+          <h2 className="font-extrabold text-section ">{person.name}</h2>
           <RoleChip role={person.role} />
           <PersonAccessChip access={person.access} active={person.active} />
         </div>
@@ -73,7 +73,7 @@ export function PersonDetail({
         ) : (
           <PersonAvatar name={person.name} photoPath={person.photoPath} size="xl" />
         )}
-        <p className="rounded-[8px] bg-paper-sunk px-3 py-2 text-[13px] leading-[18px] text-stone">
+        <p className="rounded-md bg-sunken px-3 py-2 text-sm text-soft">
           {hintFor(person)}
         </p>
       </header>
@@ -97,8 +97,8 @@ export function PersonDetail({
           />
         ) : (
           <>
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm leading-5">
-              <dt className="text-stone">{detail.phone}</dt>
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm ">
+              <dt className="text-soft">{detail.phone}</dt>
               <dd className="flex flex-wrap items-center gap-2">
                 <span className="tabular">{person.phone ?? detail.noPhone}</span>
                 {waLink && (
@@ -107,22 +107,22 @@ export function PersonDetail({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${detail.whatsapp(person.name)} ${t.common.opensInNewTab}`}
-                    className="relative inline-flex text-stone after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-2 focus-visible:outline-brass"
+                    className="relative inline-flex text-soft after:absolute after:-inset-3.5 hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
                   >
                     <MessageCircle aria-hidden className="size-4" />
                   </a>
                 )}
               </dd>
-              <dt className="text-stone">{detail.email}</dt>
+              <dt className="text-soft">{detail.email}</dt>
               <dd className="break-all">{person.email ?? detail.noEmail}</dd>
               {person.notes && (
                 <>
-                  <dt className="text-stone">{detail.notes}</dt>
+                  <dt className="text-soft">{detail.notes}</dt>
                   <dd className="whitespace-pre-line">{person.notes}</dd>
                 </>
               )}
             </dl>
-            <p className="flex items-start gap-2 text-xs leading-4 text-stone">
+            <p className="flex items-start gap-2 text-xs text-soft">
               <Lock aria-hidden className="size-3.5 shrink-0" />
               {detail.readOnly}
             </p>
@@ -135,31 +135,31 @@ export function PersonDetail({
           {detail.ministries}
         </h3>
         {person.teams.length === 0 ? (
-          <p className="text-sm leading-5 text-stone">{detail.noMinistries}</p>
+          <p className="text-sm text-soft">{detail.noMinistries}</p>
         ) : (
           <ul className="stagger flex flex-col">
             {person.teams.map((team) => (
               <li
                 key={team.ministryId}
-                className="flex items-start justify-between gap-3 border-t border-hairline py-2 first:border-t-0"
+                className="flex items-start justify-between gap-3 border-t border-line py-2 first:border-t-0"
               >
                 <span className="flex min-w-0 flex-col">
                   <Link
                     href={teamHref(team.ministryId)}
-                    className="self-start text-sm leading-5 font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brass"
+                    className="self-start text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold"
                   >
                     {team.name}
                     {team.isGroup && (
-                      <span className="font-normal text-stone"> · {t.people.groupTag}</span>
+                      <span className="font-normal text-soft"> · {t.people.groupTag}</span>
                     )}
                   </Link>
                   {team.positions.length > 0 && (
-                    <span className="text-[13px] leading-[18px] text-stone">
+                    <span className="text-sm text-soft">
                       {team.positions.join(", ")}
                     </span>
                   )}
                 </span>
-                <span className="inline-flex shrink-0 items-center rounded-[6px] border border-hairline px-1.5 py-0.5 text-xs leading-4 font-medium text-ink">
+                <span className="inline-flex shrink-0 items-center rounded-sm border border-line px-1.5 py-0.5 text-xs font-medium text-ink">
                   {team.isLeader ? detail.leader : detail.member}
                 </span>
               </li>
@@ -176,9 +176,9 @@ export function PersonDetail({
       </section>
 
       {offer && (
-        <section className="flex flex-col gap-2 border-t border-hairline pt-4">
+        <section className="flex flex-col gap-2 border-t border-line pt-4">
           {offer === "needs_email" ? (
-            <p className="text-sm leading-5 text-stone">{t.people.invite.needsEmail}</p>
+            <p className="text-sm text-soft">{t.people.invite.needsEmail}</p>
           ) : (
             <InviteButton personId={person.id} resend={offer === "resend"} />
           )}
@@ -186,7 +186,7 @@ export function PersonDetail({
       )}
 
       {access.isAdmin && (
-        <section className="border-t border-hairline pt-4">
+        <section className="border-t border-line pt-4">
           <PersonAdminPanel
             key={`${person.id}|${person.role}|${person.active}`}
             personId={person.id}

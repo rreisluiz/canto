@@ -13,7 +13,7 @@ import { t } from "@/i18n/pt-BR";
 
 /** Phones and print fit the marks: a mark is a 44 px target on screen. */
 const mark =
-  "group relative inline-flex size-11 items-center justify-center gap-0.5 rounded-[8px] text-sm font-semibold tabular focus-visible:outline-2 focus-visible:outline-brass print:size-6 print:text-[9px]";
+  "group relative inline-flex size-11 items-center justify-center gap-0.5 rounded-md text-sm font-semibold tabular focus-visible:outline-2 focus-visible:outline-gold print:size-6 print:text-[9px]";
 
 /**
  * The year view (Step 3.8): 12 month blocks (1 column on phones, scrolled
@@ -45,7 +45,7 @@ export function YearView({
     <section aria-label={t.year.printTitle(year)} className="flex flex-col gap-4">
       {/* Only while this view is on the page: the year prints in landscape. */}
       <style>{"@media print { @page { size: A4 landscape; margin: 8mm; } }"}</style>
-      <h2 className="hidden font-display text-lg font-medium print:block">
+      <h2 className="hidden font-extrabold text-lg print:block">
         {t.year.printTitle(year)}
       </h2>
       {thisMonth.startsWith(String(year)) && <ScrollToMonth id={`mes-${thisMonth}`} />}
@@ -99,19 +99,19 @@ function MonthBlock({
       id={`mes-${month.month}`}
       aria-labelledby={`titulo-${month.month}`}
       className={cn(
-        "flex scroll-mt-20 flex-col gap-3 rounded-[12px] border bg-paper p-4 print:break-inside-avoid print:gap-1 print:rounded-[6px] print:p-2",
-        current ? "border-ink" : "border-hairline",
+        "flex scroll-mt-20 flex-col gap-3 rounded-lg border bg-surface p-4 print:break-inside-avoid print:gap-1 print:rounded-sm print:p-2",
+        current ? "border-ink" : "border-line",
       )}
     >
       <header className="flex min-h-11 items-center gap-2 print:min-h-0">
         <h3
           id={`titulo-${month.month}`}
-          className="grow font-display text-lg leading-6 font-medium first-letter:uppercase print:text-xs print:leading-4"
+          className="grow font-extrabold text-lg first-letter:uppercase print:text-xs print:leading-4"
         >
           {name}
         </h3>
         {current && (
-          <span className="no-print rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium text-ink">
+          <span className="no-print rounded-sm bg-sunken px-2 py-0.5 text-xs font-medium text-ink">
             {t.year.thisMonth}
           </span>
         )}
@@ -119,7 +119,7 @@ function MonthBlock({
           <Link
             href={newEventHref(firstDay)}
             aria-label={t.year.newEventInMonth(name)}
-            className="no-print inline-flex size-11 items-center justify-center rounded-[8px] text-ink hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass"
+            className="no-print inline-flex size-11 items-center justify-center rounded-md text-ink hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold"
           >
             <Plus aria-hidden className="size-5" />
           </Link>
@@ -128,7 +128,7 @@ function MonthBlock({
 
       {month.celebrations.length > 0 && (
         <div className="flex flex-col gap-1">
-          <p className="text-xs leading-4 font-medium text-stone print:text-[8px]">
+          <p className="text-xs font-medium text-soft print:text-[8px]">
             {t.year.celebrations}
           </p>
           <ul className="flex flex-wrap gap-1.5 print:gap-1">
@@ -147,7 +147,7 @@ function MonthBlock({
             const { weekday, day: date } = weekdayAndDay(day);
             return (
               <li key={day} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-start gap-x-2 print:grid-cols-[28px_minmax(0,1fr)]">
-                <span className="pt-0.5 text-xs leading-5 font-medium text-stone print:text-[8px] print:leading-3">
+                <span className="pt-0.5 text-xs font-medium text-soft print:text-[8px] print:leading-3">
                   {weekday} <strong className="tabular text-ink">{date}</strong>
                 </span>
                 <ul className="flex min-w-0 flex-col gap-1 print:gap-0">
@@ -161,7 +161,7 @@ function MonthBlock({
                   <Link
                     href={newEventHref(day)}
                     aria-label={t.year.newEventOn(formatDateLong(lines[0].startsAt))}
-                    className="no-print -my-2 inline-flex size-11 items-center justify-center rounded-[8px] text-stone hover:bg-paper-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-brass"
+                    className="no-print -my-2 inline-flex size-11 items-center justify-center rounded-md text-soft hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
                   >
                     <Plus aria-hidden className="size-4" />
                   </Link>
@@ -172,7 +172,7 @@ function MonthBlock({
         </ul>
       ) : (
         month.celebrations.length === 0 && (
-          <p className="text-sm leading-5 text-stone print:text-[8px]">{t.year.emptyMonth}</p>
+          <p className="text-sm text-soft print:text-[8px]">{t.year.emptyMonth}</p>
         )
       )}
     </article>
@@ -206,13 +206,13 @@ function CelebrationMark({
       <span className={cn(cancelled && "line-through")}>{Number(day.slice(8))}</span>
       <span
         aria-hidden
-        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 -translate-x-1/2 rounded-[6px] bg-chrome px-2 py-1 text-xs font-medium whitespace-nowrap text-on-chrome opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 print:hidden"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 -translate-x-1/2 rounded-sm bg-night px-2 py-1 text-xs font-medium whitespace-nowrap text-on-night opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 print:hidden"
       >
         {word}
       </span>
     </>
   );
-  const className = cn(mark, look ? look.className : "bg-brass-tint text-brass-text");
+  const className = cn(mark, look ? look.className : "bg-papyrus text-gold-text");
   const label = t.year.mark(formatDateLong(event.startsAt), word);
   return href ? (
     <Link href={href} aria-label={label} className={className}>
@@ -233,10 +233,10 @@ function Line({
   line: YearLine<YearViewEvent, YearSlot>;
   hrefFor: (event: YearViewEvent) => string | undefined;
 }) {
-  const text = "text-sm leading-5 print:text-[8px] print:leading-3";
+  const text = "text-sm  print:text-[8px] print:leading-3";
   if (line.kind === "reserved") {
     return (
-      <p className={cn(text, "flex flex-wrap items-center gap-x-1.5 text-stone")}>
+      <p className={cn(text, "flex flex-wrap items-center gap-x-1.5 text-soft")}>
         <span className="tabular">{formatTime(line.startsAt)}</span>
         <Lock aria-hidden className="size-3.5 shrink-0 print:size-2" />
         <span className="font-medium text-ink">{t.calendar.reserved}</span>
@@ -249,28 +249,28 @@ function Line({
   const href = hrefFor(event);
   return (
     <p className={cn(text, "flex flex-wrap items-baseline gap-x-1.5")}>
-      <span className="tabular text-stone">{formatTime(event.startsAt)}</span>
+      <span className="tabular text-soft">{formatTime(event.startsAt)}</span>
       {href ? (
         <Link
           href={href}
           className={cn(
-            "font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brass",
-            cancelled && "text-stone line-through",
+            "font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold",
+            cancelled && "text-soft line-through",
           )}
         >
           {event.title}
         </Link>
       ) : (
-        <span className={cn("font-medium", cancelled && "text-stone line-through")}>
+        <span className={cn("font-medium", cancelled && "text-soft line-through")}>
           {event.title}
         </span>
       )}
-      <span className="rounded-[6px] bg-paper-sunk px-1.5 text-xs leading-4 font-medium text-ink print:border print:border-hairline print:px-0.5 print:text-[7px]">
+      <span className="rounded-sm bg-sunken px-1.5 text-xs font-medium text-ink print:border print:border-line print:px-0.5 print:text-[7px]">
         {event.categoryName}
       </span>
-      {cancelled && <span className="text-xs text-wine">{t.event.cancelled}</span>}
+      {cancelled && <span className="text-xs text-danger">{t.event.cancelled}</span>}
       {event.locationName && (
-        <span className="inline-flex items-center gap-0.5 text-stone">
+        <span className="inline-flex items-center gap-0.5 text-soft">
           <MapPin aria-hidden className="size-3.5 shrink-0 print:hidden" />
           {event.locationName}
         </span>

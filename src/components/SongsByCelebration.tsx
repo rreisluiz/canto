@@ -13,7 +13,7 @@ import { t } from "@/i18n/pt-BR";
 const { louvor } = t;
 // Looks like a chip; ::after grows the touch area to 44 px.
 const chip =
-  "relative inline-flex max-w-full items-center gap-1 rounded-[6px] border border-hairline px-2 py-0.5 text-[13px] leading-[18px] font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-3";
+  "relative inline-flex max-w-full items-center gap-1 rounded-sm border border-line px-2 py-0.5 text-sm  font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-3";
 
 /**
  * "Músicas por sábado" (and the Dia view): each celebration with its Louvor
@@ -38,21 +38,21 @@ export function SongsByCelebration({
           const cancelled = celebration.status === "cancelled";
           return (
             <li key={celebration.id}>
-              <article className="flex h-full flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4">
+              <article className="flex h-full flex-col gap-3 rounded-lg border border-line bg-surface p-4">
                 <header className="flex flex-col gap-1">
-                  <p className="flex flex-wrap items-center gap-2 text-[13px] leading-[18px] text-stone first-letter:uppercase">
+                  <p className="flex flex-wrap items-center gap-2 text-sm text-soft first-letter:uppercase">
                     <CelebrationBadge startsAt={celebration.startsAt} />
                     {formatDateLong(celebration.startsAt)}
                   </p>
                   <h3
                     className={cn(
-                      "font-display text-lg leading-6 font-medium",
-                      cancelled && "text-stone line-through",
+                      "font-extrabold text-lg ",
+                      cancelled && "text-soft line-through",
                     )}
                   >
                     <Link
                       href={`/gestao/programacao/${celebration.id}`}
-                      className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brass"
+                      className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold"
                     >
                       {celebration.title}
                     </Link>
@@ -60,16 +60,16 @@ export function SongsByCelebration({
                   {cancelled && <StatusBadge variant="no">{t.event.cancelled}</StatusBadge>}
                 </header>
                 {celebration.items.length === 0 ? (
-                  <p className="text-sm leading-5 text-stone">{louvor.noSongItems}</p>
+                  <p className="text-sm text-soft">{louvor.noSongItems}</p>
                 ) : (
                   <ul className="flex flex-col">
                     {celebration.items.map((item) => (
                       <li
                         key={item.id}
-                        className="flex flex-col gap-1.5 border-t border-hairline py-2.5 first:border-t-0"
+                        className="flex flex-col gap-1.5 border-t border-line py-2.5 first:border-t-0"
                       >
-                        <p className="flex items-baseline gap-2 text-sm leading-5">
-                          <span className="tabular text-stone">{formatTime(item.startsAt)}</span>
+                        <p className="flex items-baseline gap-2 text-sm ">
+                          <span className="tabular text-soft">{formatTime(item.startsAt)}</span>
                           <span className="font-medium">{item.title}</span>
                         </p>
                         <div className="flex flex-wrap items-center gap-1.5 pl-12">
@@ -89,23 +89,23 @@ export function SongsByCelebration({
                                 }
                                 className={cn(
                                   chip,
-                                  "hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass",
+                                  "hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold",
                                 )}
                               >
-                                <Music aria-hidden className="size-3.5 shrink-0 text-stone" />
+                                <Music aria-hidden className="size-3.5 shrink-0 text-soft" />
                                 <span className="truncate">{song.title}</span>
-                                {song.key && <span className="tabular text-stone">({song.key})</span>}
+                                {song.key && <span className="tabular text-soft">({song.key})</span>}
                               </button>
                             ) : (
                               <span key={song.id} className={chip}>
-                                <Music aria-hidden className="size-3.5 shrink-0 text-stone" />
+                                <Music aria-hidden className="size-3.5 shrink-0 text-soft" />
                                 <span className="truncate">{song.title}</span>
-                                {song.key && <span className="tabular text-stone">({song.key})</span>}
+                                {song.key && <span className="tabular text-soft">({song.key})</span>}
                               </span>
                             ),
                           )}
                           {item.songs.length === 0 && item.needsSong && (
-                            <span className="inline-flex items-center gap-1 rounded-[6px] bg-amber-tint px-2 py-0.5 text-xs leading-4 font-medium text-amber">
+                            <span className="inline-flex items-center gap-1 rounded-sm bg-warn-tint px-2 py-0.5 text-xs font-medium text-warn">
                               <Clock aria-hidden className="size-3.5" />
                               {louvor.noSongYet}
                             </span>
@@ -118,7 +118,7 @@ export function SongsByCelebration({
                               }
                               className={cn(
                                 chip,
-                                "border-dashed text-stone hover:bg-paper-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-brass",
+                                "border-dashed text-soft hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-gold",
                               )}
                             >
                               <Plus aria-hidden className="size-3.5 shrink-0" />

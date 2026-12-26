@@ -13,7 +13,7 @@ import {
   Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import {
   moveListItem,
   saveListItem,
@@ -26,11 +26,10 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 const copy = t.settingsLists;
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
-const labelText = "text-sm leading-5 font-medium";
-const iconButton = "size-11 text-stone hover:bg-paper-sunk hover:text-ink";
-const ghost = "h-11 gap-1.5 px-2 text-sm text-ink hover:bg-paper-sunk";
+const control = fieldClass;
+const labelText = "text-sm  font-medium";
+const iconButton = "size-11 text-soft hover:bg-sunken hover:text-ink";
+const ghost = "h-11 gap-1.5 px-2 text-sm text-ink hover:bg-sunken";
 
 /** The fields a list adds to its name. */
 export type SettingsField = "public" | "visibility" | "template" | "body";
@@ -125,11 +124,11 @@ export function SettingsList({
           maxLength={kind === "lembretes" ? 120 : 80}
           value={draft.name}
           onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-          className="h-11 bg-paper text-[15px]"
+          className="h-11 bg-surface text-base"
         />
       </div>
       {fields.includes("public") && (
-        <label className="flex min-h-11 items-center gap-3 text-[15px]">
+        <label className="flex min-h-11 items-center gap-3 text-base">
           <input
             type="checkbox"
             checked={draft.public}
@@ -190,14 +189,14 @@ export function SettingsList({
             value={draft.body}
             onChange={(e) => setDraft({ ...draft, body: e.target.value })}
             aria-describedby={`${id}-body-hint`}
-            className={cn(control, "py-2.5 leading-[22px]")}
+            className={cn(control, "py-2.5 ")}
           />
-          <p id={`${id}-body-hint`} className="text-sm leading-5 text-stone">
+          <p id={`${id}-body-hint`} className="text-sm text-soft">
             {t.settingsLists.pages.lembretes.bodyHint}
           </p>
           {draft.body?.trim() && (
             <div
-              className="markdown-lite rounded-[8px] bg-paper-sunk px-3 py-2.5 text-sm leading-5"
+              className="markdown-lite rounded-md bg-sunken px-3 py-2.5 text-sm "
               // Safe: renderMarkdownLite escapes everything typed.
               dangerouslySetInnerHTML={{ __html: renderMarkdownLite(draft.body) }}
             />
@@ -210,11 +209,11 @@ export function SettingsList({
           variant="outline"
           disabled={pending}
           onClick={() => run(() => saveListItem(kind, draft), () => setOpen(null))}
-          className="h-11 border-hairline bg-paper text-[15px] font-semibold text-ink shadow-none hover:bg-paper-sunk"
+          className="border-line text-ink hover:bg-sunken"
         >
           {pending ? copy.saving : draft.id ? copy.save : copy.add}
         </Button>
-        <Button type="button" variant="ghost" onClick={() => setOpen(null)} className="h-11 text-[15px]">
+        <Button type="button" variant="ghost" onClick={() => setOpen(null)}>
           {copy.cancel}
         </Button>
       </div>
@@ -223,41 +222,41 @@ export function SettingsList({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-[12px] border border-hairline bg-paper">
+      <div className="overflow-hidden rounded-lg border border-line bg-surface">
         {shown.length === 0 && open !== "new" && (
-          <p className="px-4 py-3 text-[15px] text-stone">{copy.empty}</p>
+          <p className="px-4 py-3 text-base text-soft">{copy.empty}</p>
         )}
         <ol className="stagger">
           {shown.map((row) => {
             const index = active.indexOf(row);
             return (
-              <li key={row.id} className="border-t border-hairline first:border-t-0">
+              <li key={row.id} className="border-t border-line first:border-t-0">
                 {open === row.id ? (
                   form
                 ) : (
-                  <div className={cn("flex items-center gap-2 py-1.5 pr-2 pl-4", row.archived && "bg-paper-sunk/50")}>
+                  <div className={cn("flex items-center gap-2 py-1.5 pr-2 pl-4", row.archived && "bg-sunken/50")}>
                     <div className="flex min-w-0 grow flex-col py-1.5">
                       <span className="flex flex-wrap items-center gap-2">
-                        <span className={cn("text-[15px] leading-[22px] font-medium", row.archived && "text-stone")}>
+                        <span className={cn("text-base font-medium", row.archived && "text-soft")}>
                           {row.name}
                         </span>
                         {row.tag && (
-                          <span className="rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium text-ink">
+                          <span className="rounded-sm bg-sunken px-2 py-0.5 text-xs font-medium text-ink">
                             {row.tag}
                           </span>
                         )}
                         {row.archived && (
-                          <span className="inline-flex items-center gap-1 rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium text-stone">
+                          <span className="inline-flex items-center gap-1 rounded-sm bg-sunken px-2 py-0.5 text-xs font-medium text-soft">
                             <Archive aria-hidden className="size-3.5" />
                             {copy.archived}
                           </span>
                         )}
                       </span>
-                      {row.detail && <span className="text-sm leading-5 text-stone">{row.detail}</span>}
+                      {row.detail && <span className="text-sm text-soft">{row.detail}</span>}
                       {row.link && (
                         <Link
                           href={row.link.href}
-                          className="inline-flex min-h-11 items-center gap-0.5 self-start text-sm font-medium text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brass"
+                          className="inline-flex min-h-11 items-center gap-0.5 self-start text-sm font-medium text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold"
                         >
                           {row.link.label}
                           <ChevronRight aria-hidden className="size-4" />
@@ -306,7 +305,7 @@ export function SettingsList({
                       disabled={pending}
                       onClick={() => run(() => setListItemArchived(kind, row.id, !row.archived))}
                       aria-label={row.archived ? copy.restoreItem(row.name) : copy.archiveItem(row.name)}
-                      className={cn(ghost, "text-stone hover:text-ink")}
+                      className={cn(ghost, "text-soft hover:text-ink")}
                     >
                       {row.archived ? (
                         <ArchiveRestore aria-hidden className="size-4" />
@@ -320,7 +319,7 @@ export function SettingsList({
               </li>
             );
           })}
-          {open === "new" && <li className="border-t border-hairline first:border-t-0">{form}</li>}
+          {open === "new" && <li className="border-t border-line first:border-t-0">{form}</li>}
         </ol>
       </div>
 
@@ -330,7 +329,7 @@ export function SettingsList({
             type="button"
             variant="outline"
             onClick={() => edit(null)}
-            className="h-11 gap-1.5 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
+            className="gap-1.5 border-line text-ink hover:bg-sunken"
           >
             <Plus aria-hidden className="size-4" />
             {addLabel}
@@ -341,16 +340,16 @@ export function SettingsList({
             type="button"
             variant="ghost"
             onClick={() => setShowArchived(!showArchived)}
-            className="h-11 text-sm text-stone hover:text-ink"
+            className="text-soft hover:text-ink"
           >
             {showArchived ? copy.hideArchived : copy.showArchived(archived.length)}
           </Button>
         )}
       </div>
-      <p className="text-xs leading-4 text-stone">{copy.archivedHint}</p>
+      <p className="text-xs text-soft">{copy.archivedHint}</p>
 
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>

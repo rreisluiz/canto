@@ -37,11 +37,11 @@ export function WeekGrid({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs leading-4 font-medium text-stone sm:hidden">{t.calendar.weekGridHint}</p>
-      <div className="overflow-x-auto rounded-[12px] border border-hairline bg-paper">
+      <p className="text-xs font-medium text-soft sm:hidden">{t.calendar.weekGridHint}</p>
+      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         <div className="grid min-w-[720px] grid-cols-[48px_repeat(7,minmax(0,1fr))]">
           {/* Day headings */}
-          <span className="border-b border-hairline" />
+          <span className="border-b border-line" />
           {columns.map(({ day }) => {
             const { weekday, day: date } = weekdayAndDay(day);
             const saturday = days.indexOf(day) === 6;
@@ -49,12 +49,12 @@ export function WeekGrid({
               <span
                 key={day}
                 className={cn(
-                  "border-b border-l border-hairline px-2 py-2 text-[13px] leading-[18px]",
+                  "border-b border-l border-line px-2 py-2 text-sm ",
                   saturday
-                    ? "bg-brass-tint font-semibold text-brass-text"
+                    ? "bg-papyrus font-semibold text-gold-text"
                     : day === today
-                      ? "bg-paper-sunk text-ink"
-                      : "text-stone",
+                      ? "bg-sunken text-ink"
+                      : "text-soft",
                 )}
               >
                 {weekday} <strong className="text-base">{date}</strong>
@@ -63,7 +63,7 @@ export function WeekGrid({
           })}
 
           {/* Hours */}
-          <div className="tabular flex flex-col text-[11px] leading-4 text-stone">
+          <div className="tabular flex flex-col text-xs text-soft">
             {hours.map((hour) => (
               <span key={hour} className="px-1.5 pt-0.5" style={{ height: HOUR }}>
                 {String(hour).padStart(2, "0")}:00
@@ -76,9 +76,9 @@ export function WeekGrid({
             <div
               key={day}
               className={cn(
-                "relative border-l border-hairline bg-[repeating-linear-gradient(to_bottom,var(--hairline)_0_1px,transparent_1px_48px)]",
-                days.indexOf(day) === 6 && "bg-brass-tint",
-                day === today && days.indexOf(day) !== 6 && "bg-paper-sunk",
+                "relative border-l border-line bg-[repeating-linear-gradient(to_bottom,var(--line)_0_1px,transparent_1px_48px)]",
+                days.indexOf(day) === 6 && "bg-papyrus",
+                day === today && days.indexOf(day) !== 6 && "bg-sunken",
               )}
               style={{ height: hours.length * HOUR }}
             >
@@ -115,17 +115,17 @@ function Block({
 }) {
   const time = formatTimeRange(line.startsAt, line.endsAt);
   const box =
-    "flex h-full flex-col overflow-hidden rounded-[6px] px-1.5 py-1 text-[12px] leading-4";
+    "flex h-full flex-col overflow-hidden rounded-sm px-1.5 py-1 text-xs ";
 
   if (line.kind === "reserved") {
     return (
-      <div className={cn(box, "border border-hairline bg-paper-sunk text-ink")}>
-        <strong className="flex items-center gap-1 text-[13px] font-semibold">
-          <Lock aria-hidden className="size-3 shrink-0 text-stone" />
+      <div className={cn(box, "border border-line bg-sunken text-ink")}>
+        <strong className="flex items-center gap-1 text-sm font-semibold">
+          <Lock aria-hidden className="size-3 shrink-0 text-soft" />
           {t.calendar.reserved}
         </strong>
         <span className="tabular">{time}</span>
-        {line.locationName && <span className="text-stone">{line.locationName}</span>}
+        {line.locationName && <span className="text-soft">{line.locationName}</span>}
       </div>
     );
   }
@@ -137,8 +137,8 @@ function Block({
     <>
       <strong
         className={cn(
-          "text-[13px] font-semibold",
-          event.isWorship && !cancelled && "font-display font-medium",
+          "text-sm font-semibold",
+          event.isWorship && !cancelled && "font-extrabold",
           cancelled && "line-through",
         )}
       >
@@ -153,10 +153,10 @@ function Block({
     </>
   );
   const look = cancelled
-    ? "bg-wine-tint text-wine"
+    ? "bg-danger-tint text-danger"
     : event.isWorship
       ? "bg-primary text-on-primary"
-      : "border border-hairline bg-paper text-ink";
+      : "border border-line bg-surface text-ink";
 
   return href ? (
     <Link
@@ -164,7 +164,7 @@ function Block({
       className={cn(
         box,
         look,
-        "hover:outline-2 hover:outline-hairline focus-visible:outline-2 focus-visible:outline-brass",
+        "hover:outline-2 hover:outline-line focus-visible:outline-2 focus-visible:outline-gold",
       )}
     >
       {content}

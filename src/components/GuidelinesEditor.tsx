@@ -8,14 +8,14 @@ import { saveGuidelines } from "@/lib/actions/teams";
 import { guidelineItems } from "@/lib/domain/ministries";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
+import { fieldClass } from "@/components/ui/input";
 
 const copy = t.guidelinesEditor;
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 py-2.5 text-[15px] leading-[22px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
+const control = fieldClass;
 
 function GuidelineList({ items }: { items: string[] }) {
   return (
-    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-5">
+    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm ">
       {items.map((item, i) => (
         <li key={i}>{item}</li>
       ))}
@@ -55,10 +55,10 @@ export function GuidelinesEditor({
 
   return (
     <Disclosure
-      className="mx-4 rounded-[8px] border border-hairline"
+      className="mx-4 rounded-md border border-line"
       triggerClassName="px-3 py-1.5"
       contentClassName="px-3 pb-3"
-      summary={<span className="font-display text-base leading-6 font-medium">{copy.title}</span>}
+      summary={<span className="font-extrabold text-base ">{copy.title}</span>}
     >
       {editable ? (
         <div className="grid gap-3 md:grid-cols-2">
@@ -78,7 +78,7 @@ export function GuidelinesEditor({
               aria-describedby={`${id}-hint`}
               className={control}
             />
-            <p id={`${id}-hint`} className="text-sm leading-5 text-stone">
+            <p id={`${id}-hint`} className="text-sm text-soft">
               {copy.hint}
             </p>
             <div className="flex min-h-11 flex-wrap items-center gap-3">
@@ -88,28 +88,28 @@ export function GuidelinesEditor({
                   variant="outline"
                   disabled={pending}
                   onClick={save}
-                  className="h-11 border-hairline bg-paper text-[15px] font-semibold text-ink shadow-none hover:bg-paper-sunk"
+                  className="border-line text-ink hover:bg-sunken"
                 >
                   {pending ? copy.saving : copy.save}
                 </Button>
               )}
               {saved && !changed && (
-                <span role="status" className="inline-flex animate-pop items-center gap-1.5 text-sm text-olive">
+                <span role="status" className="inline-flex animate-pop items-center gap-1.5 text-sm text-ok">
                   <CircleCheck aria-hidden className="size-4" />
                   {copy.saved}
                 </span>
               )}
             </div>
             {error && (
-              <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+              <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
                 <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                 {error}
               </p>
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <p className="text-xs leading-4 font-semibold tracking-wide text-stone uppercase">{copy.preview}</p>
-            <div className={cn("rounded-[8px] bg-paper-sunk px-3 py-2.5", items.length === 0 && "text-sm text-stone")}>
+            <p className="text-xs font-semibold tracking-wide text-soft uppercase">{copy.preview}</p>
+            <div className={cn("rounded-md bg-sunken px-3 py-2.5", items.length === 0 && "text-sm text-soft")}>
               {items.length > 0 ? <GuidelineList items={items} /> : copy.empty}
             </div>
           </div>
@@ -117,7 +117,7 @@ export function GuidelinesEditor({
       ) : items.length > 0 ? (
         <GuidelineList items={items} />
       ) : (
-        <p className="text-sm leading-5 text-stone">{copy.empty}</p>
+        <p className="text-sm text-soft">{copy.empty}</p>
       )}
     </Disclosure>
   );

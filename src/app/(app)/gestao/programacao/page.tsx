@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: `${t.nav.program} · ${t.app.name}` }
 export default function ProgramListPage({ searchParams }: PageProps<"/gestao/programacao">) {
   return (
     <>
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.nav.program}</h1>
+      <h1 className="font-extrabold text-title ">{t.nav.program}</h1>
       <Suspense fallback={<Loading />}>
         <ProgramList searchParams={searchParams} />
       </Suspense>
@@ -38,7 +38,7 @@ async function ProgramList({ searchParams }: Pick<PageProps<"/gestao/programacao
     return (
       <>
         <StatusMessage params={params} />
-        <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+        <p className="rounded-lg border border-line bg-surface p-4 text-base text-soft">
           {t.programEditor.listEmpty}
         </p>
       </>
@@ -47,7 +47,7 @@ async function ProgramList({ searchParams }: Pick<PageProps<"/gestao/programacao
   return (
     <div className="flex flex-col gap-4">
       <StatusMessage params={params} />
-      <p className="-mt-2 text-[15px] leading-[22px] text-stone">{t.programEditor.listIntro}</p>
+      <p className="-mt-2 text-base text-soft">{t.programEditor.listIntro}</p>
       {groupByDay(events).map((day) => (
         <DaySection key={day.day} day={day}>
           {day.events.map((event) => (

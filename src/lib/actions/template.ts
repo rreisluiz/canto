@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
+import { canConfigure } from "@/lib/domain/access";
 import { insertionIndex, moveInOrder } from "@/lib/domain/program";
 import { OTHER_TEMPLATE_START, templateOffsets } from "@/lib/domain/template";
 import { createClient } from "@/lib/supabase/server";
@@ -93,7 +94,7 @@ async function editableTemplate(
   | { error: TemplateActionResult }
 > {
   const access = await getAccess();
-  if (!access.isAdmin) return { error: error(t.template.errors.notAllowed) };
+  if (!canConfigure(access, "templates")) return { error: error(t.template.errors.notAllowed) };
   const supabase = await createClient();
   const [{ data: template }, { data: schedule }, { data: items, error: itemsError }] = await Promise.all([
     supabase.from("program_templates").select("id").eq("id", templateId).maybeSingle(),
@@ -134,7 +135,7 @@ export async function saveFixedSchedule(raw: FixedScheduleInput): Promise<Templa
   if (input.endTime <= input.startTime) return error(t.template.errors.scheduleTimes);
 
   const access = await getAccess();
-  if (!access.isAdmin) return error(t.template.errors.notAllowed);
+  if (!canConfigure(access, "templates")) return error(t.template.errors.notAllowed);
   const supabase = await createClient();
   const { data, error: saveError } = await supabase
     .from("fixed_schedules")
@@ -268,7 +269,7 @@ export async function applyTemplate(raw: { scheduleId: string }): Promise<Templa
   const parsed = scheduleRef.safeParse(raw);
   if (!parsed.success) return failed;
   const access = await getAccess();
-  if (!access.isAdmin) return error(t.template.errors.notAllowed);
+  if (!canConfigure(access, "templates")) return error(t.template.errors.notAllowed);
 
   const supabase = await createClient();
   const { data, error: applyError } = await supabase.rpc("apply_template_to_untouched", {

@@ -38,6 +38,8 @@ export type Celebration = {
   event: EventCardData;
   /** Who organizes it (edits its program with the admin); null for older events. */
   organizerId: string | null;
+  /** "Coordenação deste sábado"; null = any leader. */
+  coordinatorId: string | null;
   /** Made from the fixed Saturday schedule: any leader edits it. */
   fixed: boolean;
   /** When its program was published; null = rascunho. */
@@ -62,7 +64,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     supabase
       .from("events")
       .select(
-        `id, title, starts_at, ends_at, status, cancel_reason, organizer_id, fixed_schedule_id, program_published_at, category:event_categories(is_worship), location:locations(name), ${HIGHLIGHT_COLUMNS}` as const,
+        `id, title, starts_at, ends_at, status, cancel_reason, organizer_id, coordinator_id, fixed_schedule_id, program_published_at, category:event_categories(is_worship), location:locations(name), ${HIGHLIGHT_COLUMNS}` as const,
       )
       .eq("id", id)
       .maybeSingle(),
@@ -157,6 +159,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
     ({ songs, ...item }): TimelineItem => ({
       ...item,
       songs: songsLine(songs),
+      songList: [...songs].sort((a, b) => a.position - b.position).map((song) => ({ title: song.title, key: song.key })),
       until: item.endsAt ? t.program.until(formatTime(item.endsAt)) : null,
       people: servingPeople(byItem.get(item.id) ?? []),
     }),
@@ -176,6 +179,7 @@ export async function loadCelebration(id: string, person: Person): Promise<Celeb
   return {
     event,
     organizerId: row.organizer_id,
+    coordinatorId: row.coordinator_id,
     fixed: row.fixed_schedule_id !== null,
     programPublishedAt: row.program_published_at ? new Date(row.program_published_at) : null,
     items,

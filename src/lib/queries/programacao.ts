@@ -48,7 +48,7 @@ export async function loadProgramList(now: Date): Promise<ProgramListEvent[]> {
   const { data, error } = await supabase
     .from("events")
     .select(
-      `id, title, starts_at, ends_at, status, cancel_reason, visibility, organizer_id, fixed_schedule_id, program_published_at, category:event_categories(is_worship), location:locations(name), ministry:ministries(name), items:program_items(id, position, title, needs_song, needed_position_id, songs:program_item_songs(id)), assignments(program_item_id, position_id, person_id, status), ${HIGHLIGHT_COLUMNS}` as const,
+      `id, title, starts_at, ends_at, status, cancel_reason, visibility, organizer_id, fixed_schedule_id, program_published_at, category:event_categories(is_worship), location:locations(name), ministry:ministries!visibility_ministry_id(name), items:program_items(id, position, title, needs_song, needed_position_id, songs:program_item_songs(id)), assignments(program_item_id, position_id, person_id, status), ${HIGHLIGHT_COLUMNS}` as const,
     )
     .gte("starts_at", from.toISOString())
     .lt("starts_at", to.toISOString())
@@ -258,7 +258,7 @@ export async function loadProgramEditor(id: string): Promise<ProgramEditorData |
     supabase
       .from("events")
       .select(
-        `id, title, starts_at, ends_at, status, cancel_reason, visibility, series_id, organizer_id, fixed_schedule_id, program_published_at, worship_group_id, worship_format_id, category:event_categories(is_worship), location:locations(name), ministry:ministries(name), organizer:people_public!organizer_id(name), ${HIGHLIGHT_COLUMNS}` as const,
+        `id, title, starts_at, ends_at, status, cancel_reason, visibility, series_id, organizer_id, fixed_schedule_id, program_published_at, worship_group_id, worship_format_id, category:event_categories(is_worship), location:locations(name), ministry:ministries!visibility_ministry_id(name), organizer:people_public!organizer_id(name), ${HIGHLIGHT_COLUMNS}` as const,
       )
       .eq("id", id)
       .maybeSingle(),

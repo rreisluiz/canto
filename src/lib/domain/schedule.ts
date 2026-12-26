@@ -38,6 +38,8 @@ export type GridEvent = {
   isWorship: boolean;
   publishedAt: Date | null;
   items: readonly GridItem[];
+  /** Its category, for the ministries that serve only in some kinds. */
+  categoryId?: string;
 };
 
 /** A row: one position ("Vocal"), with its ministry. */
@@ -46,6 +48,10 @@ export type GridPosition = {
   name: string;
   ministryId: string;
   ministryName: string;
+  /** How many people it needs each time ("Vagas"); 0 or none = only when chosen. */
+  slots?: number;
+  /** Where its ministry serves; none = nowhere by itself. */
+  serves?: MinistryServes;
 };
 
 /** An assignment of a grid event; `itemId` null = the whole event. */
@@ -72,6 +78,29 @@ export type GridPerson = {
   warnings: AssignmentWarning[];
 };
 
+/** Where a ministry serves (`ministries.serves`, "Serve em"). */
+export type MinistryServes =
+  | { kind: "every_celebration" | "none" }
+  | { kind: "categories"; categoryIds: readonly string[] }
+  | { kind: "one_event"; eventId: string | null };
+
+/** Whether a ministry's positions open by themselves in this event's escala. */
+export function servesIn(
+  serves: MinistryServes | undefined,
+  event: Pick<GridEvent, "id" | "isWorship" | "categoryId">,
+): boolean {
+  switch (serves?.kind) {
+    case "every_celebration":
+      return event.isWorship;
+    case "categories":
+      return event.categoryId !== undefined && serves.categoryIds.includes(event.categoryId);
+    case "one_event":
+      return serves.eventId === event.id;
+    default:
+      return false;
+  }
+}
+
 /** Where "+ Escalar" puts someone: an item that needs this position, or the whole event. */
 export type CellTarget = { itemId: string | null; title: string; startsAt: Date; endsAt: Date };
 
@@ -81,6 +110,8 @@ export type GridCell = {
   people: GridPerson[];
   /** "Vaga aberta": an item needs this position and nobody (not declined) fills it. */
   open: boolean;
+  /** How many people are still missing for the position's slots. */
+  missing: number;
   /** Where to assign, in program order, the whole event last; empty on a cancelled event. */
   targets: CellTarget[];
   /** The target chosen first: the first open item, else the first item, else the event. */
@@ -178,11 +209,22 @@ export function buildScheduleGrid(
       serving.some((a) => a.itemId === null || a.itemId === itemId);
     const firstOpen = needing.findIndex((item) => !filled(item.id));
 
+    // The slots count people, whatever item they serve in.
+    const slots = servesIn(position.serves, event) ? (position.slots ?? 0) : 0;
+    const missing = cancelled
+      ? 0
+      : Math.max(
+          slots - new Set(serving.map((a) => a.personId)).size,
+          needing.filter((item) => !filled(item.id)).length,
+          0,
+        );
+
     return {
       eventId: event.id,
       positionId: position.id,
       people,
-      open: !cancelled && firstOpen >= 0,
+      open: missing > 0,
+      missing,
       targets: cancelled
         ? []
         : [
@@ -228,6 +270,17 @@ export function songsStatus(event: Pick<GridEvent, "status" | "items">): SongsSt
   if (missing.length > 0) return { kind: "missing", titles: missing.map((item) => item.title) };
   const count = items.reduce((sum, item) => sum + item.songCount, 0);
   return count === 0 ? { kind: "none" } : { kind: "ok", count };
+}
+
+/** "3 de 4": the items that need a song and already have one, or null when none needs. */
+export function songsProgress(
+  event: Pick<GridEvent, "status" | "items">,
+): { done: number; total: number } | null {
+  if (event.status === "cancelled") return null;
+  const needing = event.items.filter((item) => item.needsSong);
+  return needing.length === 0
+    ? null
+    : { done: needing.filter((item) => item.songCount > 0).length, total: needing.length };
 }
 
 /** The "Músicas" cell in pt-BR: "6 músicas", "falta Louvor 3", "faltam 2 itens"… */

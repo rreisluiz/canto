@@ -28,7 +28,7 @@ export default function PublicEventPage({ params }: PageProps<"/agenda/[id]">) {
     <>
       <Link
         href="/agenda"
-        className="-my-3 inline-flex min-h-11 items-center gap-1 self-start text-sm text-stone hover:text-ink focus-visible:outline-2 focus-visible:outline-brass"
+        className="-my-3 inline-flex min-h-11 items-center gap-1 self-start text-sm text-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-gold"
       >
         <ChevronLeft aria-hidden className="size-4" />
         {agenda.back}
@@ -52,61 +52,61 @@ async function PublicEvent({ params }: Pick<PageProps<"/agenda/[id]">, "params">
 
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-8">
-      <header className="flex flex-col gap-2 rounded-[12px] border border-hairline bg-paper p-4 lg:sticky lg:top-20">
-        <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-stone">
+      <header className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 lg:sticky lg:top-20">
+        <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-soft">
           {event.isWorship && !cancelled && <CelebrationBadge startsAt={event.startsAt} />}
           <span className="first-letter:uppercase">{formatDateLong(event.startsAt)}</span>
           <span className="tabular">{formatTimeRange(event.startsAt, event.endsAt)}</span>
         </p>
         <h1
           className={cn(
-            "font-display text-[32px] leading-[38px] font-medium",
-            cancelled && "text-stone line-through",
+            "font-extrabold text-title ",
+            cancelled && "text-soft line-through",
           )}
         >
           {event.title}
         </h1>
         {event.locationName && (
-          <p className="flex items-center gap-1 text-[15px] text-stone">
+          <p className="flex items-center gap-1 text-base text-soft">
             <MapPin aria-hidden className="size-4 shrink-0" />
             {event.locationName}
           </p>
         )}
         {cancelled ? (
-          <p className="text-[15px] font-medium text-wine">{agenda.cancelled(event.cancelReason)}</p>
+          <p className="text-base font-medium text-danger">{agenda.cancelled(event.cancelReason)}</p>
         ) : (
-          <HighlightLines highlights={event.highlights} className="text-[15px] leading-[22px]" />
+          <HighlightLines highlights={event.highlights} className="text-base " />
         )}
         <AttachmentChips items={files} className="mt-1" />
       </header>
 
       {!cancelled && (
         <section aria-labelledby="programacao" className="flex flex-col gap-3">
-          <h2 id="programacao" className="font-display text-lg leading-6 font-medium">
+          <h2 id="programacao" className="font-extrabold text-lg ">
             {agenda.program}
           </h2>
           {!event.published ? (
-            <div className="flex flex-col gap-1 rounded-[12px] border border-hairline bg-paper p-4">
-              <p className="text-[15px] leading-[22px] font-medium">{agenda.inPreparation}</p>
-              <p className="text-[15px] leading-[22px] text-stone">{agenda.inPreparationHint}</p>
+            <div className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-4">
+              <p className="text-base font-medium">{agenda.inPreparation}</p>
+              <p className="text-base text-soft">{agenda.inPreparationHint}</p>
             </div>
           ) : items.length === 0 ? (
-            <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] text-stone">
+            <p className="rounded-lg border border-line bg-surface p-4 text-base text-soft">
               {agenda.noProgram}
             </p>
           ) : (
-            <ol className="stagger overflow-hidden rounded-[12px] border border-hairline bg-paper">
+            <ol className="stagger overflow-hidden rounded-lg border border-line bg-surface">
               {items.map((item) => {
                 const songs = songsLine(item.songs.map((song, position) => ({ ...song, position })));
                 return (
                   <li
                     key={item.id}
-                    className="grid grid-cols-[52px_minmax(0,1fr)] gap-3 border-hairline px-4 py-3 not-first:border-t"
+                    className="grid grid-cols-[52px_minmax(0,1fr)] gap-3 border-line px-4 py-3 not-first:border-t"
                   >
-                    <span className="tabular text-sm leading-5 font-medium">{formatTime(item.startsAt)}</span>
+                    <span className="tabular text-sm font-medium">{formatTime(item.startsAt)}</span>
                     <span className="flex flex-col">
-                      <span className="text-[15px] leading-5 font-medium">{item.title}</span>
-                      {songs && <span className="text-sm leading-5 text-stone">{songs}</span>}
+                      <span className="text-base font-medium">{item.title}</span>
+                      {songs && <span className="text-sm text-soft">{songs}</span>}
                       <AttachmentChips items={item.files} className="mt-1.5" />
                     </span>
                   </li>

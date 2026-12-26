@@ -5,12 +5,11 @@ import { useRouter } from "next/navigation";
 import { CircleAlert, Plus } from "lucide-react";
 import { Disclosure } from "@/components/Disclosure";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import { createGroup } from "@/lib/actions/teams";
 import { t } from "@/i18n/pt-BR";
 
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
+const control = fieldClass;
 
 /** "+ Novo grupo" (admin): a name, then the new group opens (`teamHref` + its id). */
 export function NewGroupForm({ teamHref }: { teamHref: string }) {
@@ -43,7 +42,7 @@ export function NewGroupForm({ teamHref }: { teamHref: string }) {
         }}
         className="flex flex-col gap-2"
       >
-        <label htmlFor={`${id}-name`} className="text-sm leading-5 font-medium">
+        <label htmlFor={`${id}-name`} className="text-sm font-medium">
           {t.teams.newGroupName}
         </label>
         <Input
@@ -57,12 +56,12 @@ export function NewGroupForm({ teamHref }: { teamHref: string }) {
           type="submit"
           variant="outline"
           disabled={pending}
-          className="h-11 self-start border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
+          className="self-start border-line text-ink hover:bg-sunken"
         >
           {t.teams.create}
         </Button>
         {error && (
-          <p role="alert" className="flex items-start gap-1.5 text-sm leading-5 text-wine">
+          <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             {error}
           </p>

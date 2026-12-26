@@ -17,7 +17,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import {
   addSongToItem,
   removeSongUse,
@@ -40,13 +40,12 @@ const { songPicker } = t;
 /** How long the search waits after the last key press. */
 const SEARCH_DELAY_MS = 250;
 
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
-const labelText = "text-sm leading-5 font-medium";
-const hint = "text-sm leading-5 text-stone";
-const caption = "text-xs leading-4 font-semibold tracking-wide text-stone uppercase";
+const control = fieldClass;
+const labelText = "text-sm  font-medium";
+const hint = "text-sm  text-soft";
+const caption = "text-xs  font-semibold tracking-wide text-soft uppercase";
 const row =
-  "flex min-h-14 cursor-pointer items-center gap-3 rounded-none border-t border-hairline px-4 py-2 text-[15px] first:border-t-0";
+  "flex min-h-14 cursor-pointer items-center gap-3 rounded-none border-t border-line px-4 py-2 text-base first:border-t-0";
 
 /** The library song a choice points to, with what "Do repertório" shows. */
 type LibrarySong = {
@@ -174,14 +173,14 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
         className={sheetContent}
       >
         <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-4">
-          <DialogTitle className="font-display text-lg leading-6 font-medium">{title}</DialogTitle>
+          <DialogTitle className="font-extrabold text-lg ">{title}</DialogTitle>
           <DialogClose asChild>
             <Button
               type="button"
               variant="ghost"
               size="icon"
               aria-label={songPicker.close}
-              className="size-11 shrink-0 text-ink hover:bg-paper-sunk"
+              className="size-11 shrink-0 text-ink hover:bg-sunken"
             >
               <X aria-hidden />
             </Button>
@@ -196,39 +195,39 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
             <Command
               label={songPicker.searchLabel}
               shouldFilter={false}
-              className="h-auto shrink-0 overflow-visible rounded-none bg-paper"
+              className="h-auto shrink-0 overflow-visible rounded-none bg-surface"
             >
               <div className="flex flex-col gap-1.5 px-4 pb-3">
-                <label htmlFor={`${id}-search`} className="text-[13px] leading-[18px] text-stone">
+                <label htmlFor={`${id}-search`} className="text-sm text-soft">
                   {songPicker.searchLabel}
                 </label>
-                <div className="rounded-[8px] border border-hairline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-brass [&_[data-slot=command-input-wrapper]]:h-11 [&_[data-slot=command-input-wrapper]]:border-b-0">
+                <div className="rounded-md border border-line has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-gold [&_[data-slot=command-input-wrapper]]:h-11 [&_[data-slot=command-input-wrapper]]:border-b-0">
                   <CommandInput
                     ref={searchRef}
                     id={`${id}-search`}
                     value={query}
                     onValueChange={setQuery}
-                    className="h-11 text-[15px]"
+                    className="h-11 text-base"
                   />
                 </div>
-                <p className="text-xs leading-4 text-stone">{songPicker.searchHint}</p>
+                <p className="text-xs text-soft">{songPicker.searchHint}</p>
               </div>
 
-              <CommandList className="max-h-none border-t border-hairline">
+              <CommandList className="max-h-none border-t border-line">
                 {results === null && !searchFailed && (
-                  <p className="px-4 py-3 text-sm text-stone">{songPicker.searching}</p>
+                  <p className="px-4 py-3 text-sm text-soft">{songPicker.searching}</p>
                 )}
                 {searchFailed && (
-                  <p role="alert" className="flex items-start gap-1.5 px-4 py-3 text-sm text-wine">
+                  <p role="alert" className="flex items-start gap-1.5 px-4 py-3 text-sm text-danger">
                     <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                     {songPicker.searchError}
                   </p>
                 )}
                 {results?.length === 0 && typed === "" && (
-                  <p className="px-4 py-3 text-sm text-stone">{t.repertoire.empty}</p>
+                  <p className="px-4 py-3 text-sm text-soft">{t.repertoire.empty}</p>
                 )}
                 {results?.length === 0 && typed !== "" && (
-                  <p className="px-4 py-3 text-sm text-stone">{songPicker.noResults}</p>
+                  <p className="px-4 py-3 text-sm text-soft">{songPicker.noResults}</p>
                 )}
                 {results?.map((song) => {
                   const chosen = choice?.kind === "library" && choice.song.id === song.id;
@@ -237,19 +236,19 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                       key={song.id}
                       value={song.id}
                       onSelect={() => choose({ kind: "library", song })}
-                      className={cn(row, chosen && "bg-paper-sunk")}
+                      className={cn(row, chosen && "bg-sunken")}
                     >
                       {chosen ? (
                         <Check aria-hidden className="size-[18px] text-ink" />
                       ) : (
-                        <Music aria-hidden className="size-[18px] text-stone" />
+                        <Music aria-hidden className="size-[18px] text-soft" />
                       )}
                       <span className="flex min-w-0 grow flex-col">
-                        <span className="text-sm leading-5 font-medium">
+                        <span className="text-sm font-medium">
                           {song.title}
                           {chosen && <span className="sr-only"> ({songPicker.chosen})</span>}
                         </span>
-                        <span className="text-[13px] leading-[18px] text-stone">{song.meta}</span>
+                        <span className="text-sm text-soft">{song.meta}</span>
                       </span>
                       {song.defaultKey && <SongKey songKey={song.defaultKey} />}
                     </CommandItem>
@@ -259,7 +258,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                   <CommandItem
                     value="__new"
                     onSelect={() => choose({ kind: "new", title: typed })}
-                    className={cn(row, "font-medium", choice?.kind === "new" && "bg-paper-sunk")}
+                    className={cn(row, "font-medium", choice?.kind === "new" && "bg-sunken")}
                   >
                     <Plus aria-hidden className="size-[18px] text-ink" />
                     {songPicker.createNew(typed)}
@@ -271,11 +270,11 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                     onSelect={() => choose({ kind: "free", title: typed })}
                     className={cn(
                       row,
-                      "text-stone",
-                      choice?.kind === "free" && "bg-paper-sunk text-ink",
+                      "text-soft",
+                      choice?.kind === "free" && "bg-sunken text-ink",
                     )}
                   >
-                    <PenLine aria-hidden className="size-[18px] text-stone" />
+                    <PenLine aria-hidden className="size-[18px] text-soft" />
                     {songPicker.useFree(typed)}
                   </CommandItem>
                 )}
@@ -286,7 +285,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
           {showDetails && (
             <div
               ref={detailsRef}
-              className="flex flex-col gap-3 border-t border-hairline px-4 pt-3 pb-5"
+              className="flex flex-col gap-3 border-t border-line px-4 pt-3 pb-5"
             >
               {choice?.kind === "new" && <p className={hint}>{songPicker.newHint(choice.title)}</p>}
               {choice?.kind === "free" && (
@@ -317,7 +316,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
               {library && (
                 <section
                   aria-labelledby={`${id}-library`}
-                  className="flex flex-col gap-2 rounded-[8px] border border-hairline px-3 py-2.5"
+                  className="flex flex-col gap-2 rounded-md border border-line px-3 py-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-x-3">
                     <h3 id={`${id}-library`} className={caption}>
@@ -325,7 +324,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                     </h3>
                     <Link
                       href={`/gestao/louvor?aba=repertorio&q=${encodeURIComponent(library.title)}&editar=${library.id}`}
-                      className="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+                      className="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
                     >
                       {songPicker.editInLibrary}
                     </Link>
@@ -333,23 +332,23 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                   <AttachmentChips items={library.files} />
                   <SongLinkChips links={library.links} />
                   {library.notes && (
-                    <p className="text-[13px] leading-[18px] whitespace-pre-line text-stone">
+                    <p className="text-sm whitespace-pre-line text-soft">
                       {library.notes}
                     </p>
                   )}
                   {library.links.length === 0 && library.files.length === 0 && !library.notes && (
-                    <p className="text-[13px] leading-[18px] text-stone">
+                    <p className="text-sm text-soft">
                       {songPicker.noReferences}
                     </p>
                   )}
-                  <p className="flex items-start gap-1.5 text-xs leading-4 text-stone">
+                  <p className="flex items-start gap-1.5 text-xs text-soft">
                     <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
                     {songPicker.editInLibraryWarning}
                   </p>
                 </section>
               )}
 
-              <div className="flex flex-col gap-1.5 rounded-[8px] border border-dashed border-hairline bg-paper-sunk px-3 py-2.5">
+              <div className="flex flex-col gap-1.5 rounded-md border border-dashed border-line bg-sunken px-3 py-2.5">
                 <label htmlFor={`${id}-notes`} className={caption}>
                   {songPicker.onlyToday}
                 </label>
@@ -381,13 +380,13 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
               </div>
 
               {result?.status === "error" && (
-                <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+                <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
                   <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                   {result.message}
                 </p>
               )}
 
-              <Button type="submit" disabled={pending} className="h-11 w-full text-[15px]">
+              <Button type="submit" disabled={pending} className="w-full">
                 {editing
                   ? pending
                     ? songPicker.saving
@@ -397,7 +396,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                     : songPicker.submit}
               </Button>
               {editing && editing.song === null && (
-                <div className="flex flex-col gap-1.5 rounded-[8px] border border-hairline px-3 py-2.5">
+                <div className="flex flex-col gap-1.5 rounded-md border border-line px-3 py-2.5">
                   <Button
                     type="button"
                     variant="outline"
@@ -405,7 +404,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                     onClick={() =>
                       run(() => saveFreeSongToLibrary({ itemId: target.itemId, useId: editing.id }))
                     }
-                    className="h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
+                    className="border-line text-ink hover:bg-sunken"
                   >
                     <Plus aria-hidden />
                     {songPicker.saveToLibrary}
@@ -421,7 +420,7 @@ export function SongPicker({ target, onClose }: { target: PickerTarget; onClose:
                   onClick={() =>
                     run(() => removeSongUse({ itemId: target.itemId, useId: editing.id }))
                   }
-                  className="h-11 text-[15px] text-wine hover:bg-wine-tint hover:text-wine"
+                  className="text-danger hover:bg-danger-tint hover:text-danger"
                 >
                   {songPicker.remove}
                 </Button>

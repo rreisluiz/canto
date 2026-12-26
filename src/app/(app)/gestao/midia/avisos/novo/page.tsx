@@ -15,7 +15,7 @@ export default function NewAnnouncementPage() {
   return (
     <>
       <BackLink fallbackHref="/gestao/midia?aba=avisos" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">
+      <h1 className="font-extrabold text-title ">
         {t.avisosEditor.newTitle}
       </h1>
       <Suspense fallback={<Loading />}>

@@ -6,7 +6,7 @@ import { t } from "@/i18n/pt-BR";
 
 /** A square ‹ › link (44 px). */
 export const iconLink =
-  "inline-flex size-11 items-center justify-center rounded-[8px] border border-hairline bg-paper text-ink hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
+  "inline-flex size-11 items-center justify-center rounded-md border border-line bg-surface text-ink hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold";
 
 /**
  * An area's tabs as links (`?aba=`), so the server renders each one and
@@ -28,17 +28,17 @@ export function AreaTabs<T extends string>({
   names: Record<T, string>;
 }) {
   return (
-    <nav aria-label={label} className="-mt-2 flex gap-1 overflow-x-auto border-b border-hairline">
+    <nav aria-label={label} className="-mt-2 flex gap-1 overflow-x-auto border-b border-line">
       {tabs.map((tab) => (
         <Link
           key={tab}
           href={href(tab)}
           aria-current={tab === current ? "page" : undefined}
           className={cn(
-            "flex min-h-11 shrink-0 items-center px-4 text-sm whitespace-nowrap transition-[box-shadow,color] duration-200 ease-soft focus-visible:outline-2 focus-visible:outline-brass",
+            "flex min-h-11 shrink-0 items-center px-4 text-sm whitespace-nowrap transition-[box-shadow,color] duration-200 ease-soft focus-visible:outline-2 focus-visible:outline-gold",
             tab === current
               ? "font-semibold text-ink shadow-[inset_0_-2px_0_var(--ink)]"
-              : "font-medium text-stone hover:text-ink",
+              : "font-medium text-soft hover:text-ink",
           )}
         >
           {names[tab]}
@@ -55,7 +55,7 @@ export function MonthNav({ month, href }: { month: string; href: (month: string)
       <Link href={href(shiftMonth(month, -1))} aria-label={t.schedule.previousMonth} className={iconLink}>
         <ChevronLeft aria-hidden className="size-5" />
       </Link>
-      <h2 className="min-w-44 text-center font-display text-xl leading-7 font-medium first-letter:uppercase">
+      <h2 className="min-w-44 text-center font-extrabold text-xl first-letter:uppercase">
         {formatMonthYear(month)}
       </h2>
       <Link href={href(shiftMonth(month, 1))} aria-label={t.schedule.nextMonth} className={iconLink}>
@@ -72,7 +72,7 @@ export function YearNav({ year, href }: { year: number; href: (year: number) => 
       <Link href={href(year - 1)} aria-label={t.year.previous} className={iconLink}>
         <ChevronLeft aria-hidden className="size-5" />
       </Link>
-      <h2 className="min-w-20 text-center font-display text-xl leading-7 font-medium tabular">{year}</h2>
+      <h2 className="min-w-20 text-center font-extrabold text-xl tabular">{year}</h2>
       <Link href={href(year + 1)} aria-label={t.year.next} className={iconLink}>
         <ChevronRight aria-hidden className="size-5" />
       </Link>

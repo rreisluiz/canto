@@ -18,7 +18,7 @@ export default function ExtraCelebrationPage() {
   return (
     <div className="flex flex-col gap-4">
       <BackLink fallbackHref="/celebracoes" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">
+      <h1 className="font-extrabold text-title ">
         {t.celebrations.extraTitle}
       </h1>
       <Suspense fallback={<Loading />}>
@@ -34,7 +34,7 @@ async function ExtraCelebration() {
   const schedule = await loadFixedSchedule();
   if (!schedule) {
     return (
-      <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+      <p className="rounded-lg border border-line bg-surface p-4 text-base text-soft">
         {t.celebrations.extraNoSchedule}
       </p>
     );

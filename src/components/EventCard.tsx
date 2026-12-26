@@ -94,14 +94,14 @@ export function EventCard({
   return (
     <article
       className={cn(
-        "relative flex flex-col gap-1 rounded-[12px] border border-hairline bg-paper p-4",
+        "relative flex flex-col gap-1 rounded-lg border border-line bg-surface p-4",
         href &&
-          "pr-11 transition-[background-color,border-color,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:border-stone/40 hover:bg-paper-sunk has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brass",
+          "pr-11 transition-[background-color,border-color,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:border-soft/40 hover:bg-sunken has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-gold",
       )}
     >
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {event.isWorship && <CelebrationBadge startsAt={event.startsAt} />}
-        <span className="text-[13px] leading-[18px] text-stone">
+        <span className="text-sm text-soft">
           {dateLabel && <span className="first-letter:uppercase">{dateLabel} · </span>}
           <span className="tabular">{formatTimeRange(event.startsAt, event.endsAt)}</span>
         </span>
@@ -112,9 +112,9 @@ export function EventCard({
 
       <h3
         className={cn(
-          "font-display font-medium",
-          size === "large" ? "text-[22px] leading-7" : "text-lg leading-6",
-          cancelled && "text-stone line-through",
+          "font-extrabold",
+          size === "large" ? "text-section " : "text-lg ",
+          cancelled && "text-soft line-through",
         )}
       >
         {href ? (
@@ -128,7 +128,7 @@ export function EventCard({
       </h3>
 
       {event.locationName && (
-        <p className="flex items-center gap-1 text-sm text-stone">
+        <p className="flex items-center gap-1 text-sm text-soft">
           <MapPin aria-hidden className="size-4 shrink-0" />
           {event.locationName}
         </p>
@@ -139,7 +139,7 @@ export function EventCard({
       )}
 
       {cancelled && (
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone">
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-soft">
           <StatusBadge variant="no">{t.event.cancelled}</StatusBadge>
           {event.cancelReason}
         </p>
@@ -148,7 +148,7 @@ export function EventCard({
       {badges && <p className="mt-1 flex flex-wrap gap-1.5">{badges}</p>}
 
       {(mine.length > 0 || guest) && (
-        <ul className="mt-2 flex flex-col gap-2 border-t border-hairline pt-3">
+        <ul className="mt-2 flex flex-col gap-2 border-t border-line pt-3">
           {mine.map(({ ministry, people: [me] }) => (
             <li key={ministry.id} className="flex items-center justify-between gap-2 text-sm">
               <span>
@@ -212,7 +212,7 @@ export function EventCard({
       {href && (
         <ChevronRight
           aria-hidden
-          className="absolute top-1/2 right-4 size-5 -translate-y-1/2 text-stone"
+          className="absolute top-1/2 right-4 size-5 -translate-y-1/2 text-soft"
         />
       )}
     </article>
@@ -232,7 +232,7 @@ function ActionLink({
     <Link
       href={href}
       aria-label={label}
-      className="inline-flex min-h-11 items-center rounded-[8px] px-2 first:-ml-2 text-sm font-medium text-ink underline underline-offset-4 hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass"
+      className="inline-flex min-h-11 items-center rounded-md px-2 first:-ml-2 text-sm font-medium text-ink underline underline-offset-4 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold"
     >
       {children}
     </Link>

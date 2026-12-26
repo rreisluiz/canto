@@ -35,18 +35,18 @@ export function ReactivateEventForm({
           if (answer) setResult(answer);
         });
       }}
-      className="flex max-w-2xl flex-col gap-5 rounded-[12px] border border-hairline bg-paper p-4 lg:p-6"
+      className="flex max-w-2xl flex-col gap-5 rounded-lg border border-line bg-surface p-4 lg:p-6"
     >
-      <p className="text-[15px] leading-[22px] text-stone">{t.reactivateEvent.intro}</p>
+      <p className="text-base text-soft">{t.reactivateEvent.intro}</p>
       {conflicts && <ConflictWarning days={conflicts} />}
       {result?.status === "error" && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {result.message}
         </p>
       )}
       <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
-        <Button type="submit" disabled={pending} className="h-11 text-[15px] sm:min-w-40">
+        <Button type="submit" disabled={pending} className="sm:min-w-40">
           {pending
             ? t.reactivateEvent.reactivating
             : conflicts
@@ -56,7 +56,7 @@ export function ReactivateEventForm({
         <Button
           asChild
           variant="outline"
-          className="h-11 border-hairline bg-paper text-[15px] shadow-none"
+          className="border-line"
         >
           <Link href={backHref}>{t.eventForm.back}</Link>
         </Button>

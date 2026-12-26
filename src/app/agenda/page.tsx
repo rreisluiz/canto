@@ -26,8 +26,8 @@ export default function PublicAgendaPage({ searchParams }: PageProps<"/agenda">)
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[32px] leading-[38px] font-medium">{agenda.title}</h1>
-        <p className="text-[15px] leading-[22px] text-stone">{agenda.intro}</p>
+        <h1 className="font-extrabold text-title ">{agenda.title}</h1>
+        <p className="text-base text-soft">{agenda.intro}</p>
       </div>
       <Suspense fallback={<Loading />}>
         <Agenda searchParams={searchParams} />
@@ -61,10 +61,10 @@ async function Agenda({ searchParams }: Pick<PageProps<"/agenda">, "searchParams
               href={id ? `/agenda?local=${id}` : "/agenda"}
               aria-current={id === locationId ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-brass",
+                "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-gold",
                 id === locationId
-                  ? "border-ink bg-paper-sunk text-ink"
-                  : "border-hairline bg-paper text-stone hover:text-ink",
+                  ? "border-ink bg-sunken text-ink"
+                  : "border-line bg-surface text-soft hover:text-ink",
               )}
             >
               {name}
@@ -79,7 +79,7 @@ async function Agenda({ searchParams }: Pick<PageProps<"/agenda">, "searchParams
             aria-labelledby="agenda-avisos"
             className="flex flex-col gap-3 lg:sticky lg:top-20 lg:order-2"
           >
-            <h2 id="agenda-avisos" className="font-display text-lg leading-6 font-medium">
+            <h2 id="agenda-avisos" className="font-extrabold text-lg ">
               {agenda.avisos}
             </h2>
             <ul className="stagger flex flex-col gap-3">
@@ -97,23 +97,23 @@ async function Agenda({ searchParams }: Pick<PageProps<"/agenda">, "searchParams
             <section key={week.start} aria-labelledby={`semana-${week.start}`} className="flex flex-col gap-3">
               <h2
                 id={`semana-${week.start}`}
-                className="text-xs leading-4 font-semibold tracking-[0.06em] text-stone uppercase"
+                className="text-xs font-semibold tracking-[0.06em] text-soft uppercase"
               >
                 {agenda.week(formatWeekRange(week.start, week.end))}
               </h2>
               {week.days.length === 0 ? (
-                <p className="rounded-[12px] border border-hairline bg-paper px-4 py-3 text-sm text-stone">
+                <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-soft">
                   {agenda.emptyWeek}
                 </p>
               ) : (
                 week.days.map((day) => (
                   <div key={day.day} className="flex flex-col gap-2">
-                    <h3 className="text-[15px] leading-[22px] font-semibold first-letter:uppercase">
+                    <h3 className="text-base font-semibold first-letter:uppercase">
                       {formatDateLong(atLocalDateTime(day.day, "12:00") ?? new Date(Number.NaN))}
                     </h3>
-                    <ul className="stagger overflow-hidden rounded-[12px] border border-hairline bg-paper">
+                    <ul className="stagger overflow-hidden rounded-lg border border-line bg-surface">
                       {day.entries.map((entry, i) => (
-                        <li key={i} className="border-hairline not-first:border-t">
+                        <li key={i} className="border-line not-first:border-t">
                           <AgendaRow entry={entry} />
                         </li>
                       ))}
@@ -126,11 +126,11 @@ async function Agenda({ searchParams }: Pick<PageProps<"/agenda">, "searchParams
         </div>
       </div>
 
-      <p className="flex flex-wrap items-center gap-x-2 text-sm leading-5 text-stone">
+      <p className="flex flex-wrap items-center gap-x-2 text-sm text-soft">
         {agenda.member}
         <Link
           href="/entrar"
-          className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+          className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
         >
           {agenda.signIn}
         </Link>
@@ -144,21 +144,21 @@ const row = "grid grid-cols-[96px_minmax(0,1fr)] gap-3 px-4 py-3";
 /** One line of a day: a public event (a link to its page) or "Reservado". */
 function AgendaRow({ entry }: { entry: AgendaEntry<PublicEvent> }) {
   const time = (
-    <span className="tabular text-sm leading-6 font-medium">
+    <span className="tabular text-sm font-medium">
       {formatTimeRange(entry.startsAt, entry.endsAt)}
     </span>
   );
   if (entry.kind === "reserved") {
     return (
-      <div className={cn(row, "bg-paper-sunk/60")}>
+      <div className={cn(row, "bg-sunken/60")}>
         {time}
         <div className="flex flex-col">
-          <span className="flex items-center gap-1.5 text-[15px] leading-6 font-medium text-stone">
+          <span className="flex items-center gap-1.5 text-base font-medium text-soft">
             <Lock aria-hidden className="size-4 shrink-0" />
             {agenda.reserved}
             <span className="sr-only">. {agenda.reservedHint}</span>
           </span>
-          {entry.locationName && <span className="text-sm text-stone">{entry.locationName}</span>}
+          {entry.locationName && <span className="text-sm text-soft">{entry.locationName}</span>}
         </div>
       </div>
     );
@@ -169,25 +169,25 @@ function AgendaRow({ entry }: { entry: AgendaEntry<PublicEvent> }) {
     <Link
       href={`/agenda/${event.id}`}
       aria-label={agenda.seeProgram(event.title)}
-      className={cn(row, "group hover:bg-paper-sunk focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brass")}
+      className={cn(row, "group hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold")}
     >
       {time}
       <div className="flex min-w-0 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className={cn("text-[15px] leading-6 font-medium", cancelled && "text-stone line-through")}>
+          <span className={cn("text-base font-medium", cancelled && "text-soft line-through")}>
             {event.title}
           </span>
           {event.isWorship && !cancelled && <CelebrationBadge startsAt={event.startsAt} />}
-          <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-stone" />
+          <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-soft" />
         </span>
         {event.locationName && (
-          <span className="flex items-center gap-1 text-sm text-stone">
+          <span className="flex items-center gap-1 text-sm text-soft">
             <MapPin aria-hidden className="size-4 shrink-0" />
             {event.locationName}
           </span>
         )}
         {cancelled ? (
-          <span className="text-sm font-medium text-wine">{agenda.cancelled(event.cancelReason)}</span>
+          <span className="text-sm font-medium text-danger">{agenda.cancelled(event.cancelReason)}</span>
         ) : (
           <HighlightLines highlights={event.highlights} />
         )}
@@ -199,9 +199,9 @@ function AgendaRow({ entry }: { entry: AgendaEntry<PublicEvent> }) {
 /** A public aviso: title and text; never who posted it. */
 function PublicAnnouncementCard({ aviso }: { aviso: PublicAnnouncement }) {
   return (
-    <article className="flex flex-col gap-1.5 rounded-[12px] border border-hairline bg-paper p-4">
-      <h3 className="flex items-start gap-2 text-[15px] leading-[22px] font-semibold">
-        {aviso.pinned && <Pin aria-hidden className="mt-[3px] size-4 shrink-0 text-stone" />}
+    <article className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-4">
+      <h3 className="flex items-start gap-2 text-base font-semibold">
+        {aviso.pinned && <Pin aria-hidden className="mt-[3px] size-4 shrink-0 text-soft" />}
         <span>
           {aviso.pinned && <span className="sr-only">{t.announcements.pinned}: </span>}
           {aviso.title}
@@ -209,7 +209,7 @@ function PublicAnnouncementCard({ aviso }: { aviso: PublicAnnouncement }) {
       </h3>
       {aviso.html && (
         <div
-          className="markdown-lite text-sm leading-5"
+          className="markdown-lite text-sm "
           // Safe: renderMarkdownLite escapes everything typed.
           dangerouslySetInnerHTML={{ __html: aviso.html }}
         />

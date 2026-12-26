@@ -13,7 +13,7 @@ const idle: LoginState = { status: "idle" };
 
 function ErrorLine({ id, message }: { id: string; message: string }) {
   return (
-    <p id={id} role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+    <p id={id} role="alert" className="flex items-start gap-1.5 text-sm text-danger">
       <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
       {message}
     </p>
@@ -41,7 +41,7 @@ function StepButton({
       value={intent}
       variant={primary ? "default" : "outline"}
       disabled={pending}
-      className={primary ? "h-11 w-full text-[15px]" : "h-11 w-full bg-paper text-[15px] shadow-none"}
+      className={primary ? "h-11 w-full text-base" : "h-11 w-full bg-surface text-base shadow-none"}
     >
       {mine ? pendingLabel : label}
     </Button>
@@ -84,7 +84,7 @@ export function CodeLoginForm() {
         onKeyDown={verifyOnEnter}
         aria-invalid={codeError ? true : undefined}
         aria-describedby={codeError ? `${id}-code-error` : undefined}
-        className="tabular h-11 bg-paper text-[18px] tracking-[0.2em]"
+        className="tabular h-11 bg-surface text-section tracking-[0.2em]"
       />
       {codeError && <ErrorLine id={`${id}-code-error`} message={codeError} />}
     </div>
@@ -105,7 +105,7 @@ export function CodeLoginForm() {
           defaultValue={state.email}
           aria-invalid={emailError ? true : undefined}
           aria-describedby={emailError ? `${id}-email-error` : undefined}
-          className="h-11 bg-paper"
+          className="h-11 bg-surface"
         />
         {emailError && <ErrorLine id={`${id}-email-error`} message={emailError} />}
       </div>
@@ -113,11 +113,11 @@ export function CodeLoginForm() {
       {codeStep ? (
         <>
           {state.status === "sent" && (
-            <div role="status" className="flex items-start gap-2 rounded-[8px] bg-olive-tint px-3 py-2">
-              <MailCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-olive" />
+            <div role="status" className="flex items-start gap-2 rounded-md bg-ok-tint px-3 py-2">
+              <MailCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" />
               <div className="text-sm">
-                <p className="font-medium text-olive">{t.auth.codeSent}</p>
-                <p className="mt-1 text-stone">{t.auth.codeNotArrived}</p>
+                <p className="font-medium text-ok">{t.auth.codeSent}</p>
+                <p className="mt-1 text-soft">{t.auth.codeNotArrived}</p>
               </div>
             </div>
           )}
@@ -128,11 +128,11 @@ export function CodeLoginForm() {
       ) : (
         <>
           <StepButton intent="send" label={t.auth.sendCode} pendingLabel={t.auth.sending} primary />
-          <details className="rounded-[8px] border border-hairline">
-            <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium text-stone">
+          <details className="rounded-md border border-line">
+            <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium text-soft">
               {t.auth.haveCode}
             </summary>
-            <div className="flex flex-col gap-3 border-t border-hairline p-3">
+            <div className="flex flex-col gap-3 border-t border-line p-3">
               {codeField}
               <StepButton intent="verify" label={t.auth.signIn} pendingLabel={t.auth.signingIn} primary={false} />
             </div>
@@ -150,11 +150,11 @@ export function PasswordForm() {
   const error = state.status === "error" ? state.message : undefined;
 
   return (
-    <details className="group rounded-[8px] border border-hairline" open={!!error}>
-      <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium text-stone">
+    <details className="group rounded-md border border-line" open={!!error}>
+      <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium text-soft">
         {t.auth.passwordToggle}
       </summary>
-      <form action={action} className="flex flex-col gap-3 border-t border-hairline p-3">
+      <form action={action} className="flex flex-col gap-3 border-t border-line p-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${id}-email`}>{t.auth.emailLabel}</Label>
           <Input
@@ -164,7 +164,7 @@ export function PasswordForm() {
             autoComplete="username"
             required
             defaultValue={state.email}
-            className="h-11 bg-paper"
+            className="h-11 bg-surface"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -177,7 +177,7 @@ export function PasswordForm() {
             required
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
-            className="h-11 bg-paper"
+            className="h-11 bg-surface"
           />
         </div>
         {error && <ErrorLine id={`${id}-error`} message={error} />}
@@ -185,7 +185,7 @@ export function PasswordForm() {
           type="submit"
           variant="outline"
           disabled={pending}
-          className="h-11 w-full bg-paper text-[15px] shadow-none"
+          className="w-full"
         >
           {pending ? t.auth.signingIn : t.auth.signIn}
         </Button>

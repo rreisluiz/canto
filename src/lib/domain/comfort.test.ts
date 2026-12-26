@@ -208,8 +208,8 @@ describe("THEME_SCRIPT", () => {
   }
 
   it("follows the cookie: escuro is dark, claro light, sistema the phone", () => {
-    expect(run("nav=collapsed; tema=escuro", "/", false)).toEqual({ dark: true, color: "#0E131D" });
-    expect(run("tema=claro", "/", true)).toEqual({ dark: false, color: "#1E2A3F" });
+    expect(run("nav=collapsed; tema=escuro", "/", false)).toEqual({ dark: true, color: "#041B1D" });
+    expect(run("tema=claro", "/", true)).toEqual({ dark: false, color: "#062E31" });
     expect(run("tema=sistema", "/calendario", true).dark).toBe(true);
     expect(run("tema=sistema", "/calendario", false).dark).toBe(false);
   });

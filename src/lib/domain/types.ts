@@ -2,10 +2,11 @@
 // table shapes, so a schema change does not ripple into the rules.
 
 /**
- * Global role of a person with a login (DB enum `app_role`): Administrador,
- * Secretaria (registers people, edits contacts) or Membro.
+ * Global role of a person with a login (DB enum `app_role`): Administrador
+ * (the app's technician), Direção (runs the community side), Secretaria
+ * (registers people, edits contacts) or Membro.
  */
-export type AppRole = "admin" | "secretary" | "member";
+export type AppRole = "admin" | "director" | "secretary" | "member";
 
 /** Answer state of an assignment (DB enum `assignment_status`). */
 export type AssignmentStatus = "pending" | "confirmed" | "declined";
@@ -129,4 +130,13 @@ export type Unavailability = { personId: string; startsOn: LocalDate; endsOn: Lo
 export type Audience = "public" | "members" | "targeted";
 
 /** What made an automatic aviso (DB enum `system_kind`). */
-export type SystemKind = "cancelled" | "reactivated" | "rescheduled" | "moved" | "deleted";
+export type SystemKind =
+  | "cancelled"
+  | "reactivated"
+  | "rescheduled"
+  | "moved"
+  | "deleted"
+  /** An event over a period I restricted (Slice 9), only for who restricted. */
+  | "over_restriction"
+  /** Someone freed a space I had booked (Slice 9), only for who booked. */
+  | "space_freed";

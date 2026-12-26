@@ -1,18 +1,20 @@
-import type { Access } from "./access";
+import type { Access, AccessArea } from "./access";
 import { t } from "@/i18n/pt-BR";
 
 /** A page in the navigation; `key` also picks its icon; `badge` = how many new things (the dot). */
 export type NavItem = { key: string; href: string; label: string; badge?: number };
 
-/** Items under one heading ("Gestão", "Áreas", "Admin"); the members' group has none. */
-export type NavGroup = { label: string | null; items: NavItem[] };
+/** The two menus: "Meu canto" (everyone) and "Gestão" (empty for who manages nothing). */
+export type NavMenus = { member: NavItem[]; management: NavItem[] };
 
-/** Cookie that remembers the desktop navbar collapsed to icons ("collapsed"). */
+export type NavArea = "canto" | "gestao";
+
+/** Cookie that remembers the menu narrowed to icons ("collapsed"). */
 export const NAV_COOKIE = "nav";
 
 const { nav } = t;
 
-/** Everyone's pages: the bottom nav on phones and the top of the navbar. */
+/** The phone's bottom bar for members; Avisos is the bell on top. */
 export const memberItems: NavItem[] = [
   { key: "home", href: "/", label: nav.home },
   { key: "celebrations", href: "/celebracoes", label: nav.celebrations },
@@ -20,61 +22,84 @@ export const memberItems: NavItem[] = [
   { key: "mySchedules", href: "/minhas-escalas", label: nav.mySchedules },
 ];
 
-/**
- * Avisos, for everyone, in the navbar only: on phones the bottom nav keeps
- * its 4 tabs, and Início shows the latest avisos (with the dot on its tab).
- */
 export const announcementsItem: NavItem = {
   key: "announcements",
   href: "/avisos",
   label: nav.announcements,
 };
 
+const diaryItem: NavItem = { key: "diary", href: "/canto-diario", label: nav.diary };
+
 const gestao = (key: string, slug: string, label: string): NavItem => ({
   key,
-  href: `/gestao/${slug}`,
+  href: `/gestao${slug}`,
   label,
 });
 
-// No Calendário here: one /calendario for everyone, where leaders also
-// create and edit events (developer, 2026-10-18).
-const management: NavGroup = {
-  label: nav.groups.management,
-  items: [
-    gestao("program", "programacao", nav.program),
-    gestao("schedules", "escalas", nav.schedules),
-    gestao("people", "pessoas", nav.people),
-  ],
-};
-const areas: NavGroup = {
-  label: nav.groups.areas,
-  items: [gestao("worship", "louvor", nav.worship), gestao("media", "midia", nav.media)],
-};
-const admin: NavGroup = {
-  label: nav.groups.admin,
-  items: [gestao("settings", "configuracoes", nav.settings)],
+// By function, never by ministry (docs/PRODUCT.md): the same menu for every
+// leader. What each one may change inside a page is another question
+// (access.ts), and the page answers it.
+const managementItems: NavItem[] = [
+  gestao("saturday", "", nav.home),
+  { key: "calendar", href: "/calendario", label: nav.calendar },
+  gestao("celebrations", "/celebracoes", nav.celebrationsAll),
+  gestao("sermon", "/mensagem", nav.sermon),
+  gestao("schedules", "/escalas", nav.schedules),
+  gestao("songs", "/repertorio", nav.songs),
+  gestao("communication", "/comunicacao", nav.communication),
+  gestao("people", "/pessoas", nav.people),
+];
+const settingsItem = gestao("settings", "/configuracoes", nav.settings);
+
+/** Which menu item opens the way to each area a person can be given. */
+const itemOfArea: Record<AccessArea, string> = {
+  agenda: "calendar",
+  celebrations: "celebrations",
+  sermon: "sermon",
+  schedules: "schedules",
+  repertoire: "songs",
+  communication: "communication",
+  texts: "communication",
+  people: "people",
 };
 
 /**
- * The navbar for my access: everyone gets the members' pages and Avisos
- * (with `unread`, the dot); leaders and admin also Gestão and the areas
- * (other leaders read the areas); Secretaria, when it leads nothing, only
- * Gestão · Pessoas; only admins get Configurações. `null` = access not known
- * yet: members' pages.
+ * The menus for my access: everyone gets Meu canto; leaders and admin the
+ * whole Gestão (only admins Configurações); someone who leads nothing sees
+ * only the pages of the areas the admin gave them, and Secretaria sees
+ * Pessoas. `null` = access not known yet: only the members' menu.
  */
-export function navGroups(access: Access | null, unread = 0): NavGroup[] {
-  const groups: NavGroup[] = [
-    { label: null, items: [...memberItems, { ...announcementsItem, badge: unread }] },
-  ];
-  if (access?.canManage) groups.push(management, areas);
-  else if (access?.seesPeople) {
-    groups.push({
-      ...management,
-      items: management.items.filter((item) => item.key === "people"),
-    });
+export function navMenus(access: Access | null, unread = 0): NavMenus {
+  const member = [...memberItems, { ...announcementsItem, badge: unread }, diaryItem];
+  if (!access) return { member, management: [] };
+  if (access.canManage) {
+    return { member, management: access.isAdmin ? [...managementItems, settingsItem] : managementItems };
   }
-  if (access?.isAdmin) groups.push(admin);
-  return groups;
+  const given = new Set(access.grants.map((grant) => itemOfArea[grant.area]));
+  if (access.seesPeople) given.add("people");
+  return { member, management: managementItems.filter((item) => given.has(item.key)) };
+}
+
+/** Whether a path belongs to a menu item: "/" and "/gestao" only on themselves. */
+export function isCurrent(item: NavItem, pathname: string | null): boolean {
+  if (pathname === null) return false;
+  if (item.key === "saturday") return pathname === "/gestao" || pathname.startsWith("/gestao/sabado");
+  if (item.key === "celebrations" && pathname.startsWith("/gestao/programacao")) {
+    return item.href.startsWith("/gestao");
+  }
+  return pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+}
+
+/**
+ * Which menu a page shows. /gestao is always Gestão and the others Meu
+ * canto; the Agenda is one page for everyone, so it keeps the side the
+ * person came from (`last`).
+ */
+export function areaOf(pathname: string | null, last: NavArea, hasManagement: boolean): NavArea {
+  if (!hasManagement || pathname === null) return "canto";
+  if (pathname.startsWith("/gestao")) return "gestao";
+  if (pathname.startsWith("/calendario")) return last;
+  return "canto";
 }
 
 /**
@@ -97,13 +122,4 @@ export function withStatus(href: string, key: StatusKey): string {
   const params = new URLSearchParams(query);
   params.set("ok", key);
   return `${path}?${params.toString()}`;
-}
-
-/** The Gestão page of a /gestao/… slug, or null for an unknown one. */
-export function findGestaoSection(slug: string): (NavItem & { adminOnly: boolean }) | null {
-  for (const group of [management, areas, admin]) {
-    const found = group.items.find((item) => item.href === `/gestao/${slug}`);
-    if (found) return { ...found, adminOnly: group === admin };
-  }
-  return null;
 }

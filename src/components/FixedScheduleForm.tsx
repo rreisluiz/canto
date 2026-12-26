@@ -3,7 +3,7 @@
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { CircleAlert, CircleCheck, Globe, Lock, Users, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import { saveFixedSchedule, type FixedScheduleInput } from "@/lib/actions/template";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
@@ -17,9 +17,8 @@ const levels: { value: Values["visibility"]; icon: LucideIcon }[] = [
 ];
 
 const field = "flex flex-col gap-1.5";
-const labelText = "text-sm leading-5 font-medium";
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
+const labelText = "text-sm  font-medium";
+const control = fieldClass;
 
 /**
  * "Horário fixo" of the Modelo da Celebração: start and end, place and who
@@ -63,13 +62,13 @@ export function FixedScheduleForm({
     <form
       onSubmit={submit}
       aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-4 rounded-[12px] border border-hairline bg-paper p-4"
+      className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4"
     >
       <div className="flex flex-col gap-0.5">
-        <h2 id={`${id}-title`} className="font-display text-lg leading-6 font-medium">
+        <h2 id={`${id}-title`} className="font-extrabold text-lg ">
           {t.template.schedule}
         </h2>
-        <p className="text-sm leading-5 text-stone">{weekday}</p>
+        <p className="text-sm text-soft">{weekday}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -126,9 +125,9 @@ export function FixedScheduleForm({
           <label
             key={value}
             className={cn(
-              "flex min-h-11 cursor-pointer items-start gap-3 rounded-[8px] border px-3 py-2.5",
-              values.visibility === value ? "border-ink bg-paper-sunk" : "border-hairline",
-              "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-brass",
+              "flex min-h-11 cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5",
+              values.visibility === value ? "border-ink bg-sunken" : "border-line",
+              "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-gold",
             )}
           >
             <input
@@ -140,11 +139,11 @@ export function FixedScheduleForm({
               className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
             />
             <span className="flex flex-col">
-              <span className="flex items-center gap-1.5 text-[15px] font-medium">
-                <Icon aria-hidden className="size-4 text-stone" />
+              <span className="flex items-center gap-1.5 text-base font-medium">
+                <Icon aria-hidden className="size-4 text-soft" />
                 {t.eventVisibility[value]}
               </span>
-              <span className="text-sm leading-5 text-stone">
+              <span className="text-sm text-soft">
                 {t.eventForm.visibilityHints[value]}
               </span>
             </span>
@@ -155,7 +154,7 @@ export function FixedScheduleForm({
       {message && (
         <p
           role={message.ok ? "status" : "alert"}
-          className={cn("flex items-start gap-1.5 text-sm", message.ok ? "text-olive" : "text-wine")}
+          className={cn("flex items-start gap-1.5 text-sm", message.ok ? "text-ok" : "text-danger")}
         >
           {message.ok ? (
             <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 animate-pop" />
@@ -170,7 +169,7 @@ export function FixedScheduleForm({
         type="submit"
         variant="outline"
         disabled={pending}
-        className="h-11 self-start border-hairline bg-paper text-[15px] font-semibold text-ink shadow-none hover:bg-paper-sunk"
+        className="self-start border-line text-ink hover:bg-sunken"
       >
         {pending ? t.template.saving : t.template.saveSchedule}
       </Button>

@@ -1,11 +1,13 @@
 import "server-only";
+import type { EventHighlights } from "@/lib/domain/highlights";
 import { itemEndTimes } from "@/lib/domain/program";
-import type { GridAssignment, GridEvent, GridPosition } from "@/lib/domain/schedule";
+import type { GridAssignment, GridEvent, GridPosition, MinistryServes } from "@/lib/domain/schedule";
 import { atLocalDateTime, localDayKey } from "@/lib/domain/time";
 import { positionLabel } from "@/lib/domain/whatsapp";
 import type { MinistryArea, VisibilityLevel } from "@/lib/domain/types";
 import { parseSongLinks, songOfTheDay } from "@/lib/domain/songs";
 import type { AssignOptions, EditorSong } from "@/lib/queries/programacao";
+import { HIGHLIGHT_COLUMNS, highlightsOf } from "@/lib/queries/highlights";
 import { ATTACHMENT_COLUMNS, toAttachmentViews } from "@/lib/queries/attachments";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,6 +15,8 @@ import { createClient } from "@/lib/supabase/server";
 export type ScheduleEvent = GridEvent & {
   /** Made from the fixed Saturday schedule. */
   fixed: boolean;
+  /** Preacher, theme, group: the "Contexto do dia" over each column. */
+  highlights: EventHighlights;
   /** Who sees it (Mídia covers public events even before anyone serves there). */
   visibility: VisibilityLevel;
 };
@@ -34,7 +38,21 @@ export type ScheduleData = {
   assignments: (GridAssignment & { ministryId: string })[];
   /** What "Escalar" needs for any of those days (leaders and admin). */
   options: AssignOptions;
+  /** The positions of who preaches (`positions.is_sermon`). */
+  sermonPositionIds: ReadonlySet<string>;
 };
+
+/** A ministry's "Serve em", as the domain reads it. */
+function servesOf(row: {
+  serves: "every_celebration" | "categories" | "one_event" | "none";
+  serves_event_id: string | null;
+  categories: { category_id: string }[];
+}): MinistryServes {
+  if (row.serves === "categories")
+    return { kind: "categories", categoryIds: row.categories.map((c) => c.category_id) };
+  if (row.serves === "one_event") return { kind: "one_event", eventId: row.serves_event_id };
+  return { kind: row.serves };
+}
 
 /** The first instant of a São Paulo month ("2026-10") and of the next one. */
 export function monthRange(month: string): { from: Date; to: Date } {
@@ -70,14 +88,16 @@ export async function loadSchedule(
     supabase
       .from("events")
       .select(
-        "id, title, starts_at, ends_at, status, cancel_reason, visibility, fixed_schedule_id, program_published_at, category:event_categories(is_worship), items:program_items(id, position, title, starts_at, ends_at, needed_position_id, needs_song, songs:program_item_songs(id)), assignments(id, program_item_id, position_id, person_id, status, person:people_public(name, photo_path))",
+        `id, title, starts_at, ends_at, status, cancel_reason, visibility, category_id, fixed_schedule_id, program_published_at, ${HIGHLIGHT_COLUMNS}, category:event_categories(is_worship), items:program_items(id, position, title, starts_at, ends_at, needed_position_id, needs_song, songs:program_item_songs(id)), assignments(id, program_item_id, position_id, person_id, status, person:people_public(name, photo_path))` as const,
       )
+      .is("proposed_at", null)
       .gte("starts_at", from.toISOString())
       .lt("starts_at", to.toISOString())
       .order("starts_at"),
     supabase
       .from("ministries")
-      .select("id, name, full_name, area, sort_order, positions(id, name, sort_order)")
+      .select("id, name, full_name, area, sort_order, serves, serves_event_id, categories:ministry_categories(category_id), positions(id, name, sort_order, slots, is_sermon, archived_at)")
+      .is("archived_at", null)
       .order("sort_order")
       .order("name"),
     supabase
@@ -98,9 +118,17 @@ export async function loadSchedule(
       name: m.name,
       fullName: m.full_name,
       area: m.area,
-      positions: [...m.positions]
+      positions: m.positions
+        .filter((p) => p.archived_at === null)
         .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "pt-BR"))
-        .map((p) => ({ id: p.id, name: p.name, ministryId: m.id, ministryName: m.name })),
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          ministryId: m.id,
+          ministryName: m.name,
+          slots: p.slots,
+          serves: servesOf(m),
+        })),
     }));
   const positionById = new Map(
     ministries.flatMap((m) => m.positions.map((p, i) => [p.id, { ...p, order: i }] as const)),
@@ -129,6 +157,8 @@ export async function loadSchedule(
       isWorship: row.category.is_worship,
       publishedAt: row.program_published_at ? new Date(row.program_published_at) : null,
       fixed: row.fixed_schedule_id !== null,
+      categoryId: row.category_id,
+      highlights: highlightsOf(row),
       visibility: row.visibility,
       items: row.items.map((item) => ({
         id: item.id,
@@ -187,6 +217,11 @@ export async function loadSchedule(
   return {
     events: kept.map(({ event }) => event),
     ministries,
+    sermonPositionIds: new Set(
+      (ministriesResult.data ?? []).flatMap((m) =>
+        m.positions.filter((p) => p.is_sermon).map((p) => p.id),
+      ),
+    ),
     assignments: kept.flatMap(({ assignments }) => assignments),
     options: {
       people: (people.data ?? []).map((p) => ({

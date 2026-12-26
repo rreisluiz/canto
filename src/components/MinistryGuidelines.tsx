@@ -17,7 +17,7 @@ export function MinistryGuidelines({ ministries }: { ministries: readonly Minist
   return withItems.map(({ ministry, items }) => (
     <Disclosure
       key={ministry.id}
-      className="text-sm leading-5"
+      className="text-sm "
       summary={t.myAssignment.guidelines(ministry.name)}
     >
       <ul className="flex list-disc flex-col gap-1 pb-1 pl-5">

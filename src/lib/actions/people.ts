@@ -12,6 +12,7 @@ import {
   type PersonFormProblem,
   type PersonFormValues,
 } from "@/lib/domain/team";
+import type { AppRole } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
 
@@ -189,7 +190,7 @@ export async function removePersonPhoto(raw: { personId: string }): Promise<Peop
 
 const adminChange = z.object({
   personId: z.uuid(),
-  role: z.enum(["admin", "secretary", "member"]),
+  role: z.enum(["admin", "director", "secretary", "member"]),
   active: z.boolean(),
 });
 
@@ -200,7 +201,7 @@ const adminChange = z.object({
  */
 export async function setPersonAccess(raw: {
   personId: string;
-  role: "admin" | "secretary" | "member";
+  role: AppRole;
   active: boolean;
 }): Promise<PeopleResult> {
   const parsed = adminChange.safeParse(raw);

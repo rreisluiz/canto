@@ -16,12 +16,12 @@ export function SegmentedLinks({ label, items }: { label: string; items: Item[] 
     <div
       role="group"
       aria-label={label}
-      className="relative grid auto-cols-fr grid-flow-col gap-1 rounded-[8px] bg-paper-sunk p-1"
+      className="relative grid auto-cols-fr grid-flow-col gap-1 rounded-md bg-sunken p-1"
     >
       <span
         aria-hidden
         className={cn(
-          "absolute inset-y-1 left-1 rounded-[6px] bg-paper transition-[transform,opacity] duration-300 ease-soft",
+          "absolute inset-y-1 left-1 rounded-sm bg-surface transition-[transform,opacity] duration-300 ease-soft",
           active < 0 && "opacity-0",
         )}
         style={{
@@ -35,8 +35,8 @@ export function SegmentedLinks({ label, items }: { label: string; items: Item[] 
           href={item.href}
           aria-current={item.active ? "page" : undefined}
           className={cn(
-            "relative flex min-h-11 items-center justify-center rounded-[6px] px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-brass",
-            item.active ? "text-ink" : "text-stone hover:text-ink",
+            "relative flex min-h-11 items-center justify-center rounded-sm px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-gold",
+            item.active ? "text-ink" : "text-soft hover:text-ink",
           )}
         >
           {item.label}

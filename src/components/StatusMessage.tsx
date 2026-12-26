@@ -17,7 +17,7 @@ export function StatusMessage({
   return (
     <p
       role="status"
-      className="no-print flex items-center gap-2 rounded-[12px] bg-olive-tint px-4 py-3 text-[15px] leading-[22px] text-olive"
+      className="no-print flex items-center gap-2 rounded-lg bg-ok-tint px-4 py-3 text-base text-ok"
     >
       <CircleCheck aria-hidden className="size-4 shrink-0" />
       {t.statusMessages[key as StatusKey]}

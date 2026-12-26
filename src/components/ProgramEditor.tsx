@@ -31,12 +31,12 @@ import { t } from "@/i18n/pt-BR";
 // Desktop columns: Início, Item e músicas, Tipo, Visível, Responsável, actions.
 const columns = "md:grid-cols-[56px_minmax(0,1fr)_120px_96px_160px_148px]";
 const iconButton =
-  "size-11 text-ink hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
+  "size-11 text-ink hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold";
 // Looks like a chip; ::after grows the touch area to 44 px.
 const songButton =
-  "relative inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-hairline px-2 py-0.5 text-xs leading-4 font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-3 hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
+  "relative inline-flex shrink-0 items-center gap-1 rounded-sm border border-line px-2 py-0.5 text-xs  font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-3 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold";
 const amberChip =
-  "inline-flex shrink-0 items-center gap-1 rounded-[6px] bg-amber-tint px-2 py-0.5 text-xs leading-4 font-medium text-amber";
+  "inline-flex shrink-0 items-center gap-1 rounded-sm bg-warn-tint px-2 py-0.5 text-xs  font-medium text-warn";
 
 /** What "Escalar" needs; null when I lead no ministry with positions here. */
 export type AssignContext = {
@@ -129,9 +129,9 @@ export function ProgramEditor({
   return (
     // When the desktop columns don't fit, the table scrolls inside its box,
     // never the page.
-    <section className="overflow-x-auto rounded-[12px] border border-hairline bg-paper">
+    <section className="overflow-x-auto rounded-lg border border-line bg-surface">
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 px-4 pt-3 text-sm text-wine">
+        <p role="alert" className="flex items-start gap-1.5 px-4 pt-3 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>
@@ -140,7 +140,7 @@ export function ProgramEditor({
       <div
         aria-hidden
         className={cn(
-          "hidden gap-3 border-b border-hairline px-4 py-2.5 text-xs leading-4 font-semibold text-stone md:grid",
+          "hidden gap-3 border-b border-line px-4 py-2.5 text-xs  font-semibold text-soft md:grid",
           columns,
         )}
       >
@@ -152,12 +152,12 @@ export function ProgramEditor({
       </div>
 
       {items.length === 0 && (
-        <p className="px-4 py-3 text-[15px] leading-[22px] text-stone">{t.programEditor.empty}</p>
+        <p className="px-4 py-3 text-base text-soft">{t.programEditor.empty}</p>
       )}
 
       <ol className="stagger">
         {items.map((item, i) => (
-          <li key={item.id} className="border-t border-hairline first:border-t-0">
+          <li key={item.id} className="border-t border-line first:border-t-0">
             {open === item.id ? (
               <>
                 <ProgramItemForm
@@ -171,9 +171,9 @@ export function ProgramEditor({
                 />
                 <section
                   aria-label={`${t.attachments.title} · ${item.title}`}
-                  className="flex flex-col gap-2 border-t border-dashed border-hairline px-4 py-4"
+                  className="flex flex-col gap-2 border-t border-dashed border-line px-4 py-4"
                 >
-                  <h3 className="text-sm leading-5 font-medium">{t.attachments.title}</h3>
+                  <h3 className="text-sm font-medium">{t.attachments.title}</h3>
                   <AttachmentsPanel
                     parent={{ kind: "item", id: item.id }}
                     items={item.files}
@@ -189,15 +189,15 @@ export function ProgramEditor({
                   columns,
                 )}
               >
-                <span className="tabular text-[15px] leading-5 font-medium">
+                <span className="tabular text-base font-medium">
                   {formatTime(item.startsAt)}
                 </span>
 
                 <div className="flex min-w-0 flex-col gap-1">
-                  <span className="text-sm leading-5 font-medium">{item.title}</span>
+                  <span className="text-sm font-medium">{item.title}</span>
                   <AttachmentChips items={item.files} />
                   {(item.description || item.endsAt) && (
-                    <span className="text-[13px] leading-[18px] text-stone">
+                    <span className="text-sm text-soft">
                       {[item.description, item.endsAt && t.program.until(formatTime(item.endsAt))]
                         .filter(Boolean)
                         .join(" · ")}
@@ -208,7 +208,7 @@ export function ProgramEditor({
                       {item.songs.map((song) => (
                         <span
                           key={song.id}
-                          className="rounded-[6px] bg-paper-sunk px-2 py-0.5 text-xs leading-4 font-medium text-ink"
+                          className="rounded-sm bg-sunken px-2 py-0.5 text-xs font-medium text-ink"
                         >
                           {song.key ? `${song.title} · ${song.key}` : song.title}
                         </span>
@@ -246,14 +246,14 @@ export function ProgramEditor({
                     </span>
                   )}
                   {outOfOrder.has(item.id) && (
-                    <span className="flex items-center gap-1 text-[13px] leading-[18px] text-amber">
+                    <span className="flex items-center gap-1 text-sm text-warn">
                       <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
                       {t.programEditor.outOfOrder}
                     </span>
                   )}
                 </div>
 
-                <span className="col-start-2 text-sm leading-5 text-stone md:col-start-auto">
+                <span className="col-start-2 text-sm text-soft md:col-start-auto">
                   {item.typeName}
                 </span>
 
@@ -261,7 +261,7 @@ export function ProgramEditor({
                   <VisibilityTag level={item.visibility} />
                 </span>
 
-                <div className="col-start-2 flex flex-col items-start gap-1 text-sm leading-5 md:col-start-auto">
+                <div className="col-start-2 flex flex-col items-start gap-1 text-sm md:col-start-auto">
                   {item.people.length > 0 && (
                     <ul className="flex flex-wrap gap-1">
                       {item.people.map((person) => (
@@ -282,7 +282,7 @@ export function ProgramEditor({
                         <UserRoundX aria-hidden className="size-3.5" />
                         {t.programEditor.openPosition}
                       </span>
-                      <span className="text-xs leading-4 text-stone">{item.openPosition}</span>
+                      <span className="text-xs text-soft">{item.openPosition}</span>
                     </>
                   )}
                   {assign && (
@@ -327,7 +327,7 @@ export function ProgramEditor({
                       variant="ghost"
                       onClick={() => setOpen(item.id)}
                       aria-label={t.programEditor.editItem(item.title)}
-                      className="h-11 px-2 text-sm font-medium text-ink underline underline-offset-4 hover:bg-paper-sunk"
+                      className="px-2 text-ink underline underline-offset-4 hover:bg-sunken"
                     >
                       <Pencil aria-hidden />
                       {t.programEditor.edit}
@@ -359,7 +359,7 @@ export function ProgramEditor({
       </ol>
 
       {editable && (
-        <div className="border-t border-hairline">
+        <div className="border-t border-line">
           {open === "new" ? (
             <ProgramItemForm
               target={{ kind: "event", eventId }}
@@ -375,7 +375,7 @@ export function ProgramEditor({
                 type="button"
                 variant="ghost"
                 onClick={() => setOpen("new")}
-                className="h-11 text-[15px] font-medium text-ink hover:bg-paper-sunk"
+                className="text-ink hover:bg-sunken"
               >
                 <Plus aria-hidden />
                 {t.programEditor.addItem}

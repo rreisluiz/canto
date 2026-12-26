@@ -18,7 +18,7 @@ export default function NewEventPage({ searchParams }: PageProps<"/calendario/no
   return (
     <div className="flex flex-col gap-4">
       <BackLink fallbackHref="/calendario" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">
+      <h1 className="font-extrabold text-title ">
         {t.eventForm.newTitle}
       </h1>
       <Suspense fallback={<Loading />}>

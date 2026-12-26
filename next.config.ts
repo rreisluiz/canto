@@ -9,6 +9,31 @@ const nextConfig: NextConfig = {
   // buttons). Ignored by `next build` / production.
   allowedDevOrigins: ["192.168.*.*"],
   partialPrefetching: true,
+  // Only Canto itself may show Canto in a frame ("Consultar ao lado").
+  async headers() {
+    return [{ source: "/:path*", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] }];
+  },
+  // The menu went from "by ministry" to "by function" (docs/PRODUCT.md), so
+  // links people saved, and the ones in old emails, keep working.
+  async redirects() {
+    const to = (source: string, destination: string, aba?: string) => ({
+      source,
+      destination,
+      permanent: false,
+      ...(aba ? { has: [{ type: "query" as const, key: "aba", value: aba }] } : {}),
+    });
+    return [
+      to("/gestao/louvor", "/gestao/repertorio", "musicas"),
+      to("/gestao/louvor", "/gestao/repertorio", "repertorio"),
+      to("/gestao/louvor", "/gestao/pessoas?aba=ministerios", "equipe"),
+      to("/gestao/louvor", "/gestao/escalas"),
+      to("/gestao/midia", "/gestao/comunicacao", "avisos"),
+      to("/gestao/midia", "/gestao/pessoas?aba=ministerios", "equipe"),
+      to("/gestao/midia", "/gestao/escalas"),
+      to("/gestao/midia/avisos/:path*", "/gestao/comunicacao/avisos/:path*"),
+      to("/gestao/programacao", "/gestao/celebracoes"),
+    ];
+  },
   experimental: {
     // Keep pages already visited in the browser's memory for 5 minutes, so
     // going back to a tab is instant (the default is 0: every tap asks the

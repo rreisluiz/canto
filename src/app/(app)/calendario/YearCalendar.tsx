@@ -10,9 +10,9 @@ import { loadYear, type YearViewEvent } from "@/lib/queries/year";
 import { t } from "@/i18n/pt-BR";
 
 const secondaryLink =
-  "h-11 border border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
+  "h-11 border border-line bg-surface text-base text-ink shadow-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold";
 const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
+  "min-h-11 w-full rounded-md border border-line bg-surface px-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-gold";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Params = Record<string, string | string[] | undefined>;
@@ -69,7 +69,7 @@ export async function YearCalendar({
   return (
     <section aria-labelledby="ano" className="flex flex-col gap-4">
       <div className="no-print flex flex-wrap items-center gap-2">
-        <h2 id="ano" className="tabular grow font-display text-[22px] leading-7 font-medium">
+        <h2 id="ano" className="tabular grow font-extrabold text-section ">
           {year}
         </h2>
         <nav aria-label={t.year.yearLabel} className="flex gap-1">
@@ -94,11 +94,11 @@ export async function YearCalendar({
         <Form
           action="/calendario"
           aria-label={t.year.filters}
-          className="no-print grid gap-3 rounded-[12px] border border-hairline bg-paper p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] lg:items-end"
+          className="no-print grid gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] lg:items-end"
         >
           <input type="hidden" name="vista" value="ano" />
           <input type="hidden" name="ano" value={year} />
-          <label className="flex flex-col gap-1.5 text-sm leading-5 font-medium">
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
             {t.year.category}
             <select name="categoria" defaultValue={filters.categoryId ?? ""} className={control}>
               <option value="">{t.year.allCategories}</option>
@@ -109,7 +109,7 @@ export async function YearCalendar({
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1.5 text-sm leading-5 font-medium">
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
             {t.year.ministry}
             <select name="ministerio" defaultValue={filters.ministryId ?? ""} className={control}>
               <option value="">{t.year.allMinistries}</option>
@@ -120,7 +120,7 @@ export async function YearCalendar({
               ))}
             </select>
           </label>
-          <label className="flex min-h-11 items-center gap-3 text-[15px]">
+          <label className="flex min-h-11 items-center gap-3 text-base">
             <input
               type="checkbox"
               name="semCelebracoes"
@@ -137,14 +137,14 @@ export async function YearCalendar({
             {filtered && (
               <Link
                 href={`/calendario?vista=ano&ano=${year}`}
-                className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+                className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
               >
                 {t.year.clear}
               </Link>
             )}
           </div>
           {(filters.categoryId || filters.ministryId) && (
-            <p className="text-sm leading-5 text-stone sm:col-span-2 lg:col-span-4">
+            <p className="text-sm text-soft sm:col-span-2 lg:col-span-4">
               {t.year.filtered}
             </p>
           )}

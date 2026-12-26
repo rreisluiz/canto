@@ -2,8 +2,9 @@
 
 import { useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { CircleAlert, TriangleAlert, UserRoundPlus, X } from "lucide-react";
-import { PersonChip } from "@/components/PersonName";
+import { CircleAlert, TriangleAlert, X } from "lucide-react";
+import { PersonAvatar, PersonChip, PersonName } from "@/components/PersonName";
+import { Facts, Mark } from "@/components/kit";
 import { sheetContent } from "@/components/sheet";
 import { AssignmentStatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -23,12 +24,12 @@ import { assignmentWarnings, warningText } from "@/lib/domain/warnings";
 import type { AssignOptions, EditorAssignment, PositionGroup } from "@/lib/queries/programacao";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
+import { fieldClass } from "@/components/ui/input";
 
 const { assign } = t;
 
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
-const caption = "text-xs leading-4 font-semibold tracking-wide text-stone uppercase";
+const control = fieldClass;
+const caption = "font-bold";
 
 /** What is being staffed: one program item, or the whole event (`itemId` null). */
 export type AssignTarget = {
@@ -46,8 +47,8 @@ function Warnings({ lines }: { lines: string[] }) {
   return (
     <ul className="flex flex-col gap-0.5">
       {lines.map((line) => (
-        <li key={line} className="flex items-start gap-1 text-xs leading-4 font-medium text-amber">
-          <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
+        <li key={line} className="flex items-start gap-1.5 text-xs font-bold text-warn">
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {line}
         </li>
       ))}
@@ -75,6 +76,7 @@ export function AssignDialog({
   options,
   canRegister = false,
   meId,
+  facts,
   onClose,
 }: {
   eventId: string;
@@ -88,6 +90,8 @@ export function AssignDialog({
   /** Secretaria or admin: "Cadastrar em Pessoas" when the search finds nobody. */
   canRegister?: boolean;
   meId: string;
+  /** "Contexto do dia", to choose knowing what the day is. */
+  facts?: { label: string; value: string }[];
   onClose: () => void;
 }) {
   const id = useId();
@@ -151,14 +155,14 @@ export function AssignDialog({
         }}
         className={sheetContent}
       >
-        <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-4">
+        <div className="flex items-center justify-between gap-2 py-4 pr-3 pl-5 lg:pl-7">
           <div className="flex min-w-0 flex-col">
-            <DialogTitle className="font-display text-lg leading-6 font-medium">
+            <DialogTitle className="text-section font-extrabold">
               {assign.title(target.title)}
             </DialogTitle>
-            <DialogDescription className="tabular text-[13px] leading-[18px] text-stone">
+            <DialogDescription className="tabular text-sm text-soft">
               {formatTimeRange(target.startsAt, target.endsAt)}
-              {target.itemId === null && ` · ${assign.eventWideHint}`}
+              
             </DialogDescription>
           </div>
           <DialogClose asChild>
@@ -167,20 +171,21 @@ export function AssignDialog({
               variant="ghost"
               size="icon"
               aria-label={assign.close}
-              className="size-11 shrink-0 text-ink hover:bg-paper-sunk"
+              className="size-11 shrink-0 text-ink hover:bg-sunken"
             >
               <X aria-hidden />
             </Button>
           </DialogClose>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <section aria-labelledby={`${id}-assigned`} className="flex flex-col gap-1 px-4 pb-3">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-8">
+          {facts && <Facts items={facts} className="mx-5 mb-5 lg:mx-7" />}
+          <section aria-labelledby={`${id}-assigned`} className="flex flex-col gap-1 px-5 pb-3 lg:px-7">
             <h3 id={`${id}-assigned`} className={caption}>
               {assign.assigned}
             </h3>
             {assigned.length === 0 ? (
-              <p className="text-sm leading-5 text-stone">{assign.noneYet}</p>
+              <p className="text-sm text-soft">{assign.noneYet}</p>
             ) : (
               <ul className="stagger">
                 {assigned.map((a) => {
@@ -188,14 +193,14 @@ export function AssignDialog({
                   return (
                     <li
                       key={a.id}
-                      className="flex flex-col gap-1 border-t border-hairline py-2 first:border-t-0"
+                      className="flex flex-col gap-1 border-t border-line py-2 first:border-t-0"
                     >
                       {removing === a.id ? (
                         <div className="flex flex-col gap-2">
-                          <p className="text-sm leading-5 font-medium">
+                          <p className="font-bold">
                             {assign.removeTitle(a.personName, a.label)}
                           </p>
-                          <p className="text-sm leading-5 text-stone">{assign.removeBody}</p>
+                          <p className="text-sm text-soft">{assign.removeBody}</p>
                           <div className="flex gap-2">
                             <Button
                               type="button"
@@ -206,7 +211,7 @@ export function AssignDialog({
                                   () => setRemoving(null),
                                 )
                               }
-                              className="h-11 bg-wine text-[15px] text-paper hover:bg-wine/90"
+                              className="bg-danger text-surface hover:bg-danger/90"
                             >
                               {pending ? assign.removing : assign.removeConfirm}
                             </Button>
@@ -214,7 +219,7 @@ export function AssignDialog({
                               type="button"
                               variant="ghost"
                               onClick={() => setRemoving(null)}
-                              className="h-11 text-[15px]"
+                             
                             >
                               {assign.keep}
                             </Button>
@@ -223,14 +228,14 @@ export function AssignDialog({
                       ) : (
                         <div className="flex items-start gap-2">
                           <div className="flex min-w-0 grow flex-col gap-1">
-                            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-5">
+                            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm ">
                               <PersonChip
                                 name={a.personName}
                                 photoPath={a.personPhoto}
                                 isMe={a.personId === meId}
                                 className="font-medium"
                               />
-                              <span className="text-stone">{a.label}</span>
+                              <span className="text-soft">{a.label}</span>
                               <AssignmentStatusBadge status={a.status} />
                             </p>
                             <Warnings
@@ -249,7 +254,7 @@ export function AssignDialog({
                                 setError(null);
                                 setRemoving(a.id);
                               }}
-                              className="-my-1.5 size-11 shrink-0 text-stone hover:bg-paper-sunk hover:text-wine"
+                              className="-my-1.5 size-11 shrink-0 text-soft hover:bg-sunken hover:text-danger"
                             >
                               <X aria-hidden />
                             </Button>
@@ -264,17 +269,17 @@ export function AssignDialog({
           </section>
 
           {error && (
-            <p role="alert" className="flex items-start gap-1.5 px-4 pb-3 text-sm text-wine">
+            <p role="alert" className="flex items-start gap-1.5 px-5 pb-3 lg:px-7 text-sm text-danger">
               <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
               {error}
             </p>
           )}
 
           {positions.length > 0 && (
-            <section className="flex flex-col gap-3 border-t border-hairline px-4 pt-3 pb-5">
+            <section className="flex flex-col gap-3 border-t border-line px-5 pt-5 pb-5 lg:px-7">
               {places && places.length > 1 && (
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor={`${id}-place`} className="text-sm leading-5 font-medium">
+                  <label htmlFor={`${id}-place`} className="font-bold">
                     {assign.place}
                   </label>
                   <select
@@ -297,7 +302,7 @@ export function AssignDialog({
                 </div>
               )}
               <div className="flex flex-col gap-1.5">
-                <label htmlFor={`${id}-position`} className="text-sm leading-5 font-medium">
+                <label htmlFor={`${id}-position`} className="font-bold">
                   {assign.position}
                 </label>
                 <select
@@ -322,7 +327,7 @@ export function AssignDialog({
                     </optgroup>
                   ))}
                 </select>
-                <p id={`${id}-position-hint`} className="text-xs leading-4 text-stone">
+                <p id={`${id}-position-hint`} className="text-xs text-soft">
                   {assign.otherMinistries}
                 </p>
               </div>
@@ -330,25 +335,25 @@ export function AssignDialog({
               <Command
                 label={assign.person}
                 shouldFilter={false}
-                className="h-auto overflow-visible rounded-[8px] border border-hairline bg-paper has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-brass [&_[data-slot=command-input-wrapper]]:h-11"
+                className="h-auto overflow-visible rounded-md border border-line bg-surface has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-gold [&_[data-slot=command-input-wrapper]]:h-11"
               >
                 <CommandInput
                   ref={searchRef}
                   value={query}
                   onValueChange={setQuery}
                   placeholder={assign.searchPeople}
-                  className="h-11 text-[15px]"
+                  className="h-11 text-base"
                 />
                 <CommandList className="max-h-none">
                   {matches.length === 0 && (
-                    <div className="flex flex-col gap-1 px-3 py-3 text-sm leading-5 text-stone">
+                    <div className="flex flex-col gap-1 px-3 py-3 text-sm text-soft">
                       <p>{candidates.length === 0 && !showAll ? assign.noFillers : assign.noMatch}</p>
                       {/* People are registered in Pessoas, never here (developer, 2026-10-19). */}
                       {query.trim() !== "" &&
                         (canRegister ? (
                           <Link
                             href={`/gestao/pessoas?novo=1&nome=${encodeURIComponent(query.trim())}`}
-                            className="self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-brass"
+                            className="self-start font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
                           >
                             {t.teams.registerLink}
                           </Link>
@@ -374,23 +379,23 @@ export function AssignDialog({
                             }),
                           )
                         }
-                        className="flex min-h-11 flex-col items-start gap-1 rounded-none border-t border-hairline px-3 py-2 text-[15px] first:border-t-0"
+                        className="flex min-h-14 flex-col items-start gap-1 rounded-none border-t border-line px-3 py-3 text-base first:border-t-0"
                       >
-                        <span className="flex w-full items-center gap-2">
-                          <UserRoundPlus aria-hidden className="size-4 shrink-0 text-stone" />
-                          <span className="min-w-0 grow">
-                            <PersonChip
-                              name={person.name}
-                              photoPath={person.photoPath}
-                              isMe={person.id === meId}
-                            />
+                        <span className="flex w-full items-start gap-3">
+                          <PersonAvatar name={person.name} photoPath={person.photoPath} size="md" />
+                          <span className="flex min-w-0 grow flex-col">
+                            <span className="font-bold">
+                              <PersonName name={person.name} isMe={person.id === meId} />
+                            </span>
+                            {!person.hasLogin && (
+                              <span className="text-xs text-soft">{t.eventForm.noLogin}</span>
+                            )}
+                            {lines.length > 0 ? (
+                              <Warnings lines={lines} />
+                            ) : (
+                              <Mark tone="ok">{t.schedule.free}</Mark>
+                            )}
                           </span>
-                          {!person.hasLogin && (
-                            <span className="text-xs text-stone">{t.eventForm.noLogin}</span>
-                          )}
-                        </span>
-                        <span className="pl-6">
-                          <Warnings lines={lines} />
                         </span>
                       </CommandItem>
                     );
@@ -403,13 +408,13 @@ export function AssignDialog({
                 variant="ghost"
                 onClick={() => setShowAll(!showAll)}
                 className={cn(
-                  "h-11 self-start text-[15px] font-medium text-ink underline underline-offset-4",
+                  "h-11 self-start text-base font-medium text-ink underline underline-offset-4",
                 )}
               >
                 {showAll ? assign.showFillers : assign.showAll}
               </Button>
-              <p className="text-xs leading-4 text-stone">
-                {pending ? assign.adding : assign.newIsPending}
+              <p className="text-xs text-soft">
+                {pending ? assign.adding : `${assign.newIsPending} ${t.schedule.warnOnly}`}
               </p>
             </section>
           )}

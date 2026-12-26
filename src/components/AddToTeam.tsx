@@ -5,11 +5,11 @@ import { CircleAlert, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { addToTeam } from "@/lib/actions/teams";
 import { t } from "@/i18n/pt-BR";
+import { fieldClass } from "@/components/ui/input";
 
-const control =
-  "min-h-11 w-full rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
+const control = fieldClass;
 const secondary =
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
+  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 
 /**
  * "+ Adicionar a um ministério ou grupo" on a person: the ministries and
@@ -31,7 +31,7 @@ export function AddToTeam({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`${id}-team`} className="text-sm leading-5 font-medium">
+      <label htmlFor={`${id}-team`} className="text-sm font-medium">
         {t.people.detail.addTo}
       </label>
       <div className="flex gap-2">
@@ -65,7 +65,7 @@ export function AddToTeam({
         </Button>
       </div>
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm leading-5 text-wine">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
           <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>

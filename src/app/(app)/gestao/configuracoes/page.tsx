@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: `${t.nav.settings} · ${t.app.name}` 
 export default function SettingsPage() {
   return (
     <>
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{t.nav.settings}</h1>
+      <h1 className="font-extrabold text-title ">{t.nav.settings}</h1>
       <Suspense fallback={<Loading />}>
         <Settings />
       </Suspense>
@@ -23,7 +23,7 @@ export default function SettingsPage() {
 }
 
 const lists = t.settingsLists.pages;
-const groupTitle = "text-xs leading-4 font-semibold tracking-wide text-stone uppercase";
+const groupTitle = "text-xs  font-semibold tracking-wide text-soft uppercase";
 
 async function Settings() {
   const access = await getAccess();
@@ -53,7 +53,7 @@ async function Settings() {
   ];
   return (
     <>
-      <p className="-mt-2 text-[15px] leading-[22px] text-stone">{t.settings.intro}</p>
+      <p className="-mt-2 text-base text-soft">{t.settings.intro}</p>
       {groups.map((group) => (
         <section key={group.title} aria-label={group.title} className="flex flex-col gap-2">
           <h2 className={groupTitle}>{group.title}</h2>

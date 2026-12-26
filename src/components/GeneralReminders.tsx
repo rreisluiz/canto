@@ -1,5 +1,5 @@
-import { Megaphone } from "lucide-react";
 import { Disclosure } from "@/components/Disclosure";
+import { Rows, SectionTitle } from "@/components/kit";
 import { renderMarkdownLite } from "@/lib/domain/markdown";
 import { t } from "@/i18n/pt-BR";
 
@@ -15,28 +15,20 @@ export function GeneralReminders({
 }) {
   if (reminders.length === 0) return null;
   return (
-    <section
-      aria-labelledby="lembretes"
-      className="flex flex-col rounded-[12px] border border-hairline bg-paper"
-    >
-      <header className="flex flex-col gap-0.5 px-4 pt-3 pb-2">
-        <h2 id="lembretes" className="flex items-center gap-2 font-display text-lg leading-6 font-medium">
-          <Megaphone aria-hidden className="size-4 shrink-0 text-stone" />
-          {t.reminders.title}
-        </h2>
-        <p className="text-[13px] leading-[18px] text-stone">{t.reminders.hint}</p>
-      </header>
-      <ul className="stagger">
+    <section aria-labelledby="lembretes">
+      <SectionTitle id="lembretes">{t.reminders.title}</SectionTitle>
+      <p className="mt-1.5 mb-4 text-soft">{t.reminders.hint}</p>
+      <Rows>
         {reminders.map((reminder) => (
-          <li key={reminder.id} className="border-t border-hairline">
+          <li key={reminder.id}>
             <Disclosure
-              triggerClassName="px-4 py-1.5"
-              contentClassName="px-4 pb-3"
-              summary={<span className="text-[15px] leading-[22px] font-medium">{reminder.title}</span>}
+              triggerClassName="py-2"
+              contentClassName="pb-4"
+              summary={<span className="font-bold">{reminder.title}</span>}
             >
               {reminder.body.trim() && (
                 <div
-                  className="markdown-lite text-sm leading-5"
+                  className="markdown-lite text-sm"
                   // Safe: renderMarkdownLite escapes everything typed.
                   dangerouslySetInnerHTML={{ __html: renderMarkdownLite(reminder.body) }}
                 />
@@ -44,7 +36,7 @@ export function GeneralReminders({
             </Disclosure>
           </li>
         ))}
-      </ul>
+      </Rows>
     </section>
   );
 }

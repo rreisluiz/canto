@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Marcellus, Ysabeau_Office } from "next/font/google";
 import { brandColors } from "@/lib/brand-colors";
 import { THEME_SCRIPT } from "@/lib/domain/theme";
 import { t } from "@/i18n/pt-BR";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+// Marcellus gives names (themes, texts, the brand) and has one weight only;
+// Ysabeau Office guides (days, hours, people, buttons). docs/DESIGN.md.
+const marcellus = Marcellus({
+  variable: "--font-marcellus",
+  weight: "400",
   subsets: ["latin"],
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const ysabeau = Ysabeau_Office({
+  variable: "--font-ysabeau",
   subsets: ["latin"],
 });
 
@@ -22,7 +25,7 @@ export const metadata: Metadata = {
 
 // The browser bar color; the manifest's theme_color only covers the installed app.
 export const viewport: Viewport = {
-  themeColor: brandColors.chrome,
+  themeColor: brandColors.night,
 };
 
 // The header comes from each part: (app)/layout.tsx adds the ☰, the navbar
@@ -34,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${fraunces.variable} ${inter.variable} h-full`}
+      className={`${marcellus.variable} ${ysabeau.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

@@ -1,5 +1,5 @@
 import { t } from "@/i18n/pt-BR";
-import type { Access } from "./access";
+import { hasGrant, type Access } from "./access";
 import { canEditMinistry } from "./access";
 import type { PersonAccess } from "./people";
 import { normalizeName } from "./people";
@@ -28,7 +28,7 @@ export function canEditPhoto(
  * takes away the last leader (`leaderIds`: its leaders now), the admin can.
  */
 export function canChangeLeader(
-  access: Pick<Access, "isAdmin" | "leads">,
+  access: Pick<Access, "isAdmin" | "leads" | "grants">,
   ministryId: string,
   leaderIds: readonly string[],
   personId: string,
@@ -44,7 +44,7 @@ export function canChangeLeader(
  * their Líder (the last leader stays, unless the admin removes them).
  */
 export function canRemoveFromTeam(
-  access: Pick<Access, "isAdmin" | "leads">,
+  access: Pick<Access, "isAdmin" | "leads" | "grants">,
   ministryId: string,
   leaderIds: readonly string[],
   personId: string,
@@ -53,17 +53,20 @@ export function canRemoveFromTeam(
 }
 
 /**
- * Whether I may give someone a role (Membro · Secretaria · Administrador)
- * or deactivate them (`role` unchanged, `active` false): admin only, and
- * the last active admin with a login stays an active admin.
+ * Whether I may give someone a role (only the technical admin) or
+ * deactivate them (`role` unchanged, `active` false; the director too,
+ * except a technical admin). The last active technical admin with a login
+ * stays one, or nobody could give access again.
  */
 export function canChangeAdmin(
-  access: Pick<Access, "isAdmin">,
+  access: Pick<Access, "isAdmin" | "isSystem">,
   person: { id: string; role: AppRole },
   change: { role: AppRole; active: boolean },
   activeAdminIds: readonly string[],
 ): boolean {
   if (!access.isAdmin) return false;
+  const changesRole = person.role !== change.role;
+  if (!access.isSystem && (changesRole || person.role === "admin")) return false;
   const losesAdmin = person.role === "admin" && (change.role !== "admin" || !change.active);
   return !losesAdmin || activeAdminIds.some((id) => id !== person.id);
 }
@@ -73,10 +76,14 @@ export function canChangeAdmin(
  * person belongs to (`personMinistryIds`), like `can_invite`.
  */
 export function canInvitePerson(
-  access: Pick<Access, "isAdmin" | "leads">,
+  access: Pick<Access, "isAdmin" | "leads" | "grants">,
   personMinistryIds: readonly string[],
 ): boolean {
-  return access.isAdmin || personMinistryIds.some((id) => access.leads.includes(id));
+  return (
+    access.isAdmin ||
+    hasGrant(access.grants, "people", "edit") ||
+    personMinistryIds.some((id) => access.leads.includes(id))
+  );
 }
 
 /**

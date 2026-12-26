@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { getAccess } from "@/lib/auth";
-import { canEditMinistry } from "@/lib/domain/access";
+import { canConfigure, canEditMinistry } from "@/lib/domain/access";
 import { canChangeLeader, canRemoveFromTeam } from "@/lib/domain/team";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/i18n/pt-BR";
@@ -165,7 +165,7 @@ export async function createGroup(raw: { name: string }): Promise<TeamResult> {
   const parsed = z.object({ name }).safeParse(raw);
   if (!parsed.success) return fail(errors.nameRequired);
   const access = await getAccess();
-  if (!access.isAdmin) return fail(errors.adminOnly);
+  if (!canConfigure(access, "ministries")) return fail(errors.adminOnly);
 
   const supabase = await createClient();
   const id = crypto.randomUUID();
@@ -179,7 +179,7 @@ export async function addPosition(raw: { ministryId: string; name: string }): Pr
   const parsed = z.object({ ministryId: z.uuid(), name }).safeParse(raw);
   if (!parsed.success) return fail(errors.nameRequired);
   const access = await getAccess();
-  if (!access.isAdmin) return fail(errors.adminOnly);
+  if (!canConfigure(access, "ministries")) return fail(errors.adminOnly);
 
   const supabase = await createClient();
   const { data: last, error: readError } = await supabase
@@ -203,7 +203,7 @@ export async function renamePosition(raw: { positionId: string; name: string }):
   const parsed = z.object({ positionId: z.uuid(), name }).safeParse(raw);
   if (!parsed.success) return fail(errors.nameRequired);
   const access = await getAccess();
-  if (!access.isAdmin) return fail(errors.adminOnly);
+  if (!canConfigure(access, "ministries")) return fail(errors.adminOnly);
 
   const supabase = await createClient();
   const { data, error } = await supabase

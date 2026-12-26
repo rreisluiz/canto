@@ -18,7 +18,7 @@ export default function EditAnnouncementPage({ params }: PageProps<"/gestao/midi
   return (
     <>
       <BackLink fallbackHref="/gestao/midia?aba=avisos" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">
+      <h1 className="font-extrabold text-title ">
         {t.avisosEditor.editTitle}
       </h1>
       <Suspense fallback={<Loading />}>
@@ -36,7 +36,7 @@ async function EditAnnouncement({ params }: Pick<PageProps<"/gestao/midia/avisos
   const data = await loadAnnouncementForm(id, now);
   if (data.automatic) {
     return (
-      <p className="max-w-2xl rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+      <p className="max-w-2xl rounded-lg border border-line bg-surface p-4 text-base text-soft">
         {t.avisosEditor.form.errors.automatic}
       </p>
     );

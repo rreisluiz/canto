@@ -17,9 +17,9 @@ export default function LocationsPage() {
   return (
     <>
       <BackLink fallbackHref="/gestao/configuracoes" />
-      <h1 className="font-display text-[32px] leading-[38px] font-medium">{copy.title}</h1>
+      <h1 className="font-extrabold text-title ">{copy.title}</h1>
       <Suspense fallback={<Loading />}>
-        <AdminGate>
+        <AdminGate part="lists">
           <Locations />
         </AdminGate>
       </Suspense>
@@ -31,7 +31,7 @@ async function Locations() {
   const rows = await loadLocationRows();
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      <p className="-mt-2 text-[15px] leading-[22px] text-stone">{copy.intro}</p>
+      <p className="-mt-2 text-base text-soft">{copy.intro}</p>
       <SettingsList kind="locais" rows={rows} fields={["public"]} addLabel={copy.add} />
     </div>
   );

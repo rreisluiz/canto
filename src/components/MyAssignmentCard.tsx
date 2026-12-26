@@ -21,16 +21,16 @@ export function MyAssignmentCard({
   return (
     <section
       aria-labelledby="minha-escala"
-      className="no-print flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
+      className="no-print flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 id="minha-escala" className="text-[15px] leading-[22px] font-medium">
+        <h2 id="minha-escala" className="text-base font-medium">
           {t.myAssignment.title}
         </h2>
         <AssignmentStatusBadge status={combinedStatus(mine.map((a) => a.status))} />
       </div>
 
-      <ul className="flex flex-col gap-1 text-sm leading-5 text-stone">
+      <ul className="flex flex-col gap-1 text-sm text-soft">
         {inTeamOrder(mine).map((a) => (
           <li key={a.id}>
             <AssignmentLine assignment={a} />

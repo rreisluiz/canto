@@ -4,14 +4,14 @@ import { GuidelinesEditor } from "@/components/GuidelinesEditor";
 import { NewGroupForm } from "@/components/NewGroupForm";
 import { TeamEditor } from "@/components/TeamEditor";
 import type { Access } from "@/lib/domain/access";
-import { canEditMinistry } from "@/lib/domain/access";
+import { canConfigure, canEditMinistry } from "@/lib/domain/access";
 import { teamRows, type TeamRow } from "@/lib/domain/team";
 import type { PeopleData, TeamOption } from "@/lib/queries/people";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 const { teams: copy } = t;
-const caption = "px-2 pt-2 pb-1 text-xs leading-4 font-semibold tracking-wide text-stone uppercase";
+const caption = "px-2 pt-2 pb-1 text-xs  font-semibold tracking-wide text-soft uppercase";
 
 /** A team's rows from Pessoas' data: members and position holders, with names and photos. */
 export function rowsOf(data: PeopleData, team: TeamOption): TeamRow[] {
@@ -62,15 +62,15 @@ export function TeamPanel({
   return (
     <section
       aria-labelledby={`equipe-${team.id}`}
-      className="flex min-w-0 flex-col gap-3 rounded-[12px] border border-hairline bg-paper pb-4"
+      className="flex min-w-0 flex-col gap-3 rounded-lg border border-line bg-surface pb-4"
     >
-      <header className="flex flex-col gap-1 border-b border-hairline px-4 py-3">
-        <h2 id={`equipe-${team.id}`} className="font-display text-[22px] leading-7 font-medium">
+      <header className="flex flex-col gap-1 border-b border-line px-4 py-3">
+        <h2 id={`equipe-${team.id}`} className="font-extrabold text-section ">
           {team.name}
         </h2>
-        <p className="text-[13px] leading-[18px] text-stone">{details.join(" · ")}</p>
+        <p className="text-sm text-soft">{details.join(" · ")}</p>
         {!editable && (
-          <p className="flex items-center gap-2 text-sm leading-5 text-stone">
+          <p className="flex items-center gap-2 text-sm text-soft">
             <Lock aria-hidden className="size-4 shrink-0" />
             {copy.readOnly(team.name)}
           </p>
@@ -88,6 +88,7 @@ export function TeamPanel({
           .map(({ id, name, photoPath }) => ({ id, name, photoPath }))}
         editable={editable}
         isAdmin={access.isAdmin}
+        configures={canConfigure(access, "ministries")}
         canRegister={access.editsPeople}
         meId={meId}
       />
@@ -128,17 +129,17 @@ export function TeamsView({
           href={`${hrefPrefix}${team.id}`}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex min-h-11 items-center justify-between gap-2 rounded-[8px] px-2 text-sm focus-visible:outline-2 focus-visible:outline-brass",
-            active ? "bg-paper-sunk font-semibold" : "font-medium hover:bg-paper-sunk",
+            "flex min-h-11 items-center justify-between gap-2 rounded-md px-2 text-sm focus-visible:outline-2 focus-visible:outline-gold",
+            active ? "bg-sunken font-semibold" : "font-medium hover:bg-sunken",
           )}
         >
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate">{team.name}</span>
             {!canEditMinistry(access, team.id) && (
-              <Lock aria-label={t.people.detail.readOnly} className="size-3.5 shrink-0 text-stone" />
+              <Lock aria-label={t.people.detail.readOnly} className="size-3.5 shrink-0 text-soft" />
             )}
           </span>
-          <span className="tabular text-stone">{count(team)}</span>
+          <span className="tabular text-soft">{count(team)}</span>
         </Link>
       </li>
     );
@@ -148,7 +149,7 @@ export function TeamsView({
     <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
       <nav
         aria-label={t.people.tabs.teams}
-        className="flex flex-col gap-1 rounded-[12px] border border-hairline bg-paper p-2"
+        className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-2"
       >
         <h2 className={caption}>{copy.ministries}</h2>
         <ul className="stagger flex flex-col gap-0.5">
@@ -158,13 +159,13 @@ export function TeamsView({
         <ul className="stagger flex flex-col gap-0.5">
           {data.teams.filter((team) => team.isGroup).map(link)}
         </ul>
-        <p className="px-2 py-2 text-xs leading-4 text-stone">{copy.groupsHint}</p>
-        {access.isAdmin && <NewGroupForm teamHref={hrefPrefix} />}
+        <p className="px-2 py-2 text-xs text-soft">{copy.groupsHint}</p>
+        {canConfigure(access, "ministries") && <NewGroupForm teamHref={hrefPrefix} />}
       </nav>
       {selected ? (
         <TeamPanel data={data} team={selected} access={access} meId={meId} />
       ) : (
-        <p className="text-[15px] text-stone">{copy.pick}</p>
+        <p className="text-base text-soft">{copy.pick}</p>
       )}
     </div>
   );

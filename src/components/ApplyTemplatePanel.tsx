@@ -14,7 +14,7 @@ import { applyTemplate } from "@/lib/actions/template";
 import { t } from "@/i18n/pt-BR";
 
 const secondary =
-  "h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk";
+  "h-11 border-line bg-surface text-base text-ink shadow-none hover:bg-sunken";
 
 /**
  * "Aplicar às próximas celebrações": how many future celebrations the
@@ -48,13 +48,13 @@ export function ApplyTemplatePanel({
 
   const counts = (
     <>
-      <p className="text-[15px] leading-[22px]">
+      <p className="text-base ">
         {t.template.applyCounts(updateCount, skippedDays.length)}
       </p>
       {skippedDays.length > 0 && (
-        <div className="flex flex-col gap-1 text-sm leading-5">
+        <div className="flex flex-col gap-1 text-sm ">
           <p className="font-medium">{t.template.applySkipped}</p>
-          <ul className="flex flex-col gap-0.5 text-stone">
+          <ul className="flex flex-col gap-0.5 text-soft">
             {skippedDays.map((day) => (
               <li key={day} className="first-letter:uppercase">
                 {day}
@@ -69,24 +69,24 @@ export function ApplyTemplatePanel({
   return (
     <section
       aria-labelledby="aplicar"
-      className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4"
+      className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
     >
-      <h2 id="aplicar" className="font-display text-lg leading-6 font-medium">
+      <h2 id="aplicar" className="font-extrabold text-lg ">
         {t.template.apply}
       </h2>
       {updateCount === 0 ? (
-        <p className="text-[15px] leading-[22px] text-stone">{t.template.applyNothing}</p>
+        <p className="text-base text-soft">{t.template.applyNothing}</p>
       ) : (
         <>
           {counts}
-          <p className="text-sm leading-5 text-stone">{t.template.applyWhat}</p>
+          <p className="text-sm text-soft">{t.template.applyWhat}</p>
           <Button
             type="button"
             onClick={() => {
               setMessage(null);
               setAsking(true);
             }}
-            className="h-11 self-start text-[15px]"
+            className="self-start"
           >
             {t.template.apply}
           </Button>
@@ -95,7 +95,7 @@ export function ApplyTemplatePanel({
       {message && (
         <p
           role={message.ok ? "status" : "alert"}
-          className={`flex items-start gap-1.5 text-sm ${message.ok ? "text-olive" : "text-wine"}`}
+          className={`flex items-start gap-1.5 text-sm ${message.ok ? "text-ok" : "text-danger"}`}
         >
           {message.ok ? (
             <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 animate-pop" />
@@ -109,12 +109,12 @@ export function ApplyTemplatePanel({
       <Dialog open={asking} onOpenChange={setAsking}>
         <DialogContent
           showCloseButton={false}
-          className="rounded-[12px] border-hairline bg-paper text-ink shadow-none"
+          className="rounded-lg border-line bg-surface text-ink shadow-none"
         >
-          <DialogTitle className="font-display text-lg leading-6 font-medium">
+          <DialogTitle className="font-extrabold text-lg ">
             {t.template.applyTitle}
           </DialogTitle>
-          <DialogDescription className="text-[15px] leading-[22px] text-stone">
+          <DialogDescription className="text-base text-soft">
             {t.template.applyWhat}
           </DialogDescription>
           {counts}
@@ -122,7 +122,7 @@ export function ApplyTemplatePanel({
             <Button type="button" variant="outline" onClick={() => setAsking(false)} className={secondary}>
               {t.template.keep}
             </Button>
-            <Button type="button" disabled={pending} onClick={apply} className="h-11 text-[15px]">
+            <Button type="button" disabled={pending} onClick={apply}>
               {pending ? t.template.applying : t.template.applyConfirm(updateCount)}
             </Button>
           </DialogFooter>

@@ -1,22 +1,23 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import Form from "next/form";
-import Link from "next/link";
-import { Archive, ArchiveRestore, CircleAlert, Pencil, Plus, Search } from "lucide-react";
+import { useMemo, useState, useTransition } from "react";
+import { Archive, ArchiveRestore, Pencil, Plus, TriangleAlert } from "lucide-react";
 import { AttachmentChips } from "@/components/AttachmentChips";
 import { AttachmentsPanel } from "@/components/AttachmentsPanel";
+import { Empty, ErrorText, Field, Notice, Rows } from "@/components/kit";
+import { Sheet } from "@/components/Sheet";
 import { SongForm } from "@/components/SongForm";
 import { SongLinkChips } from "@/components/SongLinkChips";
-import { SongKey } from "@/components/SongRow";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { fieldClass, Input } from "@/components/ui/input";
 import { setSongArchived } from "@/lib/actions/songs";
+import { matchesSearch } from "@/lib/domain/people";
 import type { SongFormValues } from "@/lib/domain/songs";
+import { formatDayMonth } from "@/lib/domain/time";
 import type { RepertoireSong } from "@/lib/queries/repertoire";
 import { t } from "@/i18n/pt-BR";
 
-const { repertoire } = t;
+const { repertoire, songbook: copy } = t;
 
 const valuesOf = (song: RepertoireSong): SongFormValues => ({
   title: song.title,
@@ -36,216 +37,244 @@ const blank: SongFormValues = {
   notes: "",
 };
 
+type Order = keyof typeof copy.orders;
+const time = (song: RepertoireSong) => song.lastSungAt?.getTime() ?? 0;
+const byTitle = (a: RepertoireSong, b: RepertoireSong) => a.title.localeCompare(b.title, "pt-BR");
+const compare: Record<Order, (a: RepertoireSong, b: RepertoireSong) => number> = {
+  title: byTitle,
+  recent: (a, b) => time(b) - time(a) || byTitle(a, b),
+  rested: (a, b) => time(a) - time(b) || byTitle(a, b),
+  most: (a, b) => b.timesSung - a.timesSung || byTitle(a, b),
+};
+
 /**
- * The Repertório: a search (`?q=`, run on the server by `search_songs`)
- * and the songs, each with its detail line, links and key. With `editable`
- * (Louvor leaders and admin), "Nova música" and each song's Editar open
- * the song form in place; one form at a time. `editId` opens one song's
- * form at once (the picker's "Editar no repertório"). `archived` lists the
- * archived songs instead ("Mostrar arquivadas"); editors archive a song
- * (it leaves the picker, stays in old programs) and bring it back.
+ * Repertório: the songs library. The list is small, so the search, the key
+ * and the order work here, at once. A song opens on the side with its
+ * references and notes; Louvor's editors change or archive it there.
+ * `archived` lists the archived ones instead.
  */
 export function Repertoire({
   songs,
-  q,
   archived = false,
   editable,
-  editId,
+  openId,
 }: {
   songs: RepertoireSong[];
-  q: string;
   archived?: boolean;
   editable: boolean;
-  editId: string | null;
+  openId: string | null;
 }) {
-  const [archiveError, setArchiveError] = useState<string | null>(null);
-  const [archiving, startArchiving] = useTransition();
-  const archive = (songId: string, value: boolean) =>
-    startArchiving(async () => {
-      setArchiveError(null);
-      const answer = await setSongArchived({ songId, archived: value });
-      if (answer.status === "error") setArchiveError(answer.message);
-    });
-  const listHref = `/gestao/louvor?aba=repertorio${archived ? "&arquivadas=1" : ""}`;
-  // A song's id, "new" for "Nova música", or null: no form open.
-  const [open, setOpen] = useState<string | null>(
-    editable && editId && songs.some((song) => song.id === editId) ? editId : null,
+  const [query, setQuery] = useState("");
+  const [key, setKey] = useState("");
+  const [order, setOrder] = useState<Order>("title");
+  /** A song's id, "new", or null. */
+  const [open, setOpen] = useState<string | null>(openId);
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const keys = useMemo(
+    () => [...new Set(songs.flatMap((s) => s.defaultKey ?? []))].sort(),
+    [songs],
   );
+  const shown = songs
+    .filter((s) => key === "" || s.defaultKey === key)
+    .filter(
+      (s) =>
+        query.trim() === "" ||
+        matchesSearch(`${s.title} ${s.artist ?? ""} ${s.hymnalNumber ?? ""}`, query),
+    )
+    .sort(compare[order]);
+  const song = songs.find((s) => s.id === open) ?? null;
+  const close = () => {
+    setOpen(null);
+    setEditing(false);
+    setError(null);
+  };
+  const archive = (songId: string) =>
+    startTransition(async () => {
+      const answer = await setSongArchived({ songId, archived: !archived });
+      if (answer.status === "error") setError(answer.message);
+      else close();
+    });
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <Form action="/gestao/louvor" className="flex grow flex-col gap-1.5" role="search">
-          <input type="hidden" name="aba" value="repertorio" />
-          {archived && <input type="hidden" name="arquivadas" value="1" />}
-          <label htmlFor="repertoire-q" className="text-sm leading-5 font-medium">
-            {repertoire.searchLabel}
-          </label>
-          <div className="flex gap-2">
-            <Input
-              id="repertoire-q"
-              name="q"
-              type="search"
-              defaultValue={q}
-              maxLength={120}
-              placeholder={repertoire.searchPlaceholder}
-              className="min-h-11 grow rounded-[8px] border border-hairline bg-paper px-3 text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-brass sm:max-w-md"
-            />
-            <Button
-              type="submit"
-              variant="outline"
-              className="h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
-            >
-              <Search aria-hidden />
-              {repertoire.search}
-            </Button>
-          </div>
-        </Form>
-        {editable && open !== "new" && !archived && (
-          <Button type="button" onClick={() => setOpen("new")} className="h-11 text-[15px]">
+    <>
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-4">
+        <Field label={copy.search} htmlFor="busca" className="min-w-0 flex-1 basis-72">
+          <Input
+            id="busca"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={copy.searchPlaceholder}
+          />
+        </Field>
+        <Field label={copy.key} htmlFor="tom" className="basis-32 max-sm:flex-1">
+          <select id="tom" value={key} onChange={(e) => setKey(e.target.value)} className={fieldClass}>
+            <option value="">{copy.allKeys}</option>
+            {keys.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label={copy.order} htmlFor="ordem" className="basis-60 max-sm:flex-1">
+          <select
+            id="ordem"
+            value={order}
+            onChange={(e) => setOrder(e.target.value as Order)}
+            className={fieldClass}
+          >
+            {(Object.keys(copy.orders) as Order[]).map((o) => (
+              <option key={o} value={o}>
+                {copy.orders[o]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {editable && !archived && (
+          <Button type="button" onClick={() => setOpen("new")}>
             <Plus aria-hidden />
             {repertoire.newSong}
           </Button>
         )}
       </div>
-
-      <p
-        className="flex flex-wrap items-center gap-x-3 text-sm leading-5 text-stone"
-        aria-live="polite"
-      >
-        {q ? repertoire.countFor(songs.length, q) : repertoire.count(songs.length)}
-        {archived && <span>· {repertoire.archivedList}</span>}
-        {q && (
-          <Link
-            href={listHref}
-            className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4"
-          >
-            {repertoire.clear}
-          </Link>
-        )}
-        <Link
-          href={archived ? "/gestao/louvor?aba=repertorio" : "/gestao/louvor?aba=repertorio&arquivadas=1"}
-          className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4"
-        >
-          {archived ? repertoire.showActive : repertoire.showArchived}
-        </Link>
+      <p className="mt-6 mb-3" aria-live="polite">
+        {query || key ? repertoire.count(shown.length) : copy.caption}
       </p>
-      {archiveError && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm leading-5 text-wine">
-          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {archiveError}
-        </p>
-      )}
-
-      <section className="rounded-[12px] border border-hairline bg-paper">
-        {open === "new" && (
-          <div className="border-b border-hairline">
-            <SongForm songId={null} initial={blank} onDone={() => setOpen(null)} />
-          </div>
-        )}
-
-        {songs.length === 0 && (
-          <p className="px-4 py-3 text-[15px] leading-[22px] text-stone">
-            {q
-              ? repertoire.noMatch(q)
-              : archived
-                ? repertoire.emptyArchived
-                : editable
-                  ? repertoire.emptyEditor
-                  : repertoire.empty}
-          </p>
-        )}
-
-        <ul className="stagger">
-          {songs.map((song) => (
-            <li
-              key={song.id}
-              id={`musica-${song.id}`}
-              className="border-t border-hairline first:border-t-0"
-            >
-              {open === song.id ? (
-                <>
-                  <SongForm
-                    songId={song.id}
-                    songTitle={song.title}
-                    initial={valuesOf(song)}
-                    onDone={() => setOpen(null)}
-                  />
-                  {/* Outside the song's form: the panel has its own small forms. */}
-                  <section
-                    aria-label={t.attachments.title}
-                    className="flex flex-col gap-2 border-t border-dashed border-hairline px-4 py-4"
-                  >
-                    <h3 className="text-sm leading-5 font-medium">{t.attachments.title}</h3>
-                    <AttachmentsPanel
-                      parent={{ kind: "song", id: song.id }}
-                      items={song.files}
-                      parentVisibility="members"
-                      editable
-                      allowLinks={false}
-                      hint={t.attachments.songFilesHint}
-                    />
-                  </section>
-                </>
-              ) : (
-                // Desktop: a row of columns (song, links, key, Editar), so
-                // the list uses the width; phones: the links under the song.
-                <div className="flex items-start gap-3 px-4 py-3 hover:bg-paper-sunk/50 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_3rem_auto] lg:items-center lg:gap-6">
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <p className="text-sm leading-5 font-medium">{song.title}</p>
-                    <p className="text-[13px] leading-[18px] text-stone">{song.meta}</p>
-                    {song.notes && (
-                      <p className="line-clamp-2 text-[13px] leading-[18px] text-stone">
-                        {song.notes}
-                      </p>
-                    )}
-                    <SongLinkChips links={song.links} className="mt-1.5 lg:hidden" />
-                    <AttachmentChips items={song.files} className="mt-1.5 lg:hidden" />
-                  </div>
-                  <div className="hidden flex-col gap-2 lg:flex">
-                    <SongLinkChips links={song.links} />
-                    <AttachmentChips items={song.files} />
-                  </div>
-                  <div className="shrink-0 lg:justify-self-center">
-                    {song.defaultKey && <SongKey songKey={song.defaultKey} />}
-                  </div>
-                  {editable && (
-                    <div className="flex shrink-0 items-center">
-                    {!archived && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => setOpen(song.id)}
-                      aria-label={repertoire.editSong(song.title)}
-                      className="-my-1.5 h-11 shrink-0 px-2 text-sm font-medium text-ink underline underline-offset-4 hover:bg-paper-sunk"
-                    >
-                      <Pencil aria-hidden />
-                      <span className="max-sm:sr-only">{repertoire.edit}</span>
-                    </Button>
-                    )}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      disabled={archiving}
-                      onClick={() => archive(song.id, !archived)}
-                      aria-label={
-                        archived ? repertoire.unarchiveSong(song.title) : repertoire.archiveSong(song.title)
-                      }
-                      className="-my-1.5 h-11 shrink-0 px-2 text-sm font-medium text-stone hover:bg-paper-sunk hover:text-ink"
-                    >
-                      {archived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
-                      <span className="max-sm:sr-only">
-                        {archived ? repertoire.unarchive : repertoire.archive}
+      {shown.length === 0 ? (
+        <Empty>
+          {query || key
+            ? repertoire.noMatch(query || key)
+            : archived
+              ? repertoire.emptyArchived
+              : editable
+                ? repertoire.emptyEditor
+                : repertoire.empty}
+        </Empty>
+      ) : (
+        <Rows>
+          {shown.map((s) => (
+            <li key={s.id}>
+              <button
+                type="button"
+                onClick={() => setOpen(s.id)}
+                aria-label={copy.open(s.title)}
+                className="grid w-full grid-cols-[48px_minmax(0,1fr)] items-center gap-x-3 px-1 py-4 text-left hover:bg-sunken/70 sm:grid-cols-[56px_minmax(0,1fr)_200px]"
+              >
+                <span className="text-[1.75rem] font-extrabold text-primary">{s.defaultKey ?? "–"}</span>
+                <span className="min-w-0">
+                  <span className="block font-bold">{s.title}</span>
+                  <span className="block text-sm text-soft">
+                    {[s.artist, s.hymnalNumber && copy.hymn(s.hymnalNumber)].filter(Boolean).join(", ")}
+                  </span>
+                </span>
+                <span className="col-start-2 text-sm sm:col-start-3">
+                  {s.lastSungAt ? (
+                    <>
+                      {formatDayMonth(s.lastSungAt)}
+                      <span className="text-soft max-sm:before:content-[',_'] sm:block">
+                        {copy.times(s.timesSung)}
                       </span>
-                    </Button>
-                    </div>
+                    </>
+                  ) : (
+                    <span className="text-soft">{copy.never}</span>
                   )}
-                </div>
-              )}
+                </span>
+              </button>
             </li>
           ))}
-        </ul>
-      </section>
-    </div>
+        </Rows>
+      )}
+
+      <Sheet
+        open={open === "new" || song !== null}
+        onClose={close}
+        title={song?.title ?? repertoire.newSong}
+      >
+        {open === "new" && <SongForm songId={null} initial={blank} onDone={close} />}
+        {song && editing && (
+          <div className="flex flex-col gap-8">
+            <SongForm
+              songId={song.id}
+              songTitle={song.title}
+              initial={valuesOf(song)}
+              onDone={() => setEditing(false)}
+            />
+            {/* Outside the song's form: the panel has its own small forms. */}
+            <section aria-label={copy.files} className="flex flex-col gap-2 border-t border-line pt-5">
+              <h3 className="font-bold">{copy.files}</h3>
+              <AttachmentsPanel
+                parent={{ kind: "song", id: song.id }}
+                items={song.files}
+                parentVisibility="members"
+                editable
+                allowLinks={false}
+                hint={t.attachments.songFilesHint}
+              />
+            </section>
+          </div>
+        )}
+        {song && !editing && (
+          <div className="flex flex-col gap-7">
+            <dl className="grid grid-cols-[120px_minmax(0,1fr)] gap-y-2">
+              <dt className="text-soft">{copy.defaultKey}</dt>
+              <dd className="font-bold">{song.defaultKey ?? copy.noKey}</dd>
+              <dt className="text-soft">{copy.lastTime}</dt>
+              <dd className="font-bold">
+                {song.lastSungAt ? formatDayMonth(song.lastSungAt) : copy.never}
+              </dd>
+              <dt className="text-soft">{copy.sung}</dt>
+              <dd className="font-bold">{copy.times(song.timesSung)}</dd>
+            </dl>
+            <section>
+              <h3 className="mb-2 font-bold">{copy.references}</h3>
+              {song.links.length + song.files.length === 0 ? (
+                <p className="text-soft">{copy.noReferences}</p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  <SongLinkChips links={song.links} />
+                  <AttachmentChips items={song.files} />
+                </div>
+              )}
+            </section>
+            {song.notes && (
+              <section>
+                <h3 className="mb-1 font-bold">{copy.notes}</h3>
+                <p className="whitespace-pre-line">{song.notes}</p>
+              </section>
+            )}
+            {error && <ErrorText>{error}</ErrorText>}
+            {editable && (
+              <>
+                {!archived && (
+                  <Notice icon={TriangleAlert}>
+                    <p>{copy.warning}</p>
+                  </Notice>
+                )}
+                <div className="flex flex-wrap gap-3">
+                  {!archived && (
+                    <Button type="button" onClick={() => setEditing(true)}>
+                      <Pencil aria-hidden />
+                      {copy.edit}
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() => archive(song.id)}
+                  >
+                    {archived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
+                    {archived ? repertoire.unarchive : repertoire.archive}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </Sheet>
+    </>
   );
 }
+

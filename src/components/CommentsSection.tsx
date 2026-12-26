@@ -12,8 +12,8 @@ import { t } from "@/i18n/pt-BR";
 
 const copy = t.comments;
 const textarea =
-  "w-full rounded-[8px] border border-hairline bg-paper px-3 py-2.5 text-[15px] leading-[22px] text-ink focus-visible:outline-2 focus-visible:outline-brass";
-const ghost = "h-11 gap-1.5 px-2 text-sm text-ink hover:bg-paper-sunk";
+  "w-full rounded-md border border-line bg-surface px-3 py-2.5 text-base  text-ink focus-visible:outline-2 focus-visible:outline-gold";
+const ghost = "h-11 gap-1.5 px-2 text-sm text-ink hover:bg-sunken";
 
 /**
  * Comentários (Step 7.4): an event's flat list, newest last, each person as
@@ -53,16 +53,16 @@ export function CommentsSection({
   return (
     <section aria-labelledby={`${id}-title`} className="no-print flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
-        <h2 id={`${id}-title`} className="font-display text-lg leading-6 font-medium">
+        <h2 id={`${id}-title`} className="font-extrabold text-lg ">
           {copy.title}
         </h2>
-        <p className="text-xs leading-4 text-stone">{copy.hint}</p>
+        <p className="text-xs text-soft">{copy.hint}</p>
       </div>
-      <div className="flex flex-col gap-3 rounded-[12px] border border-hairline bg-paper p-4">
+      <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
         {comments.length === 0 ? (
-          <p className="text-[15px] leading-[22px] text-stone">{copy.empty}</p>
+          <p className="text-base text-soft">{copy.empty}</p>
         ) : (
-          <ol className="stagger flex flex-col divide-y divide-hairline">
+          <ol className="stagger flex flex-col divide-y divide-line">
             {comments.map((comment) => {
               const mine = comment.personId === meId;
               const removed = comment.deletedAt !== null;
@@ -75,13 +75,13 @@ export function CommentsSection({
                       isMe={mine}
                       size="xs"
                     />
-                    <span className="tabular text-xs leading-4 text-stone">
+                    <span className="tabular text-xs text-soft">
                       {formatShortDate(comment.createdAt, now)}, {formatTime(comment.createdAt)}
                       {comment.editedAt && !removed && ` · ${copy.edited}`}
                     </span>
                   </div>
                   {removed ? (
-                    <p className="text-sm leading-5 text-stone italic">{copy.removed}</p>
+                    <p className="text-sm text-soft italic">{copy.removed}</p>
                   ) : editing?.id === comment.id ? (
                     <div className="flex animate-fade-down flex-col gap-2">
                       <label htmlFor={`${id}-edit`} className="sr-only">
@@ -103,7 +103,7 @@ export function CommentsSection({
                           onClick={() =>
                             run(() => editComment({ id: comment.id, body: editing.body }), () => setEditing(null))
                           }
-                          className="h-11 border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
+                          className="border-line text-ink hover:bg-sunken"
                         >
                           {copy.save}
                         </Button>
@@ -111,14 +111,14 @@ export function CommentsSection({
                           type="button"
                           variant="ghost"
                           onClick={() => setEditing(null)}
-                          className="h-11 text-[15px]"
+                         
                         >
                           {copy.cancel}
                         </Button>
                       </div>
                     </div>
                   ) : (
-                    <p className="text-[15px] leading-[22px] break-words whitespace-pre-line">{comment.body}</p>
+                    <p className="text-base break-words whitespace-pre-line">{comment.body}</p>
                   )}
                   {!removed && editing?.id !== comment.id && (
                     <div className="-ml-2 flex flex-wrap gap-1">
@@ -146,7 +146,7 @@ export function CommentsSection({
                             setRemoving(comment.id);
                           }}
                           aria-label={copy.deleteComment}
-                          className={`${ghost} hover:text-wine`}
+                          className={`${ghost} hover:text-danger`}
                         >
                           <Trash2 aria-hidden className="size-4" />
                           {copy.delete}
@@ -155,15 +155,15 @@ export function CommentsSection({
                     </div>
                   )}
                   {removing === comment.id && (
-                    <div className="flex animate-fade-down flex-col gap-2 rounded-[8px] bg-wine-tint px-3 py-3">
-                      <p className="text-sm leading-5 font-semibold text-wine">{copy.deleteTitle}</p>
-                      <p className="text-sm leading-5 text-ink">{copy.deleteBody}</p>
+                    <div className="flex animate-fade-down flex-col gap-2 rounded-md bg-danger-tint px-3 py-3">
+                      <p className="text-sm font-semibold text-danger">{copy.deleteTitle}</p>
+                      <p className="text-sm text-ink">{copy.deleteBody}</p>
                       <div className="flex gap-2">
                         <Button
                           type="button"
                           disabled={pending}
                           onClick={() => run(() => deleteComment({ id: comment.id }), () => setRemoving(null))}
-                          className="h-11 bg-wine text-[15px] text-paper hover:bg-wine/90"
+                          className="bg-danger text-surface hover:bg-danger/90"
                         >
                           {copy.deleteConfirm}
                         </Button>
@@ -171,7 +171,7 @@ export function CommentsSection({
                           type="button"
                           variant="ghost"
                           onClick={() => setRemoving(null)}
-                          className="h-11 text-[15px]"
+                         
                         >
                           {copy.keep}
                         </Button>
@@ -184,8 +184,8 @@ export function CommentsSection({
           </ol>
         )}
 
-        <div className="flex flex-col gap-2 border-t border-hairline pt-3">
-          <label htmlFor={`${id}-new`} className="text-sm leading-5 font-medium">
+        <div className="flex flex-col gap-2 border-t border-line pt-3">
+          <label htmlFor={`${id}-new`} className="text-sm font-medium">
             {copy.write}
           </label>
           <textarea
@@ -201,14 +201,14 @@ export function CommentsSection({
             variant="outline"
             disabled={pending}
             onClick={() => run(() => addComment({ eventId, body: draft }), () => setDraft(""))}
-            className="h-11 self-start border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk"
+            className="self-start border-line text-ink hover:bg-sunken"
           >
             {pending ? copy.sending : copy.send}
           </Button>
         </div>
 
         {error && (
-          <p role="alert" className="flex items-start gap-1.5 text-sm text-wine">
+          <p role="alert" className="flex items-start gap-1.5 text-sm text-danger">
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             {error}
           </p>

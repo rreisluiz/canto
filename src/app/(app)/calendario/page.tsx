@@ -34,7 +34,7 @@ export const metadata: Metadata = { title: `${t.calendar.title} · ${t.app.name}
 export default function CalendarPage({ searchParams }: PageProps<"/calendario">) {
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-[32px] leading-[38px] font-medium print:hidden">
+      <h1 className="font-extrabold text-title print:hidden">
         {t.calendar.title}
       </h1>
       <Suspense fallback={<Loading />}>
@@ -45,7 +45,7 @@ export default function CalendarPage({ searchParams }: PageProps<"/calendario">)
 }
 
 const secondaryLink =
-  "h-11 border border-hairline bg-paper text-[15px] text-ink shadow-none hover:bg-paper-sunk focus-visible:outline-2 focus-visible:outline-brass";
+  "h-11 border border-line bg-surface text-base text-ink shadow-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-gold";
 
 /**
  * "Lista": the next 8 weeks by day. "Semana" (`?vista=semana&semana=…`, the
@@ -74,7 +74,7 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
           />
         </div>
         {access.canManage && (
-          <Button asChild className="h-11 w-full text-[15px] sm:ml-auto sm:w-auto">
+          <Button asChild className="w-full sm:ml-auto sm:w-auto">
             <Link href="/calendario/novo">
               <Plus aria-hidden />
               {t.calendar.newEvent}
@@ -141,7 +141,7 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
           <div className="flex flex-wrap items-center gap-2">
             <h2
               id="semana"
-              className="grow font-display text-[22px] leading-7 font-medium"
+              className="grow font-extrabold text-section "
             >
               {formatWeekRange(days[0], days[6])}
             </h2>
@@ -162,7 +162,7 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
             </nav>
           </div>
           {lines.length === 0 && (
-            <p className="text-[15px] leading-[22px] text-stone">{t.calendar.weekEmpty}</p>
+            <p className="text-base text-soft">{t.calendar.weekEmpty}</p>
           )}
           <WeekGrid
             days={days}
@@ -175,7 +175,7 @@ async function Calendar({ searchParams }: Pick<PageProps<"/calendario">, "search
           />
         </section>
       ) : lines.length === 0 ? (
-        <p className="rounded-[12px] border border-hairline bg-paper p-4 text-[15px] leading-[22px] text-stone">
+        <p className="rounded-lg border border-line bg-surface p-4 text-base text-soft">
           {t.calendar.empty}
         </p>
       ) : (

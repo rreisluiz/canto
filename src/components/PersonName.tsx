@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n/pt-BR";
 
 /**
- * A person's name. The logged-in person's own name is highlighted (bold on a
- * quiet pill, never brass: brass is the one accent) and read as "Luiz (você)".
+ * A person's name. The logged-in person's own name is highlighted (bold on
+ * the "mine" gold) and read as "Luiz (você)".
  * Use it wherever names are listed: team lists, program rows, schedules.
  */
 export function PersonName({ name, isMe }: { name: string; isMe: boolean }) {
   if (!isMe) return name;
   return (
-    <span className="rounded-[6px] bg-paper-sunk px-1 font-semibold whitespace-nowrap text-ink">
+    <span className="rounded-sm bg-mine px-1.5 font-bold whitespace-nowrap text-ink">
       {name}
       <span className="sr-only"> ({t.common.me})</span>
     </span>
@@ -41,9 +41,10 @@ export function PeopleNames({
 }
 
 const avatarSizes = {
-  xs: { px: 20, className: "size-5 text-[9px]" },
-  sm: { px: 24, className: "size-6 text-[10px]" },
-  md: { px: 32, className: "size-8 text-xs" },
+  xs: { px: 24, className: "size-6 text-[11px]" },
+  sm: { px: 28, className: "size-7 text-[13px]" },
+  md: { px: 40, className: "size-10 text-sm" },
+  nav: { px: 44, className: "size-11 text-xs" },
   lg: { px: 56, className: "size-14 text-lg" },
   xl: { px: 96, className: "size-24 text-3xl" },
 } as const;
@@ -76,7 +77,7 @@ export function PersonAvatar({
         width={px}
         height={px}
         unoptimized
-        className={cn(round, "bg-paper-sunk object-cover")}
+        className={cn(round, "bg-sunken object-cover")}
       />
     );
   }
@@ -85,7 +86,8 @@ export function PersonAvatar({
       aria-hidden
       className={cn(
         round,
-        "items-center justify-center bg-paper-sunk font-semibold tracking-wide text-stone",
+        "items-center justify-center bg-primary font-bold text-on-primary",
+        className,
       )}
     >
       {initials(name)}
@@ -96,7 +98,7 @@ export function PersonAvatar({
 /**
  * A person as a rounded label: their round photo (or initials) and name
  * (developer, 2026-10-19: "to make it easier to identify them"). My own
- * label is highlighted like `PersonName` (semibold on the quiet ground) and
+ * label is highlighted like `PersonName` (bold on gold) and
  * read as "Luiz (você)"; the others are outlined. `after` sits inside the
  * label, after the name (a status icon, a WhatsApp link).
  */
@@ -120,11 +122,11 @@ export function PersonChip({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded-full border py-0.5 pl-0.5 align-middle leading-5",
-        size === "xs" ? "pr-2 text-[13px]" : "pr-2.5 text-sm",
+        "inline-flex max-w-full items-center gap-1.5 rounded-full border py-0.5 pl-0.5 align-middle ",
+        size === "xs" ? "pr-2 text-sm" : "pr-2.5 text-sm",
         isMe
-          ? "border-ink/25 bg-paper-sunk font-semibold text-ink"
-          : "border-hairline bg-paper text-ink",
+          ? "border-transparent bg-mine font-bold text-ink"
+          : "border-line bg-surface text-ink",
         className,
       )}
     >
