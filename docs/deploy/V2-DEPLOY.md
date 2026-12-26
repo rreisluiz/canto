@@ -7,10 +7,8 @@ There are two parts. **Part 1 is safe to do any day** and gives you a working
 address to try, with the dev data. **Part 2 changes the community's site.** Do it
 after you and the director have tried Part 1.
 
-> **2026-12-26:** the developer chose to go straight to Part 2. So the backup,
-> the dry run and the checks after each step are what protects the data: don't
-> skip them. The migrations were rehearsed only on a local database with the
-> example data.
+> **Part 2 was done on 2026-12-26**, steps 1 to 3 (see `docs/DECISIONS.md`).
+> Steps 4 to 6 are the developer's. Part 1 still applies to dev.
 
 Why the order matters: the database and the code must change together. The code
 online today stops working when the new migrations run (`events` gets a second
