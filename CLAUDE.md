@@ -3,6 +3,13 @@
 This file gives Claude Code the context it needs to work on this repository.
 Keep it short and current: update it whenever a decision changes.
 
+> **New direction since 2026-12-26.** This file describes **what the code does
+> today** (end of Slice 7). Where we are going is in `docs/PRODUCT.md`, the new
+> look in `docs/DESIGN.md`, the order in `docs/ROADMAP.md`. Where they differ
+> from this file, they are the plan, and each slice updates this file when it
+> changes the code. Start at `docs/STATUS.md`. `docs/v1/` is history, never a
+> task; "SPEC-1" to "SPEC-7" and "DECISIONS 2026-10-…" are there.
+
 ## What we are building
 
 **Canto** is a web app (installable as a PWA on phones) for the **Epopeia**
@@ -478,40 +485,26 @@ unread dot (Slice 5).
 
 ## Scope, in build order
 
-### Current milestone — the roadmap is built; review, deploy, launch
+### Current milestone — the new direction, before Slice 8
 
-Slices 1 to 4 are done and merged into `main` (`canto-epopeia.vercel.app`,
-Supabase `canto-prod`, login by email code). The developer asked for the
-remaining slices to be built to the end and reviewed as a whole
-(2026-10-19), on stacked branches: `slice-5` from `main`, `slice-6` from
-`slice-5`, `slice-7` from `slice-6`; each has its STATUS section and
-deploy guide (`docs/deploy/SPEC-N-DEPLOY.md`). **Slice 5**
-("Communication": Mídia area, Avisos with automatic ones, public agenda),
-**Slice 6** ("Notifications": morning digest, urgent changes, avisos by
-email, leaders' summary, preferences) and **Slice 7** ("Comfort and
-launch": files and links, comments, Claro · Escuro · Sistema, the
-Configurações lists, `docs/LAUNCH.md`) are built on dev (Steps 5.0–5.8,
-6.0–6.7, 7.0–7.8). Next: the developer's review and refinements, the three
-deploy guides in order (5, 6, 7), then `docs/LAUNCH.md`, which ends the
-"no real data in prod" rule. What exists and what differs from the SPECs:
-`docs/STATUS.md`.
+Version 1 (Slices 1–7) is built and merged into `main`. Next: **Slice 8**
+("New base", `docs/SPEC-8.md`), then **Slice 9** ("The year's agenda",
+`docs/SPEC-9.md`). The developer asked for a comparison presentation of the two
+designs before any building starts. State and open points: `docs/STATUS.md`.
 
-**Dev for testing, prod once per slice** (developer, 2026-10-18):
-- All testing happens in **dev**. Prod gets **no real data** (people,
-  invites, events) until the whole roadmap is done and the app is empty but
-  working.
-- Prod is deployed **only at the end of each slice**, by the developer,
-  following `docs/deploy/SPEC-N-DEPLOY.md`. Whenever a step needs anything
-  in prod (a migration, an env var, a dashboard setting, a template to
-  paste), add it to that slice's guide in the same commit.
-- **One branch per slice** (developer, 2026-10-18): a slice starts with
-  `git checkout -b slice-N` from `main`, and every commit of the slice goes
-  there. When the slice is complete, its deploy guide merges it into `main`
-  (`git merge --no-ff slice-N`) and pushes. So `main` is always what runs in
-  prod. Never commit to `main` directly.
-- A push to `main` is a prod deploy, and a pushed branch gets a Vercel
-  preview build, so nothing is pushed during a slice unless the developer
-  asks. Never push `main` before the guide's migrations have run on prod.
+**Branches and deploys:**
+- One SPEC step per thread, on the thread's own branch, with a pull request
+  into the **integration branch, `v2`**. Pushing the
+  thread's branch is allowed.
+- **Never merge or push to `main`:** it is a production deploy, and only the
+  developer does it, with the slice's guide (`docs/deploy/SPEC-N-DEPLOY.md`).
+  Never push `main` before that guide's migrations have run on prod.
+- Whenever a step needs anything in prod (a migration, an env var, a dashboard
+  setting, a template to paste), add it to that guide in the same commit.
+- All testing happens in **dev**, and a migration there needs the developer's
+  yes. Prod gets **no real data** until `docs/LAUNCH.md`.
+
+The two phases below are how version 1 was planned; both are built.
 
 ### Phase 1 — MVP (one item at a time)
 
@@ -699,7 +692,11 @@ Version notes (check the installed versions' docs before relying on memory):
 | Grupo                      | ministry with no positions (not in escalas) |
 | Somente leitura            | read-only view for leaders of other ministries |
 
-## Design system (summary — full spec in `docs/DESIGN.md`)
+## Design system of the current code (v1, full spec in `docs/v1/DESIGN.md`)
+
+**Slice 8 replaces all of this** with the approved design (`docs/DESIGN.md`).
+Until then, a fix on an existing screen follows the rules below, so no page
+mixes two looks.
 
 Source of truth: the **Canto** design system (tokens, README, components)
 https://claude.ai/artifact/4K7zgbK7HqwNrRJPHPVZBj — and the screen mockups
@@ -746,7 +743,7 @@ column, forms two columns), never stretched elements. **Always animate,
 quietly**, also in new screens: page fade-in, `stagger` lists, presses,
 icon nudges, sliding tabs, `Disclosure` accordions for secondary parts and
 options, sheets sliding up on phones; "reduce motion" turns it off. Rules
-and helpers: `docs/DESIGN.md` → "Motion".
+and helpers: `docs/v1/DESIGN.md` → "Motion".
 
 ## Project structure (target)
 
@@ -765,8 +762,9 @@ src/
 supabase/migrations/   # schema source of truth (+ seed.sql)
 supabase/prod/         # *.example.sql only; filled copies are git-ignored (real people)
 supabase/templates/    # auth emails with the login/invite code, pasted by hand in the dashboards
-docs/  SPEC.md  DESIGN.md  DECISIONS.md  SEED.md  GUIDE.md  PRODUCTION.md  LAUNCH.md
-docs/deploy/           # SPEC-N-DEPLOY.md: what prod needs from slice N, run at its end
+docs/                  # README.md says which file answers what
+docs/v1/               # history: specs, status, decisions, design and deploy guides of Slices 1–7
+docs/deploy/           # from Slice 8 on: SPEC-N-DEPLOY.md, what prod needs from slice N
 design/tokens.css      # the token CSS to copy into src/app/globals.css
 scripts/make-icons.mjs # writes the app icons (public/icons/, src/app/apple-icon.png, favicon.ico)
 .claude/skills/        # feature, migration, domain-test, canto-ui
@@ -840,8 +838,8 @@ checks the policies (✓/✗). It runs by hand on dev, never in `npm test`.
 
 1. **Plan before coding** anything bigger than a small fix; list files and wait
    for approval. For a SPEC step, follow the `feature` skill.
-2. **One feature at a time**, in phase order. Small Conventional Commits, on
-   the slice's branch (`slice-N`), never on `main`.
+2. **One feature at a time**, in roadmap order. Small Conventional Commits, on
+   the thread's branch, never on `main`.
 3. **Schema only via new files in `supabase/migrations/`**; every table gets RLS
    in the same migration. Public agenda reads from a view with safe columns only.
 4. **Business rules in `src/lib/domain/`** as pure, tested functions.
@@ -851,7 +849,7 @@ checks the policies (✓/✗). It runs by hand on dev, never in `npm test`.
 8. **The developer is a native Portuguese speaker learning English.** Explain the
    *why* in clear, simple English and point out English mistakes in their
    messages with a short explanation.
-9. **At the end of each slice, write `docs/STATUS.md`**: what was built,
+9. **At the end of each slice, update `docs/STATUS.md`**: what was built,
    differences from the SPEC, current tables and routes, open problems. Then
    check that `docs/deploy/SPEC-N-DEPLOY.md` is complete; the developer runs
    it on prod.

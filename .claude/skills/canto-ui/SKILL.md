@@ -5,7 +5,11 @@ description: Build or change any Canto screen or component so it matches the des
 
 # Canto UI
 
-Read `docs/DESIGN.md` (rules + component table). The mockups are the visual
+**Which look?** Until Slice 8 (`docs/SPEC-8.md`) replaces the tokens, a fix on
+an existing screen follows this skill and `docs/v1/DESIGN.md`. Slice 8 and
+later follow `docs/DESIGN.md`; Step 8.0 rewrites this skill.
+
+Read `docs/v1/DESIGN.md` (rules + component table). The mockups are the visual
 reference (layout and content), not code to paste.
 
 ## Checklist for every screen
