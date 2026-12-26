@@ -12,7 +12,7 @@ import { t } from "@/i18n/pt-BR";
 /** What a song change answers; on "ok" the page has already re-rendered. */
 export type SongActionResult = { status: "ok" } | { status: "error"; message: string };
 
-/** "Salvar" of the Repertório's song form. */
+/** "Guardar" of the Repertório's song form. */
 export type SaveSongResult =
   | { status: "ok"; id: string }
   | { status: "invalid"; problems: SongFormProblem[] }
@@ -189,7 +189,7 @@ export async function addSongToItem(raw: {
   return ok();
 }
 
-/** "Salvar" on a song already in the item: the day's key and note. */
+/** "Guardar" on a song already in the item: the day's key and note. */
 export async function updateSongUse(raw: {
   itemId: string;
   useId: string;
@@ -256,7 +256,7 @@ export async function moveSongUse(raw: {
 }
 
 /**
- * "Salvar no repertório" on an avulsa (Slice 2 leftover, Step 4.6): the
+ * "Guardar no repertório" on an avulsa (Slice 2 leftover, Step 4.6): the
  * song is created in the repertoire with that title and this use points to
  * it from now on (the day's key and note stay). Louvor leaders and admin.
  */

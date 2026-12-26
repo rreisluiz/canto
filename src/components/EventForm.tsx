@@ -16,6 +16,7 @@ import { ConflictWarning } from "@/components/ConflictWarning";
 import { StateBar } from "@/components/StateBar";
 import { Button } from "@/components/ui/button";
 import { fieldClass, Input } from "@/components/ui/input";
+import { attempt, notSent } from "@/lib/attempt";
 import { createEvents, updateEvents, type SaveEventResult } from "@/lib/actions/events";
 import { eventTimesOnDay, type EventFields } from "@/lib/domain/events";
 import { generateSeries, nthWeekdayOf, seriesEndLimit } from "@/lib/domain/series";
@@ -47,7 +48,7 @@ const hint = "text-sm text-soft";
  * empty or another category's name) and, for a new event, the visibility.
  * Recurrence (new events) says how many events it creates and stops at 12
  * months. Convidados only at the private levels. Saving warns about location
- * conflicts first ("Salvar mesmo assim"); any change clears the warning. On
+ * conflicts first ("Guardar mesmo assim"); any change clears the warning. On
  * success the action goes to the calendar.
  */
 export function EventForm({
@@ -146,20 +147,24 @@ export function EventForm({
     const input = { ...values, endDate: endDate ?? values.date, confirmConflicts };
     startTransition(async () => {
       // Only returns when it didn't save: on success the action redirects.
-      const answer = edit
-        ? await updateEvents({
-            ...input,
-            eventId: edit.eventId,
-            scope,
-            publicStart: category?.isWorship ? publicStart : null,
-          })
-        : await createEvents({
-            ...input,
-            meeting,
-            decisionId,
-            rule,
-            until: rule === "none" ? null : until || null,
-          });
+      const answer = await attempt(
+        () =>
+          edit
+            ? updateEvents({
+                ...input,
+                eventId: edit.eventId,
+                scope,
+                publicStart: category?.isWorship ? publicStart : null,
+              })
+            : createEvents({
+                ...input,
+                meeting,
+                decisionId,
+                rule,
+                until: rule === "none" ? null : until || null,
+              }),
+        notSent,
+      );
       if (answer) setResult(answer);
     });
   }

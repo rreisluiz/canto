@@ -43,7 +43,7 @@ export type SaveEventResult =
 
 export type EventFormInput = EventFields & {
   guestIds: string[];
-  /** "Salvar mesmo assim": save even with location conflicts. */
+  /** "Guardar mesmo assim": save even with location conflicts. */
   confirmConflicts: boolean;
 };
 export type CreateEventsInput = EventFormInput & {

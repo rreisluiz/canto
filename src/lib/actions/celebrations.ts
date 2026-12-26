@@ -18,7 +18,7 @@ export type ExtraCelebrationInput = {
   date: string;
   startTime: string;
   endTime: string;
-  /** "Salvar mesmo assim": create it even with a location conflict. */
+  /** "Guardar mesmo assim": create it even with a location conflict. */
   confirmConflicts: boolean;
 };
 

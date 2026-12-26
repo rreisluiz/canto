@@ -180,7 +180,7 @@ the developer (v1, 2026-10-18), because people come to hear someone.
 
 ```
 node --env-file=.env.local scripts/check-rls.mts      # 122 checks, version 1's rules
-node --env-file=.env.local scripts/check-access.mts   # 35 checks, the new ones
+node --env-file=.env.local scripts/check-access.mts   # 53 checks, the new ones
 ```
 They sign in as the test users and try what each one can and can't do. Run
 both after any change in a policy, on dev or local, never on production.

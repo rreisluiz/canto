@@ -114,7 +114,7 @@ async function editableProgram(
 }
 
 /**
- * "Adicionar item" and an item's "Salvar": title, times on the event's day,
+ * "Adicionar item" and an item's "Guardar": title, times on the event's day,
  * description, type, visibility, needed position and "Precisa de música". A
  * new item goes in at its time (`insertionIndex`); an edited one keeps its
  * place, and the other items keep their times ("Mudar os horários?" asks).

@@ -6,6 +6,7 @@ import { CircleAlert, CircleCheck, Lock, UserRoundPlus, X } from "lucide-react";
 import { PersonChip } from "@/components/PersonName";
 import { Button } from "@/components/ui/button";
 import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { attempt, notSent } from "@/lib/attempt";
 import {
   addToTeam,
   removeFromTeam,
@@ -61,7 +62,7 @@ function Mark({ label, on }: { label: string; on: boolean }) {
  * A ministry's or group's team (mockup "Gestão · Ministérios e grupos"):
  * one row per person (photo and name, leaders first) with "Líder" and a
  * column per position. With `editable` (its leaders and admin) each
- * checkbox saves on change with a quiet "Salvo", × removes someone (asked
+ * checkbox saves on change with a quiet "Guardado", × removes someone (asked
  * first), and "Adicionar pessoa a …" picks a registered person; nobody is
  * created here (people are registered in Pessoas). The last leader stays
  * unless the admin changes it. Groups show Líder only. Functions and vagas are
@@ -101,7 +102,7 @@ export function TeamEditor({
     startTransition(async () => {
       setError(null);
       if (optimisticKey) setOptimistic(optimisticKey);
-      const answer = await action();
+      const answer = await attempt(action, notSent);
       if (answer.status === "error") setError(answer.message);
       else setSaved((n) => n + 1);
     });
@@ -118,7 +119,9 @@ export function TeamEditor({
           {team.isGroup ? copy.emptyGroup : copy.empty}
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        // `relative`: the sr-only words are absolute, so without it they escape
+        // this box and make the whole page wider on a phone.
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-max border-collapse">
             <thead>
               <tr className="border-b border-line text-sm font-semibold text-soft">

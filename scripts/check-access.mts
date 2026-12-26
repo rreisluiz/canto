@@ -72,6 +72,8 @@ async function cleanUp() {
   await admin.db.from("events").delete().like("title", `${MARK}%`);
   await admin.db.from("calendar_notes").delete().like("body", `${MARK}%`);
   await admin.db.from("space_bookings").delete().like("reason", `${MARK}%`);
+  // The automatic avisos these changes wrote ("Espaço liberado: …").
+  await admin.db.from("announcements").delete().like("title", `%${MARK}%`);
   await admin.db.from("texts").delete().like("title", `${MARK}%`);
   await admin.db.from("reader_messages").delete().like("body", `${MARK}%`);
 }

@@ -10,7 +10,7 @@ import { t } from "@/i18n/pt-BR";
 const control = fieldClass;
 const { profile } = t;
 
-/** Meu perfil: my phone (WhatsApp), saved with "Salvar telefone" and a quiet "Salvo". */
+/** Meu perfil: my phone (WhatsApp), saved with "Guardar telefone" and a quiet "Guardado". */
 export function MyPhoneForm({ phone }: { phone: string | null }) {
   const id = useId();
   const [value, setValue] = useState(phone ?? "");

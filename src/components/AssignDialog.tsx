@@ -16,6 +16,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { attempt, notSent } from "@/lib/attempt";
 import { addAssignment, removeAssignment, type AssignResult } from "@/lib/actions/assignments";
 import { candidatePeople } from "@/lib/domain/assignments";
 import { searchPeople } from "@/lib/domain/people";
@@ -135,7 +136,7 @@ export function AssignDialog({
   const run = (action: () => Promise<AssignResult>, after?: () => void) =>
     startTransition(async () => {
       setError(null);
-      const answer = await action();
+      const answer = await attempt(action, notSent);
       if (answer.status === "error") setError(answer.message);
       else after?.();
     });

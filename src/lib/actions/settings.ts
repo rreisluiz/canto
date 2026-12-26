@@ -71,7 +71,7 @@ async function configClient(kind: ListKind): Promise<Supabase | null> {
 }
 
 /**
- * "Adicionar" and "Salvar" on a list: its name (a reminder's title) and,
+ * "Adicionar" and "Guardar" on a list: its name (a reminder's title) and,
  * per list, the place's "Aparece na agenda pública", the category's default
  * visibility and template, the reminder's text. A new one goes last.
  * Null when it worked, else what to say.

@@ -8,6 +8,7 @@ import { EditedBy, ErrorText, Field, LinkButton, Notice, SectionTitle } from "@/
 import { RowMenu } from "@/components/RowMenu";
 import { Button } from "@/components/ui/button";
 import { fieldClass, Input } from "@/components/ui/input";
+import { attempt, notSent } from "@/lib/attempt";
 import { saveMinistry } from "@/lib/actions/ministries";
 import { formatDateLong, formatTime } from "@/lib/domain/time";
 import { cn } from "@/lib/utils";
@@ -106,21 +107,25 @@ export function MinistryForm({ data, asGroup = false }: { data: MinistryFormData
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     startTransition(async () => {
-      const answer = await saveMinistry({
-        id: ministry?.id ?? null,
-        name,
-        fullName,
-        leaderId: leaderId || null,
-        serves,
-        categoryIds,
-        eventId: eventId || null,
-        positions: positions.map((one) => ({
-          id: one.saved ? one.id : null,
-          name: one.name,
-          slots: one.slots,
-        })),
-        moment: canReserve && reserves ? { ...moment, title: moment.title || name } : null,
-      });
+      const answer = await attempt(
+        () =>
+          saveMinistry({
+            id: ministry?.id ?? null,
+            name,
+            fullName,
+            leaderId: leaderId || null,
+            serves,
+            categoryIds,
+            eventId: eventId || null,
+            positions: positions.map((one) => ({
+              id: one.saved ? one.id : null,
+              name: one.name,
+              slots: one.slots,
+            })),
+            moment: canReserve && reserves ? { ...moment, title: moment.title || name } : null,
+          }),
+        notSent,
+      );
       if (answer.status === "error") setError(answer.message);
       else router.push(`/gestao/pessoas/ministerios/${answer.id}`);
     });

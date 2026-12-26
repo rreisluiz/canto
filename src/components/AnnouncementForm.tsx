@@ -15,6 +15,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { fieldClass, Input } from "@/components/ui/input";
+import { attempt, notSent } from "@/lib/attempt";
 import {
   saveAnnouncement,
   type SaveAnnouncementInput,
@@ -49,7 +50,7 @@ const key = (target: Pick<AnnouncementTarget, "kind" | "id">) => `${target.kind}
  * Direcionado ministries and groups, event teams and people from one
  * search), "Quem vai ver", an optional event, when it is published, when it
  * expires, and Fixar. The one primary button says what happens: Publicar,
- * Agendar or Salvar. On success the action goes back to the list.
+ * Agendar or Guardar. On success the action goes back to the list.
  */
 export function AnnouncementForm({
   data,
@@ -151,7 +152,7 @@ export function AnnouncementForm({
     };
     startTransition(async () => {
       // Only returns when it didn't save: on success the action redirects.
-      const answer = await saveAnnouncement(input);
+      const answer = await attempt(() => saveAnnouncement(input), notSent);
       if (answer) setResult(answer);
     });
   }

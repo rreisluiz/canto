@@ -5,6 +5,15 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — A save that can't reach the server is an answer, not an error page
+- **What:** `useAction` and the forms where people write call Server Actions
+  through `attempt()` (`src/lib/attempt.ts`). Small controls (photo, theme,
+  phone, email switches, a few "Excluir") still don't: use it when touching them.
+- **Why:** with no internet the call throws, Next showed the error page in place
+  of the form, and the words typed were gone. The check-up lost a whole text of
+  the Canto Diário this way. Now the form stays, says it wasn't kept, and the
+  person tries again. It is not an offline mode: nothing is queued.
+
 ## 2026-12-26 — Visitors see when the program begins (developer)
 - **What:** Saturdays start at 09:00 for the team and at 10:00 for visitors.
   `starts_at` stays the team's; `arrival_minutes` is the difference, edited in

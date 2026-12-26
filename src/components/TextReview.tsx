@@ -77,9 +77,9 @@ export function TextReview({
         <p className="text-sm font-bold text-gold-text">
           {[copy.kinds[text.kind], text.author && copy.by(text.author)].filter(Boolean).join(", ")}
         </p>
-        <h2 className="font-display mt-1 text-[34px] leading-tight lg:text-[44px]">
+        <h1 className="font-display mt-1 text-[34px] leading-tight lg:text-[44px]">
           {text.title || copy.noTitle}
-        </h2>
+        </h1>
         <div className="mt-3 mb-6 flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href={`/gestao/comunicacao/textos/${text.id}?editar=1`} className={textLink}>
             {copy.edit}
