@@ -22,7 +22,7 @@ of Slice 8 before Step 9.0. Build with `/feature 9.N`, one step per thread.
 - Private events (Liderança, Ministério) with guests (`event_guests`).
 - Any leader creates events; the organizer and admin edit them; any leader
   edits a fixed celebration. A plain member creates nothing.
-- Missing: proposals, use of a space without an event, periods of several
+- Missing: a **month** view, proposals, use of a space without an event, periods of several
   days (`eventTimesOnDay` ends an event on the day it starts), notes, minutes.
 
 ## Decisions taken for this slice
@@ -41,6 +41,8 @@ defaults that follow from them: change them here if you disagree.
 | Who is the organizer | "Responsável" in the form of a proposal (a leader; default: me). Otherwise whoever types in the meeting would own the whole year. |
 | Who publishes | Any leader: all the proposals on screen or the ones picked. Publishing sends no aviso and no email. |
 | Escalas on a proposal | None until it is published, so nobody is called to something that may not happen. |
+| Views of the agenda | **(L)** Lista, Semana, Mês and Ano, above all for management. Members get the same four: the calendar is one for everyone, and only what each person may see and do changes. |
+| Which view opens first | Mês for leaders and admin, because they plan by month; Lista for members, the easiest to read on a phone. A link with `?vista=` always opens that view. |
 | Celebrations | Never proposals: the fixed schedule makes them, as today. |
 | Several days | Events and space bookings may last up to 31 days. No recurrence together with several days. Celebrations stay on one day. |
 | Which events have pauta and ata | Any event that isn't a celebration, through "Adicionar pauta". No new behavior flag on categories. |
@@ -116,7 +118,7 @@ table, view or function returns a proposal.
 - `spaces.ts`: `canBook`, `canFree`, `bookingProblem` (end before start, no
   place, no reason, over 31 days), `overlapsRestriction`.
 - `spanByDay(startsAt, endsAt)`: the days an entry covers in São Paulo time,
-  with the hours of each. Lista, Semana and Ano all use it.
+  with the hours of each. Lista, Semana, Mês and Ano all use it.
 - `meetings.ts`: who reads and writes pauta and ata, `minutesProblem` before
   closing, `searchDecisions` (accents and case ignored).
 - WhatsApp: `buildAgendaWhatsAppText` (a month, only what every member may
@@ -137,7 +139,24 @@ closed one; a leader who isn't a participant can't see its decisions.
 
 **Done when:** all ✓, old checks included.
 
-## Step 9.3 — Several days, and uses of a space
+## Step 9.3 — Four views: Lista, Semana, Mês, Ano
+
+- **Mês** (`?vista=mes&mes=2027-03`): whole weeks, Sunday to Saturday, with
+  the Saturday column highlighted. Each day shows its first entries with time
+  and title, then "+2", which opens the day. ‹ › and "Hoje".
+- Leaders get "+" on a day, as in Ano, and the same filters (category,
+  ministry, "Ocultar celebrações").
+- On phones a day cell is too narrow for titles: it shows marks and a count,
+  and the chosen day's list sits below the month.
+- One control, in the same order in every view, that keeps the date and the
+  filters when the view changes: Mês of March opens Semana in March.
+- Domain, with tests: `monthGrid(month)` (4 to 6 weeks), `dayOverflow`, the
+  date kept between views. Print of the month: A4 landscape, one page.
+
+**Done when:** the same event is found in the four views; going round the
+four comes back to the same month; at 360 px nothing scrolls sideways.
+
+## Step 9.4 — Several days, and uses of a space
 
 - Event form: "Vários dias" shows an end date and hides recurrence.
 - **"+ Uso do espaço"**, next to "+ Novo evento": Lugar, Dia, Das / Até,
@@ -145,7 +164,7 @@ closed one; a leader who isn't a participant can't see its decisions.
   category, program or visibility.
 - **"Período restrito"**, in the same form for leaders: several places and
   days.
-- They show in Lista, Semana and Ano with icon, reason and who booked.
+- They show in Lista, Semana, Mês and Ano with icon, reason and who booked.
   **Liberar** asks first, like Cancelar.
 - Conflict list: restrictions on top, with reason and author, then
   "Marcar mesmo assim".
@@ -154,9 +173,9 @@ closed one; a leader who isn't a participant can't see its decisions.
 **Done when:** at 360 px a leader books a cleaning in under 5 fields; a
 member sees it with its reason; a visitor sees "Reservado".
 
-## Step 9.4 — Planning the year
+## Step 9.5 — Planning the year
 
-- In Ano, leaders get **"Planejar"** (`?planejar=1`): each new event is a
+- In Ano and Mês, leaders get **"Planejar"** (`?planejar=1`): each new event is a
   proposal, with a dashed outline and the word "Proposto" (never the outline
   alone). The short form stays open after saving, for the next event.
 - "Mostrar só propostas" and the summary line on top.
@@ -168,17 +187,17 @@ member sees it with its reason; a visitor sees "Reservado".
 **Done when:** 20 proposals across the year, two in conflict, are published
 except one; a member sees nothing before and 19 after.
 
-## Step 9.5 — Notes on the calendar
+## Step 9.6 — Notes on the calendar
 
 - "+ Apontamento" (leaders): one day or a period, and the text.
-- Lista, Semana and Ano show it as a note, clearly not an event, with the
+- Lista, Semana, Mês and Ano show it as a note, clearly not an event, with the
   author. Never for members, never in the members' print or WhatsApp text.
 - The celebration page and its program editor show the day's notes to leaders.
 
 **Done when:** a note on a Saturday shows on that celebration for a leader,
 and nowhere for a member.
 
-## Step 9.6 — Reuniões: pauta e ata
+## Step 9.7 — Reuniões: pauta e ata
 
 - `/calendario/[id]/reuniao`: one page in three parts, **Pauta**, **Ata**,
   **Decisões**. "Adicionar pauta" on the event creates it.
@@ -194,7 +213,7 @@ and nowhere for a member.
 **Done when:** a whole meeting is recorded on a phone, closed, corrected by
 an adendo, and a leader who wasn't there can't open it until it is opened.
 
-## Step 9.7 — Decisões
+## Step 9.8 — Decisões
 
 - `/calendario/decisoes` (leaders and admin): the decisions I may see, newest
   first, search, link to the meeting.
@@ -204,7 +223,7 @@ an adendo, and a leader who wasn't there can't open it until it is opened.
 **Done when:** "ceia" and "CÉIA" find the same decision; the event shows where
 it was decided.
 
-## Step 9.8 — Polish
+## Step 9.9 — Polish
 
 Every role over every changed page, 360 px, dark, print of the year. `lint`,
 `typecheck`, `test`, `build`. `CLAUDE.md`, `STATUS.md`, `DECISIONS.md` and

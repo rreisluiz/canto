@@ -5,6 +5,12 @@ Newest first, each with its **why**. This log starts with the new direction of
 that still hold are listed in `docs/v1/README.md`. A code comment that says
 "DECISIONS 2026-10-…" means the v1 log.
 
+## 2026-12-26 — The agenda has four views (developer)
+- **What:** Lista, Semana, Mês and Ano, above all for management. Built in
+  Step 9.3; today there is no month.
+- **Why:** each answers a different question: what comes next, when a space
+  is free, how a month balances, how the year is spread.
+
 ## 2026-12-26 — `v2` is the integration branch (developer)
 - **What:** `v2` starts from `main`; every step enters it by pull request.
   `main`, and so the site online, changes only when the developer decides.
