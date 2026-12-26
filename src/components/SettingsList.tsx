@@ -9,6 +9,7 @@ import { Empty, ErrorText, Field, textLink } from "@/components/kit";
 import { RowMenu } from "@/components/RowMenu";
 import { Button } from "@/components/ui/button";
 import { fieldClass, Input } from "@/components/ui/input";
+import { attempt, notSent } from "@/lib/attempt";
 import {
   orderList,
   saveListItem,
@@ -86,7 +87,7 @@ export function SettingsList({
 
   const run = (action: () => Promise<string | null>, done?: () => void) =>
     startTransition(async () => {
-      const failed = await action();
+      const failed = await attempt(action, notSent.message);
       setError(failed);
       if (!failed) done?.();
     });
@@ -94,7 +95,7 @@ export function SettingsList({
     const next = moved(order, rowId, to);
     startTransition(async () => {
       setOrder(next);
-      setError(await orderList(kind, next));
+      setError(await attempt(() => orderList(kind, next), notSent.message));
     });
   };
   const edit = (row: SettingsRow | null) => {

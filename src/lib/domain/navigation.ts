@@ -87,6 +87,8 @@ export function navMenus(access: Access | null, unread = 0): NavMenus {
   return { member, management: managementItems.filter((item) => given.has(item.key)) };
 }
 
+const EXTRA_CELEBRATION = "/celebracoes/nova";
+
 /** Whether a path belongs to a menu item: "/" and "/gestao" only on themselves. */
 export function isCurrent(item: NavItem, pathname: string | null): boolean {
   if (pathname === null) return false;
@@ -94,17 +96,21 @@ export function isCurrent(item: NavItem, pathname: string | null): boolean {
   if (item.key === "celebrations" && pathname.startsWith("/gestao/programacao")) {
     return item.href.startsWith("/gestao");
   }
+  // "Celebração extra" is opened from Gestão's list, whatever its address.
+  if (item.href.endsWith("/celebracoes") && pathname === EXTRA_CELEBRATION) {
+    return item.href.startsWith("/gestao");
+  }
   return pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
 }
 
 /**
- * Which menu a page shows. /gestao is always Gestão and the others Meu
- * canto; the Agenda is one page for everyone, so it keeps the side the
+ * Which menu a page shows. /gestao and the extra celebration's form are
+ * always Gestão and the others Meu canto; the Agenda is one page for everyone, so it keeps the side the
  * person came from (`last`).
  */
 export function areaOf(pathname: string | null, last: NavArea, hasManagement: boolean): NavArea {
   if (!hasManagement || pathname === null) return "canto";
-  if (pathname.startsWith("/gestao")) return "gestao";
+  if (pathname.startsWith("/gestao") || pathname === EXTRA_CELEBRATION) return "gestao";
   if (pathname.startsWith("/calendario")) return last;
   return "canto";
 }

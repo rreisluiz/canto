@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { attempt, notSent } from "@/lib/attempt";
 import { saveGuidelines } from "@/lib/actions/teams";
 import { guidelineItems } from "@/lib/domain/ministries";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ function GuidelineList({ items }: { items: string[] }) {
 /**
  * A ministry's "Orientações" in its team panel (Step 7.6).
  * Its leaders and admin edit the text (one per line) with a preview drawn
- * as Minhas escalas shows it, and "Salvar orientações"; everyone else reads
+ * as Minhas escalas shows it, and "Guardar orientações"; everyone else reads
  * the list.
  */
 export function GuidelinesEditor({
@@ -47,7 +48,10 @@ export function GuidelinesEditor({
 
   const save = () =>
     startTransition(async () => {
-      const result = await saveGuidelines({ ministryId, guidelines: text });
+      const result = await attempt(
+        () => saveGuidelines({ ministryId, guidelines: text }),
+        notSent,
+      );
       setError(result.status === "error" ? result.message : null);
       setSaved(result.status === "ok");
     });

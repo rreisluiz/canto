@@ -55,7 +55,7 @@ const personForm = z.object({
 });
 
 /**
- * "Adicionar pessoa" (no `personId`) and "Salvar" on a person: Secretaria
+ * "Adicionar pessoa" (no `personId`) and "Guardar" on a person: Secretaria
  * and admin only (RLS and `people_guard` too). Name only is enough; the
  * phone is saved the usual way ("(11) 98877-4410"), the email in lower
  * case. A new person with the same name as someone registered ("Andrea" /

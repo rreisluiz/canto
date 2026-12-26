@@ -5,7 +5,7 @@ import { t } from "@/i18n/pt-BR";
 /**
  * "Conflito de local": the dates whose place is already taken, and what
  * takes it (a title I can see, else "Reservado"). A warning, never a
- * block: the form's button becomes "Salvar mesmo assim".
+ * block: the form's button becomes "Guardar mesmo assim".
  */
 export function ConflictWarning({
   days,

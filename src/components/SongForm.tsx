@@ -4,6 +4,7 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import { CircleAlert, Plus, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fieldClass, Input } from "@/components/ui/input";
+import { attempt, notSent } from "@/lib/attempt";
 import { saveSong, type SaveSongResult } from "@/lib/actions/songs";
 import type { SongFormProblem, SongFormValues } from "@/lib/domain/songs";
 import { cn } from "@/lib/utils";
@@ -65,7 +66,7 @@ export function SongForm({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     startTransition(async () => {
-      const answer = await saveSong({ ...values, songId });
+      const answer = await attempt(() => saveSong({ ...values, songId }), notSent);
       if (answer.status === "ok") onDone();
       else setResult(answer);
     });

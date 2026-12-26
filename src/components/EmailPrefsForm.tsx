@@ -10,7 +10,7 @@ const copy = t.profile.notifications;
 
 /**
  * Meu perfil › Notificações (Step 6.5): one checkbox per kind of email, with
- * a line saying what it sends; each change saves at once ("Salvo"), like
+ * a line saying what it sends; each change saves at once ("Guardado"), like
  * the team checkboxes. "Resumo para líderes" only for leaders.
  */
 export function EmailPrefsForm({ prefs, leader }: { prefs: EmailPrefs; leader: boolean }) {

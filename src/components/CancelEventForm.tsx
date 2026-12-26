@@ -4,6 +4,7 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { attempt, notSent } from "@/lib/attempt";
 import { cancelEvents, type SaveEventResult } from "@/lib/actions/events";
 import type { EditScope } from "@/lib/domain/types";
 import { t } from "@/i18n/pt-BR";
@@ -36,7 +37,7 @@ export function CancelEventForm({
     event.preventDefault();
     startTransition(async () => {
       // Only returns when it didn't save: on success the action redirects.
-      const answer = await cancelEvents({ eventId, scope, reason });
+      const answer = await attempt(() => cancelEvents({ eventId, scope, reason }), notSent);
       if (answer) setResult(answer);
     });
   }

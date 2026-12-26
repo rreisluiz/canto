@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import { ministryFullName } from "@/lib/domain/ministries";
 import { personAccessState, type ListedPerson } from "@/lib/domain/people";
 import type { AppRole, MinistryArea } from "@/lib/domain/types";
@@ -197,4 +198,12 @@ export async function loadPeople(): Promise<PeopleData> {
     members: memberRows,
     holders: holderRows,
   };
+}
+
+/** One ministry's name, for its page's tab; null when the id is unknown. */
+export async function loadMinistryName(id: string): Promise<string | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("ministries").select("name").eq("id", id).maybeSingle();
+  return data?.name ?? null;
 }

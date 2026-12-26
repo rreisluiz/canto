@@ -105,6 +105,7 @@ export async function enqueueDigests(now: Date, appUrl: string): Promise<number>
       .from("events")
       .select("id, title, starts_at, ends_at, assignments(person_id, position_id, status, position:positions(name, ministry:ministries(name)))")
       .eq("status", "scheduled")
+      .is("proposed_at", null)
       .gte("starts_at", tomorrowFrom.toISOString())
       .lt("starts_at", tomorrowTo.toISOString()),
   ]);

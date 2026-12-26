@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { CircleAlert, Pencil, Trash2 } from "lucide-react";
 import { PersonChip } from "@/components/PersonName";
 import { Button } from "@/components/ui/button";
+import { attempt, notSent } from "@/lib/attempt";
 import { addComment, deleteComment, editComment } from "@/lib/actions/comments";
 import { canDeleteComment, canEditComment } from "@/lib/domain/comments";
 import { formatShortDate, formatTime } from "@/lib/domain/time";
@@ -45,7 +46,7 @@ export function CommentsSection({
 
   const run = (action: () => Promise<string | null>, done: () => void) =>
     startTransition(async () => {
-      const failed = await action();
+      const failed = await attempt(action, notSent.message);
       setError(failed);
       if (!failed) done();
     });
