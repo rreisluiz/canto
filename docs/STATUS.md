@@ -8,7 +8,7 @@
 | Built | Slices 8 to 14 of `ROADMAP.md`: `FEATURES.md` lists every page |
 | Production database | Has every `20261226…` migration, up to `20261226101100` (applied 2026-12-26) |
 | Dev database | **Paused, and without the twelve `20261226…` migrations**: restore it in the Supabase dashboard, then `npx supabase db push` |
-| Next | Publish the corrections of the check-up (below), then the "Open points" |
+| Next | Publish Next.js 16.5.3 (`DECISIONS.md`, 2026-12-26), then the "Open points". The check-up's corrections are online |
 
 ## Checked
 - Domain tests, `lint`, `typecheck` and `build`.
@@ -46,9 +46,6 @@ proposals left out of the reminder emails, and "salvar" where the rule is
 - Google login for comments: needs credentials from the developer.
 - Address, map link and texts of the public page are sample texts: they are
   edited in Configurações, Textos da página pública.
-- `next` 16.4.2 has known vulnerabilities of moderate severity (`npm audit`,
-  2026-12-26), fixed in 16.5.3. Update it in a step of its own, with the
-  build and the pages checked again.
 - `LAUNCH.md` still describes version 1: review its lists before inviting
   people.
 - The leadership will evaluate the design; `--dz` in `design/tokens.css`
